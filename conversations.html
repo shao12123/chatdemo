@@ -739,9 +739,10 @@
     .cmp-doc span, .cmp-upload-row span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .cmp-empty { padding: 18px 8px 12px; text-align: center; color: #98a2b3; font-size: 13px; line-height: 20px; }
     .cmp-empty b { display: block; color: #667085; font-weight: 600; }
-    .cmp-upload-row { position: relative; margin-top: 9px; border-radius: 8px; color: #3b6dff; justify-content: center; text-align: center; }
+    .cmp-upload-row { position: relative; min-height: 32px; height: 32px; margin-top: 9px; border-radius: 8px; color: #3b6dff; justify-content: center; text-align: center; }
+    .cmp-upload-row span { margin-bottom: 0; }
     .cmp-upload-row::before { content: ""; position: absolute; left: 0; right: 0; top: -5px; height: 1px; background: #eef1f6; pointer-events: none; }
-    .cmp-upload-row:hover { background: #eaf0ff; }
+    .cmp-upload-row:hover { background: rgba(9, 11, 14, 0.04); }
     .toc-back { display: flex; align-items: center; gap: 4px; width: 100%; height: 32px; margin: 0 0 8px; border: 0; border-radius: 8px; background: transparent; padding: 0 8px; color: #1c2330; font-size: 14px; line-height: 22px; font-weight: 600; text-align: left; }
     .toc-back:hover { background: #f3f5f9; color: #3b6dff; }
     .doc-outline .toc-item { width: 100%; border: 0; border-radius: 8px; background: transparent; text-align: left; padding: 6px 8px; font-size: 13px; line-height: 20px; color: #5e6063; }
