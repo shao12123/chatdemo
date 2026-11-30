@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="shared/moreai-tokens.css" />
   <style>
     :root {
+      color-scheme: light;
       /* 色：shared/moreai-tokens.css；本块只留壳布局别名与 sidebar */
       --secondary: var(--text-color-secondary); /* 场景壳：文字色（覆盖公共「次要底」） */
       --nav: var(--text-color-secondary);
@@ -1325,10 +1326,10 @@ html.theme-dark body,
       width: min(436px, 100%);
       margin-top: 12px;
       padding: 16px 16px 12px;
-      border: 1px solid var(--gc-line-soft);
+      border: 1px solid var(--component-border);
       border-radius: 12px;
-      background: var(--gc-bg);
-      color: var(--gc-ink);
+      background: var(--bg-color-container);
+      color: var(--text-color-primary);
       white-space: normal;
     }
     .mail-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
@@ -1413,6 +1414,8 @@ html.theme-dark body,
       white-space: pre-wrap;
       word-break: break-word;
     }
+    html.theme-dark .mail { background: var(--bg-color-secondarycontainer); }
+    html.theme-dark .mail.is-sent { background: transparent; }
     html.theme-dark .mail-send { border-color: #2762c6; background: var(--brand); color: #fff; }
     html.theme-dark .mail-send:hover:not(:disabled) { background: var(--brand-hover); }
 
