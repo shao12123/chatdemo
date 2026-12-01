@@ -1686,7 +1686,7 @@ function aiFaceHtml(state) {
     }
     function thinkHtml(m, index) {
       if (m.phase === "waiting") {
-        return `<div class="think paper-think is-waiting"><div class="think-wait" aria-live="polite"><div class="think-wait-status">${thinkWaitBulb}<span class="think-wait-clock" data-think-clock="${index}">${esc(thinkWaitClock(m))}</span></div><p class="think-wait-msg">等待大模型响应...</p></div></div>`;
+        return `<div class="think paper-think is-waiting"><div class="think-wait" aria-live="polite"><div class="think-wait-status">${thinkWaitBulb}<span class="think-wait-clock" data-think-clock="${index}">${esc(thinkWaitClock(m))}</span></div><p class="think-wait-msg think-shine">等待大模型响应...</p></div></div>`;
       }
       const working = !m.done;
       const steps = m.steps || [];
@@ -2148,7 +2148,7 @@ function aiFaceHtml(state) {
     (() => {
       const key = "moreai-thinking-annotation-v1";
       const defaults = [
-        { id: "wait", num: "1", group: "feature", title: "等待大模型响应", body: "【行为】发送后先进入 waiting：无 MoreAI 头像；灰灯泡 +「思考中 N秒」立刻计时；下方文案「等待大模型响应...」替代原 loading logo。约 2.4s 后切到步骤态。" },
+        { id: "wait", num: "1", group: "feature", title: "等待大模型响应", body: "【行为】发送后先进入 waiting：无 MoreAI 头像；灰灯泡 +「思考中 N秒」立刻计时；下方「等待大模型响应...」走 think-shine 扫光，替代原 loading logo。约 2.4s 后切到步骤态。" },
         { id: "face", num: "2", group: "feature", title: "MoreAI 头像", body: "【行为】步骤态起每条 AI 输出在 think 头左侧展示 MoreAI 面；思考中用 thinking 态，完成后单次 hop 再 idle。等待态不展示。" },
         { id: "status", num: "3", group: "feature", title: "思考状态行", body: "【行为】执行中：当前步骤 `t` 走 think-shine + 实时计时；完成后：「已思考」+ 时长（≥60 秒用分秒）+ 折叠 chevron。" },
         { id: "exec", num: "4", group: "feature", title: "exec 执行卡", body: "【行为】`.exec.paper-exec` 顶栏：执行中绿色 spin +「正在执行」/ 完成后绿勾 +「已执行 N 个步骤」。" },
