@@ -190,7 +190,6 @@
     .locked-row { display: flex; justify-content: space-between; gap: 12px; min-height: 32px; align-items: center; font-size: 13px; line-height: 20px; }
     .locked-row span { color: var(--muted); }
     .locked-row b { font-weight: 600; }
-    .pick-card.locked { position: relative; padding-right: 36px; }
     .custom-box { display: none; margin: 0 0 6px; }
     .custom-box.show { display: block; }
     .custom-box input { width: 100%; height: 36px; border: 1px solid #eceff3; border-radius: 8px; padding: 0 10px; font: inherit; font-size: 14px; }
@@ -356,8 +355,6 @@
     .turn-progress.open .gp-slim { display: none; }
     .turn-progress.open .gp-detail { display: block; }
     @keyframes spin { to { transform: rotate(360deg); } }
-    .lock-mark { position: absolute; top: 12px; right: 12px; width: 18px; height: 18px; border-radius: 50%; background: var(--brand); color: #fff; display: grid; place-items: center; }
-
     .composer-stack { width: min(688px, 100%); margin: 0 auto 20px; padding: 0 24px; flex: none; }
     .thread .composer-wrap { margin: 0; padding: 0; width: 100%; }
     .composer-stack .prompt-fill { width: 100%; margin: 0 0 8px; }
@@ -4699,7 +4696,7 @@
       if (data.locked) {
         const names = data.names || [data.leftName, data.rightName].filter(Boolean);
         const rows = names.map((name, index) => `<div class="locked-row"><span>${fileNo(index)}</span><b>${esc(name)}</b></div>`).join("");
-        return `<div class="pick-card locked">${rows}<span class="lock-mark">${checkSvg}</span></div>`;
+        return `<div class="pick-card locked">${rows}</div>`;
       }
       const files = compareSources(session);
       const slots = ensureSlots(data);
