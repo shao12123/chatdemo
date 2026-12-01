@@ -843,7 +843,8 @@
     .doc-scroll { display: flex; flex-direction: column; }
     .doc-stage { position: relative; flex: 1 0 auto; min-height: 100%; }
     .plan-doc.is-revising .doc-scroll { overflow: hidden; }
-    .doc-revise.hp-redraw-overlay { position: absolute; inset: 0; z-index: 8; display: flex; flex-direction: column; align-items: center; justify-content: center; background: rgba(255,255,255,.22); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); pointer-events: auto; }
+    .doc-revise.hp-redraw-overlay { position: absolute; inset: 0; z-index: 8; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: rgba(255,255,255,.22); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); pointer-events: auto; }
+    .doc-revise.hp-redraw-overlay > .hp-wait-bar { position: relative; order: 1; bottom: auto; left: auto; right: auto; width: 120px; height: 4px; border-radius: 99px; box-shadow: none; }
     html.theme-dark .doc-revise.hp-redraw-overlay { background: rgba(25,26,29,.35); }
     .plan-doc.honglou-slides .doc-stage,
     .plan-doc.recovery-doc .doc-stage { flex: 1 1 auto; height: 100%; min-height: 0; }
