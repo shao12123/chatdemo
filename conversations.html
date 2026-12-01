@@ -603,6 +603,7 @@
     .doc.show-task .doc-main { overflow: hidden; }
     .doc.show-task .task-body { padding: 16px 20px 32px; }
     .doc.show-task.is-marking .doc-scroll { display: none; }
+    .doc.show-compare.is-marking .compare-body { flex-direction: column; padding: 16px 20px 24px; }
     .doc.show-task .doc-scroll, .doc.show-task .doc-head, .doc.show-task .changes-toggle { display: none; }
     .task-card { border: 1px solid #eef1f6; border-radius: 12px; padding: 14px 16px; margin-bottom: 12px; }
     .task-card .kicker { font-size: 12px; line-height: 18px; color: #8b93a6; }
@@ -635,33 +636,75 @@
     .doc.is-marking .mark-dock * { user-select: text; -webkit-user-select: text; }
     .doc.is-marking .doc-scroll { display: flex; overflow: hidden; min-width: 0; }
     .doc.is-marking .doc-board { flex: 1 1 auto; min-width: 0; overflow: auto; }
-    .mark { position: absolute; border: 2px solid #3b6dff; background: rgba(59,109,255,.14); border-radius: 4px; box-sizing: border-box; }
-    .mark .n { position: absolute; top: -9px; left: -9px; width: 20px; height: 20px; border-radius: 50%; background: #3b6dff; color: #fff; font-size: 11px; font-weight: 700; display: grid; place-items: center; }
-    .mark.on { box-shadow: 0 0 0 2px #dbe6ff; }
-    .mark.sent { border-color: #1f9d6a; background: rgba(31,157,106,.12); }
-    .mark.sent .n { background: #1f9d6a; }
-    .draft-rect { position: absolute; border: 2px dashed #3b6dff; background: rgba(59,109,255,.08); pointer-events: none; border-radius: 4px; }
-    .mark-dock { display: none; width: 260px; flex: none; flex-direction: column; gap: 8px; border-left: 1px solid #eef1f6; background: #fbfcfe; padding: 12px; overflow: auto; min-height: 0; }
-    .doc.is-marking .mark-dock { display: flex; }
-    .mark-dock h4 { margin: 0; font-size: 13px; }
-    .mark-dock .hint { margin: 0 0 4px; color: #8b93a6; font-size: 12px; line-height: 18px; }
-    .mark-item { background: #fff; border: 1px solid #eef1f6; border-radius: 10px; padding: 8px; }
-    .mark-item.on { border-color: #c9d7ff; box-shadow: 0 0 0 2px #dbe6ff; }
-    .mark-item .hd { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
-    .mark-item .hd b { width: 20px; height: 20px; border-radius: 50%; background: #3b6dff; color: #fff; font-size: 11px; display: grid; place-items: center; }
-    .mark-item textarea { width: 100%; min-height: 64px; border: 1px solid #e4e8f0; border-radius: 8px; padding: 6px 8px; font: inherit; font-size: 12px; resize: vertical; }
-    .mark-item textarea:disabled { background: #f7f9fc; color: #3d475c; }
-    .mark-del { border: 0; background: transparent; color: #8b93a6; font-size: 12px; }
-    .mark-del:hover { color: #d94848; }
-    .mark-attach { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
-    .mark-attach button { border: 1px solid #e4e8f0; background: #f7f9fc; border-radius: 8px; padding: 6px 4px; font-size: 12px; color: #3d475c; }
-    .mark-attach button:hover { border-color: #c9d7ff; color: #3b6dff; }
-    .mark-attach button:disabled { opacity: .45; }
-    .mark-assets { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-    .mark-assets img { width: 52px; height: 52px; object-fit: cover; border-radius: 8px; border: 1px solid #eef1f6; }
-    .mark-send { height: 32px; border: 0; border-radius: 8px; background: #3b6dff; color: #fff; font-size: 13px; }
-    .mark-send:disabled { opacity: .45; }
-    #btnMark.on { background: #eaf0ff; color: #3b6dff; }
+    .mark-dock { display: none !important; }
+    .anno-draft { position: absolute; z-index: 2; border: 1px dashed #3370ff; background: transparent; pointer-events: none; border-radius: 12px; box-sizing: border-box; }
+    .anno-mask { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
+    .anno-mask i { position: absolute; border-radius: 12px; box-shadow: 0 0 0 9999px rgba(0, 0, 0, .6); }
+    .anno-box { position: absolute; z-index: 2; border: 1px solid #3370ff; background: transparent; border-radius: 12px; box-sizing: border-box; }
+    .anno-box.on { z-index: 5; }
+    .anno-box.is-rest { border-color: transparent; background: transparent; }
+    .anno-index { position: absolute; left: 0; top: 0; z-index: 1; box-sizing: border-box; width: 20px; height: 20px; border: 1px solid #fff; border-radius: 99px; background: #b5cdfd; color: #0a59f7; font: 400 12px/16px var(--font); display: grid; place-items: center; transform: translate(-9px, -9px); pointer-events: auto; cursor: pointer; }
+    .anno-box.is-rest .anno-index { border-radius: 99px 99px 0 99px; transform: translate(-100%, -100%); }
+    .anno-pop { position: absolute; z-index: 6; width: 286px; pointer-events: auto; cursor: default; }
+    .doc.is-marking .anno-pop,
+    .doc.is-marking .anno-pop * { user-select: text; -webkit-user-select: text; }
+    .anno-item { background: #fff; border: 1px solid #0a59f7; border-radius: 12px; display: flex; flex-direction: column; box-shadow: 0 2px 4px rgba(0,0,0,.02), 0 4px 16px rgba(0,0,0,.08); }
+    .anno-field { position: relative; padding: 12px 12px 0; display: flex; flex-direction: column; gap: 12px; }
+    .anno-field textarea { width: 100%; height: 20px; min-height: 20px; max-height: 100px; margin: 0; border: 0; padding: 0; resize: none; overflow: hidden; background: transparent; color: #000; font: 400 14px/20px var(--font); }
+    .anno-field textarea:focus { outline: none; }
+    .anno-field textarea::placeholder { color: rgba(107, 114, 126, .7); }
+    .anno-assets { display: flex; flex-wrap: wrap; gap: 8px; }
+    .anno-tile { position: relative; width: 40px; height: 40px; border-radius: 8px; display: grid; place-items: center; flex: none; background: #e6eefe; }
+    .anno-tile.is-md { background: #e5f6f7; }
+    .anno-tile.is-ppt { background: #fdece9; }
+    .anno-tile.is-xlsx { background: #eff8ef; }
+    .anno-tile.is-image { background: #d9d9d9; }
+    .anno-tile img { width: 40px; height: 40px; object-fit: cover; border-radius: 8px; display: block; }
+    .anno-tile .x { display: none; position: absolute; top: -8px; right: -8px; width: 20px; height: 20px; padding: 0; border: 0; border-radius: 50%; background: rgba(255,255,255,.8); box-shadow: inset 0 0 0 20px rgba(0,0,0,.15); place-items: center; }
+    .anno-tile:hover .x, .anno-tile:focus-within .x { display: grid; }
+    .anno-actions { display: flex; align-items: center; justify-content: space-between; height: 48px; padding: 12px; }
+    .upload-host { position: relative; display: grid; }
+    .upload-tip { display: none; position: absolute; left: 0; bottom: calc(100% + 4px); z-index: 8; padding: 2px 12px; border: 1px solid #e3e4e7; border-radius: 8px; background: #fff; box-shadow: 0 2px 2px rgba(0,0,0,.02), 0 4px 8px rgba(0,0,0,.08); color: #000; font: 400 12px/20px var(--font); white-space: nowrap; pointer-events: none; }
+    .upload-host.is-capped:hover .upload-tip { display: block; }
+    .anno-upload, .anno-mini { display: grid; place-items: center; padding: 0; }
+    .anno-upload { width: 24px; height: 24px; border: 0; border-radius: 6px; background: transparent; color: rgba(0,0,0,.4); }
+    .anno-upload:hover:not(:disabled) { background: rgba(9, 11, 14, .04); }
+    .anno-upload:disabled { opacity: .3; cursor: default; }
+    .anno-mini { width: 24px; height: 24px; border: 1px solid #84acfb; border-radius: 99px; background: linear-gradient(180deg, #4a85ff 0%, #3370ff 100%); color: #fff; }
+    .anno-mini:hover:not(:disabled) { background: linear-gradient(180deg, rgba(10, 89, 247, .5), rgba(10, 89, 247, .5)), linear-gradient(180deg, #4a85ff 0%, #3370ff 100%); }
+    .anno-mini:disabled { opacity: .3; cursor: default; }
+    .anno-notch { position: absolute; left: 50%; top: 0; z-index: 30; transform: translateX(-50%); }
+    .anno-notch[hidden] { display: none !important; }
+    .anno-store.is-notch { width: max-content; display: flex; flex-direction: column; align-items: center; }
+    .anno-store.is-notch .anno-batch { position: relative; box-sizing: border-box; width: 280px; height: 36px; padding: 0 6px; display: flex; align-items: center; gap: 8px; border: 1px solid #548bf9; border-top: 0; border-radius: 0 0 18px 18px; background: #548bf9; color: #fff; }
+    .anno-store.is-notch .anno-batch::before,
+    .anno-store.is-notch .anno-batch::after { content: ""; position: absolute; top: 0; width: 12px; height: 12px; pointer-events: none; }
+    .anno-store.is-notch .anno-batch::before { left: -11px; background: radial-gradient(circle at 0 100%, transparent 11px, #548bf9 12px); }
+    .anno-store.is-notch .anno-batch::after { right: -11px; background: radial-gradient(circle at 100% 100%, transparent 11px, #548bf9 12px); }
+    .anno-batch-main { flex: 1; min-width: 0; border: 0; background: transparent; color: inherit; font: inherit; display: flex; align-items: center; gap: 8px; padding: 0; cursor: pointer; }
+    .anno-batch-main:disabled { cursor: default; }
+    .anno-count-num { width: 24px; height: 24px; border-radius: 99px; background: #c9dbfe; color: #0a59f7; font: 400 12px/20px var(--font); display: grid; place-items: center; flex: none; }
+    .anno-batch-copy { flex: 1; text-align: left; font-size: 14px; line-height: 22px; }
+    .anno-batch .chev { margin-left: auto; width: 14px; height: 14px; color: #fff; display: grid; }
+    .anno-batch-main.is-open .chev svg { transform: rotate(180deg); }
+    .anno-batch-split { width: 1px; height: 16px; background: rgba(255,255,255,.45); flex: none; }
+    .anno-batch-go { width: 24px; height: 24px; padding: 0; border: 0; border-radius: 99px; background: #fff; color: #0a59f7; display: grid; place-items: center; }
+    .anno-batch-go:hover:not(:disabled) { background: linear-gradient(rgba(9, 11, 14, .04), rgba(9, 11, 14, .04)), #fff; }
+    .anno-batch-go:disabled { opacity: .45; cursor: default; }
+    .anno-batch-go svg { transform: rotate(90deg); }
+    .anno-store-list { width: 280px; margin-top: 8px; max-height: 240px; overflow: auto; padding: 4px; border-radius: 12px; background: #fff; box-shadow: 0 4px 16px rgba(0,0,0,.08), 0 0 1px rgba(0,0,0,.12); display: flex; flex-direction: column; gap: 2px; }
+    .anno-store-item { position: relative; display: flex; align-items: center; gap: 8px; width: 100%; height: 32px; border: 0; border-radius: 8px; background: transparent; text-align: left; padding: 0 8px; cursor: pointer; }
+    .anno-store-item:hover, .anno-store-item:focus-within { background: rgba(9, 11, 14, .04); }
+    .anno-store-item .n { flex: none; width: 20px; height: 20px; border: 1px solid #fff; border-radius: 99px; background: #b5cdfd; color: #0a59f7; font: 400 12px/16px var(--font); display: grid; place-items: center; }
+    .anno-store-item .req { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #1f2329; font-size: 13px; line-height: 20px; }
+    .anno-store-item .ops { position: absolute; right: 0; top: 0; height: 100%; display: flex; align-items: center; gap: 2px; padding: 0 8px 0 28px; border-radius: 0 8px 8px 0; background: linear-gradient(90deg, rgba(255,255,255,0), #fff 28px); opacity: 0; pointer-events: none; }
+    .anno-store-item:hover .ops, .anno-store-item:focus-within .ops { opacity: 1; pointer-events: auto; background: linear-gradient(90deg, rgba(245,245,246,0), #f5f5f6 28px); }
+    .anno-store-item .edit, .anno-store-item .del { width: 24px; height: 24px; border: 0; border-radius: 6px; background: transparent; color: rgba(0,0,0,.45); display: grid; place-items: center; }
+    .anno-store-item .del:hover { background: rgba(232, 64, 38, .08); color: #e84026; }
+    .msg-tags { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; margin: 0 0 6px; }
+    .msg-tag { display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 8px 0 3px; border-radius: 999px; background: #e9ebee; color: rgba(0,0,0,.6); font-size: 12px; line-height: 20px; }
+    .msg-tag b { display: grid; place-items: center; width: 16px; height: 16px; border-radius: 999px; background: #fff; font-weight: 400; }
+    #btnMark.on { background: #f3f7ff; color: #0a59f7; }
   
     .doc-body { display: flex; flex: 1; min-height: 0; min-width: 0; }
     .doc-main { display: flex; flex-direction: column; flex: 1; min-width: 0; min-height: 0; position: relative; }
@@ -672,8 +715,6 @@
     .doc.show-task .doc-outline { display: none; }
     .compare-body { display: none; }
     .doc.show-compare .compare-body { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; overflow: hidden; padding: 16px 20px 24px; }
-    .doc.show-compare.is-marking .compare-body { flex-direction: row; padding: 0; }
-    .doc.show-compare.is-marking .compare-stage { padding: 16px 0 24px 20px; }
     .compare-stage { flex: 1; min-width: 0; min-height: 0; display: flex; }
     .cmp-scroll { flex: 1; min-width: 0; min-height: 0; overflow: auto; }
     .compare-sheet { position: relative; width: 100%; min-width: 0; min-height: 100%; }
@@ -1787,15 +1828,18 @@
     html.theme-dark .scope-item.sort-gap,
     html.theme-dark .decide.sort-gap { background: var(--brand-color-soft); box-shadow: inset 0 0 0 1px var(--brand-color-hover-line); }
 
-    html.theme-dark .mark-dock { background: var(--bg-color-container); border-left-color: var(--component-border); color: var(--text-color-primary); }
-    html.theme-dark .mark-dock .hint { color: var(--text-color-secondary); }
-    html.theme-dark .mark-item { background: var(--bg-color-secondarycontainer); border-color: var(--component-border); }
-    html.theme-dark .mark-item.on { border-color: var(--brand-color); box-shadow: 0 0 0 2px rgba(49, 122, 247, .25); }
-    html.theme-dark .mark-item textarea { background: var(--bg-color-container); border-color: var(--component-border); color: var(--text-color-primary); }
-    html.theme-dark .mark-item textarea:disabled { background: #14151a; color: var(--text-color-secondary); }
-    html.theme-dark .mark-attach button { background: var(--bg-color-container); border-color: var(--component-border); color: var(--text-color-secondary); }
-    html.theme-dark .mark-attach button:hover { border-color: var(--brand-color); color: var(--brand-color); }
-    html.theme-dark .mark-assets img { border-color: var(--component-border); }
+    html.theme-dark .anno-item { background: #191a1d; border-color: #317af7; box-shadow: none; }
+    html.theme-dark .anno-field textarea { color: var(--text-color-primary); }
+    html.theme-dark .anno-field textarea::placeholder { color: var(--text-color-placeholder); }
+    html.theme-dark .anno-store-list { background: #191a1d; color: var(--text-color-primary); box-shadow: none; }
+    html.theme-dark .anno-store-item .req { color: var(--text-color-primary); }
+    html.theme-dark .anno-store-item:hover { background: #292b2e; }
+    html.theme-dark .anno-store-item .ops { background: linear-gradient(90deg, rgba(25,26,29,0), #191a1d 28px); }
+    html.theme-dark .anno-store-item:hover .ops { background: linear-gradient(90deg, rgba(41,43,46,0), #292b2e 28px); }
+    html.theme-dark .anno-upload { color: rgba(255,255,255,.6); }
+    html.theme-dark .upload-tip { background: var(--bg-color-container); border-color: var(--component-border); color: var(--text-color-primary); }
+    html.theme-dark .msg-tag { background: #292b2e; color: rgba(255,255,255,.6); }
+    html.theme-dark .msg-tag b { background: #191a1d; color: rgba(255,255,255,.6); }
     html.theme-dark #btnMark.on { background: var(--brand-color-soft); color: var(--brand-color); }
 
     html.theme-dark .modal { background: rgba(0, 0, 0, .6); }
@@ -1968,6 +2012,7 @@
         <div class="doc-body">
           <nav class="doc-outline" id="docOutline" aria-label="目录"></nav>
           <div class="doc-main">
+        <div class="anno-notch" id="annoNotch" hidden></div>
         <div class="task-wrap" id="taskWrap">
           <div class="task-board" id="taskBoard">
             <div class="follow-shield" aria-hidden="true"></div>
@@ -2922,18 +2967,19 @@
       let bubble;
       if (m.files?.length) {
         bubble = `<div class="msg user has-files" data-uidx="${index}"><div class="msg-files">${m.files.map(file => fileChipHtml(file)).join("")}</div>${m.text ? `<div class="msg-note">${esc(m.text)}</div>` : ""}</div>`;
-      } else if (Array.isArray(m.quotes) && m.quotes.length) {
-        const quotes = m.quotes.map(quote => {
+      } else if ((Array.isArray(m.quotes) && m.quotes.length) || m.tags?.length) {
+        const quotes = (m.quotes || []).map(quote => {
           const full = typeof quote === "string" ? quote : quote.full;
           const short = typeof quote === "string" ? quote : quote.short;
           return `<div class="msg-quote" title="${esc(full)}">${esc(short)}</div>`;
         }).join("");
-        bubble = `<div class="msg user has-quote" data-uidx="${index}"><div class="msg-quotes">${quotes}</div><div class="msg-note">${esc(m.text || "")}</div></div>`;
+        const tags = (m.tags || []).map(tag => `<span class="msg-tag"><b>${tag.index}</b>${esc(tag.note || "标注")}</span>`).join("");
+        bubble = `<div class="msg user has-quote" data-uidx="${index}">${tags ? `<div class="msg-tags">${tags}</div>` : ""}${quotes ? `<div class="msg-quotes">${quotes}</div>` : ""}<div class="msg-note">${esc(m.text || "")}</div></div>`;
       } else {
         bubble = `<div class="msg user" data-uidx="${index}">${esc(m.text || "")}</div>`;
       }
       const busy = !!(session.thinking || session.running);
-      const editable = !busy && !m.files?.length && !m.quotes?.length && m.text;
+      const editable = !busy && !m.files?.length && !m.quotes?.length && !m.tags?.length && m.text;
       const copy = m.text ? msgBtn("copy", "复制", iconSvg("copy"), index) : "";
       const edit = editable ? msgBtn("edit", "编辑", iconSvg("edit"), index) : "";
       return bubble + `<div class="msg-actions user-actions">${msgTimeHtml(m)}${copy}${edit}</div>`;
@@ -3929,6 +3975,11 @@
         openSession(session.id);
       }
       if ((session.card && !session.card.locked) || session.running || session.thinking) return;
+      if (annotateOn && (markPack()?.marks || []).some(mark => mark.queued)) {
+        const extra = [text, picked.length ? "附件：" + picked.map(file => file.name).join("、") : ""].filter(Boolean).join("\n");
+        sendDocMarks(extra);
+        return;
+      }
       if (picked.length) {
         session.messages.push({ type: "user", text, files: picked.map(file => ({ name: file.name, size: file.size })) });
         renderThread();
@@ -5697,9 +5748,20 @@
     });
 
     let annotateOn = false;
+    let annoCollapsed = true;
+    let annoQueueOpen = false;
     let markSeq = 1;
     let activeMark = null;
     let markDrag = null;
+    const MARK_DOC_MAX = 10 * 1024 * 1024;
+    const MARK_IMAGE_MAX = 5 * 1024 * 1024;
+    const MARK_EACH_MAX = 5;
+    const MARK_CAP_TIP = "最多 5 个文档、5 张图片";
+    const markIcon = {
+      upload: '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path fill="currentColor" d="M7.1 1.18a.58.58 0 0 0-.53.16L3.96 3.96a.58.58 0 1 0 .83.83L6.41 3.16v6.17a.58.58 0 0 0 1.17 0V3.16l1.63 1.63a.58.58 0 0 0 .82-.83L7.41 1.34a.6.6 0 0 0-.31-.16ZM1.75 6.42A.58.58 0 0 0 1.17 7v5.25c0 .32.26.58.58.58h10.5c.32 0 .58-.26.58-.58V7a.58.58 0 0 0-1.16 0v4.67H2.33V7a.58.58 0 0 0-.58-.58Z"/></svg>',
+      up: '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path fill="currentColor" d="M6.63 3.05a.58.58 0 0 1 .78.04l3.5 3.5a.58.58 0 0 1-.82.82L7.59 4.91v5.59a.58.58 0 0 1-1.17 0V4.9L3.91 7.41a.58.58 0 1 1-.82-.82l3.5-3.5Z"/></svg>',
+      del: '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path fill="currentColor" d="M8.19.58c.46 0 .87.27 1.06.69l.75 1.65h2.25a.58.58 0 0 1 0 1.16h-.58v6.42a2.92 2.92 0 0 1-2.92 2.92H5.25A2.92 2.92 0 0 1 2.33 10.5V4.08h-.58a.58.58 0 0 1 0-1.16h2.25l.77-1.66A1.17 1.17 0 0 1 5.83.58h2.36ZM3.5 10.5c0 .97.78 1.75 1.75 1.75h3.5c.97 0 1.75-.78 1.75-1.75V4.08H3.5V10.5Z"/></svg>'
+    };
     function markingTask() {
       return document.getElementById("doc").classList.contains("show-task");
     }
@@ -5754,24 +5816,22 @@
       const session = current();
       const win = session?.windows?.[session.activeWin];
       const compareReady = !!(win && win.mode === "compare" && !win.running && session.docOpen);
-      const ready = session && !writingNow(session) && (compareReady || session.versions.length || session.live?.length);
+      const hasDoc = !!(compareReady || session?.versions?.length || session?.live?.length);
+      const busy = !!(session && (session.running || session.thinking || writingNow(session)));
+      if (on && hasDoc && busy) { notify("修改中不可以开启标注功能"); return; }
+      const ready = session && !busy && hasDoc;
       if (on && !ready) { notify("还不能标注"); return; }
       const scroller = docScroller();
       const top = scroller ? scroller.scrollTop : 0;
       const active = document.activeElement;
       if (active && active !== document.body && document.getElementById("doc")?.contains(active)) active.blur();
       annotateOn = !!on;
-      if (annotateOn) window.getSelection()?.removeAllRanges();
-      if (!annotateOn) {
-        markDrag = null;
-        const pack = markPack();
-        if (pack && !pack.sent) {
-          pack.marks = pack.marks.filter(m => m.text.trim() || m.files.length || m.images.length);
-          if (!pack.marks.some(m => m.id === activeMark)) activeMark = null;
-        }
-      }
+      if (annotateOn) {
+        annoCollapsed = true;
+        window.getSelection()?.removeAllRanges();
+      } else clearAnnoQueue();
       const btn = document.getElementById("btnMark");
-      const label = annotateOn ? "退出标注" : "标注修改";
+      const label = annotateOn ? "退出标注" : busy && hasDoc ? "修改中不可以开启标注功能" : "标注修改";
       btn.dataset.tip = label;
       btn.setAttribute("aria-label", label);
       paintDoc();
@@ -5782,75 +5842,253 @@
       restore();
       requestAnimationFrame(() => { restore(); requestAnimationFrame(restore); });
     }
-    function addMarkAssets(id, list, kind) {
-      const pack = markPack();
-      const m = pack?.marks.find(x => x.id === id);
-      if (!m || !list?.length) return;
-      [...list].forEach(file => {
-        const item = { name: file.name, url: kind === "image" ? URL.createObjectURL(file) : "" };
-        if (kind === "image") m.images.push(item);
-        else m.files.push(item);
+    function releaseMarkImages(mark) {
+      (mark?.images || []).forEach(image => { if (image.url) URL.revokeObjectURL(image.url); });
+    }
+    function clearAnnoQueue() {
+      markDrag = null;
+      annoCollapsed = true;
+      annoQueueOpen = false;
+      const win = current()?.windows?.[current()?.activeWin];
+      ["markPack", "taskMarkPack", "compareMarkPack"].forEach(key => {
+        const pack = win?.[key];
+        if (!pack) return;
+        (pack.marks || []).forEach(releaseMarkImages);
+        pack.marks = [];
+        pack.sent = false;
       });
+      activeMark = null;
+    }
+    function markFilled(mark) {
+      return !!((mark?.text || "").trim() || mark?.files?.length || mark?.images?.length);
+    }
+    function markBadgeNo(mark) {
+      const queued = (markPack()?.marks || []).filter(item => item.queued);
+      const at = queued.findIndex(item => item.id === mark.id);
+      return at >= 0 ? at + 1 : queued.length + 1;
+    }
+    function snapMark(mark) {
+      mark.snap = {
+        text: mark.text || "",
+        files: (mark.files || []).map(file => ({ ...file })),
+        images: (mark.images || []).map(file => ({ ...file }))
+      };
+    }
+    function restoreSnap(mark) {
+      if (!mark?.snap) return;
+      const keep = new Set([...(mark.snap.images || [])].map(file => file.url).filter(Boolean));
+      (mark.images || []).forEach(file => { if (file.url && !keep.has(file.url)) URL.revokeObjectURL(file.url); });
+      mark.text = mark.snap.text;
+      mark.files = mark.snap.files.map(file => ({ ...file }));
+      mark.images = mark.snap.images.map(file => ({ ...file }));
+    }
+    function closeAnnoPop() {
+      const pack = markPack();
+      if (pack) {
+        pack.marks = pack.marks.filter(mark => {
+          if (mark.queued) { restoreSnap(mark); return true; }
+          releaseMarkImages(mark);
+          return false;
+        });
+      }
+      if (!pack?.marks.some(mark => mark.id === activeMark)) activeMark = null;
+      annoCollapsed = true;
+      markDrag = null;
       renderMarks();
+    }
+    function queueAnno(id) {
+      const pack = markPack();
+      const mark = pack?.marks.find(item => item.id === id);
+      const field = document.querySelector(`[data-anno-text="${id}"]`);
+      if (!mark) return;
+      if (field) mark.text = field.value;
+      if (!markFilled(mark)) return;
+      mark.queued = true;
+      snapMark(mark);
+      annoCollapsed = true;
+      annoQueueOpen = false;
+      activeMark = null;
+      renderMarks();
+    }
+    function markKind(file) {
+      if ((file.type || "").startsWith("image/") || file.kind === "image") return "image";
+      const ext = String(file.name || "").split(".").pop().toLowerCase();
+      if (ext === "md") return "md";
+      if (ext === "ppt" || ext === "pptx") return "ppt";
+      if (ext === "xls" || ext === "xlsx") return "xlsx";
+      return "docx";
+    }
+    function addMarkAssets(id, list) {
+      const pack = markPack();
+      const mark = pack?.marks.find(item => item.id === id);
+      if (!mark || !list?.length) return;
+      let images = (mark.images || []).length;
+      let docs = (mark.files || []).length;
+      let imageOverflow = false;
+      let docOverflow = false;
+      const oversized = [];
+      [...list].forEach(file => {
+        const image = (file.type || "").startsWith("image/");
+        if (image && file.size > MARK_IMAGE_MAX) { oversized.push(file.name); return; }
+        if (!image && file.size > MARK_DOC_MAX) { oversized.push(file.name); return; }
+        if (image) {
+          if (images >= MARK_EACH_MAX) { imageOverflow = true; return; }
+          images += 1;
+          mark.images.push({ name: file.name, url: URL.createObjectURL(file), kind: "image" });
+        } else {
+          if (docs >= MARK_EACH_MAX) { docOverflow = true; return; }
+          docs += 1;
+          mark.files.push({ name: file.name, url: "", kind: markKind(file) });
+        }
+      });
+      if (oversized.length) notify(oversized.map(name => `「${name}」`).join("、") + "超过大小限制");
+      else if (imageOverflow || docOverflow) notify(MARK_CAP_TIP);
+      renderMarks();
+    }
+    function fitAnnoField(field) {
+      if (!field) return;
+      field.style.height = "auto";
+      const full = Math.max(20, field.scrollHeight);
+      field.style.height = Math.min(100, full) + "px";
+      field.style.overflowY = full > 100 ? "auto" : "hidden";
+    }
+    function placeAnnoPop() {
+      const layer = markSurface().layer;
+      const pop = layer?.querySelector(".anno-pop");
+      if (!layer || !pop) return;
+      const mark = markPack()?.marks.find(item => item.id === +pop.dataset.annoPop);
+      const box = mark && layer.querySelector(`[data-anno-id="${mark.id}"]`);
+      if (!mark || !box) return;
+      const width = 286;
+      const gap = 4;
+      const layerRect = layer.getBoundingClientRect();
+      const boxRect = box.getBoundingClientRect();
+      let left = boxRect.left - layerRect.left;
+      left = Math.max(0, Math.min(left, Math.max(0, layer.clientWidth - width)));
+      const height = pop.offsetHeight;
+      let top = boxRect.bottom - layerRect.top + gap;
+      const above = boxRect.top - layerRect.top - gap - height;
+      if (top + height > layer.clientHeight && above >= 0) top = above;
+      pop.style.left = left + "px";
+      pop.style.top = top + "px";
     }
     function renderMarks() {
       const surface = markSurface();
       const layer = surface.layer;
-      const dock = surface.dock;
+      const notch = document.getElementById("annoNotch");
       const pack = markPack();
-      (surface.others || []).forEach(other => {
-        if (other.layer) other.layer.innerHTML = "";
-        if (other.dock) { other.dock.hidden = true; other.dock.innerHTML = ""; }
-      });
-      if (!layer || !dock || !pack) { if (layer) layer.innerHTML = ""; if (dock) dock.innerHTML = ""; return; }
-      const sent = pack.sent;
-      const list = sent && surface.kind !== "compare" ? [] : pack.marks;
-      layer.innerHTML = list.map((m, n) => `<div class="mark ${sent ? "sent" : ""} ${activeMark === m.id ? "on" : ""}" data-mark-id="${m.id}" style="left:${m.x}%;top:${m.y}%;width:${m.w}%;height:${m.h}%"><span class="n">${n + 1}</span></div>`).join("") + `<div class="draft-rect" id="draftRect" hidden></div>`;
-      dock.hidden = !annotateOn;
-      if (!annotateOn) { dock.innerHTML = ""; return; }
-      const items = list.map((m, n) => `<div class="mark-item ${activeMark === m.id ? "on" : ""}" data-focus-mark="${m.id}"><div class="hd"><b>${n + 1}</b>${sent ? '<span class="hint">已发送</span>' : `<button class="mark-del" type="button" data-del-mark="${m.id}">删除</button>`}</div><textarea data-mark-text="${m.id}" placeholder="这一块要改什么" ${sent ? "disabled" : ""}>${esc(m.text || "")}</textarea><div class="mark-attach"><button type="button" data-up-file="${m.id}" ${sent ? "disabled" : ""}>上传文件</button><button type="button" data-up-img="${m.id}" ${sent ? "disabled" : ""}>上传图片</button></div><div class="mark-assets">${(m.files||[]).map(f => `<span class="file-tag">${esc(f.name)}</span>`).join("")}${(m.images||[]).map(img => `<img src="${img.url}" alt="${esc(img.name)}">`).join("")}</div><div class="hint">${regionLabel(m)}</div></div>`).join("") || `<div class="hint">在图上拖一个框，写下要改的地方。可标多处，最后一次发送。</div>`;
-      const nReady = list.filter(m => m.text.trim() || m.files.length || m.images.length).length;
-      const send = sent ? `<div class="hint">本页批注已发送，框保留为只读。</div>` : (list.length ? `<button class="mark-send" type="button" data-act="send-marks" ${nReady ? "" : "disabled"}>发送 ${nReady} 处修改</button>` : "");
-      const title = surface.kind === "compare" ? "对比标注" : surface.kind === "task" ? "任务标注" : "文档标注";
-      dock.innerHTML = `<h4>${title}</h4>${items}${send}<input id="markFileInput" type="file" multiple hidden><input id="markImgInput" type="file" accept="image/*" multiple hidden>`;
-      dock.querySelectorAll("[data-mark-text]").forEach(ta => {
-        ta.addEventListener("input", () => {
-          const m = pack.marks.find(x => x.id === +ta.dataset.markText);
-          if (m) m.text = ta.value;
-          const btn = dock.querySelector("[data-act='send-marks']");
-          if (!btn) return;
-          const n = pack.marks.filter(x => x.text.trim() || x.files.length || x.images.length).length;
-          btn.disabled = !n;
-          btn.textContent = `发送 ${n} 处修改`;
+      (surface.others || []).forEach(other => { if (other.layer) other.layer.innerHTML = ""; });
+      if (!layer || !pack || !annotateOn) {
+        if (layer) layer.innerHTML = "";
+        if (notch) { notch.hidden = true; notch.innerHTML = ""; }
+        return;
+      }
+      const list = pack.marks || [];
+      const showPop = !annoCollapsed;
+      const openMark = showPop ? list.find(item => item.id === activeMark) : null;
+      const mask = openMark ? `<div class="anno-mask"><i style="left:${openMark.x}%;top:${openMark.y}%;width:${openMark.w}%;height:${openMark.h}%"></i></div>` : "";
+      const boxes = list.map(mark => {
+        const editing = showPop && activeMark === mark.id;
+        if ((showPop || markDrag) && !editing && !mark.queued) return "";
+        if (!mark.queued && !editing) return "";
+        const index = markBadgeNo(mark);
+        return `<div class="anno-box${editing ? " on" : " is-rest"}" data-anno-id="${mark.id}" style="left:${mark.x}%;top:${mark.y}%;width:${mark.w}%;height:${mark.h}%"><span class="anno-index">${index}</span></div>`;
+      }).join("");
+      const mark = openMark;
+      let pop = "";
+      if (mark) {
+        const tiles = [...(mark.files || []).map((file, index) => ({ file, kind: "file", index })), ...(mark.images || []).map((file, index) => ({ file, kind: "image", index }))];
+        const assets = tiles.length ? `<div class="anno-assets">${tiles.map(tile => `<span class="anno-tile is-${markKind(tile.file)}">${tile.kind === "image" && tile.file.url ? `<img alt="" src="${tile.file.url}">` : `<span>${esc((tile.file.name || "").split(".").pop() || "file")}</span>`}<button class="x" type="button" data-del-asset="${mark.id}" data-asset-kind="${tile.kind}" data-asset-index="${tile.index}" aria-label="移除">×</button></span>`).join("")}</div>` : "";
+        const full = (mark.files || []).length >= MARK_EACH_MAX && (mark.images || []).length >= MARK_EACH_MAX;
+        pop = `<div class="anno-pop" data-anno-pop="${mark.id}"><div class="anno-item"><div class="anno-field"><textarea data-anno-text="${mark.id}" placeholder="这里需要改什么" rows="1">${esc(mark.text || "")}</textarea>${assets}</div><div class="anno-actions"><span class="upload-host${full ? " is-capped" : ""}"><button class="anno-upload" type="button" data-anno-file="${mark.id}" aria-label="${full ? MARK_CAP_TIP : "上传"}"${full ? " disabled" : ""}>${markIcon.upload}</button><span class="upload-tip" role="tooltip">${MARK_CAP_TIP}</span></span><button class="anno-mini" type="button" data-send-one="${mark.id}" aria-label="发送此标注"${markFilled(mark) ? "" : " disabled"}>${markIcon.up}</button></div></div><input id="annoFileInput" type="file" multiple hidden></div>`;
+      }
+      layer.innerHTML = mask + boxes + pop + `<div class="anno-draft" id="annoDraft" hidden></div>`;
+      const queue = list.filter(item => item.queued);
+      if (notch) {
+        notch.hidden = false;
+        const rows = annoQueueOpen ? `<div class="anno-store-list">${queue.map(item => `<div class="anno-store-item" data-anno-jump="${item.id}"><span class="n">${markBadgeNo(item)}</span><span class="req">${esc(item.text || "")}</span><span class="ops"><button class="del" type="button" data-anno-queue-remove="${item.id}" aria-label="删除">${markIcon.del}</button></span></div>`).join("")}</div>` : "";
+        notch.innerHTML = `<div class="anno-store is-notch">${rows}<div class="anno-batch"><button class="anno-batch-main${annoQueueOpen ? " is-open" : ""}" type="button" data-anno-queue-toggle ${queue.length ? "" : "disabled"} aria-label="${annoQueueOpen ? "收起标注" : "展开标注"}"><span class="anno-count-num">${queue.length}</span><span class="anno-batch-copy">${queue.length}个标注</span><span class="chev"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3.5 5.25 7 8.75l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button><span class="anno-batch-split"></span><button class="anno-batch-go" type="button" data-send-queued aria-label="修改"${queue.length ? "" : " disabled"}>${markIcon.up}</button></div></div>`;
+      }
+      layer.querySelectorAll("[data-anno-text]").forEach(field => {
+        fitAnnoField(field);
+        field.addEventListener("input", () => {
+          fitAnnoField(field);
+          placeAnnoPop();
+          const current = pack.marks.find(item => item.id === +field.dataset.annoText);
+          if (current) current.text = field.value;
+          const mini = field.closest(".anno-pop")?.querySelector("[data-send-one]");
+          if (mini) mini.disabled = !markFilled(current);
         });
-        ta.addEventListener("focus", () => { activeMark = +ta.dataset.markText; });
+        field.addEventListener("keydown", event => {
+          if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
+            event.preventDefault();
+            queueAnno(+field.dataset.annoText);
+          }
+        });
       });
-      dock.querySelectorAll("[data-del-mark]").forEach(btn => btn.addEventListener("click", () => {
-        pack.marks = pack.marks.filter(m => m.id !== +btn.dataset.delMark);
-        if (activeMark === +btn.dataset.delMark) activeMark = null;
+      placeAnnoPop();
+      layer.querySelector("[data-anno-file]")?.addEventListener("click", event => {
+        event.stopPropagation();
+        const input = layer.querySelector("#annoFileInput");
+        const id = +event.currentTarget.dataset.annoFile;
+        input.onchange = () => { addMarkAssets(id, input.files); input.value = ""; };
+        input.click();
+      });
+      layer.querySelectorAll("[data-del-asset]").forEach(button => button.addEventListener("click", event => {
+        event.stopPropagation();
+        const current = pack.marks.find(item => item.id === +button.dataset.delAsset);
+        if (!current) return;
+        const bucket = button.dataset.assetKind === "image" ? current.images : current.files;
+        const removed = bucket.splice(+button.dataset.assetIndex, 1)[0];
+        if (removed?.url) URL.revokeObjectURL(removed.url);
         renderMarks();
       }));
-      const fileIn = dock.querySelector("#markFileInput");
-      const imgIn = dock.querySelector("#markImgInput");
-      dock.querySelectorAll("[data-up-file]").forEach(btn => btn.addEventListener("click", event => {
+      layer.querySelector("[data-send-one]")?.addEventListener("click", event => {
         event.stopPropagation();
-        fileIn.onchange = () => { addMarkAssets(+btn.dataset.upFile, fileIn.files, "file"); fileIn.value = ""; };
-        fileIn.click();
-      }));
-      dock.querySelectorAll("[data-up-img]").forEach(btn => btn.addEventListener("click", event => {
-        event.stopPropagation();
-        imgIn.onchange = () => { addMarkAssets(+btn.dataset.upImg, imgIn.files, "image"); imgIn.value = ""; };
-        imgIn.click();
-      }));
-      dock.querySelector("[data-act='send-marks']")?.addEventListener("click", sendDocMarks);
-      layer.querySelectorAll("[data-mark-id]").forEach(el => {
-        el.addEventListener("mousedown", event => {
-          if (!annotateOn || pack.sent) return;
-          event.stopPropagation();
-          activeMark = +el.dataset.markId;
-          renderMarks();
-        });
+        if (!event.currentTarget.disabled) queueAnno(+event.currentTarget.dataset.sendOne);
       });
+      notch?.querySelector("[data-send-queued]")?.addEventListener("click", event => {
+        event.stopPropagation();
+        sendDocMarks();
+      });
+      notch?.querySelector("[data-anno-queue-toggle]")?.addEventListener("click", event => {
+        event.stopPropagation();
+        if (!queue.length) return;
+        annoQueueOpen = !annoQueueOpen;
+        renderMarks();
+      });
+      notch?.querySelectorAll("[data-anno-queue-remove]").forEach(button => button.addEventListener("click", event => {
+        event.stopPropagation();
+        const id = +button.dataset.annoQueueRemove;
+        const current = pack.marks.find(item => item.id === id);
+        if (current) releaseMarkImages(current);
+        pack.marks = pack.marks.filter(item => item.id !== id);
+        if (!pack.marks.some(item => item.queued)) annoQueueOpen = false;
+        renderMarks();
+      }));
+      notch?.querySelectorAll("[data-anno-jump]").forEach(row => row.addEventListener("click", event => {
+        if (event.target.closest("[data-anno-queue-remove]")) return;
+        const current = pack.marks.find(item => item.id === +row.dataset.annoJump);
+        if (!current) return;
+        snapMark(current);
+        activeMark = current.id;
+        annoCollapsed = false;
+        annoQueueOpen = false;
+        renderMarks();
+        document.querySelector(`[data-anno-text="${current.id}"]`)?.focus();
+      }));
+      layer.querySelectorAll(".anno-index").forEach(badge => badge.addEventListener("mousedown", event => {
+        event.stopPropagation();
+        const id = +badge.closest("[data-anno-id]")?.dataset.annoId;
+        const current = pack.marks.find(item => item.id === id);
+        if (!current?.queued) return;
+        snapMark(current);
+        activeMark = id;
+        annoCollapsed = false;
+        annoQueueOpen = false;
+        renderMarks();
+        document.querySelector(`[data-anno-text="${id}"]`)?.focus();
+      }));
     }
     function markPoint(event) {
       const rect = markSurface().layer.getBoundingClientRect();
@@ -5986,7 +6224,7 @@
         let best = null;
         let bestArea = Infinity;
         host.querySelectorAll("p, li, h1, h2, h3, h4, td, blockquote, .cmp-cell, .cmp-item").forEach(node => {
-          if (node.closest(".marks-layer, .mark-dock, .follow-shield")) return;
+          if (node.closest(".marks-layer, .anno-pop, .anno-notch, .follow-shield")) return;
           const box = node.getBoundingClientRect();
           if (!box.width || !box.height) return;
           const hit = cx >= box.left - 6 && cx <= box.right + 6 && cy >= box.top - 6 && cy <= box.bottom + 6;
@@ -6004,14 +6242,18 @@
       }
       return clipQuote(text) || { full: "标注的位置", short: "标注的位置" };
     }
-    function sendDocMarks() {
+    function sendDocMarks(extraText) {
       const pack = markPack();
       const session = current();
-      if (!pack || pack.sent || !session) return;
-      const list = pack.marks.filter(m => m.text.trim() || m.files.length || m.images.length);
+      if (!pack || !session) return;
+      const field = document.querySelector("[data-anno-text]");
+      if (field) {
+        const currentMark = pack.marks.find(item => item.id === +field.dataset.annoText);
+        if (currentMark) currentMark.text = field.value;
+      }
+      const list = pack.marks.filter(mark => mark.queued && markFilled(mark));
       if (!list.length) return;
       const compare = markingCompare();
-      const sourceTitle = session.windows?.[session.activeWin]?.title || "文档";
       if (!compare) {
         const source = session.windows?.[session.activeWin];
         const base = source?.versions?.[source.versions.length - 1]?.blocks || source?.live || [];
@@ -6020,20 +6262,22 @@
           return;
         }
       }
-      pack.sent = true;
-      if (!compare) {
-        pack.marks = [];
-        activeMark = null;
-      }
-      const typed = list.map(mark => (mark.text || "").trim()).filter(Boolean);
+      const notes = list.map(mark => (mark.text || "").trim()).filter(Boolean);
+      const extra = String(extraText || "").trim();
       const quotes = [];
       list.forEach(mark => {
         const quote = markQuote(mark);
         if (quote && !quotes.some(item => item.full === quote.full)) quotes.push(quote);
       });
-      session.messages.push({ type: "user", text: typed.join("\n") || list.map(markNote).filter(Boolean).join("\n"), quotes });
+      const tags = list.map((mark, index) => ({ index: index + 1, note: (mark.text || "").trim() || "标注" }));
+      const snapshot = list.map(mark => ({ ...mark, files: [...(mark.files || [])], images: [...(mark.images || [])] }));
+      pack.marks = [];
+      activeMark = null;
+      annoCollapsed = true;
+      annoQueueOpen = false;
       annotateOn = false;
       markDrag = null;
+      session.messages.push({ type: "user", text: [extra, notes.join("\n")].filter(Boolean).join("\n"), quotes, tags });
       renderThread();
       paintDoc();
       if (compare) {
@@ -6044,7 +6288,7 @@
         });
         return;
       }
-      reviseFromMarks(session, list.map(mark => ({ ...mark, files: [...(mark.files || [])], images: [...(mark.images || [])] })));
+      reviseFromMarks(session, snapshot);
     }
 
     document.getElementById("taskBody").addEventListener("click", event => {
@@ -6055,11 +6299,11 @@
     });
     document.getElementById("btnMark").addEventListener("click", () => setAnnotate(!annotateOn));
     document.getElementById("doc").addEventListener("selectstart", event => {
-      if (!annotateOn || event.target.closest(".mark-dock")) return;
+      if (!annotateOn || event.target.closest(".anno-pop, .anno-notch")) return;
       event.preventDefault();
     });
     document.getElementById("doc").addEventListener("mousedown", event => {
-      if (!annotateOn || event.target.closest(".mark-dock, textarea, input, button")) return;
+      if (!annotateOn || event.target.closest(".anno-pop, .anno-notch, textarea, input, button")) return;
       event.preventDefault();
       window.getSelection()?.removeAllRanges();
     });
@@ -6077,43 +6321,50 @@
     document.getElementById("marksLayer").addEventListener("mousedown", startMarkDrag);
     function startMarkDrag(event) {
       const pack = markPack();
-      if (!annotateOn || !pack || pack.sent) return;
-      if (event.target.closest("[data-mark-id]")) return;
+      if (!annotateOn || !pack) return;
+      if (event.target.closest(".anno-pop, .anno-notch, .anno-index, textarea, input, button")) return;
+      if (!annoCollapsed) { closeAnnoPop(); return; }
       event.preventDefault();
       const point = markPoint(event);
-      markDrag = { x0: point.x, y0: point.y };
-      const draft = document.getElementById("draftRect");
+      markDrag = { x0: point.x, y0: point.y, moved: false };
+      const draft = document.getElementById("annoDraft");
       if (draft) { draft.hidden = false; draft.style.cssText = `left:${point.x}%;top:${point.y}%;width:0;height:0`; }
     }
     window.addEventListener("mousemove", event => {
       if (!markDrag) return;
       const point = markPoint(event);
+      if (Math.abs(point.x - markDrag.x0) > 0.4 || Math.abs(point.y - markDrag.y0) > 0.4) markDrag.moved = true;
       const x = Math.min(markDrag.x0, point.x);
       const y = Math.min(markDrag.y0, point.y);
-      const draft = document.getElementById("draftRect");
+      const draft = document.getElementById("annoDraft");
       if (draft) { draft.hidden = false; draft.style.cssText = `left:${x}%;top:${y}%;width:${Math.abs(point.x - markDrag.x0)}%;height:${Math.abs(point.y - markDrag.y0)}%`; }
     });
     window.addEventListener("mouseup", () => {
       if (!markDrag) return;
-      const draft = document.getElementById("draftRect");
+      const draft = document.getElementById("annoDraft");
       const w = draft ? parseFloat(draft.style.width) || 0 : 0;
       const h = draft ? parseFloat(draft.style.height) || 0 : 0;
       const left = draft ? parseFloat(draft.style.left) || markDrag.x0 : markDrag.x0;
       const top = draft ? parseFloat(draft.style.top) || markDrag.y0 : markDrag.y0;
+      const moved = markDrag.moved;
       markDrag = null;
       const pack = markPack();
       const layerRect = markSurface().layer?.getBoundingClientRect();
       const wPx = layerRect ? w / 100 * layerRect.width : 0;
       const hPx = layerRect ? h / 100 * layerRect.height : 0;
-      if (!pack || wPx < 16 || hPx < 16) { renderMarks(); return; }
-      const mark = { id: markSeq++, x: left, y: top, w, h, text: "", files: [], images: [] };
+      if (!pack || !moved || wPx < 16 || hPx < 16) { renderMarks(); return; }
+      const mark = { id: markSeq++, x: left, y: top, w, h, text: "", files: [], images: [], queued: false };
       pack.marks.push(mark);
       activeMark = mark.id;
+      annoCollapsed = false;
+      annoQueueOpen = false;
       renderMarks();
-      document.querySelector(`[data-mark-text="${mark.id}"]`)?.focus();
+      document.querySelector(`[data-anno-text="${mark.id}"]`)?.focus();
     });
     document.addEventListener("keydown", event => {
-      if (event.key === "Escape" && annotateOn) setAnnotate(false);
+      if (event.key !== "Escape" || !annotateOn) return;
+      if (!annoCollapsed) closeAnnoPop();
+      else setAnnotate(false);
     });
     docArticle.addEventListener("focusout", event => {
       if (docArticle.contains(event.relatedTarget)) return;
@@ -6574,7 +6825,7 @@
       {
         id: "s-mark", cat: "scene", status: "已实现",
         title: "按标注修改（与线上代码有差异）",
-        body: "实现状态：已实现\n【前置】文档已写完，用户在右侧用「标注修改」框选并写批注后发送。\n【流程】读取标注 → 定位段落 → 改写文档（逐节标「正在改 / 沿用」）→ 对照原文件 → 结论。\n【验收】按标注另出一份文档，原文件保留、不覆盖；结论「已按 N 处标注改好，原来的文件还留着，不覆盖。」\n【当前 / 缺口】改写内容为预设，按批注里的关键词匹配几类改法。"
+        body: "实现状态：已实现\n【前置】文档已写完。打开标注后框选，气泡里写下要求再点发送，这条进入顶部刘海。可标多处。点刘海右侧箭头，或在输入框写要求后发送，一次发出全部已入队标注。没点发送就关气泡或退出标注，草稿和队列都不保留。修改中不能再开标注。\n【流程】读取标注 → 定位段落 → 改写文档（逐节标「正在改 / 沿用」）→ 对照原文件 → 结论。\n【验收】按标注另出一份文档，原文件保留、不覆盖；结论「已按 N 处标注改好，原来的文件还留着，不覆盖。」\n【当前 / 缺口】改写内容为预设，按批注里的关键词匹配几类改法。对话里用序号和引用，不截整页图。"
       },
       {
         id: "s-gaps", cat: "scene", status: "待补充",
