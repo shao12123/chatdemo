@@ -848,28 +848,26 @@
     .think-thumb.is-progress small { font-weight: 400; font-size: 14px; line-height: 22px; }
     .doc.img-doc { display: none; background: #fff; border-radius: 24px; overflow: hidden; min-width: 0; min-height: 0; }
     #stage.with-doc > .doc.img-doc { display: flex; flex-direction: column; }
-    .img-preview-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex: none;
-      padding: 12px;
-    }
-    .img-preview-tab {
+    .doc.img-doc .doc-tabbar { height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px; flex: none; }
+    .doc.img-doc .doc-tab {
+      box-sizing: border-box;
+      flex: 0 0 240px;
+      width: 240px;
+      min-width: 240px;
+      height: 32px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 6px;
-      width: min(240px, 100%);
-      height: 32px;
       padding: 4px;
+      border: 0;
       border-radius: 12px;
       background: rgba(9, 11, 14, .04);
+      color: #1e293b;
       overflow: hidden;
     }
-    .img-preview-tab-main { display: flex; align-items: center; gap: 6px; min-width: 0; }
-    .img-preview-ico {
+    .doc.img-doc .doc-tab-main { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .doc.img-doc .doc-tab .favicon {
       width: 24px;
       height: 24px;
       flex: none;
@@ -879,21 +877,33 @@
       display: grid;
       place-items: center;
     }
-    .img-preview-name {
+    .doc.img-doc .doc-tab .title {
       min-width: 0;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-      color: #1e293b;
       font-size: 14px;
       line-height: 20px;
       font-weight: 400;
+      color: #1e293b;
     }
-    .img-preview-tab-close,
-    .img-preview-max {
+    .doc.img-doc .doc-tab .x {
       width: 24px;
       height: 24px;
-      flex: none;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: rgba(0, 0, 0, .6);
+      display: grid;
+      place-items: center;
+    }
+    .doc.img-doc .doc-tab .x:hover { background: rgba(9, 11, 14, .06); }
+    .doc.img-doc .doc-tools { display: flex; align-items: center; gap: 8px; flex: none; }
+    .doc.img-doc .doc-tools .tool {
+      width: 32px;
+      height: 32px;
       margin: 0;
       padding: 0;
       border: 0;
@@ -903,9 +913,8 @@
       display: grid;
       place-items: center;
     }
-    .img-preview-max { width: 28px; height: 28px; }
-    .img-preview-tab-close:hover,
-    .img-preview-max:hover { background: rgba(9, 11, 14, .04); }
+    .doc.img-doc .doc-tools .tool:hover { background: rgba(9, 11, 14, .04); }
+    .doc.img-doc .doc-tools .tool img { width: 14px; height: 14px; display: block; }
     .img-preview-body {
       flex: 1;
       min-height: 0;
@@ -1466,21 +1475,23 @@ html.theme-dark body,
     </section>
     <div class="pane-resize" id="paneResize" tabindex="0" aria-label="调整对话和预览宽度"></div>
     <section class="doc panel img-doc" id="imgPreview" aria-label="图片预览">
-      <div class="img-preview-head">
-        <div class="img-preview-tab">
-          <div class="img-preview-tab-main">
-            <span class="img-preview-ico" aria-hidden="true">
+      <div class="doc-tabbar">
+        <div class="doc-tab is-active">
+          <span class="doc-tab-main">
+            <i class="favicon" aria-hidden="true">
               <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><rect x="1" y="1.5" width="10" height="9" rx="1.5" stroke="currentColor" stroke-width="1.2"/><circle cx="4" cy="4.5" r="1" fill="currentColor"/><path d="M1.8 9.2 4.2 6.4l1.6 1.6 2-2.4 2.4 3.6H1.8Z" fill="currentColor"/></svg>
-            </span>
-            <span class="img-preview-name" id="imgPreviewName">红楼梦首页.png</span>
-          </div>
-          <button class="img-preview-tab-close" id="imgPreviewClose" type="button" aria-label="关闭预览" data-tip="关闭">
-            <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3.5 3.5 10.5 10.5M10.5 3.5 3.5 10.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+            </i>
+            <span class="title" id="imgPreviewName">红楼梦首页.png</span>
+          </span>
+          <button class="x" id="imgPreviewClose" type="button" aria-label="关闭预览" data-tip="关闭">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M9.504 3.671a.583.583 0 0 1 .825.825L7.825 7l2.504 2.504a.583.583 0 1 1-.825.825L7 7.825 4.496 10.329a.583.583 0 1 1-.825-.825L6.175 7 3.671 4.496a.583.583 0 0 1 .825-.825L7 6.175l2.504-2.504Z" fill="currentColor"/></svg>
           </button>
         </div>
-        <button class="img-preview-max" id="imgPreviewMax" type="button" aria-label="展开预览" data-tip="展开">
-          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M8.5 2.5H11.5V5.5M5.5 11.5H2.5V8.5M11.5 2.5 8 6M2.5 11.5 6 8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </button>
+        <div class="doc-tools">
+          <button class="tool" id="imgPreviewCollapse" type="button" aria-label="收起" data-tip="收起">
+            <img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjE0IiBoZWlnaHQ9IjE0IiB2aWV3Qm94PSIwIDAgMTQgMTQiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnPgo8cGF0aCBkPSJNMTEuMzc1IDEuMTY2OTlDMTIuMTgwNCAxLjE2Njk5IDEyLjgzMyAxLjgxOTU5IDEyLjgzMyAyLjYyNVYxMS4zNzVDMTIuODMzIDEyLjE4MDQgMTIuMTgwNCAxMi44MzMgMTEuMzc1IDEyLjgzM0gyLjYyNUMxLjgxOTU5IDEyLjgzMyAxLjE2Njk5IDEyLjE4MDQgMS4xNjY5OSAxMS4zNzVWMi42MjVDMS4xNjY5OSAxLjgxOTU5IDEuODE5NTkgMS4xNjY5OSAyLjYyNSAxLjE2Njk5SDExLjM3NVpNMi42MjUgMi4zMzMwMUMyLjQ2MzkyIDIuMzMzMDEgMi4zMzMwMSAyLjQ2MzkyIDIuMzMzMDEgMi42MjVWMTEuMzc1QzIuMzMzMDEgMTEuNTM2MSAyLjQ2MzkxIDExLjY2NyAyLjYyNSAxMS42NjdIMTEuMzc1QzExLjUzNjEgMTEuNjY3IDExLjY2NyAxMS41MzYxIDExLjY2NyAxMS4zNzVWMi42MjVDMTEuNjY3IDIuNDYzOTEgMTEuNTM2MSAyLjMzMzAxIDExLjM3NSAyLjMzMzAxSDIuNjI1Wk00LjA4MzAxIDMuNUM0LjQwNTA3IDMuNSA0LjY2NjgyIDMuNzYwOTkgNC42NjY5OSA0LjA4MzAxVjkuOTE2OTlDNC42NjY4MiAxMC4yMzkgNC40MDUwNyAxMC41IDQuMDgzMDEgMTAuNUMzLjc2MTEgMTAuNDk5OCAzLjUwMDE4IDEwLjIzODkgMy41IDkuOTE2OTlWNC4wODMwMUMzLjUwMDE4IDMuNzYxMSAzLjc2MTEgMy41MDAxOCA0LjA4MzAxIDMuNVoiIGZpbGw9ImJsYWNrIiBmaWxsLW9wYWNpdHk9IjAuNiIvPgo8L2c+Cjwvc3ZnPgo=" width="14" height="14" alt="" />
+          </button>
+        </div>
       </div>
       <div class="img-preview-body">
         <div class="img-preview-frame"><img id="imgPreviewSrc" alt=""></div>
@@ -2376,10 +2387,7 @@ function aiFaceHtml(state) {
       fillWelcomeComposer(btn.dataset.fill);
     });
     document.getElementById("imgPreviewClose")?.addEventListener("click", closeImagePreview);
-    document.getElementById("imgPreviewMax")?.addEventListener("click", () => {
-      if (!imagePreview.open) return;
-      stage.classList.toggle("panel-max");
-    });
+    document.getElementById("imgPreviewCollapse")?.addEventListener("click", closeImagePreview);
     document.addEventListener("keydown", event => {
       if (event.key === "Escape") closeImagePreview();
     });
