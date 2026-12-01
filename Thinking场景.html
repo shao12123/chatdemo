@@ -1468,15 +1468,14 @@ html.theme-dark body,
             end: "done",
             thumbs: {
               total: 8,
-              startReady: 3,
-              midReady: 5,
+              startReady: 0,
               src: "assets/thinking/ppt-thumb.png"
             }
           }
         ],
         reply: [
           "已按《红楼梦》主题整理成 8 页 PPT 大纲：人物关系、主要情节、意象符号与金句摘录。",
-          "图片页会按页生成预览；当前样例展示进行中缩略图与「5/8 生成中…」进度占位。",
+          "图片页会一张一张生成预览，一行放不下时自动换行。",
           "完成后可直接导出，或告诉我要改哪一页的文案、配色与版式。"
         ]
       }
@@ -1823,18 +1822,13 @@ function aiFaceHtml(state) {
         : (state === "run" ? (step.thumbs.startReady || 0) : total);
       ready = Math.max(0, Math.min(total, ready));
       const tiles = [];
-      const visibleReady = Math.min(ready, state === "run" ? 3 : 4);
-      for (let i = 0; i < visibleReady; i++) {
+      for (let i = 0; i < ready; i++) {
         tiles.push(`<span class="think-thumb"><img src="${esc(src)}" alt=""></span>`);
       }
       if (state === "run" && ready < total) {
         tiles.push(`<span class="think-thumb is-progress"><b>${ready}/${total}</b><small>生成中...</small></span>`);
-      } else if (state !== "run") {
-        while (tiles.length < Math.min(4, total)) {
-          tiles.push(`<span class="think-thumb"><img src="${esc(src)}" alt=""></span>`);
-        }
       }
-      return `<div class="think-thumbs">${tiles.join("")}</div>`;
+      return tiles.length ? `<div class="think-thumbs">${tiles.join("")}</div>` : "";
     }
     function thinkStepHtml(step, state) {
       const running = state === "run";
@@ -2130,20 +2124,17 @@ function aiFaceHtml(state) {
         think.steps[i].state = "run";
         const step = think.steps[i];
         if (step.thumbs) {
-          let ready = step.thumbs.startReady || 3;
+          const total = step.thumbs.total || 0;
+          let ready = Math.max(0, step.thumbs.startReady || 0);
           step.thumbsReady = ready;
           if (activeId === session.id) renderThread(i === 0);
-          const mid = Math.min(step.thumbs.midReady || 5, step.thumbs.total || 5);
-          while (ready < mid) {
-            await wait(800);
+          while (ready < total) {
+            await wait(560);
             if (session.token !== token) return;
             ready += 1;
             step.thumbsReady = ready;
             if (activeId === session.id) renderThread(false);
           }
-          await wait(scene.stepMs || 1200);
-          if (session.token !== token) return;
-          step.thumbsReady = step.thumbs.total;
         } else if (activeId === session.id) {
           renderThread(i === 0);
         }
@@ -2344,7 +2335,7 @@ function aiFaceHtml(state) {
         { id: "steps", num: "4", group: "feature", title: "步骤时间线", body: "【行为】挂在阶段标题下；仅已开始步骤出现。绿勾完成、红叉失败、灰圈 loading（仅进行中旋转）；进行中标题带 … 与扫光。" },
         { id: "fold", num: "5", group: "feature", title: "折叠规则", body: "【行为】步骤态点阶段标题折叠列表；完成后默认收进「已完成 用时…」，点开可看全部步骤。" },
         { id: "s1", group: "scene", title: "分析 vibe coding 市场", body: "【落地】新对话页：标题下方居中输入框，默认填入「分析 vibe coding 市场」；也可点 starter 切换。发送后输入框沉底进入对话。\n【期望】先等待态约 2.4s，再按 Figma 样本四步推进，完成收进「已完成 用时…」，再流式回复。\n【回放】历史会话直接打开已完成 think（默认折叠）+ 回复。" },
-        { id: "s2", group: "scene", title: "生成红楼梦PPT", body: "【触发】发送「生成红楼梦PPT」或点 starter。\n【差异】末步文案为「生成PPT图片，预计需要 1-5 分钟…」；步骤内 86×86 缩略图（圆角 12、间距 4）+「N/8 生成中…」浅蓝占位卡，进行中 ready 从 3→5 递增，完成态收成满图预览。\n【其余】等待 / 阶段标题 / 折叠 / MoreAI 与 vibe 场景相同。" },
+        { id: "s2", group: "scene", title: "生成红楼梦PPT", body: "【触发】发送「生成红楼梦PPT」或点 starter。\n【差异】末步文案为「生成PPT图片，预计需要 1-5 分钟…」；步骤内 86×86 缩略图（圆角 12、间距 4）一张一张出现，末位「N/8 生成中…」浅蓝占位；一行放不下自动换行，完成态 8 张满铺。\n【其余】等待 / 阶段标题 / 折叠 / MoreAI 与 vibe 场景相同。" },
       ];
       const embedded = document.getElementById("revEmbedded");
       let saved = {};
