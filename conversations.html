@@ -730,8 +730,10 @@
     .cmp-drop { position: relative; }
     .cmp-trigger { width: 100%; height: 36px; border: 1px solid #eceff3; border-radius: 8px; background: #fff; padding: 0 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 14px; line-height: 22px; color: #1c2330; }
     .cmp-trigger.placeholder { color: #98a2b3; }
-    .cmp-trigger svg { flex: none; color: #98a2b3; }
-    .cmp-drop.open .cmp-trigger { border-color: #b9d0ff; }
+    .cmp-trigger svg { flex: none; width: 16px; height: 16px; color: rgba(0, 0, 0, .6); transition: transform .15s ease; }
+    .cmp-trigger:hover { border-color: #0a59f7; }
+    .cmp-drop.open .cmp-trigger { border-color: #0a59f7; }
+    .cmp-drop.open .cmp-trigger svg { color: #000; transform: rotate(180deg); }
     .cmp-menu { display: none; position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 20; padding: 4px; border: 1px solid #eef1f6; border-radius: 10px; background: #fff; box-shadow: 0 8px 24px rgba(15,23,42,.12); }
     .cmp-drop.open .cmp-menu { display: block; }
     .cmp-doc, .cmp-upload-row { width: 100%; min-height: 36px; border: 0; border-radius: 8px; background: transparent; display: flex; align-items: center; gap: 8px; padding: 0 8px; text-align: left; font-size: 13px; line-height: 20px; color: #243047; }
@@ -1730,6 +1732,10 @@
     html.theme-dark .cmp-add { background: var(--bg-color-container); border-color: var(--component-border); color: var(--brand-color); }
     html.theme-dark .cmp-add:hover { background: rgba(255, 255, 255, .06); }
     html.theme-dark .cmp-trigger { background: var(--bg-color-container); border-color: var(--component-border); color: var(--text-color-primary); }
+    html.theme-dark .cmp-trigger svg { color: rgba(255, 255, 255, .6); }
+    html.theme-dark .cmp-trigger:hover,
+    html.theme-dark .cmp-drop.open .cmp-trigger { border-color: #0a59f7; }
+    html.theme-dark .cmp-drop.open .cmp-trigger svg { color: #fff; }
     html.theme-dark .cmp-trigger.placeholder { color: var(--text-color-placeholder); }
     html.theme-dark .cmp-menu { background: var(--bg-color-secondarycontainer); border-color: var(--component-border); box-shadow: 0 8px 24px rgba(0, 0, 0, .45); }
     html.theme-dark .cmp-doc,
@@ -4705,7 +4711,7 @@
           ? list.map(f => `<button class="cmp-doc${f.id === selected ? " on" : ""}" type="button" data-cmp-pick="${esc(f.id)}" data-cmp-side="${index}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 3h7l5 5v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v6h6"/></svg><span>${esc(f.name)}</span><small class="cmp-doc-meta">${esc(f.source)}${f.time ? " · " + esc(f.time) : ""}</small></button>`).join("")
           : `<div class="cmp-empty"><b>暂无文档</b>上传一份后再选择</div>`;
         const label = nameOf(selected);
-        return `<div class="cmp-drop" data-cmp-drop="${index}"><button class="cmp-trigger${label ? "" : " placeholder"}" type="button" data-cmp-open="${index}"><span>${esc(label || "选择文件")}</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button><div class="cmp-menu">${rows}<button class="cmp-upload-row" type="button" data-cmp-upload="${index}"><span>上传文件</span></button></div></div>`;
+        return `<div class="cmp-drop" data-cmp-drop="${index}"><button class="cmp-trigger${label ? "" : " placeholder"}" type="button" data-cmp-open="${index}"><span>${esc(label || "选择文件")}</span><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.293 8.29297C17.6835 7.90245 18.3165 7.90245 18.707 8.29297C19.0976 8.68349 19.0976 9.31651 18.707 9.70703L12.707 15.707C12.3165 16.0976 11.6835 16.0976 11.293 15.707L5.29297 9.70703C4.90245 9.31651 4.90245 8.68349 5.29297 8.29297C5.68349 7.90245 6.31651 7.90245 6.70703 8.29297L12 13.5859L17.293 8.29297Z"/></svg></button><div class="cmp-menu">${rows}<button class="cmp-upload-row" type="button" data-cmp-upload="${index}"><span>上传文件</span></button></div></div>`;
       };
       const fields = slots.map((id, index) => {
         const remove = index > 1 ? `<button class="cmp-remove" type="button" data-cmp-remove="${index}">移除</button>` : "";
