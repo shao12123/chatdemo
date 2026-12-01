@@ -122,6 +122,14 @@
       "kind": "demo"
     },
     {
+      "id": "thinking-scene",
+      "title": "Thinking场景",
+      "file": "Thinking场景.html",
+      "owner": "共同维护",
+      "summary": "Chat thinking 基线：分析 vibe coding 市场；MoreAI 头 + 已思考/执行卡 + 圆点时间线；对应 GitHub #1",
+      "kind": "demo"
+    },
+    {
       "id": "plan-list",
       "title": "生成计划清单",
       "file": "计划清单-PRD.html",
