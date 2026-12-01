@@ -211,14 +211,12 @@
     const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
     function createOutline(cfg) {
-      const dense = !!cfg.denseRail;
       const ui = {
         items: [], open: false, hoverKey: null, current: -1, pinned: null, sig: "", counts: {},
-        closeTimer: 0, raf: 0, panRaf: 0,
-        panExtra: 0, edgeDir: 0, baseOffset: 0, maxOffset: 0
+        raf: 0, baseOffset: 0, maxOffset: 0
       };
       const el = document.createElement("nav");
-      el.className = "qnav" + (cfg.peek ? "" : " no-peek") + (dense ? " dense-rail" : "");
+      el.className = "qnav" + (cfg.peek ? "" : " no-peek");
       el.id = cfg.id;
       el.setAttribute("aria-label", cfg.label);
       el.innerHTML =
@@ -265,55 +263,24 @@
       }
       function placeTrack() {
         const { visible, max, base } = metrics();
-        // 整段轨始终垂直居中固定；窗口高度锁定满窗条数，头/尾只平移 track，不挪 rail
+        // 只展示固定数量窗口，整段轨垂直居中；仅在切换当前项（点边缘项 / 滚动正文）时平移暴露更多
         const viewH = visible * OUTLINE_PITCH;
         view.style.height = viewH + "px";
         view.style.minHeight = viewH + "px";
         ui.baseOffset = base;
         ui.maxOffset = max;
-        const offset = Math.max(0, Math.min(max, base + ui.panExtra));
-        track.style.transform = `translateY(${-offset}px)`;
+        track.style.transform = `translateY(${-base}px)`;
         if (ui.open) placePopover();
       }
-      function stopEdgePan() {
-        ui.edgeDir = 0;
-        if (ui.panRaf) { cancelAnimationFrame(ui.panRaf); ui.panRaf = 0; }
-      }
-      function tickEdgePan() {
-        ui.panRaf = 0;
-        if (!ui.edgeDir) return;
-        const { max, base } = metrics();
-        const next = ui.panExtra + ui.edgeDir * 2.2;
-        ui.panExtra = Math.max(-base, Math.min(max - base, next));
-        placeTrack();
-        ui.panRaf = requestAnimationFrame(tickEdgePan);
-      }
-      function updateEdgePan(clientY) {
-        if (!dense) { stopEdgePan(); return; }
-        const box = view.getBoundingClientRect();
-        const y = clientY - box.top;
-        const zone = 24;
-        let dir = 0;
-        if (y < zone) dir = -1;
-        else if (y > box.height - zone) dir = 1;
-        if (dir === ui.edgeDir) return;
-        ui.edgeDir = dir;
-        if (!dir) { stopEdgePan(); return; }
-        if (!ui.panRaf) ui.panRaf = requestAnimationFrame(tickEdgePan);
-      }
-      function setCurrent(key, opts = {}) {
-        if (key === ui.current) {
-          if (opts.resetPan) { ui.panExtra = 0; placeTrack(); }
-          return;
-        }
+      function setCurrent(key) {
+        if (key === ui.current) return;
         ui.current = key;
-        if (opts.resetPan !== false && !opts.keepPan) ui.panExtra = 0;
         markCurrent();
         placeTrack();
       }
       function sync() {
         if (!el.classList.contains("show")) return;
-        if (ui.pinned != null && ui.items.some(item => item.key === ui.pinned)) { setCurrent(ui.pinned, { resetPan: true }); return; }
+        if (ui.pinned != null && ui.items.some(item => item.key === ui.pinned)) { setCurrent(ui.pinned); return; }
         const box = scroller.getBoundingClientRect();
         const atEnd = scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 4;
         const line = atEnd ? box.bottom - 1 : box.top + cfg.line;
@@ -322,13 +289,12 @@
           const node = cfg.nodeFor(item.key);
           if (node && node.getBoundingClientRect().top <= line) pick = item.key;
         });
-        setCurrent(pick, { resetPan: true });
+        setCurrent(pick);
       }
       function showPopover(key) {
         if (!el.classList.contains("show")) return;
         const item = ui.items.find(it => it.key === key);
         if (!item) return;
-        clearTimeout(ui.closeTimer);
         ui.hoverKey = key;
         ui.open = true;
         popTitle.textContent = item.title;
@@ -340,8 +306,6 @@
         el.classList.add("open");
       }
       function close(now) {
-        clearTimeout(ui.closeTimer);
-        stopEdgePan();
         if (!ui.open && ui.hoverKey == null && !now) return;
         ui.open = false;
         ui.hoverKey = null;
@@ -352,7 +316,8 @@
         const node = cfg.nodeFor(key);
         if (!node) return;
         ui.pinned = key;
-        setCurrent(key, { resetPan: true });
+        close(true);
+        setCurrent(key);
         const top = node.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop - cfg.offset;
         scroller.scrollTo({ top: Math.max(0, top), behavior: outlineReduced() ? "auto" : "smooth" });
         node.classList.remove("qnav-flash");
@@ -370,7 +335,6 @@
         if (sig !== ui.sig) {
           ui.sig = sig;
           if (cfg.unpinOnChange) ui.pinned = null;
-          ui.panExtra = 0;
           track.innerHTML = items.map((item, i) =>
             `<button class="qnav-dash-btn${i >= prev ? " is-new" : ""}" type="button" data-qi="${item.key}" aria-label="${esc(item.title)}"><i></i></button>`
           ).join("");
@@ -389,7 +353,6 @@
         if (btn) showPopover(keyOf(btn));
       });
       rail.addEventListener("pointermove", event => {
-        if (dense) updateEdgePan(event.clientY);
         const btn = event.target.closest(".qnav-dash-btn");
         if (btn && keyOf(btn) !== ui.hoverKey) showPopover(keyOf(btn));
       });
@@ -518,19 +481,16 @@
       {
         id: "many",
         title: "很多条",
-        hint: "40 条：短横线满窗约 18，整段轨垂直居中固定（不随滚动贴顶/贴底）；展开卡约 12 行。悬停鱼眼；边缘拨轨；停约 0.24s 开卡。",
+        hint: "40 条：只展示固定数量短横线（最多 18 条），hover 不自动滚动；点击最边缘条目或滚动正文时平滑滑动暴露更多。",
         peek: true,
         label: "提问目录",
         filter: "user",
         many: true,
-        denseRail: true,
         notes: [
-          { t: "轨窗口", b: "可见条数 = min(总数, 18, 可用高度/10px)。整段轨固定在对话列垂直居中；头/尾只平移 track，rail 位置不变。" },
-          { t: "展开卡高度", b: "最多约 12 行（行高按 30px 估），超出在卡内滚动，避免小屏顶满。" },
-          { t: "边缘平移", b: "指针在轨上/下沿约 24px 热区时持续拨轨，把更早/更晚的横线送进窗口。" },
-          { t: "悬停鱼眼", b: "指针附近横线只加长、不加大上下间距，避免滚到末项时只剩两三根；离开恢复。" },
-          { t: "展开卡（方案 A）", b: "在轨上停留约 240ms 后仍展开标题卡 + peek；与鱼眼/拨轨不互斥。" },
-          { t: "验收", b: "展开卡视觉上不超过约 12 行高；贴顶/底拨轨；卡内能滚到第 40 条。" }
+          { t: "固定窗口", b: "可见条数 = min(总数, 18, 可用高度/10px)。整段轨垂直居中固定；hover 时窗口保持静止、不自动滚动。" },
+          { t: "点击边缘暴露更多", b: "点击窗口最上/最边缘的短横线后，跳转到该条并以新当前项为中心平滑平移轨，暴露前后更多条目（参考 Cursor）。" },
+          { t: "跟滚", b: "滚动对话正文时，窗口随当前项平滑移动，始终保持固定数量。" },
+          { t: "验收", b: "hover 上下沿不自动滚动；点击最底横线后暴露后续条目，逐步可直达第 40 条。" }
         ],
         blocks: []
       }
