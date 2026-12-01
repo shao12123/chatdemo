@@ -807,19 +807,37 @@
     .think-step-agent span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .think-thumbs { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; width: 100%; }
     .think-thumb {
+      position: relative;
       width: 86px;
       height: 86px;
+      margin: 0;
+      padding: 0;
+      border: 1px solid transparent;
       border-radius: 12px;
       overflow: hidden;
       flex: none;
       background: #f3f7ff;
+      cursor: pointer;
+      font: inherit;
+      color: inherit;
     }
-    .think-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .think-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+    .think-thumb.is-on { border-color: #3370ff; }
+    .think-thumb.is-on::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 11px;
+      background: rgba(51, 112, 255, .2);
+      pointer-events: none;
+    }
     .think-thumb.is-progress {
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
+      border: 0;
+      cursor: default;
       color: rgba(0, 0, 0, .6);
       font-size: 14px;
       line-height: 22px;
@@ -828,6 +846,85 @@
     }
     .think-thumb.is-progress b,
     .think-thumb.is-progress small { font-weight: 400; font-size: 14px; line-height: 22px; }
+    .doc.img-doc { display: none; background: #fff; border-radius: 24px; overflow: hidden; min-width: 0; min-height: 0; }
+    #stage.with-doc > .doc.img-doc { display: flex; flex-direction: column; }
+    .img-preview-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex: none;
+      padding: 12px;
+    }
+    .img-preview-tab {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      width: min(240px, 100%);
+      height: 32px;
+      padding: 4px;
+      border-radius: 12px;
+      background: rgba(9, 11, 14, .04);
+      overflow: hidden;
+    }
+    .img-preview-tab-main { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .img-preview-ico {
+      width: 24px;
+      height: 24px;
+      flex: none;
+      border-radius: 8px;
+      background: #f2fbfb;
+      color: #14b8a6;
+      display: grid;
+      place-items: center;
+    }
+    .img-preview-name {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: #1e293b;
+      font-size: 14px;
+      line-height: 20px;
+      font-weight: 400;
+    }
+    .img-preview-tab-close,
+    .img-preview-max {
+      width: 24px;
+      height: 24px;
+      flex: none;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: #5e6063;
+      display: grid;
+      place-items: center;
+    }
+    .img-preview-max { width: 28px; height: 28px; }
+    .img-preview-tab-close:hover,
+    .img-preview-max:hover { background: rgba(9, 11, 14, .04); }
+    .img-preview-body {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px 24px 12px;
+      background: #fbfbfb;
+      overflow: auto;
+    }
+    .img-preview-frame {
+      width: min(640px, 100%);
+      aspect-ratio: 1;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #d9d9d9;
+      box-shadow: 0 0 0 1px #d5d5d5, 0 8px 18px rgba(0, 0, 0, .07);
+    }
+    .img-preview-frame img { display: block; width: 100%; height: 100%; object-fit: cover; }
     .think-shine { color: #98a2b3; }
     .think-shine-ink { color: #333; }
     @supports ((-webkit-background-clip: text) or (background-clip: text)) {
@@ -1367,6 +1464,28 @@ html.theme-dark body,
         <div class="thread-dock"><div class="composer-wrap" id="threadComposer"></div></div>
       </div>
     </section>
+    <div class="pane-resize" id="paneResize" tabindex="0" aria-label="调整对话和预览宽度"></div>
+    <section class="doc panel img-doc" id="imgPreview" aria-label="图片预览">
+      <div class="img-preview-head">
+        <div class="img-preview-tab">
+          <div class="img-preview-tab-main">
+            <span class="img-preview-ico" aria-hidden="true">
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><rect x="1" y="1.5" width="10" height="9" rx="1.5" stroke="currentColor" stroke-width="1.2"/><circle cx="4" cy="4.5" r="1" fill="currentColor"/><path d="M1.8 9.2 4.2 6.4l1.6 1.6 2-2.4 2.4 3.6H1.8Z" fill="currentColor"/></svg>
+            </span>
+            <span class="img-preview-name" id="imgPreviewName">红楼梦首页.png</span>
+          </div>
+          <button class="img-preview-tab-close" id="imgPreviewClose" type="button" aria-label="关闭预览" data-tip="关闭">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3.5 3.5 10.5 10.5M10.5 3.5 3.5 10.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+        <button class="img-preview-max" id="imgPreviewMax" type="button" aria-label="展开预览" data-tip="展开">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M8.5 2.5H11.5V5.5M5.5 11.5H2.5V8.5M11.5 2.5 8 6M2.5 11.5 6 8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+      <div class="img-preview-body">
+        <div class="img-preview-frame"><img id="imgPreviewSrc" alt=""></div>
+      </div>
+    </section>
   </div>
   <aside class="rev-panel" id="revPanel" aria-label="功能标注说明" hidden><div class="rev-panel-head"><div class="rev-panel-headline"><h2>功能标注说明</h2><button type="button" class="rev-close" data-rev-close aria-label="关闭标注">×</button></div><p class="rev-panel-sub" id="revScope">Thinking · vibe coding 市场</p><p class="rev-panel-sub">编号对应界面位置。场景只记录演示里还没有的情况，暂不标注状态。编辑说明不改变 demo 行为。</p><div class="rev-save-status" id="revSaveStatus" role="status">已在本浏览器保存</div><button class="rev-backup-toggle" id="revBackupToggle" type="button" aria-expanded="false">导出不可用？备份标注</button><div class="rev-backup-box" id="revBackupBox" hidden><p>请全选并复制下方内容，发给协作者；也可用浏览器打开 HTML 后重试导出。</p><textarea id="revBackupText" readonly aria-label="标注备份内容"></textarea></div></div><div class="rev-tabs" role="tablist"><button type="button" role="tab" data-rev-tab="feature" aria-selected="true">功能说明</button><button type="button" role="tab" data-rev-tab="scene" aria-selected="false">场景与状态</button></div><div class="rev-content" id="revContent"></div></aside>
   </div>
@@ -1468,7 +1587,7 @@ html.theme-dark body,
         ],
         reply: [
           "已按《红楼梦》主题整理成 8 页 PPT 大纲：人物关系、主要情节、意象符号与金句摘录。",
-          "图片页会一张一张生成预览，一行放不下时自动换行。",
+          "图片页会一张一张生成预览，一行放不下时自动换行；点击小图可在右侧查看大图。",
           "完成后可直接导出，或告诉我要改哪一页的文案、配色与版式。"
         ]
       }
@@ -1806,6 +1925,9 @@ function aiFaceHtml(state) {
       if (state === "run") return thinkStepRunIco;
       return thinkStepDoneIco;
     }
+    function thumbFileName(index) {
+      return index === 0 ? "红楼梦首页.png" : `红楼梦第${index + 1}页.png`;
+    }
     function thinkThumbsHtml(step, state) {
       if (!step.thumbs) return "";
       const total = step.thumbs.total || 0;
@@ -1816,7 +1938,9 @@ function aiFaceHtml(state) {
       ready = Math.max(0, Math.min(total, ready));
       const tiles = [];
       for (let i = 0; i < ready; i++) {
-        tiles.push(`<span class="think-thumb"><img src="${esc(src)}" alt=""></span>`);
+        const on = imagePreview.open && imagePreview.index === i ? " is-on" : "";
+        const name = thumbFileName(i);
+        tiles.push(`<button type="button" class="think-thumb${on}" data-thumb-index="${i}" data-thumb-src="${esc(src)}" data-thumb-name="${esc(name)}" aria-label="查看大图 ${esc(name)}" aria-pressed="${on ? "true" : "false"}"><img src="${esc(src)}" alt=""></button>`);
       }
       if (state === "run" && ready < total) {
         tiles.push(`<span class="think-thumb is-progress"><b>${ready}/${total}</b><small>生成中...</small></span>`);
@@ -1853,6 +1977,36 @@ function aiFaceHtml(state) {
       const stage = current ? current.t : "";
       return `<div class="think paper-think${m.open ? " open" : ""}">${face}<div class="think-clock-row">${thinkWaitBulb}<span class="think-clock" data-think-clock="${index}">${esc(thinkLiveLabel(m))}</span></div><button class="think-stage-head" type="button" data-think="${index}" aria-expanded="${m.open ? "true" : "false"}"><span class="think-stage-title think-shine-ink">${esc(stage)}</span>${thinkChev}</button>${thinkStepsBody(m)}</div>`;
     }
+    const imagePreview = { open: false, index: -1, src: "", name: "" };
+    const imgPreviewName = document.getElementById("imgPreviewName");
+    const imgPreviewSrc = document.getElementById("imgPreviewSrc");
+    function paintImagePreview() {
+      if (!imagePreview.open) {
+        stage.classList.remove("with-doc", "panel-max");
+        return;
+      }
+      stage.classList.add("with-doc");
+      imgPreviewName.textContent = imagePreview.name || "图片预览";
+      imgPreviewSrc.src = imagePreview.src || "";
+      imgPreviewSrc.alt = imagePreview.name || "";
+    }
+    function openImagePreview(src, name, index) {
+      imagePreview.open = true;
+      imagePreview.src = src;
+      imagePreview.name = name;
+      imagePreview.index = index;
+      paintImagePreview();
+      renderThread(false);
+    }
+    function closeImagePreview() {
+      if (!imagePreview.open) return;
+      imagePreview.open = false;
+      imagePreview.index = -1;
+      imagePreview.src = "";
+      imagePreview.name = "";
+      paintImagePreview();
+      renderThread(false);
+    }
     function bindThink() {
       document.querySelectorAll("[data-think]").forEach(button => {
         button.addEventListener("click", () => {
@@ -1863,6 +2017,12 @@ function aiFaceHtml(state) {
           if (!item || item.type !== "think" || item.phase === "waiting") return;
           item.open = !item.open;
           renderThread(false);
+        });
+      });
+      document.querySelectorAll("[data-thumb-index]").forEach(button => {
+        button.addEventListener("click", event => {
+          event.stopPropagation();
+          openImagePreview(button.dataset.thumbSrc, button.dataset.thumbName, Number(button.dataset.thumbIndex));
         });
       });
     }
@@ -2034,6 +2194,7 @@ function aiFaceHtml(state) {
     function showLanding() {
       activeId = null;
       main.classList.remove("chatting");
+      closeImagePreview();
       renderSessions();
       messages.innerHTML = "";
       clearComposer();
@@ -2044,6 +2205,7 @@ function aiFaceHtml(state) {
       activeId = id;
       const session = current();
       main.classList.add("chatting");
+      closeImagePreview();
       renderSessions();
       renderThread(true);
       clearComposer();
@@ -2213,6 +2375,58 @@ function aiFaceHtml(state) {
       if (!btn) return;
       fillWelcomeComposer(btn.dataset.fill);
     });
+    document.getElementById("imgPreviewClose")?.addEventListener("click", closeImagePreview);
+    document.getElementById("imgPreviewMax")?.addEventListener("click", () => {
+      if (!imagePreview.open) return;
+      stage.classList.toggle("panel-max");
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape") closeImagePreview();
+    });
+    const paneResize = document.getElementById("paneResize");
+    let chatPaneWidth = null;
+    function chatPaneBounds() {
+      const historyWide = stage.classList.contains("with-doc") && !stage.classList.contains("chats-collapsed") && !stage.classList.contains("panel-max");
+      const available = stage.clientWidth - (historyWide ? 382 : 132);
+      const max = Math.max(160, available - 280);
+      const min = Math.min(historyWide ? 280 : 340, max);
+      return { min, max };
+    }
+    function applyChatPane(px) {
+      const bounds = chatPaneBounds();
+      const next = Math.round(Math.min(bounds.max, Math.max(bounds.min, px)));
+      chatPaneWidth = next;
+      stage.style.setProperty("--chat-pane", next + "px");
+    }
+    function paneResizeEnabled() {
+      return stage.classList.contains("with-doc") && !stage.classList.contains("panel-max") && !window.matchMedia("(max-width: 980px)").matches;
+    }
+    if (paneResize) {
+      paneResize.addEventListener("pointerdown", event => {
+        if (!paneResizeEnabled() || event.button !== 0) return;
+        event.preventDefault();
+        paneResize.setPointerCapture(event.pointerId);
+        const startX = event.clientX;
+        const startWidth = main.getBoundingClientRect().width;
+        paneResize.classList.add("is-dragging");
+        const previousSelect = document.body.style.userSelect;
+        const previousCursor = document.body.style.cursor;
+        document.body.style.userSelect = "none";
+        document.body.style.cursor = "col-resize";
+        const move = ev => applyChatPane(startWidth + ev.clientX - startX);
+        const stop = () => {
+          paneResize.removeEventListener("pointermove", move);
+          paneResize.removeEventListener("pointerup", stop);
+          paneResize.removeEventListener("pointercancel", stop);
+          paneResize.classList.remove("is-dragging");
+          document.body.style.userSelect = previousSelect;
+          document.body.style.cursor = previousCursor;
+        };
+        paneResize.addEventListener("pointermove", move);
+        paneResize.addEventListener("pointerup", stop);
+        paneResize.addEventListener("pointercancel", stop);
+      });
+    }
     list.addEventListener("click", event => {
       const item = event.target.closest(".session");
       if (item) openSession(item.dataset.id);
@@ -2294,7 +2508,7 @@ function aiFaceHtml(state) {
         { id: "steps", num: "4", group: "feature", title: "步骤时间线", body: "【行为】挂在阶段标题下；仅已开始步骤出现。绿勾完成、红叉失败、灰圈 loading（仅进行中旋转）；进行中标题带 … 与扫光。" },
         { id: "fold", num: "5", group: "feature", title: "折叠规则", body: "【行为】步骤态点阶段标题折叠列表；完成后默认收进「已完成 用时…」，点开可看全部步骤。" },
         { id: "s1", group: "scene", title: "分析 vibe coding 市场", body: "【落地】新对话页：标题下方居中输入框，默认填入「分析 vibe coding 市场」；也可点 starter 切换。发送后输入框沉底进入对话。\n【期望】先等待态约 2.4s，再按 Figma 样本四步推进，完成收进「已完成 用时…」，再流式回复。\n【回放】历史会话直接打开已完成 think（默认折叠）+ 回复。" },
-        { id: "s2", group: "scene", title: "生成红楼梦PPT", body: "【触发】发送「生成红楼梦PPT」或点 starter。\n【差异】末步文案为「生成PPT图片，预计需要 1-5 分钟…」；步骤内 86×86 缩略图（圆角 12、间距 4）一张一张出现，末位「N/8 生成中…」浅蓝占位；一行放不下自动换行，完成态 8 张满铺。\n【其余】等待 / 阶段标题 / 折叠 / MoreAI 与 vibe 场景相同。" },
+        { id: "s2", group: "scene", title: "生成红楼梦PPT", body: "【触发】发送「生成红楼梦PPT」或点 starter。\n【差异】末步文案为「生成PPT图片，预计需要 1-5 分钟…」；步骤内 86×86 缩略图一张一张出现并可换行；点小图右侧打开大图预览（页签「红楼梦首页.png」+ 关闭 / 展开），选中小图蓝描边半透明遮罩。\n【其余】等待 / 阶段标题 / 折叠 / MoreAI 与 vibe 场景相同。" },
       ];
       const embedded = document.getElementById("revEmbedded");
       let saved = {};
