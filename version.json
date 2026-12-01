@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.01-36",
-  "updatedAt": "2026-12-01 19:46",
-  "note": "Thinking场景：等待文案「等待大模型响应...」加上 think-shine 扫光"
+  "version": "2026.12.01-37",
+  "updatedAt": "2026-12-01 20:00",
+  "note": "Thinking场景：新步骤态（动态阶段标题+勾/叉/loading 时间线），完成收进已思考"
 }

@@ -753,51 +753,50 @@
     }
 
 
-    .think { align-self: flex-start; display: flex; flex-direction: column; gap: 8px; max-width: 100%; }
-    .think.is-waiting { gap: 0; }
-    .think-wait { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; }
-    .think-wait-status { display: inline-flex; align-items: center; gap: 8px; color: #828a99; font-size: 14px; line-height: 22px; font-weight: 400; }
-    .think-wait-bulb { flex: none; display: block; color: #828a99; }
-    .think-wait-clock { white-space: nowrap; }
-    .think-wait-msg { margin: 0; color: #333; font-size: 12px; line-height: 20px; font-weight: 400; }
-    .think-head { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; border: 0; background: transparent; padding: 0; font: inherit; color: inherit; cursor: pointer; }
+    .think { align-self: flex-start; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; max-width: min(600px, 100%); }
+    .think-clock-row + .think-stage-msg,
+    .think-clock-row + .think-stage-head { margin-top: 10px; }
     .think-row { display: flex; align-items: center; gap: 8px; height: 50px; }
     .think-row .ai-face { width: 36px; height: 36px; }
     .think-row .ai-face-rig { transform-origin: 18px 18.7px; }
     .think-row .ai-face-art { left: 1.15px; top: 1.82px; transform: scale(0.6733, 0.6731); }
     .think-name { color: #1c2330; font-size: 16px; line-height: 24px; font-weight: 600; }
-    .think-status { display: flex; align-items: center; gap: 8px; min-height: 22px; color: #98a2b3; font-size: 12px; line-height: 22px; }
-    .think-status b { font-weight: 400; }
-    .think-meta { display: inline-flex; align-items: flex-start; }
-    .think-time { color: #98a2b3; font-size: 12px; line-height: 22px; font-weight: 400; }
-    .think-chev-box { display: flex; align-items: center; justify-content: center; width: 20px; height: 20px; flex: none; }
-    .think-chev { flex: none; color: #98a2b3; transition: transform .2s ease; }
+    .think-clock-row { display: inline-flex; align-items: center; gap: 8px; color: #828a99; font-size: 14px; line-height: 22px; font-weight: 400; }
+    .think-wait-bulb { flex: none; display: block; color: #828a99; }
+    .think-clock { white-space: nowrap; }
+    .think-done-head,
+    .think-stage-head { display: inline-flex; align-items: center; gap: 4px; border: 0; background: transparent; padding: 0; font: inherit; color: #333; cursor: pointer; }
+    .think-done-head { color: #828a99; font-size: 14px; line-height: 22px; }
+    .think-stage-title,
+    .think-stage-msg { margin: 0; color: #333; font-size: 12px; line-height: 20px; font-weight: 400; }
+    .think-chev-box { display: flex; align-items: center; justify-content: center; width: 14px; height: 14px; flex: none; }
+    .think-chev { flex: none; color: #333; transition: transform .2s ease; }
+    .think-done-head .think-chev { color: #828a99; }
     .think.open .think-chev { transform: rotate(180deg); }
-    .think-body { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; width: 100%; }
-    .exec { width: min(436px, 100%); border: 1px solid #e7e9ee; border-radius: 12px; background: #fff; overflow: hidden; }
-    .exec-bar { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 8px 12px; color: #667085; font-size: 12px; line-height: 22px; }
-    .exec-title { font-weight: 500; }
-    .exec-list { list-style: none; margin: 0 10px 10px; padding: 8px 10px; border-radius: 8px; background: #f6f7f9; display: flex; flex-direction: column; gap: 8px; }
-    .exec-item { position: relative; display: flex; align-items: center; gap: 8px; min-height: 22px; color: #667085; font-size: 12px; line-height: 22px; font-weight: 400; }
-    .exec-item:not(:last-child)::before { content: ""; position: absolute; left: 3px; top: 50%; width: 1px; height: calc(100% + 8px); background: #d0d5dd; transform: translateX(-50%); }
-    .exec-dot { position: relative; z-index: 1; width: 6px; height: 6px; border-radius: 50%; flex: none; background: #98a2b3; }
-    .exec-item.run .exec-dot { background: #12b76a; }
+    .think-body { display: flex; flex-direction: column; align-items: flex-start; width: 100%; }
+    .think-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 7px; width: 100%; }
+    .think-step { position: relative; display: flex; align-items: flex-start; gap: 10px; width: 100%; }
+    .think-step:not(:last-child)::before { content: ""; position: absolute; left: 7px; top: 16px; bottom: -7px; width: 1px; background: #999; transform: translateX(-50%); }
+    .think-step-ico { position: relative; z-index: 1; width: 14px; height: 14px; margin-top: 3px; flex: none; display: grid; place-items: center; }
+    .think-step-ico svg { display: block; }
+    .think-step-spin { animation: spin .8s linear infinite; transform-origin: center; }
+    .think-step-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 0; min-width: 0; flex: 1; }
+    .think-step-t { color: #333; font-size: 12px; line-height: 20px; font-weight: 400; }
+    .think-step-n,
+    .think-step-agent { color: rgba(0, 0, 0, .4); font-size: 12px; line-height: 18px; font-weight: 400; width: 100%; }
+    .think-step-agent { display: flex; align-items: flex-start; gap: 4px; }
+    .think-step-agent b { font-weight: 400; flex: none; white-space: nowrap; }
+    .think-step-agent span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .think-shine { color: #98a2b3; }
+    .think-shine-ink { color: #333; }
     @supports ((-webkit-background-clip: text) or (background-clip: text)) {
       .think-shine { background-image: linear-gradient(100deg, #98a2b3 0%, #98a2b3 36%, #ffffff 50%, #98a2b3 64%, #98a2b3 100%); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: think-shine 1.6s linear infinite; }
+      .think-shine-ink { background-image: linear-gradient(100deg, #333 0%, #333 36%, #c2bebe 50%, #333 64%, #333 100%); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: think-shine 1.6s linear infinite; }
     }
     @keyframes think-shine { from { background-position: 100% 0; } to { background-position: -80% 0; } }
     @keyframes spin { to { transform: rotate(360deg); } }
-    .exec-spin { display: block; flex: none; transform-origin: center; transform-box: fill-box; animation: spin .8s linear infinite; will-change: transform; }
-    .paper-exec .exec-item { align-items: flex-start; }
-    .paper-exec .exec-dot { margin-top: 7px; }
-    .paper-exec .exec-item:not(:last-child)::before { top: 10px; }
-    .exec-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; }
-    .exec-item.run .exec-copy > span { color: #1c2330; }
-    .exec-note { color: #98a2b3; font-size: 12px; line-height: 18px; font-weight: 400; }
-    .paper-think.open .think-chev { transform: rotate(90deg); }
     @media (prefers-reduced-motion: reduce) {
-      .think-shine, .exec-spin { animation: none; }
+      .think-shine, .think-shine-ink, .think-step-spin { animation: none; }
     }
     .ai-face { position: relative; width: 38.86px; height: 50px; flex: none; pointer-events: none; }
     .ai-float {
@@ -1194,17 +1193,17 @@ html.theme-dark body,
     html.theme-dark .think-name,
     html.theme-dark .lead,
     html.theme-dark .ask-note { color: var(--ink); }
-    html.theme-dark .think-status,
-    html.theme-dark .think-time,
-    html.theme-dark .think-chev,
-    html.theme-dark .think-wait-status,
-    html.theme-dark .think-wait-bulb { color: rgba(255, 255, 255, .6); }
-    html.theme-dark .think-wait-msg { color: rgba(255, 255, 255, .8); }
-    html.theme-dark .exec { background: var(--card); border-color: #292b2e; }
-    html.theme-dark .exec-bar,
-    html.theme-dark .exec-item { color: rgba(255, 255, 255, .6); }
-    html.theme-dark .exec-list { background: #191a1d; }
-    html.theme-dark .exec-item:not(:last-child)::before { background: #434448; }
+    html.theme-dark .think-clock-row,
+    html.theme-dark .think-wait-bulb,
+    html.theme-dark .think-done-head,
+    html.theme-dark .think-done-head .think-chev { color: rgba(255, 255, 255, .6); }
+    html.theme-dark .think-stage-title,
+    html.theme-dark .think-stage-msg,
+    html.theme-dark .think-step-t,
+    html.theme-dark .think-chev { color: rgba(255, 255, 255, .8); }
+    html.theme-dark .think-step-n,
+    html.theme-dark .think-step-agent { color: rgba(255, 255, 255, .4); }
+    html.theme-dark .think-step:not(:last-child)::before { background: #434448; }
     html.theme-dark .ask {
       background: var(--card);
       border-color: #292b2e;
@@ -1356,13 +1355,31 @@ html.theme-dark body,
         id: "vibe",
         title: "分析 vibe coding 市场",
         prompt: "分析 vibe coding 市场",
-        seconds: 28,
+        seconds: 94,
         waitMs: 2400,
+        stepMs: 1200,
         steps: [
-          { t: "web_search", n: "检索 vibe coding / AI coding 公开讨论与报道" },
-          { t: "read_sources", n: "归纳定义、受众与典型用法" },
-          { t: "compare_players", n: "对照 Cursor、Copilot、Replit 等玩家切入点" },
-          { t: "draft_outlook", n: "整理机会、风险与近一年走势判断" }
+          {
+            t: "目标校验",
+            n: "对任务目标进行合法性、参数等检查，确认是否符合执行条件。",
+            agent: "搜索 (bg-background|bg-[#|fro-\\o-\\o-\\g-[#|fro-\\o-\\o-\\...",
+            end: "done"
+          },
+          {
+            t: "提交目标结果",
+            n: "把任务产出的结果数据上传提交，上报给上游调度系统。",
+            end: "done"
+          },
+          {
+            t: "列出可用能力",
+            n: "查询并展示当前运行环境中所有可调用的工具、技能与插件能力清单，包含能力标识、功能简介、调用限制，方便任务调度器根据业务需求挑选合适能力，匹配当前任务环节，判断是否满足接下来的执行要求，规避调用不存在能力的报错。",
+            end: "fail"
+          },
+          {
+            t: "读取任务输入",
+            n: "",
+            end: "done"
+          }
         ],
         reply: [
           "Vibe coding 大致指用自然语言驱动 IDE/Agent 写改代码、少碰样板的编程方式。",
@@ -1384,12 +1401,13 @@ html.theme-dark body,
         { type: "user", text: scene.prompt },
         {
           type: "think",
+          phase: "done",
           done: true,
           open: false,
           started: Date.now() - elapsed,
           elapsed,
           shown: scene.steps.length,
-          steps: scene.steps.map(step => ({ ...step })),
+          steps: scene.steps.map(step => ({ ...step, state: step.end || "done" })),
           hopped: true
         },
         ...scene.reply.map(text => ({ type: "assistant", text, done: true }))
@@ -1436,26 +1454,31 @@ const toastIcons = {
       if (/分析.*市场/.test(text)) return "vibe";
       return "";
     }
-    function formatDuration(sec) {
+    function formatCompactDuration(sec) {
       const s = Math.max(1, Math.round(sec));
       if (s >= 60) {
         const m = Math.floor(s / 60);
         const r = s % 60;
-        return r ? `${m} 分 ${r} 秒` : `${m} 分`;
+        return r ? `${m}分${r}秒` : `${m}分`;
       }
-      return `${s} 秒`;
+      return `${s}秒`;
     }
-    function thinkClock(m) {
-      if (!m.started) return "";
+    function thinkElapsedSec(m) {
+      if (!m.started && !m.elapsed) return 1;
       const ms = m.done ? (m.elapsed || 0) : Date.now() - m.started;
-      return formatDuration(ms / 1000);
+      return Math.max(1, Math.round(ms / 1000));
     }
-    function thinkWaitClock(m) {
-      if (!m.started) return "思考中 1秒";
-      const sec = Math.max(1, Math.round((Date.now() - m.started) / 1000));
-      return `思考中 ${sec}秒`;
+    function thinkLiveLabel(m) {
+      return `思考中 ${formatCompactDuration(thinkElapsedSec(m))}`;
+    }
+    function thinkDoneLabel(m) {
+      return `已思考 ${formatCompactDuration(thinkElapsedSec(m))}`;
     }
     const thinkWaitBulb = `<svg class="think-wait-bulb" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><g transform="translate(2.1 0.57)"><path d="M8.75 4.9C8.75 4.37758 8.64922 3.8781 8.44766 3.40157C8.25287 2.94102 7.97777 2.53305 7.62236 2.17764C7.26695 1.82223 6.85898 1.54713 6.39843 1.35234C5.9219 1.15078 5.42242 1.05 4.9 1.05C4.37758 1.05 3.8781 1.15078 3.40157 1.35234C2.94102 1.54713 2.53305 1.82223 2.17764 2.17764C1.82223 2.53305 1.54713 2.94102 1.35234 3.40157C1.15078 3.8781 1.05 4.37758 1.05 4.9C1.05 5.60109 1.22688 6.25171 1.58064 6.85185C1.92447 7.43514 2.38938 7.89628 2.97538 8.23526L3.2375 8.38689V10.5875C3.2375 10.9258 3.3571 11.2145 3.59629 11.4537C3.83549 11.6929 4.12423 11.8125 4.4625 11.8125H5.3375C5.67577 11.8125 5.96451 11.6929 6.20371 11.4537C6.4429 11.2145 6.5625 10.9258 6.5625 10.5875V8.38689L6.82462 8.23526C7.41062 7.89628 7.87553 7.43514 8.21936 6.85185C8.57312 6.2517 8.75 5.60109 8.75 4.9ZM9.8 4.9C9.8 5.79205 9.57464 6.6204 9.12391 7.38504C8.68671 8.12673 8.09553 8.7131 7.35038 9.14415L7.0875 8.6897H7.6125V10.5875C7.6125 10.8958 7.55283 11.1911 7.4335 11.4732C7.31835 11.7455 7.15591 11.9865 6.94617 12.1962C6.73642 12.4059 6.49543 12.5684 6.22319 12.6835C5.94106 12.8028 5.64583 12.8625 5.3375 12.8625H4.4625C4.15417 12.8625 3.85894 12.8028 3.57681 12.6835C3.30457 12.5684 3.06358 12.4059 2.85383 12.1962C2.64409 11.9865 2.48165 11.7455 2.3665 11.4732C2.24717 11.1911 2.1875 10.8958 2.1875 10.5875V8.6897H2.7125L2.44962 9.14415C1.70447 8.7131 1.11329 8.12673 0.676093 7.38504C0.225364 6.62039 0 5.79205 0 4.9C0 4.23563 0.128427 3.59981 0.385282 2.99254C0.633262 2.40625 0.983227 1.88713 1.43518 1.43518C1.88713 0.983227 2.40625 0.633262 2.99254 0.385282C3.59981 0.128427 4.23563 0 4.9 0C5.56437 0 6.20019 0.128427 6.80746 0.385282C7.39375 0.633262 7.91287 0.983227 8.36482 1.43518C8.81677 1.88713 9.16674 2.40625 9.41472 2.99254C9.67157 3.59981 9.8 4.23563 9.8 4.9Z" fill="currentColor"/><path d="M2.7125 8.3125H7.0875V9.3625H2.7125V8.3125Z" fill="currentColor"/></g></svg>`;
+    const thinkStepDoneIco = `<svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M2.6 7.2 5.7 10.2 11.5 3.7" stroke="#64BB5C" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    const thinkStepFailIco = `<svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3.5 3.5 10.5 10.5M10.5 3.5 3.5 10.5" stroke="#FE3E48" stroke-width="1.3" stroke-linecap="round"/></svg>`;
+    const thinkStepRunIco = `<svg class="think-step-spin" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M12.2 7a5.2 5.2 0 1 1-1.6-3.7" stroke="#999" stroke-width="1.17" stroke-linecap="round"/></svg>`;
+    const thinkChev = `<span class="think-chev-box"><svg class="think-chev" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M10.5 5.25 7 8.75 3.5 5.25" stroke="currentColor" stroke-width="1.17" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`;
     function wait(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
     function tempRgb(t) {
       const stops = [[-15, [88, 176, 255]], [0, [110, 206, 255]], [8, [120, 214, 168]], [16, [255, 214, 90]], [24, [255, 159, 48]], [34, [255, 96, 48]]];
@@ -1673,36 +1696,44 @@ function aiFaceHtml(state) {
       return `<span class="ai-face" data-scheme="2" data-state="${state}"><span class="ai-face-rig"><span class="ai-face-art"><svg class="ai-face-orb" ${box} aria-hidden="true"><g filter="url(#ai-blob-shade)"><path d="M80 45.125C84.9976 39.4588 92.4898 36.3704 100.263 37.1064C110.226 38.0499 118.558 45.0772 121.169 54.7383L131.169 91.7383C134.627 104.534 127.057 117.711 114.262 121.169C107.018 123.127 99.6536 121.549 93.998 117.491C89.9933 120.367 85.1229 122 80 122C74.8769 122 70.0058 120.367 66.001 117.491C60.3456 121.549 52.9815 123.127 45.7383 121.169C32.9426 117.711 25.3728 104.534 28.8311 91.7383L38.8311 54.7383L38.958 54.2871C41.7034 44.859 49.9299 38.0352 59.7373 37.1064C67.5102 36.3704 75.0024 39.4588 80 45.125Z" fill="#8479FF"/></g></svg><span class="ai-blink"><span class="ai-sclera"><svg class="ai-blob-eyes" ${box} aria-hidden="true"><ellipse cx="65" cy="76" rx="12" ry="14" fill="#F7F7F8"/><ellipse cx="95" cy="76" rx="12" ry="14" fill="#F7F7F8"/></svg></span><span class="ai-pupil"><svg class="ai-blob-eyes" ${box} aria-hidden="true"><ellipse cx="65" cy="76" rx="6" ry="7" fill="#1C1B24"/><ellipse cx="95" cy="76" rx="6" ry="7" fill="#1C1B24"/></svg></span></span><span class="ai-shut"><svg class="ai-blob-eyes" ${box} aria-hidden="true"><g transform="translate(27.9938 36.9991)"><path d="M25.5388 31.0228C26.0094 29.6824 27.5046 28.9721 28.8789 29.4362L47.1257 35.5978C47.6505 35.7751 48.0813 36.0987 48.3876 36.5048C48.6637 36.8272 48.8637 37.2195 48.9523 37.6606C49.2318 39.0535 48.3022 40.4006 46.8767 40.6689L27.9499 44.2311C26.5244 44.4994 25.1426 43.588 24.8631 42.1951C24.5837 40.8022 25.5124 39.4558 26.9378 39.1875L36.4013 37.4056L27.1747 34.2899C25.8005 33.8258 25.0682 32.3633 25.5388 31.0228Z" fill="#fff"/><path d="M79.5195 31.0235C79.0489 29.6831 77.5528 28.9721 76.1785 29.4362L57.9316 35.5984C57.4055 35.7761 56.9738 36.1006 56.6673 36.5081C56.3926 36.8299 56.1942 37.2213 56.1059 37.661C55.8264 39.0538 56.7552 40.401 58.1806 40.6693L77.1075 44.2312C78.533 44.4995 79.9156 43.588 80.1951 42.1952C80.4746 40.8024 79.545 39.4561 78.1196 39.1878L68.6561 37.406L77.8828 34.2905C79.2568 33.8264 79.9899 32.3638 79.5195 31.0235Z" fill="#fff"/></g></svg></span></span></span></span>`;
     }
 
-    const execDoneIcon = `<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="#12b76a" stroke-width="1.5"/><path d="M5.2 8.1 7.1 10 10.8 6.1" fill="none" stroke="#12b76a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-    const thinkChev = `<span class="think-chev-box"><svg class="think-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span>`;
-    function execIcon(working) {
-      if (working) return `<svg class="exec-spin" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="#d8f3e4" stroke-width="1.5"/><path d="M8 1.8a6.2 6.2 0 0 1 6.2 6.2" fill="none" stroke="#12b76a" stroke-width="1.5" stroke-linecap="round"/></svg>`;
-      return execDoneIcon;
-    }
     function thinkFace(m) {
       if (!m.done) return "thinking";
       if (!m.hopped && !faceReduced) return "done";
       return "idle";
     }
-    function thinkHtml(m, index) {
-      if (m.phase === "waiting") {
-        return `<div class="think paper-think is-waiting"><div class="think-wait" aria-live="polite"><div class="think-wait-status">${thinkWaitBulb}<span class="think-wait-clock" data-think-clock="${index}">${esc(thinkWaitClock(m))}</span></div><p class="think-wait-msg think-shine">等待大模型响应...</p></div></div>`;
-      }
-      const working = !m.done;
+    function thinkStepIcon(state) {
+      if (state === "fail") return thinkStepFailIco;
+      if (state === "run") return thinkStepRunIco;
+      return thinkStepDoneIco;
+    }
+    function thinkStepHtml(step, state) {
+      const running = state === "run";
+      const title = `${esc(step.t)}${running ? "..." : ""}`;
+      const titleClass = running ? "think-step-t think-shine-ink" : "think-step-t";
+      const note = step.n ? `<p class="think-step-n">${esc(step.n)}</p>` : "";
+      const agent = step.agent ? `<div class="think-step-agent"><b>&gt;代理::</b><span>${esc(step.agent)}</span></div>` : "";
+      return `<li class="think-step ${state}"><i class="think-step-ico">${thinkStepIcon(state)}</i><div class="think-step-copy"><span class="${titleClass}">${title}</span>${note}${agent}</div></li>`;
+    }
+    function thinkStepsBody(m) {
+      if (!m.open) return "";
       const steps = m.steps || [];
-      const current = steps[Math.max(0, m.shown - 1)];
-      const label = working
-        ? `<b class="think-shine">${esc(current ? current.t : "")}</b>`
-        : `<b>已思考</b>`;
-      const head = `<button class="think-head" type="button" data-think="${index}" aria-expanded="${m.open ? "true" : "false"}"><span class="think-row">${aiFaceHtml(thinkFace(m))}<span class="think-name">MoreAI</span></span><span class="think-status">${label}<span class="think-meta"><span class="think-time" data-think-clock="${index}">${esc(thinkClock(m))}</span>${thinkChev}</span></span></button>`;
       const rows = steps.slice(0, m.shown).map((step, k) => {
-        const state = working && k === m.shown - 1 ? "run" : "done";
-        return `<li class="exec-item ${state}"><i class="exec-dot"></i><div class="exec-copy"><span>${esc(step.t)}</span><small class="exec-note">${esc(step.n)}</small></div></li>`;
+        const state = step.state || (m.done ? (step.end || "done") : (k === m.shown - 1 ? "run" : (step.end || "done")));
+        return thinkStepHtml(step, state);
       }).join("");
-      const finished = working ? Math.max(0, m.shown - 1) : steps.length;
-      const bar = `<div class="exec-bar">${execIcon(working)}<span class="exec-title">${finished ? `已执行 ${finished} 个步骤` : "正在执行"}</span></div>`;
-      const body = m.open ? `<div class="think-body"><div class="exec paper-exec">${bar}<ul class="exec-list">${rows}</ul></div></div>` : "";
-      return `<div class="think paper-think${working ? "" : " done"}${m.open ? " open" : ""}">${head}${body}</div>`;
+      return `<div class="think-body"><ul class="think-steps">${rows}</ul></div>`;
+    }
+    function thinkHtml(m, index) {
+      const face = `<span class="think-row">${aiFaceHtml(thinkFace(m))}<span class="think-name">MoreAI</span></span>`;
+      if (m.phase === "waiting") {
+        return `<div class="think paper-think is-waiting">${face}<div class="think-clock-row">${thinkWaitBulb}<span class="think-clock" data-think-clock="${index}">${esc(thinkLiveLabel(m))}</span></div><p class="think-stage-msg think-shine">等待大模型响应...</p></div>`;
+      }
+      if (m.done) {
+        return `<div class="think paper-think done${m.open ? " open" : ""}">${face}<button class="think-done-head" type="button" data-think="${index}" aria-expanded="${m.open ? "true" : "false"}"><span class="think-clock" data-think-clock="${index}">${esc(thinkDoneLabel(m))}</span>${thinkChev}</button>${thinkStepsBody(m)}</div>`;
+      }
+      const current = (m.steps || [])[Math.max(0, m.shown - 1)];
+      const stage = current ? current.t : "";
+      return `<div class="think paper-think${m.open ? " open" : ""}">${face}<div class="think-clock-row">${thinkWaitBulb}<span class="think-clock" data-think-clock="${index}">${esc(thinkLiveLabel(m))}</span></div><button class="think-stage-head" type="button" data-think="${index}" aria-expanded="${m.open ? "true" : "false"}"><span class="think-stage-title">${esc(stage)}</span>${thinkChev}</button>${thinkStepsBody(m)}</div>`;
     }
     function bindThink() {
       document.querySelectorAll("[data-think]").forEach(button => {
@@ -1711,7 +1742,7 @@ function aiFaceHtml(state) {
           if (!session) return;
           const index = Number(button.dataset.think);
           const item = session.messages[index];
-          if (!item || item.type !== "think" || !item.done) return;
+          if (!item || item.type !== "think" || item.phase === "waiting") return;
           item.open = !item.open;
           renderThread(false);
         });
@@ -1883,8 +1914,7 @@ function aiFaceHtml(state) {
       session.messages.forEach((m, index) => {
         if (m.type !== "think" || m.done) return;
         const node = messages.querySelector(`[data-think-clock="${index}"]`);
-        if (!node) return;
-        node.textContent = m.phase === "waiting" ? thinkWaitClock(m) : thinkClock(m);
+        if (node) node.textContent = thinkLiveLabel(m);
       });
     }
     function renderThread(scroll) {
@@ -1952,7 +1982,7 @@ function aiFaceHtml(state) {
         open: true,
         started: Date.now(),
         shown: 0,
-        steps: scene.steps.map(step => ({ ...step })),
+        steps: scene.steps.map(step => ({ ...step, state: "" })),
         hopped: false
       };
       session.messages.push(think);
@@ -1964,13 +1994,21 @@ function aiFaceHtml(state) {
       if (session.token !== token) return;
       think.phase = "running";
       think.shown = 1;
+      think.steps[0].state = "run";
       if (activeId === session.id) renderThread(true);
       for (let i = 1; i < scene.steps.length; i++) {
-        await wait(700);
+        await wait(scene.stepMs || 900);
         if (session.token !== token) return;
+        think.steps[i - 1].state = think.steps[i - 1].end || "done";
         think.shown = i + 1;
+        think.steps[i].state = "run";
         if (activeId === session.id) renderThread(false);
       }
+      await wait(scene.stepMs || 900);
+      if (session.token !== token) return;
+      const last = think.steps[think.steps.length - 1];
+      if (last) last.state = last.end || "done";
+      think.phase = "done";
       think.done = true;
       think.elapsed = Date.now() - think.started;
       think.open = false;
@@ -2148,13 +2186,12 @@ function aiFaceHtml(state) {
     (() => {
       const key = "moreai-thinking-annotation-v1";
       const defaults = [
-        { id: "wait", num: "1", group: "feature", title: "等待大模型响应", body: "【行为】发送后先进入 waiting：无 MoreAI 头像；灰灯泡 +「思考中 N秒」立刻计时；下方「等待大模型响应...」走 think-shine 扫光，替代原 loading logo。约 2.4s 后切到步骤态。" },
-        { id: "face", num: "2", group: "feature", title: "MoreAI 头像", body: "【行为】步骤态起每条 AI 输出在 think 头左侧展示 MoreAI 面；思考中用 thinking 态，完成后单次 hop 再 idle。等待态不展示。" },
-        { id: "status", num: "3", group: "feature", title: "思考状态行", body: "【行为】执行中：当前步骤 `t` 走 think-shine + 实时计时；完成后：「已思考」+ 时长（≥60 秒用分秒）+ 折叠 chevron。" },
-        { id: "exec", num: "4", group: "feature", title: "exec 执行卡", body: "【行为】`.exec.paper-exec` 顶栏：执行中绿色 spin +「正在执行」/ 完成后绿勾 +「已执行 N 个步骤」。" },
-        { id: "steps", num: "5", group: "feature", title: "步骤时间线", body: "【行为】`.exec-list` 内 `.exec-item`：`.exec-dot` 时间线 + `.exec-copy`（步骤 `t` + `.exec-note` 说明）；当前步 `.run`，已完成 `.done`。" },
-        { id: "fold", num: "6", group: "feature", title: "折叠规则", body: "【行为】思考中默认展开 body；全部步骤结束后自动收起；点头切换展开/收起，收起时不渲染 body。" },
-        { id: "s1", group: "scene", title: "分析 vibe coding 市场", body: "【触发】发送「分析 vibe coding 市场」或含 vibe coding / 分析…市场 的句子。\n【期望】落地页可点 prompt-fill 填入；先 waiting（灯泡计时 +「等待大模型响应...」）约 2.4s，再约每 700ms 推进一步，再流式三条回复。\n【回放】左侧历史「分析 vibe coding 市场」直接打开已完成 think（默认折叠）+ 完整回复。" },
+        { id: "face", num: "1", group: "feature", title: "MoreAI 头像", body: "【行为】等待 / 步骤 / 完成态均在 think 头展示 MoreAI 面（Figma 漏加，按全站规范补回）；思考中 thinking，完成后 hop 再 idle。" },
+        { id: "clock", num: "2", group: "feature", title: "思考中计时", body: "【行为】灰灯泡 +「思考中 N秒 / N分N秒」从发送起立刻计时；完成态改为「已思考 …」，动态阶段标题消失。" },
+        { id: "stage", num: "3", group: "feature", title: "动态阶段标题", body: "【行为】与「等待大模型响应...」同槽：等待态扫光文案；步骤态显示当前阶段名（如「读取任务输入」）+ chevron；完成态不渲染。" },
+        { id: "steps", num: "4", group: "feature", title: "步骤时间线", body: "【行为】挂在阶段标题下；仅已开始步骤出现。绿勾完成、红叉失败、灰圈 loading（仅进行中旋转）；进行中标题带 … 与扫光。" },
+        { id: "fold", num: "5", group: "feature", title: "折叠规则", body: "【行为】步骤态点阶段标题折叠列表；完成后默认收进「已思考」，点开可看全部步骤。" },
+        { id: "s1", group: "scene", title: "分析 vibe coding 市场", body: "【触发】发送「分析 vibe coding 市场」或含 vibe coding / 分析…市场。\n【期望】先等待态约 2.4s，再按 Figma 样本四步（含一条失败）推进，完成收进「已思考」，再流式回复。\n【回放】历史会话直接打开已完成 think（默认折叠）+ 回复。" },
       ];
       const embedded = document.getElementById("revEmbedded");
       let saved = {};
@@ -2202,12 +2239,11 @@ function aiFaceHtml(state) {
         pins.replaceChildren();
         if (!annotationMode) return;
         const specs = [
-          ["wait", "1", [".think-wait-msg", ".think-wait"]],
-          ["face", "2", [".think-row .ai-face"]],
-          ["status", "3", [".think-status"]],
-          ["exec", "4", [".paper-exec"]],
-          ["steps", "5", [".paper-exec .exec-list"]],
-          ["fold", "6", [".think-head"]]
+          ["face", "1", [".think-row .ai-face"]],
+          ["clock", "2", [".think-clock-row", ".think-done-head"]],
+          ["stage", "3", [".think-stage-msg", ".think-stage-head"]],
+          ["steps", "4", [".think-steps"]],
+          ["fold", "5", [".think-stage-head", ".think-done-head"]]
         ];
         specs.forEach(([id, num, selectors]) => {
           const target = selectors.map(selector => document.querySelector(selector)).find(node => {
