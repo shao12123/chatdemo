@@ -133,7 +133,7 @@ chatCol.clientWidth >= OUTLINE_CONTENT_MAX + OUTLINE_RAIL_SLOT // SLOT≈56
 3. **热区与收起（参考豆包）**：热区严格限定在右侧短横线轨本身（宽约 `26px`，高度 = 可见横线条数 × `10px` + 上下各 `4px`）；浮层本身不拦截指针（`pointer-events: none`），点击短横线直接跳转。鼠标离开目录轨热区**立即收起**，不粘滞、不遮挡正文操作。
 
 ### 4.4 副文摘要（仅 peek 模式）
-- 浮层上方为主标题（`Title Small` 12/18，字重 500，最多 2 行；`no-peek` 模式可自然换行）。
+- 浮层上方为主标题（`Title Small` 12/18，字重 500，最多 **3** 行截断）。
 - 副文（`answer`）：`Body Medium` 12/18，字重 400，`--text-color-secondary`，最多 **3** 行截断；与标题间距 `4px`。
 - 无副文或 `peek: false` 时隐藏副文区，卡片自然紧凑。
 
@@ -168,7 +168,7 @@ nav.qnav[.show][.open][.no-peek][.dense-rail]
 | 短横线窗口 | 最多 **30** 条，再受宿主高度限制 |
 | 单条浮层卡 | 宽 252px（`max-width: min(264px, calc(100vw - 88px))`）；距右缘 28px；内边距 `10px 12px`；圆角 `12px`；描边 `0.5px solid var(--border)` |
 | 浮层投影 | 浅色：`0 5px 5px -3px rgba(0,0,0,.1), 0 8px 10px 1px rgba(0,0,0,.06), 0 3px 14px 2px rgba(0,0,0,.05)`；深色：`var(--shadow-card)` |
-| 浮层标题 | `MoreAI UI`；`--fs-title-small`（12px）/ `18px` / `--fw-title`（500）；最多 2 行 |
+| 浮层标题 | `MoreAI UI`；`--fs-title-small`（12px）/ `18px` / `--fw-title`（500）；最多 3 行 |
 | 浮层副文 | `MoreAI UI`；`--fs-body-medium`（12px）/ `18px` / `--fw-body`（400）；上距 4px；最多 3 行 |
 
 ### 5.3 颜色 token（= moreai-electron 现网，可直接用）
