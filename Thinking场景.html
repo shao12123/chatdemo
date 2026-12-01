@@ -673,11 +673,16 @@
     #stage .msg.assistant h4 + p { margin-top: 8px; }
     #stage .msg.assistant :last-child { margin-bottom: 0; }
     #stage .msg.assistant,
-    #stage .think,
     #stage .turn-progress,
     #stage .pick-card,
     #stage .revise-card { align-self: flex-start; max-width: 100%; }
-    #stage .messages-inner > .think { align-self: stretch; width: 100%; }
+    /* Figma thinking 内容区定宽 600，不随对话列 / 长文撑满 */
+    #stage .think,
+    #stage .messages-inner > .think {
+      align-self: flex-start;
+      width: auto;
+      max-width: min(600px, 100%);
+    }
     #stage .composer-dock { padding: 0 0 16px; }
     #stage .thread-dock { width: min(736px, calc(100% - 40px)); margin: 0 auto; }
     #stage .welcome-inner .composer,
@@ -752,7 +757,7 @@
     }
 
 
-    .think { align-self: flex-start; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; max-width: min(600px, 100%); }
+    .think { align-self: flex-start; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; width: auto; max-width: min(600px, 100%); }
     .think-clock-row + .think-stage-msg,
     .think-clock-row + .think-stage-head { margin-top: 10px; }
     .think-row { display: flex; align-items: center; gap: 8px; height: 50px; }

@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.01-43",
-  "updatedAt": "2026-12-01 20:10",
-  "note": "Thinking场景：思考块与回复间距改为 20px"
+  "version": "2026.12.01-44",
+  "updatedAt": "2026-12-01 20:12",
+  "note": "Thinking场景：thinking 最大宽度固定 600px（对齐 Figma）"
 }
