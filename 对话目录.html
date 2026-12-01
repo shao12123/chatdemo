@@ -102,59 +102,59 @@
     }
     .notes .note b { display: block; margin-bottom: 4px; color: var(--ink); font-size: 13px; }
 
-    /* qnav — 只引用规范 token */
+    /* qnav — 只引用规范 token（右缘短横线 + 左侧单条预览浮层） */
     .qnav { position: absolute; top: 0; right: 14px; bottom: 0; width: 28px; z-index: 6; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .2s ease, visibility 0s linear .2s; }
     .qnav.show { opacity: 1; visibility: visible; transition: opacity .2s ease; }
-    .qnav-rail { position: absolute; top: 50%; right: 0; padding: 6px 0 6px 12px; transform: translateY(-50%); pointer-events: auto; cursor: pointer; transition: opacity .16s ease; }
-    .qnav-view { width: 20px; overflow: hidden; }
-    /* flex + gap：线高 2 + gap 8 = pitch 10 */
-    .qnav-track { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; transition: transform .25s ease; }
-    .qnav-rail i { display: block; width: 8px; height: 2px; margin: 0; flex: 0 0 2px; border-radius: 1px; background: var(--text-color-placeholder); transition: width .12s ease, background-color .2s ease; transform-origin: right center; }
-    .qnav-rail i.is-current { width: 16px; background: var(--text-color-primary); }
-    .qnav-rail i.is-new { animation: qnav-dash-in .32s cubic-bezier(.2, .8, .2, 1); }
-    .qnav.dense-rail .qnav-rail { width: 22px; }
+    .qnav-rail { position: absolute; top: 50%; right: 0; padding: 6px 0 6px 10px; transform: translateY(-50%); pointer-events: auto; }
+    .qnav-view { width: 22px; overflow: hidden; }
+    /* 每项固定高度 10px（= OUTLINE_PITCH），零缝隙，上下滑动不闪烁 */
+    .qnav-track { display: flex; flex-direction: column; align-items: flex-end; transition: transform .25s ease; }
+    .qnav-dash-btn {
+      display: flex; align-items: center; justify-content: flex-end; width: 22px; height: 10px; flex: 0 0 10px;
+      padding: 0; border: 0; background: transparent; cursor: pointer;
+    }
+    .qnav-dash-btn:focus-visible { outline: 0; }
+    .qnav-dash-btn i {
+      display: block; width: var(--dash-w, 12px); height: 2px; border-radius: 1px;
+      background: var(--text-color-placeholder); opacity: .72;
+      transition: width .14s ease, background-color .16s ease, opacity .16s ease;
+      transform-origin: right center;
+    }
+    .qnav-dash-btn.is-near i { opacity: .9; }
+    .qnav-dash-btn:hover i,
+    .qnav-dash-btn:focus-visible i,
+    .qnav-dash-btn.is-hover i { background: var(--text-color-primary); opacity: 1; }
+    .qnav-dash-btn.is-current i { background: var(--text-color-primary); opacity: 1; }
+    .qnav-dash-btn.is-new i { animation: qnav-dash-in .32s cubic-bezier(.2, .8, .2, 1); }
     @keyframes qnav-dash-in { from { width: 0; opacity: 0; } }
-    .qnav.open .qnav-rail { opacity: 0; }
-    .qnav.dense-rail.open .qnav-rail { opacity: 0; pointer-events: none; }
-    .qnav-card {
-      position: absolute; right: -13px; width: 280px; max-height: calc(100% - 24px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none;
-      padding: 6px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow-card);
-      pointer-events: none; opacity: 0; clip-path: inset(0 0 0 calc(100% - 24px) round 12px);
-      transition: opacity .2s ease, clip-path .2s cubic-bezier(.2, .8, .2, 1);
+
+    .qnav-popover {
+      display: block; position: absolute; right: 28px; top: 0; width: 288px; max-width: min(300px, calc(100vw - 88px));
+      padding: 12px 14px; text-align: left;
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow-card);
+      pointer-events: none; opacity: 0; transform: translateX(6px);
+      transition: opacity .16s ease, transform .18s cubic-bezier(.2, .8, .2, 1);
     }
-    .qnav-card::-webkit-scrollbar { display: none; }
-    .qnav.open .qnav-card { pointer-events: auto; opacity: 1; clip-path: inset(0 round 12px); }
-    .qnav-row {
-      display: grid; grid-template-columns: minmax(0, 1fr) 16px; align-items: start; column-gap: 10px; width: 100%;
-      padding: 5px 6px 5px 10px; border: 0; border-radius: 8px; background: transparent;
-      color: var(--text-color-secondary); font: inherit; font-size: 12px; line-height: 20px; text-align: right; cursor: pointer;
-      transition: background-color .16s ease, color .16s ease;
+    .qnav.open .qnav-popover { pointer-events: auto; opacity: 1; transform: translateX(0); }
+    .qnav-pop-title {
+      display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+      font-size: 14px; line-height: 20px; font-weight: 600; color: var(--text-color-primary);
+      word-break: break-word;
     }
-    .qnav-row:hover, .qnav-row:focus-visible { color: var(--text-color-primary); outline: 0; }
-    .qnav-row.is-peek { background: var(--secondary); text-align: left; }
-    .qnav-row.is-current { color: var(--text-color-primary); font-weight: 600; }
-    .qnav-text { min-width: 0; }
-    .qnav-q { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-    .qnav-a-wrap { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .18s ease; }
-    .qnav-row.is-peek .qnav-a-wrap { grid-template-rows: 1fr; }
-    .qnav-a { min-height: 0; overflow: hidden; }
-    .qnav-a span {
-      display: -webkit-box; margin-top: 2px; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
-      color: var(--text-color-placeholder); font-weight: 400; opacity: 0; transform: translateY(4px);
-      transition: opacity .18s ease, transform .18s ease;
+    .qnav.no-peek .qnav-pop-title { display: block; overflow: visible; -webkit-line-clamp: unset; }
+    .qnav-pop-desc {
+      display: -webkit-box; margin-top: 6px; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3;
+      font-size: 13px; line-height: 20px; font-weight: 400; color: var(--text-color-secondary);
+      word-break: break-word;
     }
-    .qnav-row.is-peek .qnav-a span { opacity: 1; transform: none; }
-    .qnav-dash { justify-self: end; width: 8px; height: 2px; margin-top: 9px; border-radius: 1px; background: var(--text-color-placeholder); transition: width .2s ease, background-color .2s ease; }
-    .qnav-row.is-current .qnav-dash { width: 16px; background: var(--text-color-primary); }
-    .qnav-row:hover .qnav-dash, .qnav-row.is-peek .qnav-dash { background: var(--text-color-primary); }
-    .qnav.no-peek .qnav-q { white-space: normal; overflow: visible; text-overflow: clip; }
+    .qnav-pop-desc:empty { display: none; }
     @keyframes qnav-flash {
       0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--brand-color) 0%, transparent); }
       25% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand-color) 16%, transparent); }
     }
     @media (prefers-reduced-motion: reduce) {
-      .qnav, .qnav-card, .qnav-track, .qnav-rail i, .qnav-a-wrap, .qnav-a span { transition: none; }
-      .qnav-rail i.is-new, .block.qnav-flash { animation: none; }
+      .qnav, .qnav-popover, .qnav-track, .qnav-dash-btn i { transition: none; }
+      .qnav-dash-btn.is-new i, .block.qnav-flash { animation: none; }
     }
   </style>
 </head>
@@ -207,23 +207,47 @@
     function createOutline(cfg) {
       const dense = !!cfg.denseRail;
       const ui = {
-        items: [], open: false, peek: null, current: -1, pinned: null, sig: "", counts: {},
-        peekTimer: 0, closeTimer: 0, openTimer: 0, raf: 0, panRaf: 0,
-        panExtra: 0, edgeDir: 0, fisheyeY: null, baseOffset: 0, maxOffset: 0
+        items: [], open: false, hoverKey: null, current: -1, pinned: null, sig: "", counts: {},
+        closeTimer: 0, raf: 0, panRaf: 0,
+        panExtra: 0, edgeDir: 0, baseOffset: 0, maxOffset: 0
       };
       const el = document.createElement("nav");
       el.className = "qnav" + (cfg.peek ? "" : " no-peek") + (dense ? " dense-rail" : "");
       el.id = cfg.id;
       el.setAttribute("aria-label", cfg.label);
-      el.innerHTML = `<div class="qnav-rail" aria-hidden="true"><div class="qnav-view"><div class="qnav-track"></div></div></div><div class="qnav-card"></div>`;
+      el.innerHTML =
+        `<div class="qnav-rail"><div class="qnav-view"><div class="qnav-track"></div></div></div>` +
+        `<button class="qnav-popover" type="button" tabindex="-1"><span class="qnav-pop-title"></span><span class="qnav-pop-desc"></span></button>`;
       cfg.host.appendChild(el);
       const rail = el.querySelector(".qnav-rail");
       const view = el.querySelector(".qnav-view");
       const track = el.querySelector(".qnav-track");
-      const card = el.querySelector(".qnav-card");
+      const popover = el.querySelector(".qnav-popover");
+      const popTitle = popover.querySelector(".qnav-pop-title");
+      const popDesc = popover.querySelector(".qnav-pop-desc");
       const scroller = cfg.scroller;
       const keyOf = node => Number(node.dataset.qi);
-      const markCurrent = () => el.querySelectorAll("[data-qi]").forEach(node => node.classList.toggle("is-current", keyOf(node) === ui.current));
+      const dashWidth = title => {
+        const len = String(title || "").trim().length;
+        if (len <= 4) return 8;
+        if (len <= 8) return 11;
+        if (len <= 14) return 14;
+        if (len <= 22) return 16;
+        return 18;
+      };
+      const markCurrent = () => {
+        const btns = [...track.querySelectorAll(".qnav-dash-btn")];
+        const curIdx = btns.findIndex(b => keyOf(b) === ui.current);
+        btns.forEach((b, i) => {
+          b.classList.toggle("is-current", keyOf(b) === ui.current);
+          b.classList.toggle("is-near", curIdx >= 0 && Math.abs(i - curIdx) === 1);
+        });
+      };
+      const markHover = () => {
+        track.querySelectorAll(".qnav-dash-btn").forEach(b => {
+          b.classList.toggle("is-hover", ui.hoverKey != null && keyOf(b) === ui.hoverKey);
+        });
+      };
       function metrics() {
         const n = ui.items.length;
         const room = Math.max(OUTLINE_PITCH, el.clientHeight - 48);
@@ -233,24 +257,16 @@
         const base = Math.max(0, Math.min(max, at * OUTLINE_PITCH - (visible * OUTLINE_PITCH) / 2 + OUTLINE_PITCH / 2));
         return { n, visible, max, base };
       }
-      function applyFisheye() {
-        const dashes = [...track.querySelectorAll("i")];
-        // 鱼眼只加长横线，不改上下间距，避免 overflow 窗口里只剩两三根
-        if (!dense || ui.fisheyeY == null || outlineReduced() || ui.open) {
-          dashes.forEach(d => {
-            d.style.width = "";
-            d.style.marginTop = "";
-            d.style.marginBottom = "";
-          });
-          return;
-        }
-        dashes.forEach(d => {
-          const r = d.getBoundingClientRect();
-          const cy = r.top + r.height / 2;
-          const t = Math.max(0, 1 - Math.abs(cy - ui.fisheyeY) / 52);
-          const current = d.classList.contains("is-current");
-          d.style.width = ((current ? 16 : 8) + t * 12) + "px";
-        });
+      function placePopover() {
+        if (!ui.open || ui.hoverKey == null) return;
+        const btn = track.querySelector(`.qnav-dash-btn[data-qi="${ui.hoverKey}"]`);
+        if (!btn) return;
+        const hostRect = el.getBoundingClientRect();
+        const btnRect = btn.getBoundingClientRect();
+        const cy = btnRect.top + btnRect.height / 2 - hostRect.top;
+        const popH = popover.offsetHeight || 64;
+        const top = Math.max(12, Math.min(el.clientHeight - popH - 12, cy - popH / 2));
+        popover.style.top = Math.round(top) + "px";
       }
       function placeTrack() {
         const { visible, max, base } = metrics();
@@ -262,7 +278,7 @@
         ui.maxOffset = max;
         const offset = Math.max(0, Math.min(max, base + ui.panExtra));
         track.style.transform = `translateY(${-offset}px)`;
-        applyFisheye();
+        if (ui.open) placePopover();
       }
       function stopEdgePan() {
         ui.edgeDir = 0;
@@ -270,7 +286,7 @@
       }
       function tickEdgePan() {
         ui.panRaf = 0;
-        if (!ui.edgeDir || ui.open) return;
+        if (!ui.edgeDir) return;
         const { max, base } = metrics();
         const next = ui.panExtra + ui.edgeDir * 2.2;
         ui.panExtra = Math.max(-base, Math.min(max - base, next));
@@ -278,7 +294,7 @@
         ui.panRaf = requestAnimationFrame(tickEdgePan);
       }
       function updateEdgePan(clientY) {
-        if (!dense || ui.open) { stopEdgePan(); return; }
+        if (!dense) { stopEdgePan(); return; }
         const box = view.getBoundingClientRect();
         const y = clientY - box.top;
         const zone = 24;
@@ -289,12 +305,6 @@
         ui.edgeDir = dir;
         if (!dir) { stopEdgePan(); return; }
         if (!ui.panRaf) ui.panRaf = requestAnimationFrame(tickEdgePan);
-      }
-      function centerRow(smooth) {
-        const row = card.querySelector(".qnav-row.is-current");
-        if (!row) return;
-        const top = row.offsetTop - (card.clientHeight - row.offsetHeight) / 2;
-        card.scrollTo({ top: Math.max(0, top), behavior: smooth && !outlineReduced() ? "smooth" : "auto" });
       }
       function setCurrent(key, opts = {}) {
         if (key === ui.current) {
@@ -319,36 +329,28 @@
         });
         setCurrent(pick, { resetPan: true });
       }
-      function setPeek(key) {
-        ui.peek = key;
-        card.querySelectorAll(".qnav-row").forEach(row => row.classList.toggle("is-peek", keyOf(row) === key));
-      }
-      function open() {
-        if (ui.open || !el.classList.contains("show")) return;
-        stopEdgePan();
-        ui.fisheyeY = null;
-        applyFisheye();
+      function showPopover(key) {
+        if (!el.classList.contains("show")) return;
+        const item = ui.items.find(it => it.key === key);
+        if (!item) return;
+        clearTimeout(ui.closeTimer);
+        ui.hoverKey = key;
         ui.open = true;
-        const host = el.clientHeight;
-        const r = rail.getBoundingClientRect();
-        const center = r.top + r.height / 2 - el.getBoundingClientRect().top;
-        const cap = OUTLINE_CARD_MAX * OUTLINE_ROW_H + 12;
-        const height = Math.min(card.scrollHeight, host - 24, cap);
-        const top = Math.max(12, Math.min(host - height - (cfg.peek ? 60 : 12), center - height / 2));
-        card.style.top = top + "px";
-        card.style.maxHeight = Math.min(host - top - 12, cap) + "px";
+        popTitle.textContent = item.title;
+        popDesc.textContent = cfg.peek && item.answer ? item.answer : "";
+        popover.dataset.qi = String(key);
+        popover.setAttribute("aria-label", item.title);
+        markHover();
+        placePopover();
         el.classList.add("open");
-        centerRow(false);
       }
       function close(now) {
-        clearTimeout(ui.peekTimer);
-        clearTimeout(ui.openTimer);
+        clearTimeout(ui.closeTimer);
         stopEdgePan();
-        ui.fisheyeY = null;
-        applyFisheye();
-        if (!ui.open && !now) return;
+        if (!ui.open && ui.hoverKey == null && !now) return;
         ui.open = false;
-        setPeek(null);
+        ui.hoverKey = null;
+        markHover();
         el.classList.remove("open");
       }
       function jump(key) {
@@ -356,7 +358,6 @@
         if (!node) return;
         ui.pinned = key;
         setCurrent(key, { resetPan: true });
-        centerRow(true);
         const top = node.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop - cfg.offset;
         scroller.scrollTo({ top: Math.max(0, top), behavior: outlineReduced() ? "auto" : "smooth" });
         node.classList.remove("qnav-flash");
@@ -375,63 +376,51 @@
           ui.sig = sig;
           if (cfg.unpinOnChange) ui.pinned = null;
           ui.panExtra = 0;
-          track.innerHTML = items.map((item, i) => `<i data-qi="${item.key}"${i >= prev ? ` class="is-new"` : ""}></i>`).join("");
-          const keepScroll = card.scrollTop;
-          card.innerHTML = items.map(item => `<button class="qnav-row${item.key === ui.peek ? " is-peek" : ""}" type="button" data-qi="${item.key}" aria-label="${esc(item.title)}"><span class="qnav-text"><span class="qnav-q">${esc(item.title)}</span>${cfg.peek && item.answer ? `<span class="qnav-a-wrap"><span class="qnav-a"><span>${esc(item.answer)}</span></span></span>` : ""}</span><i class="qnav-dash"></i></button>`).join("");
-          card.scrollTop = keepScroll;
+          track.innerHTML = items.map((item, i) =>
+            `<button class="qnav-dash-btn${i >= prev ? " is-new" : ""}" type="button" data-qi="${item.key}" aria-label="${esc(item.title)}"><i style="--dash-w:${dashWidth(item.title)}px"></i></button>`
+          ).join("");
           ui.current = -1;
         }
         placeTrack();
         sync();
+        if (ui.open && ui.hoverKey != null) {
+          if (items.some(it => it.key === ui.hoverKey)) showPopover(ui.hoverKey);
+          else close(true);
+        }
       }
-      const enterRail = () => {
-        clearTimeout(ui.closeTimer);
-        clearTimeout(ui.openTimer);
-        if (dense) ui.openTimer = setTimeout(open, 240);
-        else open();
-      };
-      const enterCard = () => {
-        clearTimeout(ui.closeTimer);
-        clearTimeout(ui.openTimer);
-        open();
-      };
-      const leave = () => {
-        clearTimeout(ui.openTimer);
+      const scheduleClose = () => {
         stopEdgePan();
-        ui.fisheyeY = null;
-        applyFisheye();
         clearTimeout(ui.closeTimer);
         ui.closeTimer = setTimeout(close, 150);
       };
-      rail.addEventListener("pointerenter", enterRail);
-      rail.addEventListener("pointerleave", leave);
-      card.addEventListener("pointerenter", enterCard);
-      card.addEventListener("pointerleave", leave);
-      card.addEventListener("focusin", enterCard);
-      card.addEventListener("focusout", event => { if (!card.contains(event.relatedTarget)) leave(); });
-      if (dense) {
-        rail.addEventListener("pointermove", event => {
-          ui.fisheyeY = event.clientY;
-          updateEdgePan(event.clientY);
-          applyFisheye();
-        });
-        rail.addEventListener("click", event => {
-          const dash = event.target.closest("i[data-qi]");
-          if (dash) jump(keyOf(dash));
-        });
-      }
-      if (cfg.peek) {
-        card.addEventListener("pointerover", event => {
-          const row = event.target.closest(".qnav-row");
-          if (!row || keyOf(row) === ui.peek) return;
-          clearTimeout(ui.peekTimer);
-          ui.peekTimer = setTimeout(() => setPeek(keyOf(row)), 80);
-        });
-        card.addEventListener("pointerleave", () => { clearTimeout(ui.peekTimer); setPeek(null); });
-      }
-      card.addEventListener("click", event => {
-        const row = event.target.closest(".qnav-row");
-        if (row) jump(keyOf(row));
+      rail.addEventListener("pointerover", event => {
+        const btn = event.target.closest(".qnav-dash-btn");
+        if (btn) showPopover(keyOf(btn));
+      });
+      rail.addEventListener("pointermove", event => {
+        if (dense) updateEdgePan(event.clientY);
+        const btn = event.target.closest(".qnav-dash-btn");
+        if (btn && keyOf(btn) !== ui.hoverKey) showPopover(keyOf(btn));
+      });
+      rail.addEventListener("pointerleave", scheduleClose);
+      rail.addEventListener("focusin", event => {
+        const btn = event.target.closest(".qnav-dash-btn");
+        if (btn) showPopover(keyOf(btn));
+      });
+      rail.addEventListener("focusout", event => {
+        if (!el.contains(event.relatedTarget)) scheduleClose();
+      });
+      rail.addEventListener("click", event => {
+        const btn = event.target.closest(".qnav-dash-btn");
+        if (btn) jump(keyOf(btn));
+      });
+      popover.addEventListener("pointerenter", () => {
+        clearTimeout(ui.closeTimer);
+        stopEdgePan();
+      });
+      popover.addEventListener("pointerleave", scheduleClose);
+      popover.addEventListener("click", () => {
+        if (ui.hoverKey != null) jump(ui.hoverKey);
       });
       const unpin = () => { ui.pinned = null; };
       ["wheel", "touchstart", "pointerdown"].forEach(type => scroller.addEventListener(type, unpin, { passive: true }));
@@ -439,7 +428,7 @@
         if (ui.raf) return;
         ui.raf = requestAnimationFrame(() => { ui.raf = 0; sync(); });
       }, { passive: true });
-      window.addEventListener("resize", () => { if (el.classList.contains("open")) open(); placeTrack(); });
+      window.addEventListener("resize", () => { placeTrack(); if (ui.open) placePopover(); });
       return { el, ui, paint, sync, close };
     }
 
