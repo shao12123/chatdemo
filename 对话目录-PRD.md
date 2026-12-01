@@ -3,7 +3,7 @@
 | 项目 | 内容 |
 |---|---|
 | 文档状态 | 工程可落地 · 颜色对齐 moreai-electron 现网 token · 字体/浮层对齐华为规范（`assets/type.css`） |
-| 版本 | v1.2 · 2026-12-01（右侧错落短横线 + 左侧单条悬停浮层；对齐 `MoreAI UI` 字号/字重、0.5px 描边与三层浮层投影） |
+| 版本 | v1.3 · 2026-12-01（参考豆包形态：右缘细短淡线 + 悬停/当前拉长变深；左侧 252px 紧凑三段浮层：标题 + 摘要 + 时间戳） |
 | 交互 Demo | [对话目录.html](对话目录.html)（含**浅色/深色**开关；提问 / 消息 / 文档形态 / **列宽显隐** / 不足两条 / **很多条**） |
 | Agent TOOL | **不需要** |
 | 适用读者 | **开发优先**，产品 / 设计 / 测试 |
@@ -23,8 +23,9 @@
 | flash | `--brand-color` @ 16% | — | `#0A59F7` | `color-mix(#317AF7 85%, white)` |
 
 字体与字号（`assets/type.css`，`MoreAI UI` = 英文 Inter / 中文 PingFang SC）：
-- 浮层标题：`--fs-title-medium`（14px）/ `--lh-title-medium`（24px）/ `--fw-title`（500）
-- 浮层副文：`--fs-body-medium`（12px）/ `--lh-body-medium`（22px）/ `--fw-body`（400）
+- 浮层标题：`--fs-title-small`（12px）/ `18px` / `--fw-title`（500）
+- 浮层副文：`--fs-body-medium`（12px）/ `18px` / `--fw-body`（400）
+- 浮层时间戳：`11px` / `16px` / `--fw-body`（400），`--text-color-placeholder`（空则隐藏）
 
 主题开关：产品 `<html class="dark">`；本 Demo 用 `html.theme-dark`，取值与上表一致。
 
@@ -111,9 +112,8 @@ chatCol.clientWidth >= OUTLINE_CONTENT_MAX + OUTLINE_RAIL_SLOT // SLOT≈56
 
 ### 4.2 收起态 / 常驻轨
 - 位置：宿主右缘，竖直居中（`top: 50%` + translate）；悬停出浮层时短横线**保持可见不隐藏**。
-- 一条锚点一条短横线；每项热区固定高 **10px**（`OUTLINE_PITCH`），内部横线高 2px 垂直居中、右对齐，相邻项零缝隙防闪烁。
-- **错落长度**：按标题字数确定性映射 `8 / 11 / 14 / 16 / 18px`，体现文本长度层次。
-- **状态层次**：当前项与悬停项走 `--text-color-primary`（opacity 1）；紧邻当前项 opacity 0.9；其余项走 `--text-color-placeholder`（opacity 0.72）。
+- 一条锚点一条短横线；每项热区固定高 **10px**（`OUTLINE_PITCH`），内部横线高 **1.5px** 垂直居中、右对齐，相邻项零缝隙防闪烁。
+- **状态层次（参考豆包）**：默认整齐短淡（宽 `8px`，`--text-color-placeholder`，opacity `0.42`）；悬停相邻项微长（`10px`，opacity `0.62`）；当前视口项拉长变深（`14px`，`--text-color-primary`，opacity `0.88`）；悬停/聚焦项最长最深（`16px`，`--text-color-primary`，opacity `1`）。
 - 滚动宿主内容时，当前项随视口同步，轨平滑平移。
 
 ### 4.2.1 条数特别多时（强制）
@@ -135,10 +135,11 @@ chatCol.clientWidth >= OUTLINE_CONTENT_MAX + OUTLINE_RAIL_SLOT // SLOT≈56
 3. 浮层与短横线之间保留透明桥接区（14px），鼠标横向移入浮层不断触；点击浮层本身同样触发跳转。
 4. 指针离开轨与浮层约 **150ms** 后淡出收起；focus 在轨内时保持展开。
 
-### 4.4 副文摘要（仅 peek 模式）
-- 浮层上方为主标题（`Title Medium` 14/24，字重 500，最多 2 行；`no-peek` 模式可自然换行）。
-- 副文（`answer`）：`Body Medium` 12/22，字重 400，`--text-color-secondary`，最多 **3** 行截断；与标题间距 `4px`。
-- 无副文或 `peek: false` 时隐藏副文区，卡片自然紧凑。
+### 4.4 副文摘要与时间戳（三段结构）
+- 浮层上方为主标题（`Title Small` 12/18，字重 500，最多 2 行；`no-peek` 模式可自然换行）。
+- 副文（`answer`）：`Body Medium` 12/18，字重 400，`--text-color-secondary`，最多 **3** 行截断；与标题间距 `4px`。
+- 底部时间（`time`，可选）：`11px/16px`，`--text-color-placeholder`，与上方间距 `6px`；沿用全站时间格式（刚刚 / 今天 HH:MM / 昨天 / 星期X）。
+- 无副文或无时间时对应区域自动隐藏，卡片自然紧凑。
 
 ### 4.5 点击跳转
 1. 点击行 → `pinned = key`，设为当前。
@@ -160,6 +161,7 @@ nav.qnav[.show][.open][.no-peek][.dense-rail]
   button.qnav-popover[data-qi]
     span.qnav-pop-title
     span.qnav-pop-desc
+    span.qnav-pop-meta
 ```
 
 ### 5.2 尺寸与排版（对齐 `assets/type.css` 与浮层规范）
@@ -167,12 +169,13 @@ nav.qnav[.show][.open][.no-peek][.dense-rail]
 | 项 | 值 |
 |---|---|
 | 轨容器 | 宽 28px；右偏移 14px；垂直居中 |
-| 横线 | 宽按标题字数映射 8 / 11 / 14 / 16 / 18px，高 2px，圆角 1px；单项热区 22×10px（`OUTLINE_PITCH = 10`） |
+| 横线 | 默认 8×1.5、悬停邻项 10×1.5、当前 14×1.5、悬停 16×1.5，圆角 1px；单项热区 22×10px（`OUTLINE_PITCH = 10`） |
 | 短横线窗口 | 最多 **18** 条，再受宿主高度限制 |
-| 单条浮层卡 | 宽 288px（`max-width: min(300px, calc(100vw - 88px))`）；距右缘 28px；内边距 `12px 14px`；圆角 `12px`；描边 `0.5px solid var(--border)` |
+| 单条浮层卡 | 宽 252px（`max-width: min(264px, calc(100vw - 88px))`）；距右缘 28px；内边距 `10px 12px`；圆角 `12px`；描边 `0.5px solid var(--border)` |
 | 浮层投影 | 浅色：`0 5px 5px -3px rgba(0,0,0,.1), 0 8px 10px 1px rgba(0,0,0,.06), 0 3px 14px 2px rgba(0,0,0,.05)`；深色：`var(--shadow-card)` |
-| 浮层标题 | `MoreAI UI`；`--fs-title-medium`（14px）/ `--lh-title-medium`（24px）/ `--fw-title`（500）；最多 2 行 |
-| 浮层副文 | `MoreAI UI`；`--fs-body-medium`（12px）/ `--lh-body-medium`（22px）/ `--fw-body`（400）；上距 4px；最多 3 行 |
+| 浮层标题 | `MoreAI UI`；`--fs-title-small`（12px）/ `18px` / `--fw-title`（500）；最多 2 行 |
+| 浮层副文 | `MoreAI UI`；`--fs-body-medium`（12px）/ `18px` / `--fw-body`（400）；上距 4px；最多 3 行 |
+| 浮层时间戳 | `MoreAI UI`；`11px` / `16px` / `--fw-body`（400）；上距 6px；空则隐藏 |
 
 ### 5.3 颜色 token（= moreai-electron 现网，可直接用）
 
@@ -210,11 +213,12 @@ Demo 顶部「浅色 / 深色」与产品 `html.dark` **同一套取值**。
 
 | 选择器 | 属性 | Token |
 |---|---|---|
-| `.qnav-dash-btn i` | `background` | `--text-color-placeholder`（opacity .72；`.is-near` .9） |
-| `.qnav-dash-btn.is-current i` / `.is-hover i` / `:hover i` | `background` | `--text-color-primary`（opacity 1） |
+| `.qnav-dash-btn i` | `background` | `--text-color-placeholder`（8px，opacity .42；`.is-near` 10px / .62） |
+| `.qnav-dash-btn.is-current i` / `.is-hover i` / `:hover i` | `background` | `--text-color-primary`（当前 14px / .88；悬停 16px / 1） |
 | `.qnav-popover` | `background` / `border` / `box-shadow` | `--card` / `0.5px solid var(--border)` / `--qnav-pop-shadow` |
-| `.qnav-pop-title` | `color` / `font` | `--text-color-primary` / `Title Medium (14/24, 500)` |
-| `.qnav-pop-desc` | `color` / `font` | `--text-color-secondary` / `Body Medium (12/22, 400)` |
+| `.qnav-pop-title` | `color` / `font` | `--text-color-primary` / `Title Small (12/18, 500)` |
+| `.qnav-pop-desc` | `color` / `font` | `--text-color-secondary` / `Body Medium (12/18, 400)` |
+| `.qnav-pop-meta` | `color` / `font` | `--text-color-placeholder` / `11/16, 400` |
 | `.qnav-flash` | `box-shadow` | `brand-color` @ 16% |
 
 ### 5.5 控件 API（工程接口）
