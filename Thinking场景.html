@@ -69,6 +69,20 @@
     .welcome, .thread { min-height: 0; flex: 1; display: flex; flex-direction: column; }
     .welcome { align-items: center; justify-content: center; padding: 64px 24px; }
     .welcome-inner { width: min(736px, 100%); display: flex; flex-direction: column; align-items: center; gap: 20px; }
+    .welcome-starters { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+    .welcome-starters button {
+      margin: 0;
+      padding: 6px 12px;
+      border: 1px solid #e3e4e7;
+      border-radius: 999px;
+      background: #fff;
+      color: rgba(0, 0, 0, .6);
+      font: inherit;
+      font-size: 13px;
+      line-height: 20px;
+      cursor: pointer;
+    }
+    .welcome-starters button:hover { border-color: #0a59f7; color: #0a59f7; }
     .welcome h1 { margin: 0; font-size: 20px; line-height: 29px; font-weight: 600; letter-spacing: 0; text-align: center; }
     .welcome-inner .composer-wrap { width: 100%; }
     .thread { display: none; }
@@ -791,6 +805,29 @@
     .think-step-agent { display: flex; align-items: flex-start; gap: 4px; }
     .think-step-agent b { font-weight: 400; flex: none; white-space: nowrap; }
     .think-step-agent span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .think-thumbs { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; width: 100%; }
+    .think-thumb {
+      width: 86px;
+      height: 86px;
+      border-radius: 12px;
+      overflow: hidden;
+      flex: none;
+      background: #f3f7ff;
+    }
+    .think-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .think-thumb.is-progress {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: rgba(0, 0, 0, .6);
+      font-size: 14px;
+      line-height: 22px;
+      font-weight: 400;
+      text-align: center;
+    }
+    .think-thumb.is-progress b,
+    .think-thumb.is-progress small { font-weight: 400; font-size: 14px; line-height: 22px; }
     .think-shine { color: #98a2b3; }
     .think-shine-ink { color: #333; }
     @supports ((-webkit-background-clip: text) or (background-clip: text)) {
@@ -1208,6 +1245,8 @@ html.theme-dark body,
     html.theme-dark .think-step-n,
     html.theme-dark .think-step-agent { color: rgba(255, 255, 255, .4); }
     html.theme-dark .think-step:not(:last-child)::before { background: #434448; }
+    html.theme-dark .think-thumb { background: rgba(243, 247, 255, .12); }
+    html.theme-dark .think-thumb.is-progress { color: rgba(255, 255, 255, .6); }
     html.theme-dark .ask {
       background: var(--card);
       border-color: #292b2e;
@@ -1324,6 +1363,10 @@ html.theme-dark body,
         <div class="welcome-inner">
           <h1>线上 Chat thinking 基线</h1>
           <div class="composer-wrap" id="welcomeComposer"></div>
+          <div class="welcome-starters" id="welcomeStarters">
+            <button type="button" data-fill="vibe">分析 vibe coding 市场</button>
+            <button type="button" data-fill="ppt">生成红楼梦PPT</button>
+          </div>
         </div>
       </div>
       <div class="thread"><div class="messages"><div class="messages-inner" id="messages"></div></div></div>
@@ -1394,6 +1437,48 @@ html.theme-dark body,
           "市场仍在早期：Cursor、GitHub Copilot、Replit Agent 等抢入口；壁垒在工作流深度、上下文质量和交付可靠性。",
           "机会在垂直场景与团队协作；风险是同质化、幻觉成本和信任。近一年工具向多步 Agent + 仓库级上下文加速。"
         ]
+      },
+      {
+        id: "ppt",
+        title: "生成红楼梦PPT",
+        prompt: "生成红楼梦PPT",
+        seconds: 118,
+        waitMs: 2400,
+        stepMs: 1200,
+        steps: [
+          {
+            t: "目标校验",
+            n: "对任务目标进行合法性、参数等检查，确认是否符合执行条件。",
+            agent: "搜索 (bg-background|bg-[#|fro-\\o-\\o-\\g-[#|fro-\\o-\\o-\\...",
+            end: "done"
+          },
+          {
+            t: "提交目标结果",
+            n: "把任务产出的结果数据上传提交，上报给上游调度系统。",
+            end: "done"
+          },
+          {
+            t: "列出可用能力",
+            n: "查询并展示当前运行环境中所有可调用的工具、技能与插件能力清单，包含能力标识、功能简介、调用限制，方便任务调度器根据业务需求挑选合适能力，匹配当前任务环节，判断是否满足接下来的执行要求，规避调用不存在能力的报错。",
+            end: "fail"
+          },
+          {
+            t: "生成PPT图片，预计需要 1-5 分钟",
+            n: "",
+            end: "done",
+            thumbs: {
+              total: 8,
+              startReady: 3,
+              midReady: 5,
+              src: "assets/thinking/ppt-thumb.png"
+            }
+          }
+        ],
+        reply: [
+          "已按《红楼梦》主题整理成 8 页 PPT 大纲：人物关系、主要情节、意象符号与金句摘录。",
+          "图片页会按页生成预览；当前样例展示进行中缩略图与「5/8 生成中…」进度占位。",
+          "完成后可直接导出，或告诉我要改哪一页的文案、配色与版式。"
+        ]
       }
     ];
     /* Icons: Meteocons fill SVGs, MIT. Copyright (c) 2020-present Bas Milius. */
@@ -1402,8 +1487,16 @@ html.theme-dark body,
       const svg = sky[kind] || sky.cloud;
       return `<img alt="" draggable="false" src="data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}">`;
     }
-    function makeReplayMessages() {
-      const scene = scenes[0];
+    function cloneThinkStep(step, state) {
+      const next = { ...step, state: state || "" };
+      if (step.thumbs) {
+        next.thumbs = { ...step.thumbs };
+        next.thumbsReady = state && state !== "run" ? step.thumbs.total : (step.thumbs.startReady || 0);
+      }
+      return next;
+    }
+    function makeReplayMessages(sceneId) {
+      const scene = sceneById(sceneId);
       const elapsed = scene.seconds * 1000;
       return [
         { type: "user", text: scene.prompt },
@@ -1415,19 +1508,19 @@ html.theme-dark body,
           started: Date.now() - elapsed,
           elapsed,
           shown: scene.steps.length,
-          steps: scene.steps.map(step => ({ ...step, state: step.end || "done" })),
+          steps: scene.steps.map(step => cloneThinkStep(step, step.end || "done")),
           hopped: true
         },
         ...scene.reply.map(text => ({ type: "assistant", text, done: true }))
       ];
     }
-    const sessions = [{
-      id: "vibe",
-      title: scenes[0].title,
-      messages: makeReplayMessages(),
+    const sessions = scenes.map(scene => ({
+      id: scene.id,
+      title: scene.title,
+      messages: makeReplayMessages(scene.id),
       running: false,
       token: 0
-    }];
+    }));
     let activeId = null;
     let toastTimer = 0;
     const stage = document.getElementById("stage");
@@ -1458,9 +1551,15 @@ const toastIcons = {
     }
     function sceneById(id) { return scenes.find(item => item.id === id) || scenes[0]; }
     function sceneByText(text) {
+      if (/红楼梦|生成.*PPT|PPT/i.test(text)) return "ppt";
       if (/vibe\s*coding/i.test(text)) return "vibe";
       if (/分析.*市场/.test(text)) return "vibe";
       return "";
+    }
+    function ensureSession(id) {
+      if (sessions.some(item => item.id === id)) return;
+      const scene = sceneById(id);
+      sessions.push({ id, title: scene.title, messages: [], running: false, token: 0 });
     }
     function formatCompactDuration(sec) {
       const s = Math.max(1, Math.round(sec));
@@ -1715,13 +1814,36 @@ function aiFaceHtml(state) {
       if (state === "run") return thinkStepRunIco;
       return thinkStepDoneIco;
     }
+    function thinkThumbsHtml(step, state) {
+      if (!step.thumbs) return "";
+      const total = step.thumbs.total || 0;
+      const src = step.thumbs.src || "";
+      let ready = typeof step.thumbsReady === "number"
+        ? step.thumbsReady
+        : (state === "run" ? (step.thumbs.startReady || 0) : total);
+      ready = Math.max(0, Math.min(total, ready));
+      const tiles = [];
+      const visibleReady = Math.min(ready, state === "run" ? 3 : 4);
+      for (let i = 0; i < visibleReady; i++) {
+        tiles.push(`<span class="think-thumb"><img src="${esc(src)}" alt=""></span>`);
+      }
+      if (state === "run" && ready < total) {
+        tiles.push(`<span class="think-thumb is-progress"><b>${ready}/${total}</b><small>生成中...</small></span>`);
+      } else if (state !== "run") {
+        while (tiles.length < Math.min(4, total)) {
+          tiles.push(`<span class="think-thumb"><img src="${esc(src)}" alt=""></span>`);
+        }
+      }
+      return `<div class="think-thumbs">${tiles.join("")}</div>`;
+    }
     function thinkStepHtml(step, state) {
       const running = state === "run";
       const title = `${esc(step.t)}${running ? "..." : ""}`;
       const titleClass = running ? "think-step-t think-shine-ink" : "think-step-t";
       const note = step.n ? `<p class="think-step-n">${esc(step.n)}</p>` : "";
       const agent = step.agent ? `<div class="think-step-agent"><b>&gt;代理::</b><span>${esc(step.agent)}</span></div>` : "";
-      return `<li class="think-step ${state}"><i class="think-step-ico">${thinkStepIcon(state)}</i><div class="think-step-copy"><span class="${titleClass}">${title}</span>${note}${agent}</div></li>`;
+      const thumbs = thinkThumbsHtml(step, state);
+      return `<li class="think-step ${state}"><i class="think-step-ico">${thinkStepIcon(state)}</i><div class="think-step-copy"><span class="${titleClass}">${title}</span>${note}${agent}${thumbs}</div></li>`;
     }
     function thinkStepsBody(m) {
       if (!m.open) return "";
@@ -1941,8 +2063,8 @@ function aiFaceHtml(state) {
       document.querySelectorAll(".composer textarea").forEach(el => { el.disabled = busy; });
       document.querySelectorAll(".composer .send").forEach(el => { el.disabled = busy || !el.closest(".composer").querySelector("textarea")?.value.trim(); });
     }
-    function fillWelcomeComposer() {
-      const scene = scenes[0];
+    function fillWelcomeComposer(sceneId) {
+      const scene = sceneById(sceneId || "vibe");
       const ta = document.querySelector("#welcomeComposer textarea");
       if (!ta || !scene) return;
       ta.disabled = false;
@@ -1974,7 +2096,7 @@ function aiFaceHtml(state) {
       clearComposer();
     }
     async function runThink(session, text) {
-      const scene = sceneById("vibe");
+      const scene = sceneById(sceneByText(text) || session.id || "vibe");
       session.running = true;
       session.token = (session.token || 0) + 1;
       const token = session.token;
@@ -1987,7 +2109,7 @@ function aiFaceHtml(state) {
         open: true,
         started: Date.now(),
         shown: 0,
-        steps: scene.steps.map(step => ({ ...step, state: "" })),
+        steps: scene.steps.map(step => cloneThinkStep(step, "")),
         hopped: false
       };
       session.messages.push(think);
@@ -1998,21 +2120,41 @@ function aiFaceHtml(state) {
       await wait(scene.waitMs || 2400);
       if (session.token !== token) return;
       think.phase = "running";
-      think.shown = 1;
-      think.steps[0].state = "run";
-      if (activeId === session.id) renderThread(true);
-      for (let i = 1; i < scene.steps.length; i++) {
-        await wait(scene.stepMs || 900);
-        if (session.token !== token) return;
-        think.steps[i - 1].state = think.steps[i - 1].end || "done";
+      for (let i = 0; i < scene.steps.length; i++) {
+        if (i > 0) {
+          await wait(scene.stepMs || 900);
+          if (session.token !== token) return;
+          think.steps[i - 1].state = think.steps[i - 1].end || "done";
+        }
         think.shown = i + 1;
         think.steps[i].state = "run";
-        if (activeId === session.id) renderThread(false);
+        const step = think.steps[i];
+        if (step.thumbs) {
+          let ready = step.thumbs.startReady || 3;
+          step.thumbsReady = ready;
+          if (activeId === session.id) renderThread(i === 0);
+          const mid = Math.min(step.thumbs.midReady || 5, step.thumbs.total || 5);
+          while (ready < mid) {
+            await wait(800);
+            if (session.token !== token) return;
+            ready += 1;
+            step.thumbsReady = ready;
+            if (activeId === session.id) renderThread(false);
+          }
+          await wait(scene.stepMs || 1200);
+          if (session.token !== token) return;
+          step.thumbsReady = step.thumbs.total;
+        } else if (activeId === session.id) {
+          renderThread(i === 0);
+        }
       }
       await wait(scene.stepMs || 900);
       if (session.token !== token) return;
       const last = think.steps[think.steps.length - 1];
-      if (last) last.state = last.end || "done";
+      if (last) {
+        last.state = last.end || "done";
+        if (last.thumbs) last.thumbsReady = last.thumbs.total;
+      }
       think.phase = "done";
       think.done = true;
       think.elapsed = Date.now() - think.started;
@@ -2056,12 +2198,13 @@ function aiFaceHtml(state) {
       if (!text) return;
       const matched = sceneByText(text);
       if (!matched) {
-        notify("发送「分析 vibe coding 市场」或包含 vibe coding 的句子即可触发本场景。", "info");
+        notify("发送「分析 vibe coding 市场」或「生成红楼梦PPT」即可触发场景。", "info");
         return;
       }
+      ensureSession(matched);
       let session = current();
-      if (!session) {
-        openSession("vibe");
+      if (!session || session.id !== matched) {
+        openSession(matched);
         session = current();
       }
       if (!session || session.running) return;
@@ -2115,6 +2258,11 @@ function aiFaceHtml(state) {
 
     mountComposer(document.getElementById("welcomeComposer"));
     mountComposer(document.getElementById("threadComposer"));
+    document.getElementById("welcomeStarters")?.addEventListener("click", event => {
+      const btn = event.target.closest("[data-fill]");
+      if (!btn) return;
+      fillWelcomeComposer(btn.dataset.fill);
+    });
     list.addEventListener("click", event => {
       const item = event.target.closest(".session");
       if (item) openSession(item.dataset.id);
@@ -2195,7 +2343,8 @@ function aiFaceHtml(state) {
         { id: "stage", num: "3", group: "feature", title: "动态阶段标题", body: "【行为】与「等待大模型响应...」同槽：等待态扫光文案；步骤态显示当前阶段名（如「读取任务输入」）+ chevron，标题始终扫光；完成态不渲染。" },
         { id: "steps", num: "4", group: "feature", title: "步骤时间线", body: "【行为】挂在阶段标题下；仅已开始步骤出现。绿勾完成、红叉失败、灰圈 loading（仅进行中旋转）；进行中标题带 … 与扫光。" },
         { id: "fold", num: "5", group: "feature", title: "折叠规则", body: "【行为】步骤态点阶段标题折叠列表；完成后默认收进「已完成 用时…」，点开可看全部步骤。" },
-        { id: "s1", group: "scene", title: "分析 vibe coding 市场", body: "【落地】新对话页：标题下方居中输入框，默认填入「分析 vibe coding 市场」；发送后输入框沉底进入对话。\n【期望】先等待态约 2.4s，再按 Figma 样本四步推进，完成收进「已完成 用时…」，再流式回复。\n【回放】历史会话直接打开已完成 think（默认折叠）+ 回复。" },
+        { id: "s1", group: "scene", title: "分析 vibe coding 市场", body: "【落地】新对话页：标题下方居中输入框，默认填入「分析 vibe coding 市场」；也可点 starter 切换。发送后输入框沉底进入对话。\n【期望】先等待态约 2.4s，再按 Figma 样本四步推进，完成收进「已完成 用时…」，再流式回复。\n【回放】历史会话直接打开已完成 think（默认折叠）+ 回复。" },
+        { id: "s2", group: "scene", title: "生成红楼梦PPT", body: "【触发】发送「生成红楼梦PPT」或点 starter。\n【差异】末步文案为「生成PPT图片，预计需要 1-5 分钟…」；步骤内 86×86 缩略图（圆角 12、间距 4）+「N/8 生成中…」浅蓝占位卡，进行中 ready 从 3→5 递增，完成态收成满图预览。\n【其余】等待 / 阶段标题 / 折叠 / MoreAI 与 vibe 场景相同。" },
       ];
       const embedded = document.getElementById("revEmbedded");
       let saved = {};
