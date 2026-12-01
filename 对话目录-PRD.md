@@ -113,7 +113,7 @@ chatCol.clientWidth >= OUTLINE_CONTENT_MAX + OUTLINE_RAIL_SLOT // SLOT≈56
 ### 4.2 收起态 / 常驻轨
 - 位置：宿主右缘，竖直居中（`top: 50%` + translate）；悬停出浮层时短横线**保持可见不隐藏**。
 - 一条锚点一条短横线；每项热区固定高 **10px**（`OUTLINE_PITCH`），内部横线高 **1.5px** 垂直居中、右对齐，相邻项零缝隙防闪烁。
-- **状态层次（参考豆包）**：默认整齐短淡（宽 `8px`，`--text-color-placeholder`，opacity `0.42`）；悬停相邻项微长（`10px`，opacity `0.62`）；当前视口项拉长变深（`14px`，`--text-color-primary`，opacity `0.88`）；悬停/聚焦项最长最深（`16px`，`--text-color-primary`，opacity `1`）。
+- **状态层次（参考豆包）**：未悬停时，仅当前视口项拉长变深（`16px`，`--text-color-primary`，opacity `1`），其余全部统一短淡（`8px`，`--text-color-placeholder`，opacity `0.45`）；悬停任意横线后，**只有当前 hover 的横线**保持黑色且最长（`16px`），其他横线（含原当前项）长度与浅灰颜色完全一致。
 - 滚动宿主内容时，当前项随视口同步，轨平滑平移。
 
 ### 4.2.1 条数特别多时（强制）
@@ -169,7 +169,7 @@ nav.qnav[.show][.open][.no-peek][.dense-rail]
 | 项 | 值 |
 |---|---|
 | 轨容器 | 宽 28px；右偏移 14px；垂直居中 |
-| 横线 | 默认 8×1.5、悬停邻项 10×1.5、当前 14×1.5、悬停 16×1.5，圆角 1px；单项热区 22×10px（`OUTLINE_PITCH = 10`） |
+| 横线 | 默认统一 8×1.5；仅当前项（未 hover 时）或当前 hover 项 16×1.5，圆角 1px；单项热区 22×10px（`OUTLINE_PITCH = 10`） |
 | 短横线窗口 | 最多 **18** 条，再受宿主高度限制 |
 | 单条浮层卡 | 宽 252px（`max-width: min(264px, calc(100vw - 88px))`）；距右缘 28px；内边距 `10px 12px`；圆角 `12px`；描边 `0.5px solid var(--border)` |
 | 浮层投影 | 浅色：`0 5px 5px -3px rgba(0,0,0,.1), 0 8px 10px 1px rgba(0,0,0,.06), 0 3px 14px 2px rgba(0,0,0,.05)`；深色：`var(--shadow-card)` |
@@ -213,8 +213,8 @@ Demo 顶部「浅色 / 深色」与产品 `html.dark` **同一套取值**。
 
 | 选择器 | 属性 | Token |
 |---|---|---|
-| `.qnav-dash-btn i` | `background` | `--text-color-placeholder`（8px，opacity .42；`.is-near` 10px / .62） |
-| `.qnav-dash-btn.is-current i` / `.is-hover i` / `:hover i` | `background` | `--text-color-primary`（当前 14px / .88；悬停 16px / 1） |
+| `.qnav-dash-btn i` | `background` | `--text-color-placeholder`（统一 8px，opacity .45） |
+| `.qnav:not(.open) .is-current i` / `.is-hover i` / `:hover i` | `background` | `--text-color-primary`（唯一 16px，opacity 1） |
 | `.qnav-popover` | `background` / `border` / `box-shadow` | `--card` / `0.5px solid var(--border)` / `--qnav-pop-shadow` |
 | `.qnav-pop-title` | `color` / `font` | `--text-color-primary` / `Title Small (12/18, 500)` |
 | `.qnav-pop-desc` | `color` / `font` | `--text-color-secondary` / `Body Medium (12/18, 400)` |

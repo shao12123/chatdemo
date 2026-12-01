@@ -123,12 +123,11 @@
     .qnav-dash-btn:focus-visible { outline: 0; }
     .qnav-dash-btn i {
       display: block; width: 8px; height: 1.5px; border-radius: 1px;
-      background: var(--text-color-placeholder); opacity: .42;
+      background: var(--text-color-placeholder); opacity: .45;
       transition: width .16s cubic-bezier(.2, .8, .2, 1), background-color .16s ease, opacity .16s ease;
       transform-origin: right center;
     }
-    .qnav-dash-btn.is-near i { width: 10px; opacity: .62; }
-    .qnav-dash-btn.is-current i { width: 14px; background: var(--text-color-primary); opacity: .88; }
+    .qnav:not(.open) .qnav-dash-btn.is-current i { width: 16px; background: var(--text-color-primary); opacity: 1; }
     .qnav-dash-btn:hover i,
     .qnav-dash-btn:focus-visible i,
     .qnav-dash-btn.is-hover i { width: 16px; background: var(--text-color-primary); opacity: 1; }
@@ -251,11 +250,8 @@
         });
       };
       const markHover = () => {
-        const btns = [...track.querySelectorAll(".qnav-dash-btn")];
-        const hoverIdx = ui.hoverKey != null ? btns.findIndex(b => keyOf(b) === ui.hoverKey) : -1;
-        btns.forEach((b, i) => {
-          b.classList.toggle("is-hover", hoverIdx >= 0 && i === hoverIdx);
-          b.classList.toggle("is-near", hoverIdx >= 0 && Math.abs(i - hoverIdx) === 1);
+        track.querySelectorAll(".qnav-dash-btn").forEach(b => {
+          b.classList.toggle("is-hover", ui.hoverKey != null && keyOf(b) === ui.hoverKey);
         });
       };
       function metrics() {
