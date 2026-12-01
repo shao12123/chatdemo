@@ -16,7 +16,7 @@
     }
     * { box-sizing: border-box; }
     html, body { height: 100%; margin: 0; }
-    body { font-family: var(--font); color: var(--ink); background: var(--page); letter-spacing: 0; }
+    body { display: flex; flex-direction: column; height: 100dvh; overflow: hidden; font-family: var(--font); color: var(--ink); background: var(--page); letter-spacing: 0; }
     button, textarea { font-family: inherit; letter-spacing: 0; }
     button { cursor: pointer; }
     .app { display: flex; height: 100dvh; min-height: 640px; overflow: hidden; }
@@ -838,7 +838,8 @@
     body { background: var(--page); }
     #stage.stage {
       width: 100%;
-      height: 100dvh;
+      height: auto;
+      flex: 1;
       min-height: 0;
       display: grid;
       grid-template-columns: 50px 8px minmax(200px, 300px) 8px minmax(0, 1fr) 8px;
@@ -1328,7 +1329,7 @@
     .dn-marker { position: fixed; width: 20px; height: 20px; padding: 0; border: 2px solid #fff; border-radius: 50%; background: #3370ff; color: #fff; font-size: 11px; font-weight: 600; line-height: 16px; text-align: center; box-shadow: 0 1px 4px rgba(0, 0, 0, .18); pointer-events: auto; cursor: pointer; }
     .dn-marker[hidden], .dn-highlight[hidden], .dn-panel[hidden], .dn-backup[hidden], .dn-export-hint[hidden] { display: none; }
     .dn-highlight { position: fixed; z-index: 79; border: 2px solid #3370ff; border-radius: 8px; background: rgba(51, 112, 255, .08); pointer-events: none; }
-    .dn-panel { position: fixed; top: 12px; right: 12px; bottom: 12px; z-index: 85; width: min(380px, calc(100vw - 24px)); display: flex; flex-direction: column; border: 1px solid #e4e7ec; border-radius: 16px; background: #fff; box-shadow: 0 12px 32px rgba(0, 0, 0, .12); overflow: hidden; }
+    .dn-panel { position: fixed; top: 66px; right: 12px; bottom: 12px; z-index: 85; width: min(380px, calc(100vw - 24px)); display: flex; flex-direction: column; border: 1px solid #e4e7ec; border-radius: 16px; background: #fff; box-shadow: 0 12px 32px rgba(0, 0, 0, .12); overflow: hidden; }
     .dn-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 14px 16px 6px; }
     .dn-panel-head b { color: #1c2330; font-size: 16px; line-height: 24px; }
     .dn-panel-tools { display: flex; align-items: center; gap: 8px; padding: 0 16px 8px; }
@@ -1361,7 +1362,7 @@
     .dn-backup-foot { display: flex; justify-content: flex-end; gap: 8px; }
     .dn-export-hint { padding: 8px 16px 12px; border-top: 1px solid #eef0f3; }
     @media (max-width: 600px) {
-      .dn-panel { top: 0; right: 0; bottom: 0; width: 100vw; border-radius: 0; }
+      .dn-panel { top: 54px; right: 0; bottom: 0; width: 100vw; border-radius: 0; }
       .dn-panel-tools button { padding: 0 10px; }
     }
     .thread { position: relative; }
@@ -1403,22 +1404,25 @@
       .msg.user.qnav-flash, .doc-article .qnav-flash { animation: none; }
     }
 
-    /* 浅色/深色切换 + 收起历史弹窗 + 方案2 AI 形象 + 全量深色适配 */
-    #convTitle { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .head-actions { flex-shrink: 0; gap: 6px; }
-    .theme-switch, .dn-switch { flex-shrink: 0; white-space: nowrap; }
-    .theme-switch button, .dn-switch button { white-space: nowrap; }
-    .stage.with-doc .main-head { flex-wrap: wrap; row-gap: 6px; padding: 14px 16px 8px; }
-    .stage.with-doc .head-actions { margin-left: auto; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
-    .stage.with-doc .demo-version { margin-right: 4px; font-size: 11px; }
-    .stage.with-doc .theme-switch,
-    .stage.with-doc .dn-switch { margin-right: 0; }
-    .stage.with-doc .theme-switch button,
-    .stage.with-doc .dn-switch button { padding: 0 8px; }
-    .theme-switch { display: inline-flex; align-items: center; margin-right: 8px; padding: 2px; border: 1px solid #e4e8f1; border-radius: 8px; background: #f5f6f8; }
-    .theme-switch button { height: 24px; padding: 0 10px; border: 0; border-radius: 6px; background: transparent; color: #667085; font-size: 12px; font-weight: 500; }
-    .theme-switch button[aria-pressed="true"] { background: #fff; color: var(--brand); box-shadow: 0 1px 2px rgba(0, 0, 0, .06); font-weight: 600; }
-    .theme-switch button:focus-visible { outline: 2px solid #3370ff; outline-offset: 1px; }
+    /* 顶栏：版本 / 浅色深色 / 预览说明，对齐标注修改页 */
+    .demo-toolbar { height: 54px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 16px 0 18px; background: #fff; border-bottom: 1px solid #e7eaf0; color: #283345; flex: none; }
+    .demo-toolbar-title { min-width: 0; font-size: 14px; font-weight: 650; white-space: nowrap; }
+    .demo-toolbar-actions { display: flex; align-items: center; gap: 10px; flex: none; }
+    .demo-toolbar .demo-version { margin-right: 0; }
+    .demo-toolbar .theme-switch,
+    .demo-toolbar .dn-switch { display: inline-flex; align-items: center; margin: 0; padding: 3px; border: 0; border-radius: 8px; background: #f2f4f7; }
+    .demo-toolbar .theme-switch button,
+    .demo-toolbar .dn-switch button { height: auto; padding: 4px 10px; border: 0; border-radius: 6px; background: transparent; color: #667085; font-size: 12px; line-height: 18px; font-weight: 500; white-space: nowrap; }
+    .demo-toolbar .dn-switch button { padding: 6px 13px; font-size: 13px; line-height: 20px; }
+    .demo-toolbar .theme-switch button[aria-pressed="true"],
+    .demo-toolbar .dn-switch button[aria-pressed="true"] { background: #fff; color: var(--brand); box-shadow: 0 1px 3px rgba(24, 36, 62, .12); font-weight: 600; }
+    .demo-toolbar .theme-switch button:focus-visible,
+    .demo-toolbar .dn-switch button:focus-visible { outline: 2px solid #3370ff; outline-offset: 1px; }
+    html.theme-dark .demo-toolbar { background: var(--bg-color-container); border-bottom-color: #292b2e; color: var(--text-color-primary); }
+    html.theme-dark .demo-toolbar .theme-switch,
+    html.theme-dark .demo-toolbar .dn-switch { background: #191a1d; border-color: transparent; }
+    html.theme-dark .demo-toolbar .theme-switch button[aria-pressed="true"],
+    html.theme-dark .demo-toolbar .dn-switch button[aria-pressed="true"] { background: #292b2e; color: var(--brand-color); box-shadow: none; }
 
     #stage.chats-collapsed > .history { overflow: visible; z-index: 4; }
     .strip-clock-wrap { position: relative; margin-top: 10px; }
@@ -1823,6 +1827,14 @@
   </style>
 </head>
 <body>
+  <header class="demo-toolbar" aria-label="演示工具栏">
+    <div class="demo-toolbar-title">对话</div>
+    <div class="demo-toolbar-actions">
+      <span class="demo-version" id="demoVersion" title="以仓库 version.json 为准">版本读取中…</span>
+      <div class="theme-switch" id="themeSwitch" role="group" aria-label="浅色深色"><button type="button" data-theme-mode="light" aria-pressed="true">浅色</button><button type="button" data-theme-mode="dark" aria-pressed="false">深色</button></div>
+      <div class="dn-switch" id="dnSwitch" role="group" aria-label="预览或说明模式"><button type="button" data-dn-mode="preview" aria-pressed="true">预览</button><button type="button" data-dn-mode="notes" aria-pressed="false">说明</button></div>
+    </div>
+  </header>
   <svg class="ai-blob-defs" width="0" height="0" aria-hidden="true"><defs><filter id="ai-blob-shade" x="27.9938" y="36.9991" width="104.012" height="85.0068" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/><feOffset/><feGaussianBlur stdDeviation="16"/><feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1"/><feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0"/><feBlend mode="normal" in2="shape" result="effect1_innerShadow_0_4"/><feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/><feOffset/><feGaussianBlur stdDeviation="5.5"/><feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1"/><feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0"/><feBlend mode="normal" in2="effect1_innerShadow_0_4" result="effect2_innerShadow_0_4"/></filter><filter id="ai-blob-shade-dark" x="27.9938" y="36.9991" width="104.012" height="85.0068" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/><feOffset/><feGaussianBlur stdDeviation="16"/><feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1"/><feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0"/><feBlend mode="normal" in2="shape" result="effect1_innerShadow_0_4"/><feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/><feOffset/><feGaussianBlur stdDeviation="5.5"/><feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1"/><feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0"/><feBlend mode="normal" in2="effect1_innerShadow_0_4" result="effect2_innerShadow_0_4"/></filter></defs></svg>
   <div class="stage" id="stage">
     <aside class="rail" aria-label="主导航">
@@ -1905,9 +1917,6 @@
       <div class="main-head">
         <span id="convTitle">新对话</span>
         <div class="head-actions">
-          <span class="demo-version" id="demoVersion" title="以仓库 version.json 为准">版本读取中…</span>
-          <div class="theme-switch" id="themeSwitch" role="group" aria-label="浅色深色"><button type="button" data-theme-mode="light" aria-pressed="true">浅色</button><button type="button" data-theme-mode="dark" aria-pressed="false">深色</button></div>
-          <div class="dn-switch" id="dnSwitch" role="group" aria-label="预览或说明模式"><button type="button" data-dn-mode="preview" aria-pressed="true">预览</button><button type="button" data-dn-mode="notes" aria-pressed="false">说明</button></div>
           <button class="icon-btn doc-unfold" id="docUnfold" type="button" hidden data-tip="展开" aria-label="展开文档">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19.5 2C20.8807 2 22 3.1193 22 4.5V19.5C22 20.8807 20.8807 22 19.5 22H4.5C3.1193 22 2 20.8807 2 19.5V4.5C2 3.11929 3.11929 2 4.5 2H19.5ZM4.5 4C4.22386 4 4 4.22386 4 4.5V19.5C4 19.7762 4.22385 20 4.5 20H19.5C19.7762 20 20 19.7762 20 19.5V4.5C20 4.22385 19.7762 4 19.5 4H4.5ZM17 6C17.5523 6 18 6.44772 18 7V17C18 17.5523 17.5523 18 17 18H13C12.4477 18 12 17.5523 12 17V7C12 6.44772 12.4477 6 13 6H17Z" fill="#000" fill-opacity="0.6"/></svg>
           </button>
