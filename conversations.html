@@ -341,14 +341,14 @@
     .artifact-copy small.live { color: var(--brand); }
     .artifact.cmp { width: min(340px, 100%); height: auto; min-height: 64px; gap: 10px; padding: 8px 12px 8px 8px; border-color: var(--border); text-align: left; align-items: center; }
     .artifact.cmp:hover { background: rgba(9, 11, 14, 0.04); border-color: var(--border); }
-    .cmp-thumb { width: 78px; height: 54px; flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 6px; border-radius: 8px; background: #f3f6fb; border: 1px solid #e3e9f2; }
+    .cmp-thumb { width: 78px; height: 54px; flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 6px; border-radius: 8px; background: #e6eefe; border: 0; }
     .cmp-thumb .sheet { min-width: 0; border-radius: 3px; background: #fff; border: 1px solid #d5deea; display: flex; flex-direction: column; gap: 3px; padding: 4px 3px; }
     .cmp-thumb .sheet i { display: block; height: 2px; border-radius: 1px; background: #b9cbe4; }
     .cmp-thumb .sheet i:nth-child(2) { width: 72%; }
     .cmp-thumb .sheet i:nth-child(3) { width: 46%; }
     .cmp-thumb .sheet.alt i { background: #8fb0e4; }
     .cmp-thumb .sheet.alt i:first-child { width: 84%; }
-    .doc-tab .favicon.cmp { background: #eef3fb; color: #245bdb; }
+    .doc-tab .favicon.cmp { background: #e6eefe; color: #3370ff; }
     .turn-progress { width: min(440px, 100%); margin: 2px 0 4px; }
     .turn-progress.done .gp-slim > i, .turn-progress.done .gp-fill { background: #12b76a; }
     .turn-progress.done .gp-count { color: #067647; }
@@ -1612,8 +1612,12 @@
     html.theme-dark #stage .artifact.cmp.on,
     html.theme-dark #stage .artifact.cmp.on:hover { background: var(--brand-color-soft); border-color: var(--brand-color); }
     html.theme-dark .artifact-thumb,
-    html.theme-dark .artifact-thumb.is-docx { background: #172748; border-color: transparent; }
-    html.theme-dark .artifact-thumb.is-docx svg path { fill: #5c91ff; }
+    html.theme-dark .artifact-thumb.is-docx,
+    html.theme-dark #stage .doc-tab .favicon,
+    html.theme-dark #stage .doc-tab .favicon.cmp,
+    html.theme-dark .cmp-thumb { background: var(--brand-color-soft); border-color: transparent; color: #3370ff; }
+    html.theme-dark .artifact-thumb.is-docx svg path,
+    html.theme-dark #stage .doc-tab .favicon.is-docx svg path { fill: #3370ff; }
     html.theme-dark .artifact-thumb.is-md { background: #102e32; }
     html.theme-dark .artifact-thumb.is-md svg path { fill: #2cc2c8; }
     html.theme-dark .artifact-thumb.is-pptx { background: #3a1522; }
@@ -1628,8 +1632,7 @@
     html.theme-dark .artifact-copy small { color: var(--text-color-secondary); }
     html.theme-dark .artifact-actions button { color: var(--text-color-secondary); }
     html.theme-dark .artifact-actions button:hover { background: rgba(255, 255, 255, .08); color: var(--text-color-primary); }
-    html.theme-dark .cmp-thumb { background: var(--bg-color-container); border-color: var(--component-border); }
-    html.theme-dark .cmp-thumb .sheet { background: var(--bg-color-secondarycontainer); border-color: var(--component-border); }
+    html.theme-dark .cmp-thumb .sheet { background: #13284a; border-color: transparent; }
     html.theme-dark .cmp-thumb .sheet i { background: #555b66; }
     html.theme-dark .cmp-thumb .sheet.alt i { background: var(--brand-color); }
 
@@ -1659,8 +1662,6 @@
     html.theme-dark #stage .doc-tab:hover,
     html.theme-dark #stage .doc-tab.active,
     html.theme-dark #stage .doc-tab.active:hover { background: rgba(255, 255, 255, .08); color: var(--text-color-primary); }
-    html.theme-dark #stage .doc-tab .favicon { background: var(--brand-color-soft); }
-    html.theme-dark #stage .doc-tab .favicon.cmp { background: var(--brand-color-soft); color: var(--brand-color); }
     html.theme-dark #stage .doc-tab .x:hover { background: rgba(255, 255, 255, .12); color: var(--text-color-primary); }
     html.theme-dark #stage .doc-chrome .stage-actions .icon-btn { color: var(--text-color-secondary); }
     html.theme-dark #stage .doc-chrome .stage-actions .icon-btn:hover { background: rgba(255, 255, 255, .08); color: var(--text-color-primary); }
@@ -3715,7 +3716,7 @@
         const close = `<button class="x" type="button" data-close="${i}" aria-label="关闭"><img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjE0IiBoZWlnaHQ9IjE0IiB2aWV3Qm94PSIwIDAgMTQgMTQiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSImIzIyOTsmIzEzMzsmIzE3OTsmIzIzMzsmIzE1MTsmIzE3MzstJiMyMjk7JiMxNzY7JiMxNDM7Ij4KPHBhdGggaWQ9IlVuaW9uIiBkPSJNOS41MDQwNSAzLjY3MTAzQzkuNzMxODYgMy40NDMyMiAxMC4xMDE0IDMuNDQzMjIgMTAuMzI5MiAzLjY3MTAzQzEwLjU1NjkgMy44OTg4NCAxMC41NTcgNC4yNjg0NiAxMC4zMjkyIDQuNDk2MjJMNy44MjUzNCA3LjAwMDEzTDEwLjMyOTIgOS41MDQwM0MxMC41NTcxIDkuNzMxODQgMTAuNTU3MSAxMC4xMDE0IDEwLjMyOTIgMTAuMzI5MkMxMC4xMDE0IDEwLjU1NyA5LjczMTg1IDEwLjU1NyA5LjUwNDA1IDEwLjMyOTJMNy4wMDAxNCA3LjgyNTMyTDQuNDk2MjQgMTAuMzI5MkM0LjI2ODQ3IDEwLjU1NyAzLjg5ODg2IDEwLjU1NjkgMy42NzEwNCAxMC4zMjkyQzMuNDQzMjQgMTAuMTAxNCAzLjQ0MzI0IDkuNzMxODQgMy42NzEwNCA5LjUwNDAzTDYuMTc0OTUgNy4wMDAxM0wzLjY3MTA0IDQuNDk2MjJDMy40NDMyNCA0LjI2ODQyIDMuNDQzMjUgMy44OTg4MyAzLjY3MTA0IDMuNjcxMDNDMy44OTg4NSAzLjQ0MzIyIDQuMjY4NDMgMy40NDMyMiA0LjQ5NjI0IDMuNjcxMDNMNy4wMDAxNCA2LjE3NDkzTDkuNTA0MDUgMy42NzEwM1oiIGZpbGw9ImJsYWNrIiBmaWxsLW9wYWNpdHk9IjAuNiIvPgo8L2c+Cjwvc3ZnPgo=" width="14" height="14" alt=""></button>`;
         const icon = w.mode === "compare"
           ? `<i class="favicon cmp" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="7.5" height="16" rx="1.5"/><rect x="13.5" y="4" width="7.5" height="16" rx="1.5"/></svg></i>`
-          : `<i class="favicon" aria-hidden="true"><img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEyIiB2aWV3Qm94PSIwIDAgMTIgMTIiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJDb21wb25lbnQgMSI+CjxwYXRoIGlkPSJVbmlvbiIgZD0iTTcgMC40OTk5OThDNy4wMDY3MSAwLjQ5OTk5OCA3LjAxMzM4IDAuNTAwMjI1IDcuMDIwMDIgMC41MDA0ODdDNy4yMzcxNyAwLjUwMjc2NCA3LjQ1MjEgMC41NDYyMjUgNy42NTI4MyAwLjYyOTM5M0M3Ljg1OTY3IDAuNzE1MTEgOC4wNDc0NiAwLjg0MDk4OSA4LjIwNTU3IDAuOTk5NTFMOS45OTg1NCAyLjc5MjQ4TDEwLjA1NjYgMi44NTMwM0MxMC4xODg3IDIuOTk3OTIgMTAuMjk0OCAzLjE2NDc2IDEwLjM3MDEgMy4zNDYxOUMxMC40NTYxIDMuNTUzMzUgMTAuNTAwMyAzLjc3NTcxIDEwLjUgNFYxMEMxMC41IDEwLjM5NzggMTAuMzQxOSAxMC43NzkyIDEwLjA2MDUgMTEuMDYwNUM5Ljc3OTI0IDExLjM0MTggOS4zOTc4MyAxMS41IDkgMTEuNUgzQzIuNjAyMTcgMTEuNSAyLjIyMDc2IDExLjM0MTggMS45Mzk0NSAxMS4wNjA1QzEuNjU4MTUgMTAuNzc5MiAxLjUgMTAuMzk3OCAxLjUgMTBWMkMxLjUgMS42MDIxNyAxLjY1ODE1IDEuMjIwNzYgMS45Mzk0NSAwLjkzOTQ1MkMyLjIyMDc2IDAuNjU4MTQ3IDIuNjAyMTggMC40OTk5OTggMyAwLjQ5OTk5OEg3Wk0zIDEuNUMyLjg2NzM5IDEuNSAyLjc0MDI1IDEuNTUyNzIgMi42NDY0OCAxLjY0NjQ4QzIuNTUyNzIgMS43NDAyNSAyLjUgMS44NjczOSAyLjUgMlYxMEMyLjUgMTAuMTMyNiAyLjU1MjcyIDEwLjI1OTcgMi42NDY0OCAxMC4zNTM1QzIuNzQwMjUgMTAuNDQ3MyAyLjg2NzM5IDEwLjUgMyAxMC41SDlDOS4xMzI2MSAxMC41IDkuMjU5NzUgMTAuNDQ3MyA5LjM1MzUyIDEwLjM1MzVDOS40NDcyOCAxMC4yNTk3IDkuNSAxMC4xMzI2IDkuNSAxMFY0LjVINy41QzcuMjM0NzggNC41IDYuOTgwNSA0LjM5NDU3IDYuNzkyOTcgNC4yMDcwM0M2LjYwNTQzIDQuMDE5NDkgNi41IDMuNzY1MjIgNi41IDMuNVYxLjVIM1pNOCA4QzguMjc2MTQgOCA4LjUgOC4yMjM4NiA4LjUgOC41QzguNSA4Ljc3NjE0IDguMjc2MTQgOSA4IDlINEMzLjcyMzg2IDkgMy41IDguNzc2MTQgMy41IDguNUMzLjUgOC4yMjM4NiAzLjcyMzg2IDggNCA4SDhaTTggNkM4LjI3NjE0IDYgOC41IDYuMjIzODYgOC41IDYuNUM4LjUgNi43NzYxNCA4LjI3NjE0IDcgOCA3SDRDMy43MjM4NiA3IDMuNSA2Ljc3NjE0IDMuNSA2LjVDMy41IDYuMjIzODYgMy43MjM4NiA2IDQgNkg4Wk01IDRDNS4yNzYxNCA0IDUuNSA0LjIyMzg2IDUuNSA0LjVDNS41IDQuNzc2MTQgNS4yNzYxNCA1IDUgNUg0QzMuNzIzODYgNSAzLjUgNC43NzYxNCAzLjUgNC41QzMuNSA0LjIyMzg2IDMuNzIzODYgNCA0IDRINVpNNy41IDMuNUg5LjI5MTk5TDcuNSAxLjcwODAxVjMuNVoiIGZpbGw9IiMzMzcwRkYiLz4KPC9nPgo8L3N2Zz4K" width="12" height="12" alt=""></i>`;
+          : `<i class="favicon is-docx" aria-hidden="true">${fileTypeIcon.docx.replace('width="16" height="16"', 'width="12" height="12"')}</i>`;
         return `<div class="doc-tab${i === session.activeWin ? " active" : ""}"><button class="doc-tab-main" type="button" data-win="${i}">${icon}<span class="title">${esc(w.title)}</span></button>${close}</div>`;
       }).join("");
     }
