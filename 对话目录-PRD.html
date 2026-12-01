@@ -78,8 +78,8 @@
 
 | 项目 | 内容 |
 |---|---|
-| 文档状态 | 工程可落地 · 颜色对齐 moreai-electron 现网 token |
-| 版本 | v1.1 · 2026-11-26（显隐改按对话列宽度；token 表仍 = 现网浅/深） |
+| 文档状态 | 工程可落地 · 颜色对齐 moreai-electron 现网 token · 字体/浮层对齐华为规范（`assets/type.css`） |
+| 版本 | v1.2 · 2026-12-01（右侧错落短横线 + 左侧单条悬停浮层；对齐 `MoreAI UI` 字号/字重、0.5px 描边与三层浮层投影） |
 | 交互 Demo | [对话目录.html](对话目录.html)（含**浅色/深色**开关；提问 / 消息 / 文档形态 / **列宽显隐** / 不足两条 / **很多条**） |
 | Agent TOOL | **不需要** |
 | 适用读者 | **开发优先**，产品 / 设计 / 测试 |
@@ -91,13 +91,16 @@
 
 | 控件用途 | 抄这个变量 | Tailwind（现网） | Light | Dark |
 |---|---|---|---|---|
-| 当前横线 / 当前字 / hover 字 | `--text-color-primary` | `text-text-primary` | `#000000` | `#FFFFFF` |
-| 默认行字 | `--text-color-secondary` | `text-text-secondary` | `#66686C` | `#C5C8CE` |
-| 默认横线 / peek 副文 | `--text-color-placeholder` | `text-text-placeholder` | `#8B8E93` | `#C5C8CE` |
-| 展开卡底 | `--bg-color-container` / `--card` | `bg-bg-container` / `bg-card` | `#FFFFFF` | `#111216` |
-| peek 行底 | `--bg-color-secondarycontainer` | `bg-bg-secondary` | `#EEF0F3` | `#191A1D` |
-| 卡边 | `--component-border` / `--border` | `border-border` | `#DCDCDC` | `#2A2D33` |
+| 当前横线 / 悬停横线 / 浮层标题 | `--text-color-primary` | `text-text-primary` | `#000000` | `#FFFFFF` |
+| 浮层摘要（副文） | `--text-color-secondary` | `text-text-secondary` | `#66686C` | `#C5C8CE` |
+| 默认横线 | `--text-color-placeholder` | `text-text-placeholder` | `#8B8E93` | `#C5C8CE` |
+| 浮层卡底 | `--bg-color-container` / `--card` | `bg-bg-container` / `bg-card` | `#FFFFFF` | `#111216` |
+| 浮层描边（0.5px） | `--component-border` / `--border` | `border-border` | `#DCDCDC` | `#2A2D33` |
 | flash | `--brand-color` @ 16% | — | `#0A59F7` | `color-mix(#317AF7 85%, white)` |
+
+字体与字号（`assets/type.css`，`MoreAI UI` = 英文 Inter / 中文 PingFang SC）：
+- 浮层标题：`--fs-title-medium`（14px）/ `--lh-title-medium`（24px）/ `--fw-title`（500）
+- 浮层副文：`--fs-body-medium`（12px）/ `--lh-body-medium`（22px）/ `--fw-body`（400）
 
 主题开关：产品 `<html class="dark">`；本 Demo 用 `html.theme-dark`，取值与上表一致。
 
@@ -182,10 +185,11 @@
 chatCol.clientWidth >= OUTLINE_CONTENT_MAX + OUTLINE_RAIL_SLOT // SLOT≈56
 ```
 
-### 4.2 收起态（轨）
-- 位置：宿主右缘，竖直居中（`top: 50%` + translate）。
-- 一条锚点一条短横线；间距固定 **10px**（`OUTLINE_PITCH`）。
-- **当前项**：横线更长（约 16px）、色走 `--text-color-primary`；其余约 8px、`--text-color-placeholder`（见 5.3）。
+### 4.2 收起态 / 常驻轨
+- 位置：宿主右缘，竖直居中（`top: 50%` + translate）；悬停出浮层时短横线**保持可见不隐藏**。
+- 一条锚点一条短横线；每项热区固定高 **10px**（`OUTLINE_PITCH`），内部横线高 2px 垂直居中、右对齐，相邻项零缝隙防闪烁。
+- **错落长度**：按标题字数确定性映射 `8 / 11 / 14 / 16 / 18px`，体现文本长度层次。
+- **状态层次**：当前项与悬停项走 `--text-color-primary`（opacity 1）；紧邻当前项 opacity 0.9；其余项走 `--text-color-placeholder`（opacity 0.72）。
 - 滚动宿主内容时，当前项随视口同步，轨平滑平移。
 
 ### 4.2.1 条数特别多时（强制）
@@ -193,27 +197,24 @@ chatCol.clientWidth >= OUTLINE_CONTENT_MAX + OUTLINE_RAIL_SLOT // SLOT≈56
 
 | 规则 | 说明 |
 |---|---|
-| 短横线可见上限 | `min(条目数, OUTLINE_MAX=18, floor(可用高度 / 10px))`；可用高度约为宿主高 − 48px（原 30 对 1440 过高） |
+| 短横线可见上限 | `min(条目数, OUTLINE_MAX=18, floor(可用高度 / 10px))`；可用高度约为宿主高 − 48px |
 | 溢出怎么表现 | 轨内 track **整体 translateY**，只露出一段窗口；不出现第二列、不缩小间距塞下全部 |
 | 当前项跟滚 | 整段短横线轨**固定**在对话列垂直居中，不随滚动贴顶/贴底；滚动只平移轨内 track，让当前项落在满窗约 18 根里 |
 | **边缘平移** | 指针在轨可见窗口**上/下沿约 24px** 热区时持续拨轨：上沿送入更早条目，下沿送入更晚条目；离开热区停止；宿主滚动改当前项时清零手动拨动 |
-| **悬停鱼眼** | 收起轨上，指针附近横线**只加长、不加大上下间距**；离轨恢复。减弱动效时不做鱼眼。贴顶/贴底时仍保持满窗可见条数 |
-| 点轨跳转 | 点击短横线 → 与点标题行相同，跳到锚点 |
-| 展开标题卡 | **保留**：轨上停留约 **240ms** 后再展开；移入卡立即保持展开。**展开卡最多约 12 行高**，超出卡内滚 |
+| 点轨 / 点卡跳转 | 点击任意短横线或左侧单条浮层卡，均跳到对应锚点 |
 
-验收：Demo「很多条」——短横线 ≤18；展开卡视觉高度约 12 行；鱼眼 / 贴顶底平移；卡内可滚到末条。
+验收：Demo「很多条」——短横线 ≤18；贴顶/底边缘拨轨；滑到任意一条即在左侧弹出该条浮层并可直达。
 
-### 4.3 展开态（卡）
-1. 指针进入轨：普通模式**立即展开**；`denseRail` 约 **240ms** 后再展开。指针进入卡 → 立即展开 / 保持展开。
-2. 卡片从右侧 clip 展开，宽 **280px**；`top` 以**当前轨中心**为基准垂直居中夹紧，避免总贴顶。
-3. 打开时列表滚到让当前行居中。
-4. 卡片高度：`min(内容高, 宿主剩余, **约 12 行**)`；**条目再多只在卡内滚动**（藏滚动条），1440 小屏也不顶满。
-5. 指针离开轨与卡约 **150ms** 后收起；focus 在卡内时保持展开。
+### 4.3 悬停单条浮层（Popover）
+1. 指针悬停或键盘聚焦在右侧某条短横线：立即在其**左侧**（距右缘 28px）弹出该条预览浮层，并垂直对齐当前横线（上下距宿主边界各留 ≥12px 夹紧）。
+2. 指针在轨上上下移动时，浮层内容与 Y 坐标实时跟随切换，始终只展示当前悬停的**单条**信息。
+3. 浮层与短横线之间保留透明桥接区（14px），鼠标横向移入浮层不断触；点击浮层本身同样触发跳转。
+4. 指针离开轨与浮层约 **150ms** 后淡出收起；focus 在轨内时保持展开。
 
-### 4.4 peek（仅 peek 模式）
-- 指针在某一行停留约 **80ms**：该行 `is-peek`。
-- 主文最多 1 行（提问）或按业务；副文（`answer`）灰字最多 **2** 行，左对齐展开。
-- 无副文可不渲染 peek 区；提问场景无回复时可显示「生成中…」（业务填入 `answer`）。
+### 4.4 副文摘要（仅 peek 模式）
+- 浮层上方为主标题（`Title Medium` 14/24，字重 500，最多 2 行；`no-peek` 模式可自然换行）。
+- 副文（`answer`）：`Body Medium` 12/22，字重 400，`--text-color-secondary`，最多 **3** 行截断；与标题间距 `4px`。
+- 无副文或 `peek: false` 时隐藏副文区，卡片自然紧凑。
 
 ### 4.5 点击跳转
 1. 点击行 → `pinned = key`，设为当前。
@@ -230,22 +231,24 @@ chatCol.clientWidth >= OUTLINE_CONTENT_MAX + OUTLINE_RAIL_SLOT // SLOT≈56
 
 ### 5.1 结构
 ```
-nav.qnav[.show][.open][.no-peek]
-  .qnav-rail > .qnav-view > .qnav-track > i[data-qi][.is-current][.is-new]
-  .qnav-card > button.qnav-row[data-qi][.is-current][.is-peek]
-                 .qnav-text > .qnav-q + (.qnav-a-wrap > .qnav-a > span)?
-                 i.qnav-dash
+nav.qnav[.show][.open][.no-peek][.dense-rail]
+  .qnav-rail > .qnav-view > .qnav-track > button.qnav-dash-btn[data-qi][.is-current][.is-near][.is-hover][.is-new] > i
+  button.qnav-popover[data-qi]
+    span.qnav-pop-title
+    span.qnav-pop-desc
 ```
 
-### 5.2 尺寸
+### 5.2 尺寸与排版（对齐 `assets/type.css` 与浮层规范）
 
 | 项 | 值 |
 |---|---|
-| 轨容器宽 | 28px；右偏移约 14px |
-| 横线 | 默认 8×2，当前 16×2；圆角 1；间距 10（线高 2 + gap 8） |
-| 卡片 | 宽 280；圆角 12；`box-shadow` 用 `--shadow-card`；**最大高度约 12 行** |
+| 轨容器 | 宽 28px；右偏移 14px；垂直居中 |
+| 横线 | 宽按标题字数映射 8 / 11 / 14 / 16 / 18px，高 2px，圆角 1px；单项热区 22×10px（`OUTLINE_PITCH = 10`） |
 | 短横线窗口 | 最多 **18** 条，再受宿主高度限制 |
-| 行 | 字 12/20；默认右对齐；当前字重 600 |
+| 单条浮层卡 | 宽 288px（`max-width: min(300px, calc(100vw - 88px))`）；距右缘 28px；内边距 `12px 14px`；圆角 `12px`；描边 `0.5px solid var(--border)` |
+| 浮层投影 | 浅色：`0 5px 5px -3px rgba(0,0,0,.1), 0 8px 10px 1px rgba(0,0,0,.06), 0 3px 14px 2px rgba(0,0,0,.05)`；深色：`var(--shadow-card)` |
+| 浮层标题 | `MoreAI UI`；`--fs-title-medium`（14px）/ `--lh-title-medium`（24px）/ `--fw-title`（500）；最多 2 行 |
+| 浮层副文 | `MoreAI UI`；`--fs-body-medium`（12px）/ `--lh-body-medium`（22px）/ `--fw-body`（400）；上距 4px；最多 3 行 |
 
 ### 5.3 颜色 token（= moreai-electron 现网，可直接用）
 
@@ -283,13 +286,11 @@ Demo 顶部「浅色 / 深色」与产品 `html.dark` **同一套取值**。
 
 | 选择器 | 属性 | Token |
 |---|---|---|
-| `.qnav-rail i` / `.qnav-dash` | `background` | `--text-color-placeholder` |
-| `.qnav-rail i.is-current` / `.is-current .qnav-dash` / hover dash | `background` | `--text-color-primary` |
-| `.qnav-row` | `color` | `--text-color-secondary` |
-| `.qnav-row.is-current` / `:hover` | `color` | `--text-color-primary` |
-| `.qnav-row.is-peek` | `background` | `--bg-color-secondarycontainer` |
-| `.qnav-a span` | `color` | `--text-color-placeholder` |
-| `.qnav-card` | `background` / `border-color` | `--card` / `--border` |
+| `.qnav-dash-btn i` | `background` | `--text-color-placeholder`（opacity .72；`.is-near` .9） |
+| `.qnav-dash-btn.is-current i` / `.is-hover i` / `:hover i` | `background` | `--text-color-primary`（opacity 1） |
+| `.qnav-popover` | `background` / `border` / `box-shadow` | `--card` / `0.5px solid var(--border)` / `--qnav-pop-shadow` |
+| `.qnav-pop-title` | `color` / `font` | `--text-color-primary` / `Title Medium (14/24, 500)` |
+| `.qnav-pop-desc` | `color` / `font` | `--text-color-secondary` / `Body Medium (12/22, 400)` |
 | `.qnav-flash` | `box-shadow` | `brand-color` @ 16% |
 
 ### 5.5 控件 API（工程接口）
@@ -405,8 +406,7 @@ type OutlineConfig = {
 
 - Demo：`对话目录.html`
 - 全站：`docs/CHATDEMO-STANDARDS.md` §2.6
-- 业务锚点示例：文档分析与总结 PRD §6.3；课程论文 PRD 组件节
-  </script>
+- 业务锚点示例：文档分析与总结 PRD §6.3；课程论文 PRD 组件节</script>
   <script>
     const source = document.getElementById("prdSource").textContent.replace(/^\n/, "");
     const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));

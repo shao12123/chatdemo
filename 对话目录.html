@@ -4,12 +4,19 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>对话目录</title>
+  <link rel="stylesheet" href="assets/type.css" />
   <link rel="stylesheet" href="shared/moreai-tokens.css" />
   <style>
-    /* 颜色：shared/moreai-tokens.css（现网语义）；本文件只写布局与组件 */
+    /* 颜色：shared/moreai-tokens.css（现网语义）；字体字号：assets/type.css（华为规范 MoreAI UI） */
+    :root {
+      --qnav-pop-shadow: 0 5px 5px -3px rgba(0, 0, 0, 0.1), 0 8px 10px 1px rgba(0, 0, 0, 0.06), 0 3px 14px 2px rgba(0, 0, 0, 0.05);
+    }
+    html.theme-dark {
+      --qnav-pop-shadow: var(--shadow-card);
+    }
     * { box-sizing: border-box; }
     html, body { margin: 0; height: 100%; }
-    body { height: 100%; background: var(--page); color: var(--ink); font: 14px/1.6 var(--font); overflow: hidden; }
+    body { height: 100%; background: var(--page); color: var(--ink); font: var(--fw-body) var(--fs-body-large)/var(--lh-body-large) "MoreAI UI", var(--font); letter-spacing: 0; overflow: hidden; }
     button { font: inherit; border: 0; background: transparent; color: inherit; cursor: pointer; padding: 0; }
     a { color: var(--brand); text-decoration: none; }
 
@@ -131,21 +138,25 @@
     .qnav-popover {
       display: block; position: absolute; right: 28px; top: 0; width: 288px; max-width: min(300px, calc(100vw - 88px));
       padding: 12px 14px; text-align: left;
-      background: var(--card); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow-card);
+      background: var(--card); border: 0.5px solid var(--border); border-radius: 12px; box-shadow: var(--qnav-pop-shadow);
       pointer-events: none; opacity: 0; transform: translateX(6px);
       transition: opacity .16s ease, transform .18s cubic-bezier(.2, .8, .2, 1);
+    }
+    /* 悬停桥接区：覆盖卡片与右缘短横线间的空隙，横移不断触 */
+    .qnav-popover::after {
+      content: ""; position: absolute; top: 0; bottom: 0; left: 100%; width: 14px;
     }
     .qnav.open .qnav-popover { pointer-events: auto; opacity: 1; transform: translateX(0); }
     .qnav-pop-title {
       display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
-      font-size: 14px; line-height: 20px; font-weight: 600; color: var(--text-color-primary);
-      word-break: break-word;
+      font-size: var(--fs-title-medium); line-height: var(--lh-title-medium); font-weight: var(--fw-title);
+      color: var(--text-color-primary); word-break: break-word;
     }
     .qnav.no-peek .qnav-pop-title { display: block; overflow: visible; -webkit-line-clamp: unset; }
     .qnav-pop-desc {
-      display: -webkit-box; margin-top: 6px; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3;
-      font-size: 13px; line-height: 20px; font-weight: 400; color: var(--text-color-secondary);
-      word-break: break-word;
+      display: -webkit-box; margin-top: 4px; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3;
+      font-size: var(--fs-body-medium); line-height: var(--lh-body-medium); font-weight: var(--fw-body);
+      color: var(--text-color-secondary); word-break: break-word;
     }
     .qnav-pop-desc:empty { display: none; }
     @keyframes qnav-flash {
