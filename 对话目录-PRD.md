@@ -3,7 +3,7 @@
 | 项目 | 内容 |
 |---|---|
 | 文档状态 | 工程可落地 · 颜色对齐 moreai-electron 现网 token · 字体/浮层对齐华为规范（`assets/type.css`） |
-| 版本 | v1.3 · 2026-12-01（参考豆包形态：右缘细短淡线 + 悬停/当前拉长变深；左侧 252px 紧凑三段浮层：标题 + 摘要 + 时间戳） |
+| 版本 | v1.4 · 2026-12-01（右缘 2px 细短淡线 + 唯一悬停/当前拉长变深；左侧 252px 紧凑浮层：标题 + 摘要，不展示时间戳） |
 | 交互 Demo | [对话目录.html](对话目录.html)（含**浅色/深色**开关；提问 / 消息 / 文档形态 / **列宽显隐** / 不足两条 / **很多条**） |
 | Agent TOOL | **不需要** |
 | 适用读者 | **开发优先**，产品 / 设计 / 测试 |
@@ -25,7 +25,6 @@
 字体与字号（`assets/type.css`，`MoreAI UI` = 英文 Inter / 中文 PingFang SC）：
 - 浮层标题：`--fs-title-small`（12px）/ `18px` / `--fw-title`（500）
 - 浮层副文：`--fs-body-medium`（12px）/ `18px` / `--fw-body`（400）
-- 浮层时间戳：`11px` / `16px` / `--fw-body`（400），`--text-color-placeholder`（空则隐藏）
 
 主题开关：产品 `<html class="dark">`；本 Demo 用 `html.theme-dark`，取值与上表一致。
 
@@ -135,11 +134,10 @@ chatCol.clientWidth >= OUTLINE_CONTENT_MAX + OUTLINE_RAIL_SLOT // SLOT≈56
 3. 浮层与短横线之间保留透明桥接区（14px），鼠标横向移入浮层不断触；点击浮层本身同样触发跳转。
 4. 指针离开轨与浮层约 **150ms** 后淡出收起；focus 在轨内时保持展开。
 
-### 4.4 副文摘要与时间戳（三段结构）
+### 4.4 副文摘要（仅 peek 模式）
 - 浮层上方为主标题（`Title Small` 12/18，字重 500，最多 2 行；`no-peek` 模式可自然换行）。
 - 副文（`answer`）：`Body Medium` 12/18，字重 400，`--text-color-secondary`，最多 **3** 行截断；与标题间距 `4px`。
-- 底部时间（`time`，可选）：`11px/16px`，`--text-color-placeholder`，与上方间距 `6px`；沿用全站时间格式（刚刚 / 今天 HH:MM / 昨天 / 星期X）。
-- 无副文或无时间时对应区域自动隐藏，卡片自然紧凑。
+- 无副文或 `peek: false` 时隐藏副文区，卡片自然紧凑。
 
 ### 4.5 点击跳转
 1. 点击行 → `pinned = key`，设为当前。
@@ -161,7 +159,6 @@ nav.qnav[.show][.open][.no-peek][.dense-rail]
   button.qnav-popover[data-qi]
     span.qnav-pop-title
     span.qnav-pop-desc
-    span.qnav-pop-meta
 ```
 
 ### 5.2 尺寸与排版（对齐 `assets/type.css` 与浮层规范）
@@ -175,7 +172,6 @@ nav.qnav[.show][.open][.no-peek][.dense-rail]
 | 浮层投影 | 浅色：`0 5px 5px -3px rgba(0,0,0,.1), 0 8px 10px 1px rgba(0,0,0,.06), 0 3px 14px 2px rgba(0,0,0,.05)`；深色：`var(--shadow-card)` |
 | 浮层标题 | `MoreAI UI`；`--fs-title-small`（12px）/ `18px` / `--fw-title`（500）；最多 2 行 |
 | 浮层副文 | `MoreAI UI`；`--fs-body-medium`（12px）/ `18px` / `--fw-body`（400）；上距 4px；最多 3 行 |
-| 浮层时间戳 | `MoreAI UI`；`11px` / `16px` / `--fw-body`（400）；上距 6px；空则隐藏 |
 
 ### 5.3 颜色 token（= moreai-electron 现网，可直接用）
 
@@ -218,7 +214,6 @@ Demo 顶部「浅色 / 深色」与产品 `html.dark` **同一套取值**。
 | `.qnav-popover` | `background` / `border` / `box-shadow` | `--card` / `0.5px solid var(--border)` / `--qnav-pop-shadow` |
 | `.qnav-pop-title` | `color` / `font` | `--text-color-primary` / `Title Small (12/18, 500)` |
 | `.qnav-pop-desc` | `color` / `font` | `--text-color-secondary` / `Body Medium (12/18, 400)` |
-| `.qnav-pop-meta` | `color` / `font` | `--text-color-placeholder` / `11/16, 400` |
 | `.qnav-flash` | `box-shadow` | `brand-color` @ 16% |
 
 ### 5.5 控件 API（工程接口）

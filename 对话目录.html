@@ -158,12 +158,6 @@
       color: var(--text-color-secondary); word-break: break-word;
     }
     .qnav-pop-desc:empty { display: none; }
-    .qnav-pop-meta {
-      display: block; margin-top: 6px;
-      font-size: 11px; line-height: 16px; font-weight: var(--fw-body);
-      color: var(--text-color-placeholder);
-    }
-    .qnav-pop-meta:empty { display: none; }
     @keyframes qnav-flash {
       0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--brand-color) 0%, transparent); }
       25% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand-color) 16%, transparent); }
@@ -233,7 +227,7 @@
       el.setAttribute("aria-label", cfg.label);
       el.innerHTML =
         `<div class="qnav-rail"><div class="qnav-view"><div class="qnav-track"></div></div></div>` +
-        `<button class="qnav-popover" type="button" tabindex="-1"><span class="qnav-pop-title"></span><span class="qnav-pop-desc"></span><span class="qnav-pop-meta"></span></button>`;
+        `<button class="qnav-popover" type="button" tabindex="-1"><span class="qnav-pop-title"></span><span class="qnav-pop-desc"></span></button>`;
       cfg.host.appendChild(el);
       const rail = el.querySelector(".qnav-rail");
       const view = el.querySelector(".qnav-view");
@@ -241,7 +235,6 @@
       const popover = el.querySelector(".qnav-popover");
       const popTitle = popover.querySelector(".qnav-pop-title");
       const popDesc = popover.querySelector(".qnav-pop-desc");
-      const popMeta = popover.querySelector(".qnav-pop-meta");
       const scroller = cfg.scroller;
       const keyOf = node => Number(node.dataset.qi);
       const markCurrent = () => {
@@ -344,7 +337,6 @@
         ui.open = true;
         popTitle.textContent = item.title;
         popDesc.textContent = cfg.peek && item.answer ? item.answer : "";
-        popMeta.textContent = item.time || "";
         popover.dataset.qi = String(key);
         popover.setAttribute("aria-label", item.title);
         markHover();
@@ -378,7 +370,7 @@
         if (countKey) ui.counts[countKey] = items.length;
         el.classList.toggle("show", show);
         if (!show) { close(true); return; }
-        const sig = countKey + "\u0003" + items.map(item => `${item.key}\u0001${item.title}\u0001${item.answer || ""}\u0001${item.time || ""}`).join("\u0002");
+        const sig = countKey + "\u0003" + items.map(item => `${item.key}\u0001${item.title}\u0001${item.answer || ""}`).join("\u0002");
         if (sig !== ui.sig) {
           ui.sig = sig;
           if (cfg.unpinOnChange) ui.pinned = null;
@@ -454,9 +446,9 @@
           { t: "验收", b: "进入即右侧开、轨藏；拖宽 chat 过约 736px → 轨出现；拖窄 / 缩窗口 → 再藏。" }
         ],
         blocks: [
-          { key: 0, kind: "user", title: "帮我写一篇课程论文", answer: "已按推荐定下方向并开始写入。", time: "今天 14:20" },
+          { key: 0, kind: "user", title: "帮我写一篇课程论文", answer: "已按推荐定下方向并开始写入。" },
           { key: 1, kind: "ai", title: "写入中", body: "拖宽对话列时，提问目录可在右侧打开时继续显示。" },
-          { key: 2, kind: "user", title: "把讨论写得保守一点", answer: "已出修订页签，旧版保留。", time: "今天 14:26" },
+          { key: 2, kind: "user", title: "把讨论写得保守一点", answer: "已出修订页签，旧版保留。" },
           { key: 3, kind: "ai", title: "修订完成", body: "列宽足够时目录可跳回提问；右侧仍不挂文档目录。" }
         ]
       },
@@ -473,11 +465,11 @@
           { t: "交互", b: "点击跳转并短暂高亮；离开约 150ms 收起；减弱动效时关闭动画。" }
         ],
         blocks: [
-          { key: 0, kind: "user", title: "帮我写一篇课程论文：生成式 AI 会怎样改变初级程序员的代码评审", answer: "按推荐定下研究问题与材料范围，开始检索文献。", time: "星期四 15:36" },
+          { key: 0, kind: "user", title: "帮我写一篇课程论文：生成式 AI 会怎样改变初级程序员的代码评审", answer: "按推荐定下研究问题与材料范围，开始检索文献。" },
           { key: 1, kind: "ai", title: "首稿已写入文档台", body: "八节结构已齐：摘要、问题、相关工作、方法、分析、讨论、结论、参考文献。" },
-          { key: 2, kind: "user", title: "再生成一版，结论写得太满了", answer: "结论与证据对不上，建议改成「可能改变注意力，但尚未被测量」。", time: "昨天 10:18" },
+          { key: 2, kind: "user", title: "再生成一版，结论写得太满了", answer: "结论与证据对不上，建议改成「可能改变注意力，但尚未被测量」。" },
           { key: 3, kind: "ai", title: "修订说明", body: "新开「课程论文 · 修订」页签；旧版保留，可直接对比。" },
-          { key: 4, kind: "user", title: "对比「生成式 AI 与代码评审」和「课程论文 · 修订」", answer: "两版差异已整理好，只列出写得不一样的部分。", time: "今天 15:12" },
+          { key: 4, kind: "user", title: "对比「生成式 AI 与代码评审」和「课程论文 · 修订」", answer: "两版差异已整理好，只列出写得不一样的部分。" },
           { key: 5, kind: "ai", title: "对比结论", body: "讨论与结论两节改动最大；方法与参考文献沿用。" }
         ]
       },
@@ -571,8 +563,7 @@
           title: n === 1
             ? "帮我写一篇课程论文：生成式 AI 会怎样改变初级程序员的代码评审"
             : `第 ${n} 轮追问：请再收紧一点讨论里的措辞（示例 ${n}/40）`,
-          answer: n === 40 ? "这是最后一轮回复的首句，展开目录滚到底应能看到。" : `已处理第 ${n} 轮，文档仍保留在右侧。`,
-          time: `今天 ${String(9 + Math.floor(i / 6)).padStart(2, "0")}:${String((i * 7) % 60).padStart(2, "0")}`
+          answer: n === 40 ? "这是最后一轮回复的首句，展开目录滚到底应能看到。" : `已处理第 ${n} 轮，文档仍保留在右侧。`
         });
         blocks.push({
           key: i * 2 + 1,
@@ -632,7 +623,7 @@
       let blocks = c.blocks.slice();
       if (c.grow && extraAsk > 0) {
         blocks = blocks.concat([
-          { key: 10, kind: "user", title: "再生成一版，结论写保守一点", answer: "已记下，准备改讨论与结论。", time: "刚刚" },
+          { key: 10, kind: "user", title: "再生成一版，结论写保守一点", answer: "已记下，准备改讨论与结论。" },
           { key: 11, kind: "ai", title: "已接收", body: "第二条提问已出现，目录应显示。" }
         ]);
       }
@@ -641,7 +632,7 @@
         : blocks;
       return {
         blocks,
-        items: filtered.map(b => ({ key: b.key, title: b.title, answer: b.answer || "", time: b.time || "" }))
+        items: filtered.map(b => ({ key: b.key, title: b.title, answer: b.answer || "" }))
       };
     }
 
