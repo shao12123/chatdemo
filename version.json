@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.01-34",
-  "updatedAt": "2026-12-01 19:33",
-  "note": "新增 Thinking场景：线上 Chat thinking 基线（分析 vibe coding 市场）"
+  "version": "2026.12.01-35",
+  "updatedAt": "2026-12-01 19:42",
+  "note": "Thinking场景：等待态替换 loading 为「等待大模型响应...」，同步展示「思考中 N秒」计时"
 }
