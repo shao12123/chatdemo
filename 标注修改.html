@@ -875,6 +875,8 @@
     .oo-main.is-anno-on { position: relative; border-bottom-left-radius: 23px; }
     .oo-main.is-anno-on::after { content: ""; position: absolute; inset: 0; z-index: 7; pointer-events: none; border-radius: 0 0 0 23px; box-shadow: inset 0 0 0 1px #0a59f7; }
     html.is-anno-scheme-2 .oo-main.is-anno-on::after { box-shadow: inset 0 0 0 1px #548bf9; }
+    html.is-anno-scheme-2 .plan-doc.anno-doc.is-anno-on .doc-body { position: relative; }
+    html.is-anno-scheme-2 .plan-doc.anno-doc.is-anno-on .doc-body::after { content: ""; position: absolute; inset: 0; z-index: 7; pointer-events: none; box-shadow: inset 0 0 0 1px #548bf9; }
     html.is-anno-scheme-2 .oo-main.is-anno-on .hp-canvas { padding-top: 44px; }
     .anno-store.is-notch { z-index: 30; width: max-content; max-width: min(560px, calc(100vw - 32px)); align-items: center; gap: 0; }
     .anno-store.is-notch .anno-batch { order: 1; box-sizing: border-box; width: 280px; height: 36px; padding: 0 6px; gap: 8px; border: 1px solid #548bf9; border-top: 0; border-radius: 0 0 18px 18px; background: #548bf9; box-shadow: none; color: #fff; overflow: visible; }
@@ -1913,7 +1915,8 @@
     html.theme-dark .strip-collapse:hover { background: rgba(255, 255, 255, .1); }
     html.theme-dark .strip-plus,
     html.theme-dark .strip-plus:hover { border-color: var(--chip-line); }
-    html.theme-dark.is-anno-scheme-2 .oo-main.is-anno-on::after { box-shadow: inset 0 0 0 1px #317af7; }
+    html.theme-dark.is-anno-scheme-2 .oo-main.is-anno-on::after,
+    html.theme-dark.is-anno-scheme-2 .plan-doc.anno-doc.is-anno-on .doc-body::after { box-shadow: inset 0 0 0 1px #317af7; }
     html.theme-dark .anno-store.is-notch .anno-batch { background: #317af7; border-color: #317af7; }
     html.theme-dark .anno-store.is-notch .anno-batch::before { background: radial-gradient(circle at 0 100%, transparent 11px, #317af7 12px); }
     html.theme-dark .anno-store.is-notch .anno-batch::after { background: radial-gradient(circle at 100% 100%, transparent 11px, #317af7 12px); }
@@ -2624,6 +2627,8 @@ const roastPhotos = {green: "data:image/jpeg;base64,/9j/4QCARXhpZgAASUkqAAgAAAAF
     function syncAnnoFrame() {
       const on = !!(annotateOn && annoCanMark() && pptConv() && hp.active === "pptx" && hp.view !== "grid");
       document.querySelectorAll(".oo-main").forEach(node => node.classList.toggle("is-anno-on", on));
+      const docOn = !!(annotateOn && annoCanMark() && activeId === "annoDoc");
+      document.getElementById("doc")?.classList.toggle("is-anno-on", docOn);
     }
 
     function demoById(id) { return demos.find(item => item.id === id); }
