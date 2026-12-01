@@ -112,12 +112,12 @@
     /* qnav — 只引用规范 token（右缘短横线 + 左侧单条预览浮层） */
     .qnav { position: absolute; top: 0; right: 14px; bottom: 0; width: 28px; z-index: 6; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .2s ease, visibility 0s linear .2s; }
     .qnav.show { opacity: 1; visibility: visible; transition: opacity .2s ease; }
-    .qnav-rail { position: absolute; top: 50%; right: 0; padding: 6px 0 6px 10px; transform: translateY(-50%); pointer-events: auto; }
-    .qnav-view { width: 22px; overflow: hidden; }
+    .qnav-rail { position: absolute; top: 50%; right: 0; padding: 4px 0 4px 6px; transform: translateY(-50%); pointer-events: auto; }
+    .qnav-view { width: 20px; overflow: hidden; }
     /* 每项固定高度 10px（= OUTLINE_PITCH），零缝隙，上下滑动不闪烁 */
     .qnav-track { display: flex; flex-direction: column; align-items: flex-end; transition: transform .25s ease; }
     .qnav-dash-btn {
-      display: flex; align-items: center; justify-content: flex-end; width: 22px; height: 10px; flex: 0 0 10px;
+      display: flex; align-items: center; justify-content: flex-end; width: 20px; height: 10px; flex: 0 0 10px;
       padding: 0; border: 0; background: transparent; cursor: pointer;
     }
     .qnav-dash-btn:focus-visible { outline: 0; }
@@ -139,13 +139,9 @@
       padding: 10px 12px; text-align: left;
       background: var(--card); border: 0.5px solid var(--border); border-radius: 12px; box-shadow: var(--qnav-pop-shadow);
       pointer-events: none; opacity: 0; transform: translateX(6px);
-      transition: opacity .16s ease, transform .18s cubic-bezier(.2, .8, .2, 1);
+      transition: opacity .14s ease, transform .16s cubic-bezier(.2, .8, .2, 1);
     }
-    /* 悬停桥接区：覆盖卡片与右缘短横线间的空隙，横移不断触 */
-    .qnav-popover::after {
-      content: ""; position: absolute; top: 0; bottom: 0; left: 100%; width: 14px;
-    }
-    .qnav.open .qnav-popover { pointer-events: auto; opacity: 1; transform: translateX(0); }
+    .qnav.open .qnav-popover { opacity: 1; transform: translateX(0); }
     .qnav-pop-title {
       display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
       font-size: var(--fs-title-small); line-height: 18px; font-weight: var(--fw-title);
@@ -387,11 +383,7 @@
           else close(true);
         }
       }
-      const scheduleClose = () => {
-        stopEdgePan();
-        clearTimeout(ui.closeTimer);
-        ui.closeTimer = setTimeout(close, 150);
-      };
+      const closeNow = () => close(true);
       rail.addEventListener("pointerover", event => {
         const btn = event.target.closest(".qnav-dash-btn");
         if (btn) showPopover(keyOf(btn));
@@ -401,25 +393,17 @@
         const btn = event.target.closest(".qnav-dash-btn");
         if (btn && keyOf(btn) !== ui.hoverKey) showPopover(keyOf(btn));
       });
-      rail.addEventListener("pointerleave", scheduleClose);
+      rail.addEventListener("pointerleave", closeNow);
       rail.addEventListener("focusin", event => {
         const btn = event.target.closest(".qnav-dash-btn");
         if (btn) showPopover(keyOf(btn));
       });
       rail.addEventListener("focusout", event => {
-        if (!el.contains(event.relatedTarget)) scheduleClose();
+        if (!rail.contains(event.relatedTarget)) closeNow();
       });
       rail.addEventListener("click", event => {
         const btn = event.target.closest(".qnav-dash-btn");
         if (btn) jump(keyOf(btn));
-      });
-      popover.addEventListener("pointerenter", () => {
-        clearTimeout(ui.closeTimer);
-        stopEdgePan();
-      });
-      popover.addEventListener("pointerleave", scheduleClose);
-      popover.addEventListener("click", () => {
-        if (ui.hoverKey != null) jump(ui.hoverKey);
       });
       const unpin = () => { ui.pinned = null; };
       ["wheel", "touchstart", "pointerdown"].forEach(type => scroller.addEventListener(type, unpin, { passive: true }));
