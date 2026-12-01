@@ -1737,7 +1737,7 @@ function aiFaceHtml(state) {
       }
       const current = (m.steps || [])[Math.max(0, m.shown - 1)];
       const stage = current ? current.t : "";
-      return `<div class="think paper-think${m.open ? " open" : ""}">${face}<div class="think-clock-row">${thinkWaitBulb}<span class="think-clock" data-think-clock="${index}">${esc(thinkLiveLabel(m))}</span></div><button class="think-stage-head" type="button" data-think="${index}" aria-expanded="${m.open ? "true" : "false"}"><span class="think-stage-title">${esc(stage)}</span>${thinkChev}</button>${thinkStepsBody(m)}</div>`;
+      return `<div class="think paper-think${m.open ? " open" : ""}">${face}<div class="think-clock-row">${thinkWaitBulb}<span class="think-clock" data-think-clock="${index}">${esc(thinkLiveLabel(m))}</span></div><button class="think-stage-head" type="button" data-think="${index}" aria-expanded="${m.open ? "true" : "false"}"><span class="think-stage-title think-shine-ink">${esc(stage)}</span>${thinkChev}</button>${thinkStepsBody(m)}</div>`;
     }
     function bindThink() {
       document.querySelectorAll("[data-think]").forEach(button => {
@@ -2187,7 +2187,7 @@ function aiFaceHtml(state) {
       const defaults = [
         { id: "face", num: "1", group: "feature", title: "MoreAI 头像", body: "【行为】等待 / 步骤 / 完成态均在 think 头展示 MoreAI 面（Figma 漏加，按全站规范补回）；思考中 thinking，完成后 hop 再 idle。" },
         { id: "clock", num: "2", group: "feature", title: "思考中计时", body: "【行为】灰灯泡 +「思考中 N秒 / N分N秒」从发送起立刻计时；完成态改为「已完成 用时…」，动态阶段标题消失。" },
-        { id: "stage", num: "3", group: "feature", title: "动态阶段标题", body: "【行为】与「等待大模型响应...」同槽：等待态扫光文案；步骤态显示当前阶段名（如「读取任务输入」）+ chevron；完成态不渲染。" },
+        { id: "stage", num: "3", group: "feature", title: "动态阶段标题", body: "【行为】与「等待大模型响应...」同槽：等待态扫光文案；步骤态显示当前阶段名（如「读取任务输入」）+ chevron，标题始终扫光；完成态不渲染。" },
         { id: "steps", num: "4", group: "feature", title: "步骤时间线", body: "【行为】挂在阶段标题下；仅已开始步骤出现。绿勾完成、红叉失败、灰圈 loading（仅进行中旋转）；进行中标题带 … 与扫光。" },
         { id: "fold", num: "5", group: "feature", title: "折叠规则", body: "【行为】步骤态点阶段标题折叠列表；完成后默认收进「已完成 用时…」，点开可看全部步骤。" },
         { id: "s1", group: "scene", title: "分析 vibe coding 市场", body: "【落地】新对话页：标题下方居中输入框，默认填入「分析 vibe coding 市场」；发送后输入框沉底进入对话。\n【期望】先等待态约 2.4s，再按 Figma 样本四步推进，完成收进「已完成 用时…」，再流式回复。\n【回放】历史会话直接打开已完成 think（默认折叠）+ 回复。" },
