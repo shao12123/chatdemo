@@ -845,10 +845,12 @@
     .plan-doc.is-revising .doc-scroll { overflow: hidden; }
     .doc-revise.hp-redraw-overlay { position: absolute; inset: 0; z-index: 8; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,.22); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); pointer-events: auto; }
     .doc-revise-card { display: flex; flex-direction: column; align-items: center; gap: 10px; min-width: 220px; padding: 16px 20px 14px; border-radius: 16px; background: #fff; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12); }
+    .doc-revise-card > .hp-revise-status { height: auto; padding: 0; border-radius: 0; background: transparent; box-shadow: none; font-size: 14px; line-height: 22px; font-weight: 600; }
     .doc-revise-card p { margin: 0; color: rgba(0, 0, 0, 0.6); font-size: 13px; line-height: 20px; }
     .doc-revise-card > .hp-wait-bar { position: relative; width: 200px; height: 4px; border-radius: 99px; box-shadow: none; }
     html.theme-dark .doc-revise.hp-redraw-overlay { background: rgba(25,26,29,.35); }
     html.theme-dark .doc-revise-card { background: #191a1d; box-shadow: none; }
+    html.theme-dark .doc-revise-card > .hp-revise-status { background: transparent; box-shadow: none; }
     html.theme-dark .doc-revise-card p { color: rgba(255, 255, 255, 0.6); }
     .plan-doc.honglou-slides .doc-stage,
     .plan-doc.recovery-doc .doc-stage { flex: 1 1 auto; height: 100%; min-height: 0; }
