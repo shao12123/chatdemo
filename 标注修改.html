@@ -1439,13 +1439,18 @@
     .plan-doc.honglou-doc .doc-tab{height:28px;padding:2px 4px}
     .plan-doc.honglou-doc .doc-tab .favicon,.plan-doc.honglou-doc .doc-tab .x{width:22px;height:22px}
     .plan-doc.honglou-doc .doc-tools .tool{width:28px;height:28px}
-    .plan-doc.honglou-slides .doc-meta{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;height:36px;border-bottom:1px solid #e5e6eb}
+    .plan-doc.honglou-slides .doc-meta,
+    .plan-doc.anno-doc .doc-meta{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;height:36px;border-bottom:1px solid #e5e6eb}
+    .plan-doc.anno-doc .doc-meta{border-top:0}
     .plan-doc.honglou-slides .hp-view-switch{padding:2px}
     .plan-doc.honglou-slides .hp-view-switch button{padding:0 8px;line-height:20px}
-    .plan-doc.honglou-slides #docMeta{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;line-height:20px;color:rgba(0,0,0,.6)}
+    .plan-doc.honglou-slides #docMeta,
+    .plan-doc.anno-doc #docMeta{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;line-height:20px;color:rgba(0,0,0,.6)}
     .plan-doc.honglou-slides .hp-view-switch{grid-column:2}
-    .plan-doc.honglou-slides .doc-meta-tools{grid-column:3;justify-self:end}
-.plan-doc.honglou-slides .doc-meta-tools>.tool{width:28px;height:28px;border-radius:8px}
+    .plan-doc.honglou-slides .doc-meta-tools,
+    .plan-doc.anno-doc .doc-meta-tools{grid-column:3;justify-self:end}
+.plan-doc.honglou-slides .doc-meta-tools>.tool,
+    .plan-doc.anno-doc .doc-meta-tools>.tool{width:28px;height:28px;border-radius:8px}
 
     .rev-toolbar {height:54px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 16px 0 18px;background:#fff;border-bottom:1px solid #e7eaf0;color:#283345;flex:none;}
     .rev-toolbar-title {display:flex;align-items:center;gap:10px;min-width:0;font-size:14px;font-weight:650;white-space:nowrap;}
@@ -1783,7 +1788,8 @@
     html.theme-dark .doc-chrome .icon-btn.on:hover { background: var(--brand-soft); color: var(--brand); }
     html.theme-dark .doc-meta,
     html.theme-dark .plan-doc.honglou-slides .doc-meta { color: var(--ink-3); border-color: #292b2e; }
-    html.theme-dark .plan-doc.honglou-slides #docMeta { color: var(--ink-2); }
+    html.theme-dark .plan-doc.honglou-slides #docMeta,
+    html.theme-dark .plan-doc.anno-doc #docMeta { color: var(--ink-2); }
     html.theme-dark .preview-tools button { background: #191a1d; color: var(--ink); }
     html.theme-dark .preview-tools button:hover { background: #292b2e; }
     html.theme-dark .hp-doc-back { background: #191a1d; color: var(--ink); border-color: #434448; }
@@ -2611,6 +2617,21 @@ const roastPhotos = {green: "data:image/jpeg;base64,/9j/4QCARXhpZgAASUkqAAgAAAAF
         document.getElementById("docTabTitle").textContent = view.title;
         doc.setAttribute("aria-label", view.title);
         document.getElementById("docMeta").textContent = view.meta;
+        if (activeId === "annoDoc") {
+          document.getElementById("docMeta").textContent = "V1 生成式AI与代码评审.docx";
+          ["hpToolbarShare", "hpToolbarHistory", "hpToolbarDownload"].forEach(id => {
+            const btn = document.getElementById(id);
+            if (!btn) return;
+            btn.hidden = false;
+            btn.disabled = false;
+          });
+          const download = document.getElementById("hpToolbarDownload");
+          if (download) {
+            download.removeAttribute("data-hp-download");
+            download.setAttribute("aria-label", "下载");
+            download.title = "下载";
+          }
+        }
         document.getElementById("paperOutline").innerHTML = view.outline;
         article.innerHTML = view.html;
         article.contentEditable = "false";
@@ -6707,7 +6728,7 @@ const DESIGN_MOUTH = "M6.61285 13.736C7.26704 14.5537 9.06605 16.1892 11.0286 16
         return;
       }
       if (event.target.closest("#hpToolbarShare")) {
-        notify("分享链接已复制到剪贴板", "可通过链接直接查看该幻灯片。");
+        notify("分享链接已复制到剪贴板", activeId === "annoDoc" ? "可通过链接直接查看该文档。" : "可通过链接直接查看该幻灯片。");
         return;
       }
       if (event.target.closest("#hpToolbarHistory, [data-hp-history-pick], [data-hp-history-close], [data-hp-history-latest], [data-hp-history-restore]")) return;
