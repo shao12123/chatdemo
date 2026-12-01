@@ -1059,7 +1059,11 @@
     .roast-overview b { color: #8f959e; font-size: 13px; line-height: 22px; font-weight: 650; }
     .roast-doc .sec { margin-top: 28px; }
     .roast-doc .sec > h3 { margin: 0 0 4px; font-size: 18px; line-height: 26px; font-weight: 650; }
-    .roast-doc .hint { margin: 0 0 12px; color: #646a73; font-size: 13px; line-height: 20px; }
+    .roast-doc .sheet { margin: 8px 0 12px; overflow: auto; }
+    .roast-doc .sheet table { width: 100%; border-collapse: collapse; font-size: 13px; line-height: 20px; }
+    .roast-doc .sheet th,
+    .roast-doc .sheet td { padding: 8px 10px; border-bottom: 1px solid var(--card-line, #eef0f3); text-align: left; vertical-align: top; }
+    .roast-doc .sheet th { color: #646a73; font-weight: 500; }
     .dish-row { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 14px; align-items: start; padding: 14px 0; border-top: 1px solid #eceef2; }
     .dish { width: 72px; height: 72px; border-radius: 12px; object-fit: cover; background: #f2f3f5; }
     .dish-row em { display: block; color: #8f959e; font-size: 12px; line-height: 16px; font-style: normal; }
@@ -1984,6 +1988,7 @@
               <button class="conv" type="button" data-conv="annoFail">多标注修改-修改失败</button>
               <button class="conv" type="button" data-conv="annoPartial">部分标注生成失败</button>
               <button class="conv" type="button" data-conv="annoPause">发送标注修改后暂停修改</button>
+              <button class="conv" type="button" data-conv="annoDoc">修改文档</button>
             </div>
           </div>
         </div>
@@ -2003,6 +2008,7 @@
           <button class="conv" type="button" data-conv="annoFail">多标注修改-修改失败</button>
           <button class="conv" type="button" data-conv="annoPartial">部分标注生成失败</button>
           <button class="conv" type="button" data-conv="annoPause">发送标注修改后暂停修改</button>
+          <button class="conv" type="button" data-conv="annoDoc">修改文档</button>
         </div>
       </div>
     </section>
@@ -2120,6 +2126,7 @@
       { id: "annoFail", title: "多标注修改-修改失败", prompt: "帮我生成一份介绍《红楼梦》的 PPT。" },
       { id: "annoPartial", title: "部分标注生成失败", prompt: "帮我生成一份介绍《红楼梦》的 PPT。" },
       { id: "annoPause", title: "发送标注修改后暂停修改", prompt: "帮我生成一份介绍《红楼梦》的 PPT。" },
+      { id: "annoDoc", title: "修改文档", prompt: "帮我写一篇课程论文：生成式 AI 会怎样改变初级程序员的代码评审" },
       { id: "digest", title: "高频主题汇总", prompt: "今天的高频主题有什么？" },
       { id: "weather", title: "北京未来七天的天气", prompt: "北京未来七天的天气" },
       { id: "group", title: "创建一个群聊", prompt: "创建一个群聊" },
@@ -2137,7 +2144,7 @@
     const sentFiles = {};
     let composerFiles = [];
     demos.forEach(item => { phase[item.id] = "idle"; });
-    const panels = { brief: false, plan: false, ask: false, digest: false, honglou: false, recovery: false };
+    const panels = { brief: false, plan: false, ask: false, digest: false, honglou: false, recovery: false, annoDoc: false };
     let sharedDocMax = false;
     const runToken = {};
     let activeId = "";
@@ -2631,6 +2638,7 @@ const roastPhotos = {green: "data:image/jpeg;base64,/9j/4QCARXhpZgAASUkqAAgAAAAF
       if (activeId === "roast") return !!roastPanel.panelOpen;
       if (activeId === "digest") return !!panels.digest;
       if (activeId === "brief") return !!panels.brief;
+      if (activeId === "annoDoc") return !!panels.annoDoc;
       if (activeId === "plan") return !!panels.plan;
       if (activeId === "ask") return !!panels.ask;
       return false;
@@ -2642,7 +2650,7 @@ const roastPhotos = {green: "data:image/jpeg;base64,/9j/4QCARXhpZgAASUkqAAgAAAAF
       if (activeId === "recovery") return !["idle", "starting"].includes(rf.status);
       if (activeId === "digest") return phase.digest === "done";
       if (activeId === "roast") return roastPhase === "done";
-      if (activeId === "brief" || activeId === "plan") return phase[activeId] === "done";
+      if (activeId === "brief" || activeId === "plan" || activeId === "annoDoc") return phase[activeId] === "done";
       if (activeId === "ask") return !!(askDraft && askDraft.done);
       return false;
     }
@@ -4593,6 +4601,69 @@ const roastPhotos = {green: "data:image/jpeg;base64,/9j/4QCARXhpZgAASUkqAAgAAAAF
     function briefBody() {
       return `<p class="lead">这篇比的是人工评审，和先让模型初审。缺陷多 18%，阅读少 11 分钟，适合初筛，不能当作合并依据。原文在右侧。</p>${fileCard("论文", "代码评审", "大模型代码评审论文.docx", "文档", ["86 个后端服务，2140 次合并请求。", "缺陷多 18%，阅读少 11 分钟。"])}`;
     }
+    function annoDocBlocks() {
+      const q = "AI 是否改变初级程序员的评审判断";
+      const mat = "公开论文和工具文档，不含内部数据";
+      const depth = "一篇可提交的课程论文";
+      const sheet = "作者 | 年份 | 文献\nBacchelli, Bird | 2013 | Expectations, Outcomes, and Challenges of Modern Code Review. ICSE\nSadowski, Söderberg, Church, Sipko, Bacchelli | 2018 | Modern Code Review: A Case Study at Google. ICSE-SEIP\nVaithilingam, Zhang, Glassman | 2022 | Expectation vs. Experience: Evaluating the Usability of Code Generation Tools Powered by Large Language Models. CHI\nBarke, James, Polikarpova | 2023 | Grounded Copilot: How Programmers Interact with Code-Generating Models. OOPSLA\nPeng, Kalliamvakou, Cihon, Demirer | 2023 | The Impact of AI on Developer Productivity: Evidence from GitHub Copilot\nLiang, Yang, Myers | 2024 | A Large-Scale Survey on the Usability of AI Programming Assistants. ICSE";
+      const rows = sheet.split("\n").map(line => line.split("|").map(cell => cell.trim()));
+      const table = `<div class="sheet"><table><thead><tr>${rows[0].map(cell => `<th>${esc(cell)}</th>`).join("")}</tr></thead><tbody>${rows.slice(1).map(row => `<tr>${row.map(cell => `<td>${esc(cell)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+      return [
+        ["h", "一、题目与摘要"],
+        ["p", `摘要：本文讨论${q}。材料限于「${mat}」。成稿目标是${depth}。代码评审一直承担两件事：发现缺陷，以及把设计惯例交给经验较少的工程师。生成式 AI 先进入了写代码这一步。初级程序员越来越常把模型给出的实现放进差异里，再请别人评审。本文据此认为，评审的中心已经从自己查找缺陷，转到确认模型没有写错。`],
+        ["p", "文章回顾代码评审研究，以及程序员如何使用代码生成工具的经验研究，把两类文献对照起来读。对照之后提出三个变化：评审对象从人写的差异变成人和模型一起写出的差异；改动说明必须证明作者理解这段代码；初级程序员的困难从写不出来，变成不敢删除模型给出的代码。关键词：代码评审；生成式 AI；初级程序员；GitHub Copilot。"],
+        ["h", "二、引言"],
+        ["p", `研究问题写成：${q}。现代代码评审通常发生在合并之前。作者提交一小段改动，评审者阅读差异、留下评论，再决定是否合并。对刚入行的程序员，评审还是学习代码库惯例的主要场合。生成式 AI 改变的是这段差异的来源：其中一部分不再由作者逐行写出，而是由模型生成后被接受、修改或原样保留。`],
+        ["p", "工具厂商和部分生产率研究倾向于把这个变化讲成效率故事。程序员完成任务更快，于是评审也被假定一起变快、变少。课程讨论里常见的说法更进一步：初级程序员既然能靠模型写出能运行的代码，就不必再在评审里练习如何发现缺陷。本文把这个说法当成需要检验的主张，而不是前提。"],
+        ["p", `检验材料限定为「${mat}」。不使用公司内部的评审记录，也不把工具博客里的成功案例当成测量结果。文章要回答的是：现有公开研究是否已经足够支持「初级程序员的评审行为已经改变」。成稿形式是${depth}。因此本文做的是文献对照，不是一次新的田野调查。`],
+        ["p", "后文先分开两条文献。一条说明代码评审在 AI 出现之前就承担什么功能。另一条说明程序员实际如何与代码生成模型相处。随后把两条文献不能直接相加的地方写出来，再给出本文的判断。这个判断在初稿里写得比较满：评审者会更少自己找缺陷。"],
+        ["h", "三、相关工作"],
+        ["p", "代码评审研究首先要区分缺陷发现和知识传递。Bacchelli 与 Bird 在 2013 年访谈并观察了微软的评审实践。他们发现，评审者期待找到缺陷，但评审同时在确认设计、传递团队对代码的共同理解。对初级程序员，后一种功能往往比多找出一个缺陷更重要，因为他们正是通过别人的评论学习什么写法在这个代码库里可以被接受。"],
+        ["p", "Sadowski 等人 2018 年对 Google 评审制度的研究把这个观察推进了一步。评审能否进行，取决于改动是否足够小、描述是否足够清楚、作者是否还在等待反馈。太大的差异会让评审者放弃细读。这个结论在生成式 AI 之后变得更关键：模型一次可以给出整段实现，作者如果整段接受，差异的体积和说明的质量会同时变差。"],
+        ["p", "代码生成工具的可用性研究描述的是写代码，不是评审。Vaithilingam、Zhang 与 Glassman 2022 年在对照实验中看到，使用大语言模型代码生成工具的程序员并不稳定地比对照组更快，而且更难修改自己没有完全理解的生成结果。Barke、James 与 Polikarpova 2023 年则把与 Copilot 的互动分成加速和探索。加速是作者已经知道要写什么，用模型少打一些字。探索是作者还没有方案，靠补全来试方向。"],
+        ["p", "Peng 等人 2023 年关于 GitHub Copilot 的生产率实验常被引来证明 AI 让程序员更快完成任务。Liang、Yang 与 Myers 2024 年的大规模可用性调查则同时记录了成功和困难：生成结果需要检查，错误会以看起来合理的形式出现。两组研究都没有统计评审评论的类型。它们可以说明写代码的过程变了，不能直接说明评审意见变了。本文初稿仍然把这种变快，读成评审负担下降。"],
+        ["h", "四、研究方法"],
+        ["p", `材料范围是「${mat}」。正文使用六篇公开论文：两篇讨论现代代码评审，四篇讨论程序员与代码生成工具的关系。工具文档只用来核对产品承诺，不作为行为证据。选择标准是：论文必须报告观察、实验或调查，而不是只提出工具。成稿停在${depth}，所以不补充访谈，也不申请内部代码仓库。`],
+        ["p", "阅读时记录三项内容。第一，研究对象是写代码、提交差异，还是评审评论。第二，样本里是否区分初级程序员和有经验的程序员。第三，作者明确写出的结论，以及结论所依赖的测量。六篇论文被做成同一张对照表，再按这三项归类。归类由作者一人完成，没有第二位编码者。"],
+        ["p", "初稿采用一个偏松的推断规则。只要一篇论文表明模型参与了代码的产生，就把它计为支持「评审已经改变」的材料。这个规则没有要求论文观察评审评论，也没有要求样本包含初级程序员。它能使结论很快写满，但会把写代码的证据平移到评审上。"],
+        ["h", "五、分析"],
+        ["p", "对照之后，有三件事反复出现，而且三件事都不需要假定评审已经消失。第一，评审对象变了。差异里可能同时有作者手写的行和模型生成后被接受的行。评审者如果只按过去的习惯寻找笔误和边界条件，会漏掉另一类问题：这段代码是否只是模型对常见写法的复述，以及作者是否能解释它。"],
+        ["p", "第二，改动说明的作用被抬高了。Sadowski 等人已经说明，评审者需要足够的描述才能决定要不要细读。生成式 AI 使这个要求更具体。只写「由 Copilot 生成」不能告诉评审者作者检查了什么。作者至少要说明自己保留了哪一部分、改了哪一部分、哪一个测试覆盖了这段行为。否则评审者无法区分理解后的接受和整段粘贴。"],
+        ["p", "第三，初级程序员的困难点发生了移动。Vaithilingam 等人观察到，参与者难以修改自己没有形成心理模型的生成代码。Barke 等人描述的探索模式则鼓励作者在方案未定时就接受补全。对初级程序员，这两件事叠在一起：他们更可能把模型的输出当成比自己更可靠的版本，从而在评审前就不删除自己看不懂的部分。评审评论因此要面对一段作者自己也解释不清的实现。"],
+        ["p", "这三项都能指回公开论文里的具体发现，但指回的发现级别不同。评审对象和改动说明的变化，可以由评审研究加上生成代码的使用研究共同推出。初级程序员是否已经更少报告缺陷，没有任何一篇被引文献给出计数。初稿把三项写成同一强度的结论，这个写法后面要改。"],
+        ["h", "六、讨论"],
+        ["p", "把分析直接推到行为层面，可以得到一个强结论：生成式 AI 已经改变初级程序员的代码评审，他们更少自己查找缺陷，更多只是确认模型没有写错。这个句子和课程论文希望给出明确答案的期待一致，也和工具宣传里的效率叙事一致。它的问题是证据的位置。被引研究测量的是任务完成时间、接受补全的方式，以及对生成代码的修改困难，不是评审评论的内容。"],
+        ["p", "如果保持强结论，本文实际上做了一次概念平移。写代码时更依赖模型，被写成评审时更少找缺陷。中间缺少一步：作者提交差异之后，评审者留下的评论是否从缺陷转向对生成代码的质疑。没有评审记录，这一步只能是推断。初稿没有把推断标出来，是因为标出来以后，论文的答案会从「已经改变」变成「可能改变了注意力，但尚未被测量」。"],
+        ["p", "这个限度也说明本文不能指导团队马上改评审制度。不能据此要求初级程序员少写缺陷评论，也不能据此取消评审。能说的只是，评审清单如果仍然只问缺陷和风格，就没有覆盖生成代码带来的新问题：作者是否理解、测试是否覆盖、差异是否小到可以读。"],
+        ["h", "七、结论"],
+        ["p", `结论按研究问题「${q}」来收。本文的答案是肯定的。生成式 AI 已经改变初级程序员的代码评审：评审不再以自己查找缺陷为中心，而以确认模型输出为主。材料来自「${mat}」，文章写成${depth}。`],
+        ["p", "若要把这篇课程论文扩成毕业论文或可投稿的研究，下一步不是把结论写得更满，而是收集真实的评审评论，比较 AI 辅助提交和普通提交在评论类型上的差别。在那之前，强结论只应被看成一个有待测量的假设。"],
+        ["h", "八、参考文献"],
+        ["html", table],
+        ["p", "六篇文献都在正文中被使用。前两篇支撑评审原本做什么，后四篇支撑程序员如何与生成模型相处，以及这些研究没有测量评审评论。工具文档和厂商博客不进入参考文献。内部评审记录、问卷和未公开实验不在本版材料中。"]
+      ];
+    }
+    function annoDocSections() {
+      const sections = [];
+      let current = null;
+      annoDocBlocks().forEach((block, index) => {
+        if (block[0] === "h") {
+          current = { id: "paper-" + index, title: block[1], html: "" };
+          sections.push(current);
+          return;
+        }
+        if (!current) return;
+        current.html += block[0] === "html" ? block[1] : `<p class="intro">${esc(block[1])}</p>`;
+      });
+      return sections;
+    }
+    function annoDocView() {
+      const shell = docShell("课程论文", "生成式 AI 会怎样改变初级程序员的代码评审", "paper-top", annoDocSections());
+      return { title: "生成式AI与代码评审.docx", meta: "成稿", outline: shell.outline, html: shell.html };
+    }
+    function annoDocBody() {
+      return `<p class="lead">课程论文已写完，共八节。原文在右侧。</p>${fileCard("论文", "课程论文", "生成式AI与代码评审.docx", "文档", [])}`;
+    }
 
     const askQuestions = [
       { title: "这份报告，先按哪种方式起草？", type: "single", options: ["通用结构起草稿", "Word，带目录", "PDF，10 页以内", "Markdown，方便再改"] },
@@ -4678,6 +4749,7 @@ const roastPhotos = {green: "data:image/jpeg;base64,/9j/4QCARXhpZgAASUkqAAgAAAAF
       if (id === "plan") return planBody();
       if (id === "time") return timeBody();
       if (id === "brief") return briefBody();
+      if (id === "annoDoc") return annoDocBody();
       if (id === "ask") return askBody();
       return "";
     }
@@ -4687,6 +4759,7 @@ const roastPhotos = {green: "data:image/jpeg;base64,/9j/4QCARXhpZgAASUkqAAgAAAAF
       if (id === "digest") return digestView();
       if (id === "plan") return planView();
       if (id === "brief") return briefView();
+      if (id === "annoDoc") return annoDocView();
       if (id === "ask" && askDraft && askDraft.done) return askView();
       return null;
     }
@@ -4698,6 +4771,7 @@ const roastPhotos = {green: "data:image/jpeg;base64,/9j/4QCARXhpZgAASUkqAAgAAAAF
       if (id === "time") timeAdded = false;
       if (id === "ask") resetAsk();
       if (id === "brief") panels.brief = false;
+      if (id === "annoDoc") panels.annoDoc = false;
       if (id === "plan") panels.plan = false;
     }
     function downloadDemo() {
@@ -4705,6 +4779,7 @@ const roastPhotos = {green: "data:image/jpeg;base64,/9j/4QCARXhpZgAASUkqAAgAAAAF
       let value = "";
       if (activeId === "plan") { name = "三个路线方案.md"; value = planDownload(); }
       if (activeId === "brief") { name = "大模型代码评审论文.txt"; value = briefSections.map(item => item[1] + "\n" + item[2]).join("\n\n"); }
+      if (activeId === "annoDoc") { name = "生成式AI与代码评审.txt"; value = annoDocBlocks().filter(block => block[0] !== "html").map(block => block[1]).join("\n\n"); }
       if (activeId === "ask" && askDraft && askDraft.done) { const view = askView(); name = view.title.replace(/\.pptx$/, ".txt"); value = view.text; }
       if (!value) return;
       const blob = new Blob([value], { type: "text/plain;charset=utf-8" });
@@ -4742,6 +4817,7 @@ const roastPhotos = {green: "data:image/jpeg;base64,/9j/4QCARXhpZgAASUkqAAgAAAAF
       readDemoFields();
       if (event.target.closest("[data-open-doc]")) {
         if (activeId === "brief") panels.brief = true;
+        if (activeId === "annoDoc") panels.annoDoc = true;
         if (activeId === "plan") panels.plan = true;
         if (activeId === "ask" && askDraft && askDraft.done) panels.ask = true;
         paintThread(false);
@@ -4896,6 +4972,7 @@ const roastPhotos = {green: "data:image/jpeg;base64,/9j/4QCARXhpZgAASUkqAAgAAAAF
         if (runToken[id] !== token) return;
         phase[id] = "done";
         if (id === "brief") panels.brief = true;
+        if (id === "annoDoc") panels.annoDoc = true;
         if (id === "plan") panels.plan = true;
         if (activeId !== id) return;
         paintThread(false);
@@ -4967,6 +5044,12 @@ const roastPhotos = {green: "data:image/jpeg;base64,/9j/4QCARXhpZgAASUkqAAgAAAAF
       digestRememberScroll();
       activeId = id;
       if (id === "honglou" && phase.honglou === "idle" && hp.status === "idle") hpApplyReadyDemo(demo.prompt);
+      if (id === "annoDoc" && phase.annoDoc === "idle") {
+        phase.annoDoc = "done";
+        sentText.annoDoc = demo.prompt;
+        sentFiles.annoDoc = [];
+        panels.annoDoc = true;
+      }
       document.querySelectorAll("[data-conv]").forEach(btn => btn.classList.toggle("current", btn.dataset.conv === id));
       document.getElementById("convTitle").textContent = demo.title;
       const idle = id === "roast" ? roastPhase === "idle" : phase[id] === "idle";
