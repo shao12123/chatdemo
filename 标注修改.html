@@ -5990,7 +5990,7 @@ const DESIGN_MOUTH = "M6.61285 13.736C7.26704 14.5537 9.06605 16.1892 11.0286 16
       const host = document.getElementById("annoRevision");
       if (!host) return;
       const batches = annoRevisions[annoKey()] || [];
-      if (annoSlide() || !demoDocOpen() || !batches.length || docRevising()) {
+      if (annoSlide() || activeId === "annoDoc" || !demoDocOpen() || !batches.length || docRevising()) {
         host.hidden = true;
         host.innerHTML = "";
         return;
