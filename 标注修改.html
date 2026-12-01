@@ -1199,6 +1199,7 @@
     .digest-workspace-tabs button:focus-visible{outline:2px solid var(--brand);outline-offset:-2px}
     .plan-doc.digest-doc .doc-outline,
     .plan-doc.anno-doc .doc-outline{display:none}
+    .plan-doc.anno-doc.is-marking .doc-article { padding-top: 52px; }
     .plan-doc.digest-doc .doc-tools{flex:none}
 
     .digest-meta-actions{display:flex;align-items:center;gap:2px;margin-left:auto}
@@ -5380,13 +5381,14 @@ const roastPhotos = {green: "data:image/jpeg;base64,/9j/4QCARXhpZgAASUkqAAgAAAAF
       }, 0);
     }
     function annoPageMode() {
-      return (pptConv() && hp.active === "pptx" && hp.view !== "grid") || activeId === "recovery";
+      return (pptConv() && hp.active === "pptx" && hp.view !== "grid") || activeId === "recovery" || activeId === "annoDoc";
     }
     function annoSurface() {
       if (pptConv() && hp.active === "pptx" && hp.view !== "grid") {
         return document.querySelector("#hpCanvas .hp-slide-zoom, #hpCanvas .hp-preview-placeholder");
       }
       if (activeId === "recovery") return document.querySelector("#docArticle .rf-slide-preview");
+      if (activeId === "annoDoc") return document.getElementById("docArticle");
       return null;
     }
     function placeAnnoLayer() {
@@ -5990,8 +5992,9 @@ const DESIGN_MOUTH = "M6.61285 13.736C7.26704 14.5537 9.06605 16.1892 11.0286 16
       const layer = document.getElementById("annoLayer");
       const fresh = document.querySelector("#annoLayer .anno-store");
       const store = fresh || document.querySelector("#annoBar .anno-store");
-      const main = document.querySelector(".oo-app .oo-main");
-      if (store && main && pptConv() && hp.view !== "grid" && annotateOn && annoScheme === "2") {
+      const docHost = activeId === "annoDoc" && annotateOn && annoScheme === "2" ? document.querySelector("#doc .doc-body") : null;
+      const main = docHost || document.querySelector(".oo-app .oo-main");
+      if (store && main && (docHost || (pptConv() && hp.view !== "grid")) && annotateOn && annoScheme === "2") {
         if (layer && store.parentElement !== layer) layer.appendChild(store);
         store.classList.add("is-notch");
         const rect = main.getBoundingClientRect();
@@ -6534,7 +6537,7 @@ const DESIGN_MOUTH = "M6.61285 13.736C7.26704 14.5537 9.06605 16.1892 11.0286 16
     document.getElementById("annoLayer").addEventListener("mousedown", startAnnoDrag);
     document.getElementById("annoLayer").addEventListener("wheel", event => {
       if (!annotateOn || !annoPageMode()) return;
-      const scroller = document.getElementById("hpCanvas") || document.querySelector("#docArticle .hp-canvas");
+      const scroller = document.getElementById("hpCanvas") || (activeId === "annoDoc" ? document.getElementById("docScroll") : document.querySelector("#docArticle .hp-canvas"));
       if (!scroller) return;
       scroller.scrollTop += event.deltaY;
       scroller.scrollLeft += event.deltaX;
