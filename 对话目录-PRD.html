@@ -188,7 +188,7 @@ chatCol.clientWidth >= OUTLINE_CONTENT_MAX + OUTLINE_RAIL_SLOT // SLOT≈56
 
 ### 4.2 收起态 / 常驻轨
 - 位置：宿主右缘，竖直居中（`top: 50%` + translate）；悬停出浮层时短横线**保持可见不隐藏**。
-- 一条锚点一条短横线；每项热区固定高 **10px**（`OUTLINE_PITCH`），内部横线高 **1.5px** 垂直居中、右对齐，相邻项零缝隙防闪烁。
+- 一条锚点一条短横线；每项热区固定高 **10px**（`OUTLINE_PITCH`），内部横线高 **2px** 垂直居中、右对齐，相邻项零缝隙防闪烁。
 - **状态层次（参考豆包）**：未悬停时，仅当前视口项拉长变深（`16px`，`--text-color-primary`，opacity `1`），其余全部统一短淡（`8px`，`--text-color-placeholder`，opacity `0.45`）；悬停任意横线后，**只有当前 hover 的横线**保持黑色且最长（`16px`），其他横线（含原当前项）长度与浅灰颜色完全一致。
 - 滚动宿主内容时，当前项随视口同步，轨平滑平移。
 
@@ -245,7 +245,7 @@ nav.qnav[.show][.open][.no-peek][.dense-rail]
 | 项 | 值 |
 |---|---|
 | 轨容器 | 宽 28px；右偏移 14px；垂直居中 |
-| 横线 | 默认统一 8×1.5；仅当前项（未 hover 时）或当前 hover 项 16×1.5，圆角 1px；单项热区 22×10px（`OUTLINE_PITCH = 10`） |
+| 横线 | 默认统一 8×2；仅当前项（未 hover 时）或当前 hover 项 16×2，圆角 1px；单项热区 22×10px（`OUTLINE_PITCH = 10`） |
 | 短横线窗口 | 最多 **18** 条，再受宿主高度限制 |
 | 单条浮层卡 | 宽 252px（`max-width: min(264px, calc(100vw - 88px))`）；距右缘 28px；内边距 `10px 12px`；圆角 `12px`；描边 `0.5px solid var(--border)` |
 | 浮层投影 | 浅色：`0 5px 5px -3px rgba(0,0,0,.1), 0 8px 10px 1px rgba(0,0,0,.06), 0 3px 14px 2px rgba(0,0,0,.05)`；深色：`var(--shadow-card)` |
