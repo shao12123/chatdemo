@@ -202,7 +202,7 @@
   </div>
 
   <script>
-    const OUTLINE_MIN = 2, OUTLINE_MAX = 18, OUTLINE_PITCH = 10;
+    const OUTLINE_MIN = 2, OUTLINE_MAX = 30, OUTLINE_PITCH = 10;
     // 正文最大宽（.scroll-inner）+ 轨槽；列宽低于此则藏轨（勿用 padding 空隙，窄屏时 padding 仍≈48 会误判一直显示）
     const OUTLINE_CONTENT_MAX = 680;
     const OUTLINE_RAIL_SLOT = 56;
@@ -481,13 +481,13 @@
       {
         id: "many",
         title: "很多条",
-        hint: "40 条：只展示固定数量短横线（最多 18 条），hover 不自动滚动；点击最边缘条目或滚动正文时平滑滑动暴露更多。",
+        hint: "40 条：只展示固定数量短横线（最多 30 条，小屏按高度自适应），hover 不自动滚动；点击最边缘条目或滚动正文时平滑滑动暴露更多。",
         peek: true,
         label: "提问目录",
         filter: "user",
         many: true,
         notes: [
-          { t: "固定窗口", b: "可见条数 = min(总数, 18, 可用高度/10px)。整段轨垂直居中固定；hover 时窗口保持静止、不自动滚动。" },
+          { t: "固定窗口", b: "可见条数 = min(总数, 30, 可用高度/10px)。整段轨垂直居中固定；hover 时窗口保持静止、不自动滚动。" },
           { t: "点击边缘暴露更多", b: "点击窗口最上/最边缘的短横线后，跳转到该条并以新当前项为中心平滑平移轨，暴露前后更多条目（参考 Cursor）。" },
           { t: "跟滚", b: "滚动对话正文时，窗口随当前项平滑移动，始终保持固定数量。" },
           { t: "验收", b: "hover 上下沿不自动滚动；点击最底横线后暴露后续条目，逐步可直达第 40 条。" }

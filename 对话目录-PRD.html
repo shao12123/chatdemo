@@ -196,12 +196,12 @@ chatCol.clientWidth >= OUTLINE_CONTENT_MAX + OUTLINE_RAIL_SLOT // SLOT≈56
 
 | 规则 | 说明 |
 |---|---|
-| 固定展示窗口 | 可见条数 `min(条目数, OUTLINE_MAX=18, floor(可用高度 / 10px))`；可用高度约为宿主高 − 48px |
+| 固定展示窗口 | 可见条数 `min(条目数, OUTLINE_MAX=30, floor(可用高度 / 10px))`；可用高度约为宿主高 − 48px |
 | hover 保持静止 | 鼠标在短横线轨上 hover / 上下移动时，**窗口固定不滚动**，稳定预览当前窗口内各条 |
 | 点击边缘暴露更多 | 点击窗口最边缘（顶部 / 底部）短横线后，跳转至该锚点，轨以新当前项为中心平滑 `translateY` 滑动，暴露前后更多条目 |
 | 正文滚动跟随 | 滚动对话正文更新当前项时，轨同步平滑平移，始终围绕当前项展示固定数量的短横线 |
 
-验收：Demo「很多条」——短横线 ≤18；hover 上下边缘不自动滚动；点击最底部短横线后平滑暴露后续条目，逐步可直达第 40 条。
+验收：Demo「很多条」——短横线 ≤30（小屏按高度自适应）；hover 上下边缘不自动滚动；点击最底部短横线后平滑暴露后续条目，逐步可直达第 40 条。
 
 ### 4.3 悬停单条浮层（Popover）
 1. 指针悬停或键盘聚焦在右侧某条短横线：立即在其**左侧**（距右缘 28px）弹出该条预览浮层，并垂直对齐当前横线（上下距宿主边界各留 ≥12px 夹紧）。
@@ -241,7 +241,7 @@ nav.qnav[.show][.open][.no-peek][.dense-rail]
 |---|---|
 | 轨容器 | 宽 28px；右偏移 14px；垂直居中 |
 | 横线 | 默认统一 8×2；仅当前项（未 hover 时）或当前 hover 项 16×2，圆角 1px；单项热区 20×10px（`OUTLINE_PITCH = 10`），轨热区外扩上/下 4px、左 6px |
-| 短横线窗口 | 最多 **18** 条，再受宿主高度限制 |
+| 短横线窗口 | 最多 **30** 条，再受宿主高度限制 |
 | 单条浮层卡 | 宽 252px（`max-width: min(264px, calc(100vw - 88px))`）；距右缘 28px；内边距 `10px 12px`；圆角 `12px`；描边 `0.5px solid var(--border)` |
 | 浮层投影 | 浅色：`0 5px 5px -3px rgba(0,0,0,.1), 0 8px 10px 1px rgba(0,0,0,.06), 0 3px 14px 2px rgba(0,0,0,.05)`；深色：`var(--shadow-card)` |
 | 浮层标题 | `MoreAI UI`；`--fs-title-small`（12px）/ `18px` / `--fw-title`（500）；最多 2 行 |
@@ -307,7 +307,7 @@ type OutlineConfig = {
 };
 ```
 
-常量：`OUTLINE_MIN=2`，`OUTLINE_MAX=18`，`OUTLINE_PITCH=10`，`OUTLINE_CONTENT_MAX`（Demo 680 / 工程对话列正文 max），`OUTLINE_RAIL_SLOT≈56`，卡内约 12 行。拖分割线与 `ResizeObserver` 时须重算 `visible`。
+常量：`OUTLINE_MIN=2`，`OUTLINE_MAX=30`，`OUTLINE_PITCH=10`，`OUTLINE_CONTENT_MAX`（Demo 680 / 工程对话列正文 max），`OUTLINE_RAIL_SLOT≈56`。拖分割线与 `ResizeObserver` 时须重算 `visible`。
 
 ### 5.6 文案规则
 - 提问标题：用户首行；空则文件名 / 引用 /「（空消息）」。
