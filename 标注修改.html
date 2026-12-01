@@ -786,7 +786,9 @@
     .doc-tools .tool:disabled:hover { background: transparent; }
     .doc-tools .tool.is-active,
     .doc-tools .tool.is-active:hover { background: #f3f7ff; }
-    .tool:disabled { opacity: 0.3; cursor: default; }
+    .tool:disabled,
+    #docEdit[aria-disabled="true"] { opacity: 0.3; cursor: default; }
+    .doc-tools #docEdit[aria-disabled="true"]:hover { background: transparent; }
     .tool-split { width: 1px; height: 14px; margin: 0; background: #eef0f3; }
     .doc-meta { position: relative; height: 48px; display: flex; align-items: center; justify-content: space-between; padding: 0 12px; border-top: 1px solid #f1f5f9; color: rgba(0, 0, 0, 0.4); font-size: 14px; line-height: 22px; flex: none; }
     .doc-meta .tool:hover { background: rgba(9, 11, 14, 0.04); }
