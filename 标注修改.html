@@ -1197,7 +1197,8 @@
     .digest-workspace-tabs .doc-tab .x{flex:none}
     .digest-workspace-tabs .doc-tab:not(.is-active) .title{color:#858e9c}
     .digest-workspace-tabs button:focus-visible{outline:2px solid var(--brand);outline-offset:-2px}
-    .plan-doc.digest-doc .doc-outline{display:none}
+    .plan-doc.digest-doc .doc-outline,
+    .plan-doc.anno-doc .doc-outline{display:none}
     .plan-doc.digest-doc .doc-tools{flex:none}
 
     .digest-meta-actions{display:flex;align-items:center;gap:2px;margin-left:auto}
@@ -2578,6 +2579,7 @@ const roastPhotos = {green: "data:image/jpeg;base64,/9j/4QCARXhpZgAASUkqAAgAAAAF
       const open = !doc.hidden;
       const roastDoc = activeId === "roast";
       digestPaintTabs();
+      doc.classList.toggle("anno-doc", activeId === "annoDoc");
       hpPaintChrome();
       rfPaintChrome();
       const versionBtn = document.getElementById("versionBtn");
