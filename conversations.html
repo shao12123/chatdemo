@@ -1400,9 +1400,417 @@
       .qnav, .qnav *, .qnav-card { transition: none !important; animation: none !important; }
       .msg.user.qnav-flash, .doc-article .qnav-flash { animation: none; }
     }
+
+    /* 浅色/深色切换 + 收起历史弹窗 + 方案2 AI 形象 + 全量深色适配 */
+    #convTitle { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .head-actions { flex-shrink: 0; gap: 6px; }
+    .theme-switch, .dn-switch { flex-shrink: 0; white-space: nowrap; }
+    .theme-switch button, .dn-switch button { white-space: nowrap; }
+    .stage.with-doc .main-head { flex-wrap: wrap; row-gap: 6px; padding: 14px 16px 8px; }
+    .stage.with-doc .head-actions { margin-left: auto; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+    .stage.with-doc .demo-version { margin-right: 4px; font-size: 11px; }
+    .stage.with-doc .theme-switch,
+    .stage.with-doc .dn-switch { margin-right: 0; }
+    .stage.with-doc .theme-switch button,
+    .stage.with-doc .dn-switch button { padding: 0 8px; }
+    .theme-switch { display: inline-flex; align-items: center; margin-right: 8px; padding: 2px; border: 1px solid #e4e8f1; border-radius: 8px; background: #f5f6f8; }
+    .theme-switch button { height: 24px; padding: 0 10px; border: 0; border-radius: 6px; background: transparent; color: #667085; font-size: 12px; font-weight: 500; }
+    .theme-switch button[aria-pressed="true"] { background: #fff; color: var(--brand); box-shadow: 0 1px 2px rgba(0, 0, 0, .06); font-weight: 600; }
+    .theme-switch button:focus-visible { outline: 2px solid #3370ff; outline-offset: 1px; }
+
+    #stage.chats-collapsed > .history { overflow: visible; z-index: 4; }
+    .strip-clock-wrap { position: relative; margin-top: 10px; }
+    .strip-clock-wrap:hover .strip-clock,
+    .strip-clock-wrap.is-open .strip-clock,
+    .strip-clock-wrap:focus-within .strip-clock { background: rgba(9, 11, 14, 0.08); }
+    .strip-clock-wrap.is-open::after { content: ""; position: absolute; top: 0; left: 100%; width: 20px; height: 220px; }
+    .hist-pop {
+      display: none;
+      position: absolute;
+      z-index: 25;
+      top: 0;
+      left: calc(100% + 14px);
+      width: 240px;
+      padding: 10px;
+      border: 0.5px solid #dcdcdc;
+      border-radius: 12px;
+      background: #fff;
+      box-shadow: 0 5px 5px -3px rgba(0, 0, 0, 0.1), 0 8px 10px 1px rgba(0, 0, 0, 0.06), 0 3px 14px 2px rgba(0, 0, 0, 0.05);
+    }
+    .strip-clock-wrap.is-open .hist-pop,
+    .strip-clock-wrap:focus-within .hist-pop { display: block; }
+    .hist-pop-label { margin: 0 0 6px; padding: 2px 8px; color: var(--label); font-size: 12px; line-height: 18px; }
+    .hist-pop-list { display: flex; flex-direction: column; gap: 2px; max-height: 260px; overflow: auto; }
+    .hist-pop-item { width: 100%; height: 32px; border: 0; border-radius: 8px; background: transparent; color: var(--sub); padding: 0 10px; font-size: 13px; line-height: 20px; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .hist-pop-item:hover { background: rgba(9, 11, 14, 0.04); color: var(--ink); }
+    .hist-pop-item.active,
+    .hist-pop-item.active:hover { background: var(--brand-soft); color: var(--brand); }
+
+    .ai-blob-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .ai-float {
+      --float-scale: 2;
+      position: fixed; right: 20px; bottom: calc(20px - 12.3px * var(--float-scale)); z-index: 45;
+      width: 38.86px; height: 50px; pointer-events: none;
+    }
+    .ai-float .ai-face { display: block; transform: scale(var(--float-scale)); transform-origin: right bottom; pointer-events: auto; cursor: grab; touch-action: none; }
+    .ai-float.is-dragging .ai-face { cursor: grabbing; }
+    .think-row .ai-face { width: 36px; height: 36px; }
+    .think-row .ai-face-rig { transform-origin: 18px 18.7px; }
+    .think-row .ai-face-art { left: 1.15px; top: 1.82px; transform: scale(0.6733, 0.6731); }
+    .paper-think .think-row { gap: 8px; margin-left: 0; height: 40px; }
+    .moreai-head { display: flex; align-items: center; gap: 8px; height: 40px; margin-bottom: -4px; }
+    .moreai-head .think-row { gap: 8px; height: 40px; }
+    .ai-face[data-scheme="2"] .ai-blink { position: absolute; left: 0; top: 0; width: 50.0452px; height: 50.0452px; transform-origin: 50% 46.6%; }
+    .ai-face[data-scheme="2"] .ai-shut { position: absolute; left: 0; top: 0; width: 50.0452px; height: 50.0452px; opacity: 0; pointer-events: none; }
+    .ai-face[data-scheme="2"] .ai-sclera,
+    .ai-face[data-scheme="2"] .ai-pupil { position: absolute; inset: 0; }
+    .ai-face[data-scheme="2"] .ai-face-orb,
+    .ai-blob-eyes { display: block; overflow: visible; }
+    .ai-face[data-scheme="2"][data-state="done"] .ai-blink,
+    .ai-face[data-scheme="2"][data-state="drag"] .ai-blink { opacity: 0; }
+    .ai-face[data-scheme="2"][data-state="done"] .ai-shut,
+    .ai-face[data-scheme="2"][data-state="drag"] .ai-shut { opacity: 1; }
+
+    /* 深色模式适配（对齐 shared/moreai-tokens.css 现网语义） */
+    html.theme-dark { color-scheme: dark; }
+    html.theme-dark body,
+    html.theme-dark #stage.stage { background: var(--bg-color-page); color: var(--text-color-primary); }
+    html.theme-dark #stage > .rail { background: #111216; }
+    html.theme-dark #stage > .rail .rail-ico img,
+    html.theme-dark #stage .strip-btn img,
+    html.theme-dark #stage .chats-toggle img,
+    html.theme-dark #stage .doc-chrome .stage-actions .icon-btn img,
+    html.theme-dark #stage .doc-tab .x img { filter: invert(.86) hue-rotate(180deg); }
+    html.theme-dark #stage > .rail .rail-ico.on-gray { background: rgba(255, 255, 255, .06); border-color: var(--component-border); }
+    html.theme-dark #stage > .rail .rail-ico.on-blue,
+    html.theme-dark #stage > .rail .rail-ico.on-blue:hover { background: var(--file-on); }
+    html.theme-dark #stage > .rail .rail-ico.on-blue img { filter: none; }
+    html.theme-dark #stage > .rail .rail-ico:hover { background: rgba(255, 255, 255, .06); }
+    html.theme-dark #stage > .rail .rail-ico.on-gray:hover { background: rgba(255, 255, 255, .1); }
+    html.theme-dark #stage > .rail .rail-avatar { background: var(--avatar); }
+    html.theme-dark #stage > .rail .rail-avatar img { filter: none; }
+
+    html.theme-dark #stage > .history,
+    html.theme-dark #stage > .main,
+    html.theme-dark #stage > .doc,
+    html.theme-dark .card { background: var(--bg-color-container); border-color: var(--component-border); box-shadow: none; }
+
+    html.theme-dark .strip-btn { background: rgba(255, 255, 255, .06); color: var(--text-color-secondary); }
+    html.theme-dark .strip-plus { border-color: var(--component-border); }
+    html.theme-dark .strip-btn:hover,
+    html.theme-dark .strip-clock-wrap:hover .strip-clock,
+    html.theme-dark .strip-clock-wrap.is-open .strip-clock,
+    html.theme-dark .strip-clock-wrap:focus-within .strip-clock { background: rgba(255, 255, 255, .1); color: var(--text-color-primary); }
+    html.theme-dark #stage .chats-toggle { color: var(--text-color-secondary); }
+    html.theme-dark #stage .chats-toggle:hover { background: rgba(255, 255, 255, .08); color: var(--text-color-primary); }
+    html.theme-dark #stage #newChat.new-chat { background: var(--bg-color-secondarycontainer); border-color: var(--component-border); color: var(--text-color-secondary); }
+    html.theme-dark #stage #newChat.new-chat:hover { background: #26282e; color: var(--text-color-primary); }
+    html.theme-dark #sessionList .session:hover { background: rgba(255, 255, 255, .06); color: var(--text-color-primary); }
+    html.theme-dark #sessionList .session.active,
+    html.theme-dark #sessionList .session.active:hover { background: var(--brand-color-soft); color: var(--brand-color); }
+    html.theme-dark .more:hover { background: rgba(255, 255, 255, .1); color: var(--text-color-primary); }
+    html.theme-dark .menu,
+    html.theme-dark .hist-pop,
+    html.theme-dark .pop,
+    html.theme-dark .ver-menu { background: var(--bg-color-secondarycontainer); border: 1px solid var(--component-border); color: var(--text-color-primary); box-shadow: 0 8px 24px rgba(0, 0, 0, .45); }
+    html.theme-dark .menu button { color: var(--text-color-primary); }
+    html.theme-dark .menu button:hover { background: rgba(255, 255, 255, .08); }
+    html.theme-dark .hist-pop-item { color: var(--text-color-secondary); }
+    html.theme-dark .hist-pop-item:hover { background: rgba(255, 255, 255, .08); color: var(--text-color-primary); }
+    html.theme-dark .hist-pop-item.active,
+    html.theme-dark .hist-pop-item.active:hover { background: var(--brand-color-soft); color: var(--brand-color); }
+
+    html.theme-dark .demo-version { color: var(--text-color-placeholder); }
+    html.theme-dark .demo-version b { color: var(--text-color-secondary); }
+    html.theme-dark .demo-version a { color: var(--brand-color); }
+    html.theme-dark .theme-switch,
+    html.theme-dark .dn-switch { background: var(--bg-color-secondarycontainer); border-color: var(--component-border); }
+    html.theme-dark .theme-switch button,
+    html.theme-dark .dn-switch button { color: var(--text-color-secondary); }
+    html.theme-dark .theme-switch button[aria-pressed="true"],
+    html.theme-dark .dn-switch button[aria-pressed="true"] { background: #292b2e; color: var(--brand-color); box-shadow: none; }
+    html.theme-dark #stage .main .doc-unfold { color: var(--text-color-secondary); }
+    html.theme-dark #stage .main .doc-unfold svg path { fill: currentColor; fill-opacity: 1; }
+    html.theme-dark #stage .main .doc-unfold:hover { background: rgba(255, 255, 255, .08); color: var(--text-color-primary); }
+    html.theme-dark .plus img { filter: invert(0.86) hue-rotate(180deg); }
+    html.theme-dark .hover-tip { background: var(--bg-color-secondarycontainer); border-color: #434448; color: var(--text-color-primary); box-shadow: 0 4px 12px rgba(0, 0, 0, .45); }
+    html.theme-dark .toast { background: #292b2e; color: var(--text-color-primary); border: 1px solid #434448; }
+
+    html.theme-dark #stage .starter,
+    html.theme-dark .prompt-fill,
+    html.theme-dark .next-chip { background: var(--bg-color-secondarycontainer); border-color: var(--component-border); color: var(--text-color-primary); }
+    html.theme-dark #stage .starter:hover,
+    html.theme-dark .prompt-fill:hover,
+    html.theme-dark .next-chip:hover { background: var(--brand-color-soft); border-color: var(--brand-color-hover-line); color: var(--brand-color); }
+
+    html.theme-dark #stage .msg.user,
+    html.theme-dark #stage .msg.user:hover { background: #0a1831; color: #ffffff; }
+    html.theme-dark #stage .msg-quote { border-left-color: #3a5ca8; color: var(--text-color-secondary); }
+    html.theme-dark .msg.rich h4 { color: var(--text-color-secondary); }
+    html.theme-dark .msg.rich .tag { background: var(--success-color-bg); color: var(--success-color); }
+    html.theme-dark .msg.rich th,
+    html.theme-dark .msg.rich td { border-color: var(--component-border); color: var(--text-color-primary); }
+    html.theme-dark .msg.rich th { background: var(--bg-color-secondarycontainer); color: var(--text-color-secondary); }
+    html.theme-dark .msg.rich tr.pick td { background: var(--success-color-bg); }
+    html.theme-dark .msg-edit { background: var(--bg-color-secondarycontainer); border-color: var(--brand-color); }
+    html.theme-dark .msg-edit textarea { color: var(--text-color-primary); }
+    html.theme-dark .msg-act:hover,
+    html.theme-dark .msg-pager button:not(:disabled):hover { background: rgba(255, 255, 255, .08); color: var(--text-color-primary); }
+    html.theme-dark .msg-time,
+    html.theme-dark .msg-pager { color: var(--text-color-placeholder); }
+    html.theme-dark .act-secondary { background: var(--bg-color-secondarycontainer); border-color: var(--component-border); color: var(--text-color-primary); }
+    html.theme-dark .act-secondary:hover { background: #26282e; }
+
+    html.theme-dark .think { color: var(--text-color-secondary); }
+    html.theme-dark .think-name { color: var(--text-color-primary); }
+    html.theme-dark .think-status,
+    html.theme-dark .think-time,
+    html.theme-dark .think-chev,
+    html.theme-dark .think-list,
+    html.theme-dark .exec-bar,
+    html.theme-dark .exec-item,
+    html.theme-dark .exec-note,
+    html.theme-dark .exec-refs-list,
+    html.theme-dark .exec-item.stop .exec-copy > span { color: var(--text-color-secondary); }
+    html.theme-dark .exec-item.run .exec-copy > span { color: var(--text-color-primary); }
+    html.theme-dark .exec { background: var(--bg-color-container); border-color: var(--component-border); }
+    html.theme-dark .exec-list { background: var(--bg-color-secondarycontainer); }
+    html.theme-dark .exec-item:not(:last-child)::before { background: #434448; }
+    html.theme-dark .exec-dot { background: #6b7280; }
+    html.theme-dark .think-tag { background: var(--bg-color-secondarycontainer); color: var(--text-color-secondary); }
+    html.theme-dark .ai-face-orb g { filter: url(#ai-blob-shade-dark); }
+    html.theme-dark .ai-float .ai-face-orb path { fill: #978EFF; }
+
+    html.theme-dark .revise-cell { background: var(--bg-color-secondarycontainer); }
+    html.theme-dark .revise-cell > span,
+    html.theme-dark .revise-fold { color: var(--text-color-secondary); }
+    html.theme-dark .revise-more .revise-plan,
+    html.theme-dark .revise-fold { border-top-color: var(--component-border); }
+    html.theme-dark .revise-plan i { background: var(--success-color-bg); color: var(--success-color); }
+    html.theme-dark .revise-chips b { background: var(--bg-color-container); color: var(--brand-color); }
+
+    html.theme-dark .pick-card { background: var(--bg-color-secondarycontainer); border-color: var(--component-border); box-shadow: none; }
+    html.theme-dark .steps i { background: #363940; }
+    html.theme-dark .steps i.got { background: var(--brand-color-hover-line); }
+    html.theme-dark .choice { background: var(--bg-color-container); border-color: var(--component-border); color: var(--text-color-primary); }
+    html.theme-dark .choice .radio { border-color: #555963; }
+    html.theme-dark .choice.selected { background: var(--brand-color-soft); border-color: var(--brand-color-hover-line); color: var(--brand-color); }
+    html.theme-dark .custom-box input { background: var(--bg-color-container); border-color: var(--component-border); color: var(--text-color-primary); }
+    html.theme-dark .card-foot button.primary:disabled { background: #263452; color: rgba(255, 255, 255, .45); }
+    html.theme-dark .cmp-hint { color: var(--text-color-secondary); }
+
+    html.theme-dark .artifact { background: var(--bg-color-secondarycontainer); border-color: var(--component-border); color: var(--text-color-primary); }
+    html.theme-dark .artifact:hover { background: #24262c; }
+    html.theme-dark .artifact.on,
+    html.theme-dark .artifact.on:hover,
+    html.theme-dark #stage .artifact.cmp.on,
+    html.theme-dark #stage .artifact.cmp.on:hover { background: var(--brand-color-soft); border-color: var(--brand-color); }
+    html.theme-dark .artifact-thumb { background: var(--bg-color-container); border-color: var(--component-border); }
+    html.theme-dark .artifact-sheet span { color: var(--text-color-secondary); }
+    html.theme-dark .artifact-copy b { color: var(--text-color-primary); }
+    html.theme-dark .artifact-copy small { color: var(--text-color-secondary); }
+    html.theme-dark .artifact-actions button { color: var(--text-color-secondary); }
+    html.theme-dark .artifact-actions button:hover { background: rgba(255, 255, 255, .08); color: var(--text-color-primary); }
+    html.theme-dark .cmp-thumb { background: var(--bg-color-container); border-color: var(--component-border); }
+    html.theme-dark .cmp-thumb .sheet { background: var(--bg-color-secondarycontainer); border-color: var(--component-border); }
+    html.theme-dark .cmp-thumb .sheet i { background: #555b66; }
+    html.theme-dark .cmp-thumb .sheet.alt i { background: var(--brand-color); }
+
+    html.theme-dark #stage .composer-dock .composer,
+    html.theme-dark .composer { background: var(--bg-color-secondarycontainer); border-color: var(--component-border); box-shadow: none; }
+    html.theme-dark .composer textarea { color: var(--text-color-primary); }
+    html.theme-dark .plus { color: var(--text-color-secondary); }
+    html.theme-dark .plus:hover,
+    html.theme-dark .plus.open { background: rgba(255, 255, 255, .08); color: var(--text-color-primary); }
+    html.theme-dark .plus-menu button { color: var(--text-color-primary); }
+    html.theme-dark .plus-menu button:hover { background: rgba(255, 255, 255, .08); }
+    html.theme-dark .file-chip { background: var(--bg-color-container); border-color: var(--component-border); color: var(--brand-color); }
+    html.theme-dark .file-chip-copy b { color: var(--text-color-primary); }
+    html.theme-dark .file-chip-copy small { color: var(--text-color-secondary); }
+    html.theme-dark .file-chip-x:hover { background: rgba(255, 255, 255, .08); color: var(--text-color-primary); }
+
+    html.theme-dark .gp-slim,
+    html.theme-dark .gp-track { background: #292b2e; }
+    html.theme-dark .gp-node { background: var(--bg-color-container); border-color: #434448; }
+    html.theme-dark .gp-node.done { box-shadow: 0 0 0 3px var(--bg-color-container); }
+    html.theme-dark .gp-badge { background: var(--success-color-bg); color: var(--success-color); }
+
+    html.theme-dark #stage .doc-chrome { background: var(--bg-color-secondarycontainer); }
+    html.theme-dark #stage .doc-tab,
+    html.theme-dark #stage .doc-tab .title,
+    html.theme-dark #stage .doc-tab .x { color: var(--text-color-primary); }
+    html.theme-dark #stage .doc-tab:hover,
+    html.theme-dark #stage .doc-tab.active,
+    html.theme-dark #stage .doc-tab.active:hover { background: rgba(255, 255, 255, .08); color: var(--text-color-primary); }
+    html.theme-dark #stage .doc-tab .favicon { background: var(--brand-color-soft); }
+    html.theme-dark #stage .doc-tab .favicon.cmp { background: var(--brand-color-soft); color: var(--brand-color); }
+    html.theme-dark #stage .doc-tab .x:hover { background: rgba(255, 255, 255, .12); color: var(--text-color-primary); }
+    html.theme-dark #stage .doc-chrome .stage-actions .icon-btn { color: var(--text-color-secondary); }
+    html.theme-dark #stage .doc-chrome .stage-actions .icon-btn:hover { background: rgba(255, 255, 255, .08); color: var(--text-color-primary); }
+    html.theme-dark #stage .doc-chrome .stage-actions .icon-btn.on,
+    html.theme-dark #stage .doc-chrome .stage-actions .icon-btn.on:hover { background: var(--brand-color-soft); color: var(--brand-color); }
+    html.theme-dark #stage .tool-split { background: var(--component-border); }
+
+    html.theme-dark #stage .doc-outline { background: var(--bg-color-container); }
+    html.theme-dark #stage .doc-outline .toc-item,
+    html.theme-dark .toc-back { color: var(--text-color-secondary); }
+    html.theme-dark #stage .doc-outline .toc-item:hover,
+    html.theme-dark .toc-back:hover { background: rgba(255, 255, 255, .06); color: var(--text-color-primary); }
+    html.theme-dark #stage .doc-outline .toc-item.on,
+    html.theme-dark #stage .doc-outline .toc-item.on:hover { background: var(--brand-color-soft); color: var(--brand-color); }
+
+    html.theme-dark .compare-bar { background: rgba(17, 18, 22, .96); }
+    html.theme-dark .compare-bar button,
+    html.theme-dark .ghost { background: var(--bg-color-secondarycontainer); color: var(--text-color-primary); }
+    html.theme-dark .compare-bar .ver-btn { background: transparent; color: var(--text-color-secondary); }
+    html.theme-dark .compare-bar .ver-btn:hover:not(:disabled),
+    html.theme-dark .compare-bar .ver-btn.open { background: rgba(255, 255, 255, .08); color: var(--text-color-primary); }
+    html.theme-dark #stage .doc-article p { color: #d5d8de; }
+    html.theme-dark .doc-article code { background: var(--bg-color-secondarycontainer); color: var(--text-color-primary); }
+    html.theme-dark .doc-article th,
+    html.theme-dark .doc-article td { border-color: var(--component-border); }
+    html.theme-dark .doc-article th { background: var(--bg-color-secondarycontainer); }
+    html.theme-dark .doc-article .callout { background: #2c2414; color: #f6e3b4; }
+    html.theme-dark .doc-article .ins,
+    html.theme-dark .doc-article ins { background: rgba(91, 168, 84, .22); color: #b7f0b2; }
+    html.theme-dark .doc-article .del,
+    html.theme-dark .doc-article del { background: rgba(217, 72, 56, .22); color: #ffb4ab; }
+
+    html.theme-dark .cmp-switch,
+    html.theme-dark .role-tabs,
+    html.theme-dark .role-switch { background: var(--bg-color-secondarycontainer); }
+    html.theme-dark .cmp-switch button,
+    html.theme-dark .role-tabs button,
+    html.theme-dark .role-switch button { color: var(--text-color-secondary); }
+    html.theme-dark .cmp-switch button.on,
+    html.theme-dark .role-tabs button.on,
+    html.theme-dark .role-switch button.on { background: #292b2e; color: var(--text-color-primary); box-shadow: none; }
+    html.theme-dark .cmp-pill { background: var(--brand-color-soft); color: var(--brand-color); }
+    html.theme-dark .cmp-pill.zero { background: var(--bg-color-secondarycontainer); color: var(--text-color-secondary); }
+    html.theme-dark .cmp-verdict,
+    html.theme-dark .cmp-kicker,
+    html.theme-dark .cmp-miss,
+    html.theme-dark .cmp-same > span,
+    html.theme-dark .cmp-field span,
+    html.theme-dark .cmp-empty,
+    html.theme-dark .cmp-empty b,
+    html.theme-dark .cmp-doc-meta { color: var(--text-color-secondary); }
+    html.theme-dark .cmp-colhead.item,
+    html.theme-dark .cmp-item { background: var(--bg-color-container); box-shadow: 10px 0 0 var(--bg-color-container); color: var(--text-color-primary); }
+    html.theme-dark .cmp-colhead b,
+    html.theme-dark .cmp-lead,
+    html.theme-dark .cmp-points li,
+    html.theme-dark .cmp-lines li { color: var(--text-color-primary); }
+    html.theme-dark .cmp-item i { background: var(--bg-color-secondarycontainer); color: var(--text-color-secondary); }
+    html.theme-dark .cmp-cell { background: var(--bg-color-secondarycontainer); }
+    html.theme-dark .cmp-cell.alt { background: #131c30; }
+    html.theme-dark .cmp-chips span,
+    html.theme-dark .cmp-quote,
+    html.theme-dark .cmp-code { background: var(--bg-color-container); color: var(--text-color-primary); }
+    html.theme-dark .cmp-code { color: var(--brand-color); }
+    html.theme-dark .cmp-same b { background: var(--bg-color-secondarycontainer); color: var(--text-color-secondary); }
+    html.theme-dark .cmp-add { background: var(--bg-color-container); border-color: var(--component-border); color: var(--brand-color); }
+    html.theme-dark .cmp-add:hover { background: rgba(255, 255, 255, .06); }
+    html.theme-dark .cmp-trigger { background: var(--bg-color-container); border-color: var(--component-border); color: var(--text-color-primary); }
+    html.theme-dark .cmp-trigger.placeholder { color: var(--text-color-placeholder); }
+    html.theme-dark .cmp-menu { background: var(--bg-color-secondarycontainer); border-color: var(--component-border); box-shadow: 0 8px 24px rgba(0, 0, 0, .45); }
+    html.theme-dark .cmp-doc,
+    html.theme-dark .cmp-upload-row { color: var(--text-color-primary); }
+    html.theme-dark .cmp-doc:hover,
+    html.theme-dark .cmp-doc.on { background: var(--brand-color-soft); color: var(--brand-color); }
+    html.theme-dark .cmp-upload-row { color: var(--brand-color); }
+    html.theme-dark .cmp-upload-row::before { background: var(--component-border); }
+    html.theme-dark .cmp-upload-row:hover { background: rgba(255, 255, 255, .06); }
+
+    html.theme-dark .task-card,
+    html.theme-dark .layer { background: var(--bg-color-container); border-color: var(--component-border); }
+    html.theme-dark .task-row { border-top-color: var(--component-border); }
+    html.theme-dark .task-card .kicker,
+    html.theme-dark .task-row span,
+    html.theme-dark .layer-hd .k,
+    html.theme-dark .decide span,
+    html.theme-dark .scope-item span,
+    html.theme-dark .risk-item p,
+    html.theme-dark .out span { color: var(--text-color-secondary); }
+    html.theme-dark .agent { background: var(--bg-color-secondarycontainer); border-color: var(--component-border); color: var(--text-color-primary); }
+    html.theme-dark .agent i { background: #292b2e; color: var(--text-color-secondary); }
+    html.theme-dark .agent.on { background: var(--brand-color-soft); border-color: var(--brand-color-hover-line); }
+    html.theme-dark .role-steps li i { background: var(--bg-color-container); border-color: #434448; color: var(--text-color-secondary); }
+    html.theme-dark .role-steps li:not(:last-child)::before { background: var(--component-border); }
+    html.theme-dark .out,
+    html.theme-dark .page-row,
+    html.theme-dark .scope-item,
+    html.theme-dark .cut-row span { background: var(--bg-color-secondarycontainer); color: var(--text-color-primary); }
+    html.theme-dark .out-chips span { background: var(--brand-color-soft); color: var(--brand-color); }
+    html.theme-dark .layer.decision .layer-hd,
+    html.theme-dark .layer.guard .layer-hd,
+    html.theme-dark .decide.a { background: #131f38; }
+    html.theme-dark .layer.story .layer-hd,
+    html.theme-dark .decide.b { background: #12261e; }
+    html.theme-dark .layer.cut .layer-hd { background: var(--bg-color-secondarycontainer); }
+    html.theme-dark .layer.risk .layer-hd,
+    html.theme-dark .decide.c,
+    html.theme-dark .risk-item { background: #2b2113; }
+    html.theme-dark .sum-bit { background: rgba(17, 18, 22, .75); }
+    html.theme-dark .sum-bit i { color: var(--text-color-secondary); }
+    html.theme-dark .page-row .n { background: #292b2e; color: var(--text-color-primary); }
+    html.theme-dark .page-row small,
+    html.theme-dark .page-row small[contenteditable],
+    html.theme-dark .scope-item small[contenteditable],
+    html.theme-dark .decide b[contenteditable] { color: var(--text-color-secondary); }
+    html.theme-dark #taskBody [contenteditable]:hover { background: rgba(255, 255, 255, .08); }
+    html.theme-dark #taskBody [contenteditable]:focus { background: var(--bg-color-container); box-shadow: 0 0 0 1px var(--brand-color); }
+    html.theme-dark .page-row.sorting,
+    html.theme-dark .scope-item.sorting { background: var(--bg-color-secondarycontainer); }
+    html.theme-dark .page-row.sort-gap,
+    html.theme-dark .scope-item.sort-gap,
+    html.theme-dark .decide.sort-gap { background: var(--brand-color-soft); box-shadow: inset 0 0 0 1px var(--brand-color-hover-line); }
+
+    html.theme-dark .mark-dock { background: var(--bg-color-container); border-left-color: var(--component-border); color: var(--text-color-primary); }
+    html.theme-dark .mark-dock .hint { color: var(--text-color-secondary); }
+    html.theme-dark .mark-item { background: var(--bg-color-secondarycontainer); border-color: var(--component-border); }
+    html.theme-dark .mark-item.on { border-color: var(--brand-color); box-shadow: 0 0 0 2px rgba(49, 122, 247, .25); }
+    html.theme-dark .mark-item textarea { background: var(--bg-color-container); border-color: var(--component-border); color: var(--text-color-primary); }
+    html.theme-dark .mark-item textarea:disabled { background: #14151a; color: var(--text-color-secondary); }
+    html.theme-dark .mark-attach button { background: var(--bg-color-container); border-color: var(--component-border); color: var(--text-color-secondary); }
+    html.theme-dark .mark-attach button:hover { border-color: var(--brand-color); color: var(--brand-color); }
+    html.theme-dark .mark-assets img { border-color: var(--component-border); }
+    html.theme-dark #btnMark.on { background: var(--brand-color-soft); color: var(--brand-color); }
+
+    html.theme-dark .modal { background: rgba(0, 0, 0, .6); }
+    html.theme-dark .modal-card { background: var(--bg-color-secondarycontainer); border: 1px solid var(--component-border); color: var(--text-color-primary); }
+    html.theme-dark #restoreCancel { background: var(--bg-color-container); border-color: var(--component-border); color: var(--text-color-primary); }
+
+    html.theme-dark .dn-panel { background: var(--bg-color-container); border-color: var(--component-border); box-shadow: 0 12px 32px rgba(0, 0, 0, .55); }
+    html.theme-dark .dn-panel-head b,
+    html.theme-dark .dn-title,
+    html.theme-dark .dn-tabs button[aria-selected="true"] { color: var(--text-color-primary); }
+    html.theme-dark .dn-close,
+    html.theme-dark .dn-tabs button,
+    html.theme-dark .dn-save,
+    html.theme-dark .dn-empty,
+    html.theme-dark .dn-body,
+    html.theme-dark .dn-backup p,
+    html.theme-dark .dn-export-hint { color: var(--text-color-secondary); }
+    html.theme-dark .dn-close:hover { background: rgba(255, 255, 255, .08); color: var(--text-color-primary); }
+    html.theme-dark .dn-tabs,
+    html.theme-dark .dn-backup,
+    html.theme-dark .dn-export-hint { border-color: var(--component-border); }
+    html.theme-dark .dn-entry { background: var(--bg-color-secondarycontainer); border-color: var(--component-border); }
+    html.theme-dark .dn-entry.is-current { background: var(--brand-color-soft); border-color: var(--brand-color-hover-line); }
+    html.theme-dark .dn-title:focus,
+    html.theme-dark .dn-body:focus { background: var(--bg-color-container); outline-color: var(--brand-color); }
+    html.theme-dark .dn-status { background: #292b2e; color: var(--text-color-secondary); }
+    html.theme-dark .dn-current { background: var(--brand-color-soft); color: var(--brand-color); }
+    html.theme-dark .dn-reset { color: var(--brand-color); }
+    html.theme-dark .dn-backup textarea { background: var(--bg-color-secondarycontainer); border-color: var(--component-border); color: var(--text-color-primary); }
+
+    html.theme-dark .qnav-card { background: var(--bg-color-secondarycontainer); border-color: var(--component-border); box-shadow: 0 8px 28px rgba(0, 0, 0, .45); }
+    html.theme-dark .qnav-row.is-peek { background: #292b2e; }
   </style>
 </head>
 <body>
+  <svg class="ai-blob-defs" width="0" height="0" aria-hidden="true"><defs><filter id="ai-blob-shade" x="27.9938" y="36.9991" width="104.012" height="85.0068" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/><feOffset/><feGaussianBlur stdDeviation="16"/><feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1"/><feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0"/><feBlend mode="normal" in2="shape" result="effect1_innerShadow_0_4"/><feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/><feOffset/><feGaussianBlur stdDeviation="5.5"/><feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1"/><feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0"/><feBlend mode="normal" in2="effect1_innerShadow_0_4" result="effect2_innerShadow_0_4"/></filter><filter id="ai-blob-shade-dark" x="27.9938" y="36.9991" width="104.012" height="85.0068" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/><feOffset/><feGaussianBlur stdDeviation="16"/><feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1"/><feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0"/><feBlend mode="normal" in2="shape" result="effect1_innerShadow_0_4"/><feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/><feOffset/><feGaussianBlur stdDeviation="5.5"/><feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1"/><feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0"/><feBlend mode="normal" in2="effect1_innerShadow_0_4" result="effect2_innerShadow_0_4"/></filter></defs></svg>
   <div class="stage" id="stage">
     <aside class="rail" aria-label="主导航">
       <div class="rail-mark">产</div>
@@ -1457,6 +1865,15 @@
         <button class="strip-btn strip-plus" id="chatsNewMini" type="button" data-tip="新建对话" aria-label="新建对话">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
         </button>
+        <div class="strip-clock-wrap" id="histClockWrap">
+          <button class="strip-btn strip-clock" id="histClock" type="button" data-tip="历史对话" aria-label="历史对话">
+            <img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjE0IiBoZWlnaHQ9IjE0IiB2aWV3Qm94PSIwIDAgMTQgMTQiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSImIzIzMDsmIzE1MTsmIzE4MjsmIzIzMzsmIzE1MTsmIzE4MDtfdGltZSAoMSkgMiIgY2xpcC1wYXRoPSJ1cmwoI2NsaXAwXzBfMTYzKSI+CjxwYXRoIGlkPSJWZXJ0aWNhbCBjb250YWluZXIiIGQ9Ik03IDAuNTgzMDA4QzEwLjU0MzYgMC41ODMxODQgMTMuNDE1OSAzLjQ1NjM1IDEzLjQxNiA3QzEzLjQxNiAxMC41NDM3IDEwLjU0MzcgMTMuNDE2OCA3IDEzLjQxN0MzLjQ1NjE3IDEzLjQxNyAwLjU4MzAwOCAxMC41NDM4IDAuNTgzMDA4IDdDMC41ODMwOTYgMy40NTYyNSAzLjQ1NjIzIDAuNTgzMDA4IDcgMC41ODMwMDhaTTcgMS43NUM0LjEwMDU2IDEuNzUgMS43NTAwOSA0LjEwMDU4IDEuNzUgN0MxLjc1IDkuODk5NSA0LjEwMDUgMTIuMjUgNyAxMi4yNUM5Ljg5OTM1IDEyLjI0OTggMTIuMjUgOS44OTkzOSAxMi4yNSA3QzEyLjI0OTkgNC4xMDA2OSA5Ljg5OTI5IDEuNzUwMTggNyAxLjc1Wk03LjAwMjkzIDIuOTE2OTlDNy4zMjQ5NiAyLjkxNzE2IDcuNTg1OTQgMy4xNzc5NCA3LjU4NTk0IDMuNVY2LjQxODk1SDEwLjVDMTAuODIyMiA2LjQxODk1IDExLjA4MyA2LjY4MDc2IDExLjA4MyA3LjAwMjkzQzExLjA4MjcgNy4zMjQ4NSAxMC44MjIgNy41ODU5NCAxMC41IDcuNTg1OTRINy4wMDE5NUM2Ljg0NzQzIDcuNTg1ODUgNi42OTkxNSA3LjUyNDI3IDYuNTg5ODQgNy40MTUwNEM2LjQ4MDQ3IDcuMzA1NjMgNi40MTg5MyA3LjE1NjY1IDYuNDE4OTUgNy4wMDE5NUw2LjQxOTkyIDMuNUM2LjQxOTk1IDMuMTc3ODMgNi42ODA3NiAyLjkxNjk2IDcuMDAyOTMgMi45MTY5OVoiIGZpbGw9IiM1RTYwNjMiLz4KPC9nPgo8ZGVmcz4KPGNsaXBQYXRoIGlkPSJjbGlwMF8wXzE2MyI+CjxyZWN0IHdpZHRoPSIxNCIgaGVpZ2h0PSIxNCIgZmlsbD0id2hpdGUiLz4KPC9jbGlwUGF0aD4KPC9kZWZzPgo8L3N2Zz4K" width="14" height="14" alt="" />
+          </button>
+          <div class="hist-pop" id="histPop">
+            <p class="hist-pop-label">历史对话</p>
+            <div class="hist-pop-list" id="histPopList"></div>
+          </div>
+        </div>
       </div>
       <div class="chats">
         <div class="chats-head">
@@ -1476,6 +1893,7 @@
         <span id="convTitle">新对话</span>
         <div class="head-actions">
           <span class="demo-version" id="demoVersion" title="以仓库 version.json 为准">版本读取中…</span>
+          <div class="theme-switch" id="themeSwitch" role="group" aria-label="浅色深色"><button type="button" data-theme-mode="light" aria-pressed="true">浅色</button><button type="button" data-theme-mode="dark" aria-pressed="false">深色</button></div>
           <div class="dn-switch" id="dnSwitch" role="group" aria-label="预览或说明模式"><button type="button" data-dn-mode="preview" aria-pressed="true">预览</button><button type="button" data-dn-mode="notes" aria-pressed="false">说明</button></div>
           <button class="icon-btn doc-unfold" id="docUnfold" type="button" hidden data-tip="展开" aria-label="展开文档">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19.5 2C20.8807 2 22 3.1193 22 4.5V19.5C22 20.8807 20.8807 22 19.5 22H4.5C3.1193 22 2 20.8807 2 19.5V4.5C2 3.11929 3.11929 2 4.5 2H19.5ZM4.5 4C4.22386 4 4 4.22386 4 4.5V19.5C4 19.7762 4.22385 20 4.5 20H19.5C19.7762 20 20 19.7762 20 19.5V4.5C20 4.22385 19.7762 4 19.5 4H4.5ZM17 6C17.5523 6 18 6.44772 18 7V17C18 17.5523 17.5523 18 17 18H13C12.4477 18 12 17.5523 12 17V7C12 6.44772 12.4477 6 13 6H17Z" fill="#000" fill-opacity="0.6"/></svg>
@@ -1938,8 +2356,10 @@
     }
 
     function renderSessions() {
+      const popList = document.getElementById("histPopList");
       if (!sessions.length) {
-        list.innerHTML = '<li class="empty" style="padding:24px 12px;text-align:center;color:#888a8d;font-size:13px">暂无历史会话</li>';
+        list.innerHTML = '<li class="empty" style="padding:24px 12px;text-align:center;color:var(--muted);font-size:13px">暂无历史会话</li>';
+        if (popList) popList.innerHTML = '<div style="padding:12px 8px;text-align:center;color:var(--muted);font-size:12px">暂无历史会话</div>';
         paintTitle();
         return;
       }
@@ -1948,6 +2368,9 @@
           <button class="session-title" type="button">${esc(s.title)}</button>
           <button class="more" type="button" data-tip="更多" aria-label="更多操作">···</button>
         </li>`).join("");
+      if (popList) {
+        popList.innerHTML = sessions.map(s => `<button class="hist-pop-item${s.id === activeId ? " active" : ""}" type="button" data-pop-id="${s.id}">${esc(s.title)}</button>`).join("");
+      }
       paintTitle();
     }
     function paintTitle() {
@@ -2040,14 +2463,21 @@
       { x: 5.2, y: -6.6, hold: 1200 },
       { x: 0, y: 0, hold: 980, blink: true }
     ];
-    const faceScheme = "1";
+    const faceScheme = "2";
     const faceReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const faceSprings = new WeakMap();
     const facePointer = { x: 0, y: 0, on: false };
     const faceBlink = { phase: "wait", t0: 0, dur: 0, double: false, next: 0 };
     let faceRaf = 0;
+    function aiFaceScheme2Html(state) {
+      const box = `viewBox="28 27.5 104 104" width="50.0452" height="50.0452"`;
+      return `<span class="ai-face" data-scheme="2" data-state="${state || "idle"}"><span class="ai-face-rig"><span class="ai-face-art"><svg class="ai-face-orb" ${box} aria-hidden="true"><g filter="url(#ai-blob-shade)"><path d="M80 45.125C84.9976 39.4588 92.4898 36.3704 100.263 37.1064C110.226 38.0499 118.558 45.0772 121.169 54.7383L131.169 91.7383C134.627 104.534 127.057 117.711 114.262 121.169C107.018 123.127 99.6536 121.549 93.998 117.491C89.9933 120.367 85.1229 122 80 122C74.8769 122 70.0058 120.367 66.001 117.491C60.3456 121.549 52.9815 123.127 45.7383 121.169C32.9426 117.711 25.3728 104.534 28.8311 91.7383L38.8311 54.7383L38.958 54.2871C41.7034 44.859 49.9299 38.0352 59.7373 37.1064C67.5102 36.3704 75.0024 39.4588 80 45.125Z" fill="#8479FF"/></g></svg><span class="ai-blink"><span class="ai-sclera"><svg class="ai-blob-eyes" ${box} aria-hidden="true"><ellipse cx="65" cy="76" rx="12" ry="14" fill="#F7F7F8"/><ellipse cx="95" cy="76" rx="12" ry="14" fill="#F7F7F8"/></svg></span><span class="ai-pupil"><svg class="ai-blob-eyes" ${box} aria-hidden="true"><ellipse cx="65" cy="76" rx="6" ry="7" fill="#1C1B24"/><ellipse cx="95" cy="76" rx="6" ry="7" fill="#1C1B24"/></svg></span></span><span class="ai-shut"><svg class="ai-blob-eyes" ${box} aria-hidden="true"><g transform="translate(27.9938 36.9991)"><path d="M25.5388 31.0228C26.0094 29.6824 27.5046 28.9721 28.8789 29.4362L47.1257 35.5978C47.6505 35.7751 48.0813 36.0987 48.3876 36.5048C48.6637 36.8272 48.8637 37.2195 48.9523 37.6606C49.2318 39.0535 48.3022 40.4006 46.8767 40.6689L27.9499 44.2311C26.5244 44.4994 25.1426 43.588 24.8631 42.1951C24.5837 40.8022 25.5124 39.4558 26.9378 39.1875L36.4013 37.4056L27.1747 34.2899C25.8005 33.8258 25.0682 32.3633 25.5388 31.0228Z" fill="#fff"/><path d="M79.5195 31.0235C79.0489 29.6831 77.5528 28.9721 76.1785 29.4362L57.9316 35.5984C57.4055 35.7761 56.9738 36.1006 56.6673 36.5081C56.3926 36.8299 56.1942 37.2213 56.1059 37.661C55.8264 39.0538 56.7552 40.401 58.1806 40.6693L77.1075 44.2312C78.533 44.4995 79.9156 43.588 80.1951 42.1952C80.4746 40.8024 79.545 39.4561 78.1196 39.1878L68.6561 37.406L77.8828 34.2905C79.2568 33.8264 79.9899 32.3638 79.5195 31.0235Z" fill="#fff"/></g></svg></span></span></span></span>`;
+    }
+    function moreaiHeadHtml(state) {
+      return `<span class="think-row">${aiFaceScheme2Html(state || "idle")}<span class="think-name">MoreAI</span></span>`;
+    }
     function aiFaceHtml(state) {
-      return `<span class="ai-face" data-scheme="1" data-state="${state}"><span class="ai-face-rig"><span class="ai-face-art"><img class="ai-face-orb" src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjUwLjA0NTIiIGhlaWdodD0iNTAuMDQ1MiIgdmlld0JveD0iMCAwIDUwLjA0NTIgNTAuMDQ1MiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGcgaWQ9Ikdyb3VwIDE3MDc0ODEzODYiPgo8bWFzayBpZD0ibWFzazBfMF84IiBzdHlsZT0ibWFzay10eXBlOmFscGhhIiBtYXNrVW5pdHM9InVzZXJTcGFjZU9uVXNlIiB4PSIwIiB5PSIwIiB3aWR0aD0iNTEiIGhlaWdodD0iNTEiPgo8ZyBpZD0iRWxsaXBzZSAxNTQwIj4KPGNpcmNsZSBjeD0iMjUuMDIyNiIgY3k9IjI1LjAyMjYiIHI9IjI1LjAyMjYiIGZpbGw9InVybCgjcGFpbnQwX2xpbmVhcl8wXzgpIi8+CjxjaXJjbGUgY3g9IjI1LjAyMjYiIGN5PSIyNS4wMjI2IiByPSIyNS4wMjI2IiBmaWxsPSJ1cmwoI3BhaW50MV9yYWRpYWxfMF84KSIvPgo8Y2lyY2xlIGN4PSIyNS4wMjI2IiBjeT0iMjUuMDIyNiIgcj0iMjUuMDIyNiIgZmlsbD0idXJsKCNwYWludDJfcmFkaWFsXzBfOCkiLz4KPC9nPgo8L21hc2s+CjxnIG1hc2s9InVybCgjbWFzazBfMF84KSI+CjxnIGlkPSJFbGxpcHNlIDE1NDMiPgo8Y2lyY2xlIGN4PSIyNS4wMjI2IiBjeT0iMjUuMDIyNiIgcj0iMjUuMDIyNiIgZmlsbD0idXJsKCNwYWludDNfbGluZWFyXzBfOCkiLz4KPGNpcmNsZSBjeD0iMjUuMDIyNiIgY3k9IjI1LjAyMjYiIHI9IjI1LjAyMjYiIGZpbGw9InVybCgjcGFpbnQ0X3JhZGlhbF8wXzgpIiBmaWxsLW9wYWNpdHk9IjAuNCIvPgo8Y2lyY2xlIGN4PSIyNS4wMjI2IiBjeT0iMjUuMDIyNiIgcj0iMjUuMDIyNiIgZmlsbD0idXJsKCNwYWludDVfcmFkaWFsXzBfOCkiLz4KPC9nPgo8ZyBpZD0iRWxsaXBzZSAxNTQyIiBvcGFjaXR5PSIwLjUiIGZpbHRlcj0idXJsKCNmaWx0ZXIwX2ZfMF84KSI+CjxlbGxpcHNlIGN4PSIzOC4yOTkiIGN5PSIzNi4xNTYyIiByeD0iMjQuMTg2OSIgcnk9IjguOTMzNzMiIHRyYW5zZm9ybT0icm90YXRlKDIuMjA2MjEgMzguMjk5IDM2LjE1NjIpIiBmaWxsPSJ1cmwoI3BhaW50Nl9saW5lYXJfMF84KSIvPgo8L2c+CjxnIGlkPSJFbGxpcHNlIDE1NDEiIG9wYWNpdHk9IjAuNCIgZmlsdGVyPSJ1cmwoI2ZpbHRlcjFfZl8wXzgpIj4KPGVsbGlwc2UgY3g9IjI0LjQxNDMiIGN5PSIyNS42NDQxIiByeD0iMjQuODg5MyIgcnk9IjEzLjE1NjQiIHRyYW5zZm9ybT0icm90YXRlKDMwIDI0LjQxNDMgMjUuNjQ0MSkiIGZpbGw9InVybCgjcGFpbnQ3X3JhZGlhbF8wXzgpIi8+CjwvZz4KPC9nPgo8L2c+CjxkZWZzPgo8ZmlsdGVyIGlkPSJmaWx0ZXIwX2ZfMF84IiB4PSI0LjQzNDA3IiB5PSIxNy40ODY0IiB3aWR0aD0iNjcuNzI5OSIgaGVpZ2h0PSIzNy4zMzk1IiBmaWx0ZXJVbml0cz0idXNlclNwYWNlT25Vc2UiIGNvbG9yLWludGVycG9sYXRpb24tZmlsdGVycz0ic1JHQiI+CjxmZUZsb29kIGZsb29kLW9wYWNpdHk9IjAiIHJlc3VsdD0iQmFja2dyb3VuZEltYWdlRml4Ii8+CjxmZUJsZW5kIG1vZGU9Im5vcm1hbCIgaW49IlNvdXJjZUdyYXBoaWMiIGluMj0iQmFja2dyb3VuZEltYWdlRml4IiByZXN1bHQ9InNoYXBlIi8+CjxmZUdhdXNzaWFuQmx1ciBzdGREZXZpYXRpb249IjQuODQ2NzQiIHJlc3VsdD0iZWZmZWN0MV9mb3JlZ3JvdW5kQmx1cl8wXzgiLz4KPC9maWx0ZXI+CjxmaWx0ZXIgaWQ9ImZpbHRlcjFfZl8wXzgiIHg9Ii02LjEyNzk1IiB5PSIwLjc3MTI2NSIgd2lkdGg9IjYxLjA4NDQiIGhlaWdodD0iNDkuNzQ1NiIgZmlsdGVyVW5pdHM9InVzZXJTcGFjZU9uVXNlIiBjb2xvci1pbnRlcnBvbGF0aW9uLWZpbHRlcnM9InNSR0IiPgo8ZmVGbG9vZCBmbG9vZC1vcGFjaXR5PSIwIiByZXN1bHQ9IkJhY2tncm91bmRJbWFnZUZpeCIvPgo8ZmVCbGVuZCBtb2RlPSJub3JtYWwiIGluPSJTb3VyY2VHcmFwaGljIiBpbjI9IkJhY2tncm91bmRJbWFnZUZpeCIgcmVzdWx0PSJzaGFwZSIvPgo8ZmVHYXVzc2lhbkJsdXIgc3RkRGV2aWF0aW9uPSI0IiByZXN1bHQ9ImVmZmVjdDFfZm9yZWdyb3VuZEJsdXJfMF84Ii8+CjwvZmlsdGVyPgo8bGluZWFyR3JhZGllbnQgaWQ9InBhaW50MF9saW5lYXJfMF84IiB4MT0iNDAuOTM3NyIgeTE9IjMuNzcxNzkiIHgyPSIxMS45NTkzIiB5Mj0iNDUuMTY5NSIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgo8c3RvcCBzdG9wLWNvbG9yPSIjNjRGNUZGIi8+CjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzBBNTlGNyIvPgo8L2xpbmVhckdyYWRpZW50Pgo8cmFkaWFsR3JhZGllbnQgaWQ9InBhaW50MV9yYWRpYWxfMF84IiBjeD0iMCIgY3k9IjAiIHI9IjEiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIiBncmFkaWVudFRyYW5zZm9ybT0idHJhbnNsYXRlKDMzLjAyNjIgNy41NDM1OCkgcm90YXRlKDEyMy44NzkpIHNjYWxlKDQ2LjUzOTIpIj4KPHN0b3Agc3RvcC1jb2xvcj0id2hpdGUiLz4KPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSJ3aGl0ZSIgc3RvcC1vcGFjaXR5PSIwIi8+CjwvcmFkaWFsR3JhZGllbnQ+CjxyYWRpYWxHcmFkaWVudCBpZD0icGFpbnQyX3JhZGlhbF8wXzgiIGN4PSIwIiBjeT0iMCIgcj0iMSIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiIGdyYWRpZW50VHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzguMTc3OSA2Ljg5OTYyKSByb3RhdGUoMTIzLjk4MSkgc2NhbGUoNjUuMzQ0MikiPgo8c3RvcCBvZmZzZXQ9IjAuNTgzNDM2IiBzdG9wLWNvbG9yPSJ3aGl0ZSIgc3RvcC1vcGFjaXR5PSIwIi8+CjxzdG9wIG9mZnNldD0iMC44NTYzNzIiIHN0b3AtY29sb3I9IiM4QzNCRkUiLz4KPC9yYWRpYWxHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJwYWludDNfbGluZWFyXzBfOCIgeDE9IjQwLjkzNzciIHkxPSIzLjc3MTc5IiB4Mj0iMTEuOTU5MyIgeTI9IjQ1LjE2OTUiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj4KPHN0b3Agc3RvcC1jb2xvcj0iI0ZBRDhGRiIvPgo8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNCMEE5RkYiLz4KPC9saW5lYXJHcmFkaWVudD4KPHJhZGlhbEdyYWRpZW50IGlkPSJwYWludDRfcmFkaWFsXzBfOCIgY3g9IjAiIGN5PSIwIiByPSIxIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgZ3JhZGllbnRUcmFuc2Zvcm09InRyYW5zbGF0ZSgzMy4wMjYyIDcuNTQzNTgpIHJvdGF0ZSgxMjMuODc5KSBzY2FsZSg0Ni41MzkyKSI+CjxzdG9wIHN0b3AtY29sb3I9IndoaXRlIi8+CjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0id2hpdGUiIHN0b3Atb3BhY2l0eT0iMCIvPgo8L3JhZGlhbEdyYWRpZW50Pgo8cmFkaWFsR3JhZGllbnQgaWQ9InBhaW50NV9yYWRpYWxfMF84IiBjeD0iMCIgY3k9IjAiIHI9IjEiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIiBncmFkaWVudFRyYW5zZm9ybT0idHJhbnNsYXRlKDM4LjE3NzkgNi44OTk2Mikgcm90YXRlKDEyMy45ODEpIHNjYWxlKDY1LjM0NDIpIj4KPHN0b3Agb2Zmc2V0PSIwLjU1NzY5MiIgc3RvcC1jb2xvcj0iI0VDQjhGRiIgc3RvcC1vcGFjaXR5PSIwIi8+CjxzdG9wIG9mZnNldD0iMC44MzI4MjUiIHN0b3AtY29sb3I9IiNGMEM4RkYiLz4KPC9yYWRpYWxHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJwYWludDZfbGluZWFyXzBfOCIgeDE9IjM4LjI5OSIgeTE9IjI3LjIyMjQiIHgyPSIzOC4yOTkiIHkyPSI0NS4wODk5IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CjxzdG9wIHN0b3AtY29sb3I9IiNFQ0UxRkYiLz4KPHN0b3Agb2Zmc2V0PSIwLjg2OTc2OCIgc3RvcC1jb2xvcj0iI0JBNDNGRiIvPgo8L2xpbmVhckdyYWRpZW50Pgo8cmFkaWFsR3JhZGllbnQgaWQ9InBhaW50N19yYWRpYWxfMF84IiBjeD0iMCIgY3k9IjAiIHI9IjEiIGdyYWRpZW50VHJhbnNmb3JtPSJtYXRyaXgoMzIuNzc3NiAtMi4xMTcxNiAwLjQ3MzE3NSAyMy40MTA3IDIwLjc3NjYgMTQuNDgwNykiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj4KPHN0b3Agb2Zmc2V0PSIwLjU1MjEyMSIgc3RvcC1jb2xvcj0id2hpdGUiIHN0b3Atb3BhY2l0eT0iMCIvPgo8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IndoaXRlIi8+CjwvcmFkaWFsR3JhZGllbnQ+CjwvZGVmcz4KPC9zdmc+Cg==" alt="" width="50.0452" height="50.0452" draggable="false"><span class="ai-gaze"><img class="ai-face-features" src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjIyLjU2OTYiIGhlaWdodD0iMTYuMTg4OCIgdmlld0JveD0iMCAwIDIyLjU2OTYgMTYuMTg4OCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGcgaWQ9Ikdyb3VwIDE3MDc0ODE0MjQiPgo8cGF0aCBpZD0iUmVjdGFuZ2xlIDM0NjI0MDk1IiBkPSJNMi40NTMyIDAuODg2ODI3QzMuNDUyNTIgMC44ODY4MjcgNC4yNjI2MyAxLjY5Njk0IDQuMjYyNjMgMi42OTYyNlY0LjY1ODgyQzQuMjYyNjMgNS42NTgxNCAzLjQ1MjUyIDYuNDY4MjUgMi40NTMyIDYuNDY4MjVDMS40NTM4OCA2LjQ2ODI1IDAuNjQzNzc0IDUuNjU4MTQgMC42NDM3NzQgNC42NTg4MlYyLjY5NjI2QzAuNjQzNzc0IDEuNjk2OTQgMS40NTM4OCAwLjg4NjgyNyAyLjQ1MzIgMC44ODY4MjdaIiBmaWxsPSIjMTExMTExIiBzdHJva2Utd2lkdGg9IjEuMjg3NTUiIHN0cm9rZT0iIzExMTExMSIvPgo8cGF0aCBpZD0iUmVjdGFuZ2xlIDM0NjI0MDk2IiBkPSJNMjAuMTE2NCAwLjQ5MDY0MUMyMS4yMDAzIDAuNDkwNjQxIDIyLjA3OSAxLjM2OTMxIDIyLjA3OSAyLjQ1MzJWNC40MTU3N0MyMi4wNzkgNS40OTk2NiAyMS4yMDAzIDYuMzc4MzMgMjAuMTE2NCA2LjM3ODMzQzE5LjAzMjUgNi4zNzgzMyAxOC4xNTM4IDUuNDk5NjYgMTguMTUzOCA0LjQxNTc3VjIuNDUzMkMxOC4xNTM4IDEuMzY5MzEgMTkuMDMyNSAwLjQ5MDY0MSAyMC4xMTY0IDAuNDkwNjQxWiIgZmlsbD0iIzExMTExMSIgc3Ryb2tlLXdpZHRoPSIwLjk4MTI4MSIgc3Ryb2tlPSIjMTExMTExIi8+CjxwYXRoIGlkPSJWZWN0b3IgMTQzIiBkPSJNNi42MTI4NSAxMi43NTQzQzcuMjY3MDQgMTMuNTcyMSA5LjA2NjA1IDE1LjIwNzUgMTEuMDI4NiAxNS4yMDc1QzEzLjQ4MTggMTUuMjA3NSAxNS4xMTczIDEzLjU3MjEgMTUuOTM1IDEyLjc1NDMiIHN0cm9rZS13aWR0aD0iMS45NjI1NiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2U9IiMxMTExMTEiLz4KPC9nPgo8L3N2Zz4K" alt="" width="22.5696" height="16.1888" draggable="false"><span class="ai-blink"><img class="ai-face-eyes" src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjIyLjU2OTYiIGhlaWdodD0iMTYuMTg4OCIgdmlld0JveD0iMCAwIDIyLjU2OTYgMTYuMTg4OCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGcgaWQ9Ikdyb3VwIDE3MDc0ODE0MjQiPgo8cGF0aCBpZD0iUmVjdGFuZ2xlIDM0NjI0MDk1IiBkPSJNMi40NTMyIDAuODg2ODI3QzMuNDUyNTIgMC44ODY4MjcgNC4yNjI2MyAxLjY5Njk0IDQuMjYyNjMgMi42OTYyNlY0LjY1ODgyQzQuMjYyNjMgNS42NTgxNCAzLjQ1MjUyIDYuNDY4MjUgMi40NTMyIDYuNDY4MjVDMS40NTM4OCA2LjQ2ODI1IDAuNjQzNzc0IDUuNjU4MTQgMC42NDM3NzQgNC42NTg4MlYyLjY5NjI2QzAuNjQzNzc0IDEuNjk2OTQgMS40NTM4OCAwLjg4NjgyNyAyLjQ1MzIgMC44ODY4MjdaIiBmaWxsPSIjMTExMTExIiBzdHJva2Utd2lkdGg9IjEuMjg3NTUiIHN0cm9rZT0iIzExMTExMSIvPgo8cGF0aCBpZD0iUmVjdGFuZ2xlIDM0NjI0MDk2IiBkPSJNMjAuMTE2NCAwLjQ5MDY0MUMyMS4yMDAzIDAuNDkwNjQxIDIyLjA3OSAxLjM2OTMxIDIyLjA3OSAyLjQ1MzJWNC40MTU3N0MyMi4wNzkgNS40OTk2NiAyMS4yMDAzIDYuMzc4MzMgMjAuMTE2NCA2LjM3ODMzQzE5LjAzMjUgNi4zNzgzMyAxOC4xNTM4IDUuNDk5NjYgMTguMTUzOCA0LjQxNTc3VjIuNDUzMkMxOC4xNTM4IDEuMzY5MzEgMTkuMDMyNSAwLjQ5MDY0MSAyMC4xMTY0IDAuNDkwNjQxWiIgZmlsbD0iIzExMTExMSIgc3Ryb2tlLXdpZHRoPSIwLjk4MTI4MSIgc3Ryb2tlPSIjMTExMTExIi8+CjxwYXRoIGlkPSJWZWN0b3IgMTQzIiBkPSJNNi42MTI4NSAxMi43NTQzQzcuMjY3MDQgMTMuNTcyMSA5LjA2NjA1IDE1LjIwNzUgMTEuMDI4NiAxNS4yMDc1QzEzLjQ4MTggMTUuMjA3NSAxNS4xMTczIDEzLjU3MjEgMTUuOTM1IDEyLjc1NDMiIHN0cm9rZS13aWR0aD0iMS45NjI1NiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2U9IiMxMTExMTEiLz4KPC9nPgo8L3N2Zz4K" alt="" width="22.5696" height="16.1888" draggable="false"></span></span></span></span></span>`;
+      return aiFaceScheme2Html(state);
     }
     function faceEase(t, out) {
       return out ? 1 - Math.pow(1 - t, 3) : t * t;
@@ -2103,6 +2533,42 @@
       setTimeout(finish, 980);
     }
     function mountAiFaces() {
+      let floater = document.querySelector(".ai-float");
+      if (!floater) {
+        floater = document.createElement("div");
+        floater.className = "ai-float";
+        floater.setAttribute("aria-hidden", "true");
+        document.body.appendChild(floater);
+      }
+      if (!floater.querySelector(".ai-face")) floater.innerHTML = aiFaceScheme2Html("idle");
+      const floatFace = floater.querySelector(".ai-face");
+      if (floatFace && !floatFace.dataset.drag) {
+        floatFace.dataset.track = "page";
+        floatFace.dataset.drag = "1";
+        let drag = null;
+        floatFace.addEventListener("pointerdown", event => {
+          if (event.button !== 0) return;
+          event.preventDefault();
+          drag = { x: event.clientX, y: event.clientY, dx: floater._dx || 0, dy: floater._dy || 0 };
+          floatFace.dataset.state = "drag";
+          floatFace.setPointerCapture(event.pointerId);
+          floater.classList.add("is-dragging");
+        });
+        const move = event => {
+          if (!drag) return;
+          floater._dx = drag.dx + event.clientX - drag.x;
+          floater._dy = drag.dy + event.clientY - drag.y;
+          floater.style.transform = `translate(${floater._dx}px, ${floater._dy}px)`;
+        };
+        const end = () => {
+          drag = null;
+          floater.classList.remove("is-dragging");
+          if (floatFace.dataset.state === "drag") floatFace.dataset.state = "idle";
+        };
+        floatFace.addEventListener("pointermove", move);
+        floatFace.addEventListener("pointerup", end);
+        floatFace.addEventListener("pointercancel", end);
+      }
       document.querySelectorAll(".ai-face").forEach(el => {
         const mouth = el.querySelector(".ai-mouth");
         if (mouth) mouth.setAttribute("d", FACE_MOUTH[el.dataset.state] || FACE_MOUTH.idle);
@@ -2125,6 +2591,46 @@
       if (!faces.length) { faceRaf = 0; return; }
       const blink = faceBlinkScale(now, faces.some(el => el.dataset.state === "thinking"));
       faces.forEach(el => {
+        if (el.dataset.scheme === "2") {
+          const spring = faceSprings.get(el) || { x: 0, y: 0, t: now };
+          let tx = 0;
+          let ty = 0;
+          let tracked = false;
+          const pageTrack = el.dataset.track === "page";
+          if (!faceReduced && facePointer.on && el.dataset.state !== "drag") {
+            const rect = el.getBoundingClientRect();
+            const dx = facePointer.x - (rect.left + rect.width / 2);
+            const dy = facePointer.y - (rect.top + rect.height / 2);
+            const dist = Math.hypot(dx, dy);
+            const near = 112;
+            if (pageTrack || dist < near) {
+              const edge = pageTrack || dist <= near - 36 ? 1 : (near - dist) / 36;
+              const reach = Math.min(1, dist / 72) * 4.5 * edge;
+              const angle = Math.atan2(dy, dx);
+              tx = Math.cos(angle) * reach;
+              ty = Math.sin(angle) * reach;
+              tracked = true;
+            }
+          }
+          const dt = Math.min(48, Math.max(0, now - (spring.t || now)));
+          spring.t = now;
+          const k = dt ? 1 - Math.exp(-dt / 110) : 0;
+          spring.x += (tx - spring.x) * k;
+          spring.y += (ty - spring.y) * k;
+          faceSprings.set(el, spring);
+          const unit = 50.0452 / 104;
+          const maxLead = 6 * unit;
+          let leadX = spring.x * 0.45;
+          let leadY = spring.y * 0.45;
+          const lead = Math.hypot(leadX, leadY);
+          if (lead > maxLead) { leadX *= maxLead / lead; leadY *= maxLead / lead; }
+          const homeX = tracked ? 0 : 4 * unit;
+          el.querySelectorAll(".ai-sclera").forEach(node => { node.style.transform = `translate(${spring.x.toFixed(3)}px, ${spring.y.toFixed(3)}px)`; });
+          el.querySelectorAll(".ai-pupil").forEach(node => { node.style.transform = `translate(${(spring.x + leadX + homeX).toFixed(3)}px, ${(spring.y + leadY).toFixed(3)}px)`; });
+          const open = el.closest(".think-row") ? 1 : blink;
+          el.querySelectorAll(".ai-blink").forEach(node => { node.style.transform = `scaleY(${open.toFixed(3)})`; });
+          return;
+        }
         const state = el.dataset.state || "idle";
         const expr = FACE_EXPR[state] || FACE_EXPR.idle;
         const spring = faceSprings.get(el) || { x: 0, y: 0, t: now, state, shut: state === "done" ? 0.36 : 1 };
@@ -2409,17 +2915,18 @@
       const btn = (act, label, icon, on) => `<button class="msg-act${on ? " on" : ""}" type="button" data-msg-act="${act}" data-msg-index="${index}" data-tip="${label}" aria-label="${label}"${on === undefined ? "" : ` aria-pressed="${on ? "true" : "false"}"`}>${icon}</button>`;
       return `<div class="msg-actions">${pager}${btn("copy", "复制", iconSvg("copy"))}${m.redo ? btn("redo", "重新生成", iconSvg("refresh")) : ""}${btn("like", "赞", THUMB_UP, m.feedback === "like")}${btn("dislike", "踩", THUMB_DOWN, m.feedback === "dislike")}${btn("share", "分享", iconSvg("share"))}${msgTimeHtml(m)}</div>`;
     }
-    function messageHtml(session, m, index) {
+    function messageHtml(session, m, index, needHead) {
       if (m.type === "think" && m.purpose === "paper") return paperThinkHtml(m, index);
+      const aiHead = needHead ? `<div class="moreai-head">${moreaiHeadHtml(m.tone === "error" ? "error" : (m.type === "think" && !m.done ? "thinking" : "idle"))}</div>` : "";
       if (m.type === "think") {
         const list = m.steps || [];
-        if (m.done && m.summary) return `<div class="msg assistant">${esc(m.summary)}</div>`;
+        if (m.done && m.summary) return `${aiHead}<div class="msg assistant">${esc(m.summary)}</div>`;
         if (m.quiet && !m.done) return "";
         if (m.done && !list.length && !m.keep) return "";
         const steps = list.map(step => `<li>${esc(step)}</li>`).join("");
         const label = m.done ? "已思考" : "思考中";
         const live = `<button class="think-row" type="button" data-think="${index}"><span class="dot-ring"></span><span>${label}</span></button>`;
-        return `<div class="think${m.done ? " done" : ""}${m.open ? " open" : ""}">${live}${steps ? `<ul class="think-list">${steps}</ul>` : ""}</div>`;
+        return `${aiHead}<div class="think${m.done ? " done" : ""}${m.open ? " open" : ""}">${live}${steps ? `<ul class="think-list">${steps}</ul>` : ""}</div>`;
       }
       if (m.type === "artifact") {
         const win = (session.windows || []).find(w => w.id === m.winId);
@@ -2430,33 +2937,47 @@
           const names = (pair.names || [pair.leftName, pair.rightName]).filter(Boolean).join("、");
           const status = writing ? "对照中" : (names || "多份方案");
           const thumb = `<span class="cmp-thumb" aria-hidden="true"><span class="sheet"><i></i><i></i><i></i></span><span class="sheet alt"><i></i><i></i><i></i></span></span>`;
-          return `<button class="artifact cmp${on ? " on" : ""}" type="button" data-artifact="${esc(m.winId)}">${thumb}<span class="artifact-copy"><b>${esc(m.name)}</b><small class="${writing ? "live" : ""}">${esc(status)}</small></span></button>`;
+          return `${aiHead}<button class="artifact cmp${on ? " on" : ""}" type="button" data-artifact="${esc(m.winId)}">${thumb}<span class="artifact-copy"><b>${esc(m.name)}</b><small class="${writing ? "live" : ""}">${esc(status)}</small></span></button>`;
         }
         const status = writing ? "编写中" : "可编辑";
         const thumb = artifactThumb(win, m.name);
         const down = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg>`;
-        return `<div class="artifact${on ? " on" : ""}"><button class="artifact-open" type="button" data-artifact="${esc(m.winId)}">${thumb}<span class="artifact-copy"><b>${esc(m.name)}</b><small class="${writing ? "live" : ""}">${esc(status)}</small></span></button><span class="artifact-actions"><button type="button" data-artifact-download="${esc(m.winId)}" data-tip="下载" aria-label="下载">${down}</button></span></div>`;
+        return `${aiHead}<div class="artifact${on ? " on" : ""}"><button class="artifact-open" type="button" data-artifact="${esc(m.winId)}">${thumb}<span class="artifact-copy"><b>${esc(m.name)}</b><small class="${writing ? "live" : ""}">${esc(status)}</small></span></button><span class="artifact-actions"><button type="button" data-artifact-download="${esc(m.winId)}" data-tip="下载" aria-label="下载">${down}</button></span></div>`;
       }
       if (m.html) {
         const shown = m.typing ? m.html.replace(/<\/p>\s*$/, `<i class="stream-caret"></i></p>`) : m.html;
-        return `<div class="msg assistant rich" data-msg="${index}">${shown}</div>` + (m.actions && !m.typing ? msgActionsHtml(session, m, index) : "");
+        return `${aiHead}<div class="msg assistant rich" data-msg="${index}">${shown}</div>` + (m.actions && !m.typing ? msgActionsHtml(session, m, index) : "");
       }
-      if (m.role === "resume" || m.tone === "error") {
-        const tone = m.tone === "error" ? `<i class="msg-tone">${iconSvg("error", 16)}</i>` : "";
+      if (m.tone === "error") {
+        const tone = `<i class="msg-tone">${iconSvg("error", 16)}</i>`;
+        const action = m.resume && !m.resume.used ? `<div class="net-actions"><button class="act-primary" type="button" data-resume="${index}">${esc(m.label || "重试")}</button></div>` : "";
+        return `${aiHead}<div class="net-wrap"><div class="net-card"><p class="net-main">${tone}<span>${esc(m.text || "")}</span></p>${action}</div></div>`;
+      }
+      if (m.role === "resume") {
         const action = m.resume && !m.resume.used ? `<div class="msg-notice-actions"><button class="act-primary" type="button" data-resume="${index}">${esc(m.label)}</button></div>` : "";
-        return `<div class="msg assistant msg-notice${m.tone === "error" ? " msg-error" : ""}"><p>${tone}<span>${esc(m.text || "")}</span></p>${action}</div>`;
+        return `${aiHead}<div class="msg assistant msg-notice"><p><span>${esc(m.text || "")}</span></p>${action}</div>`;
       }
       if (m.type === "user") return userMessageHtml(session, m, index);
-      return `<div class="msg assistant">${esc(m.text || "")}</div>`;
+      return `${aiHead}<div class="msg assistant">${esc(m.text || "")}</div>`;
     }
     function renderThread(scroll) {
       const session = current();
       if (!session) return;
       const parts = [];
+      let turnHasHead = false;
       session.messages.forEach((m, index) => {
         if (m.group && session.variants?.[m.group] && session.variants[m.group].shown !== m.run) return;
         if (!m.at) m.at = Date.now();
-        parts.push(messageHtml(session, m, index));
+        if (m.type === "user") {
+          turnHasHead = false;
+          parts.push(messageHtml(session, m, index, false));
+          return;
+        }
+        const html = messageHtml(session, m, index, !turnHasHead);
+        if (html) {
+          turnHasHead = true;
+          parts.push(html);
+        }
         if (m.role === "ask") parts.push(renderCard(session));
         if (m.role === "revise") parts.push(renderRevise(session, m.revise));
         if (m.role === "compare") parts.push(renderCompare(session, m.compare));
@@ -6392,6 +6913,36 @@
         el.title = "请通过入口页的 http(s) 地址打开，才能核对仓库版本";
       }
     }
+    function setTheme(mode) {
+      const dark = mode === "dark";
+      document.documentElement.classList.toggle("theme-dark", dark);
+      document.querySelectorAll("#themeSwitch [data-theme-mode]").forEach(btn => btn.setAttribute("aria-pressed", String(btn.dataset.themeMode === (dark ? "dark" : "light"))));
+      try { localStorage.setItem("moreai-conv-theme", dark ? "dark" : "light"); } catch (err) {}
+    }
+    document.getElementById("themeSwitch")?.addEventListener("click", event => {
+      const btn = event.target.closest("[data-theme-mode]");
+      if (btn) setTheme(btn.dataset.themeMode);
+    });
+    try { setTheme(localStorage.getItem("moreai-conv-theme") === "dark" ? "dark" : "light"); } catch (err) { setTheme("light"); }
+    (() => {
+      const wrap = document.getElementById("histClockWrap");
+      const popList = document.getElementById("histPopList");
+      if (!wrap) return;
+      let timer = 0;
+      const openPop = () => { clearTimeout(timer); wrap.classList.add("is-open"); };
+      const closePop = () => { clearTimeout(timer); timer = setTimeout(() => wrap.classList.remove("is-open"), 160); };
+      wrap.addEventListener("mouseenter", openPop);
+      wrap.addEventListener("mouseleave", closePop);
+      wrap.addEventListener("focusin", openPop);
+      wrap.addEventListener("focusout", closePop);
+      popList?.addEventListener("click", event => {
+        const btn = event.target.closest("[data-pop-id]");
+        if (!btn) return;
+        wrap.classList.remove("is-open");
+        openSession(btn.dataset.popId);
+      });
+    })();
+    mountAiFaces();
     dnInit();
     loadDemoVersion();
   </script>
