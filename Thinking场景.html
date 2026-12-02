@@ -832,6 +832,13 @@
       pointer-events: none;
     }
     .think-thumb.is-progress {
+      --aurora-bg: #f3f7ff;
+      --aurora-c1: #0a59f7;
+      --aurora-c2: #4a85ff;
+      --aurora-c3: #7b8ef5;
+      --aurora-c4: #9b7ae8;
+      --aurora-c5: #8470e0;
+      --aurora-peak: .4;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -843,6 +850,32 @@
       line-height: 22px;
       font-weight: 400;
       text-align: center;
+      background: var(--aurora-bg);
+      overflow: hidden;
+    }
+    .think-thumb.is-progress canvas {
+      position: absolute;
+      inset: -12%;
+      width: 124%;
+      height: 124%;
+      filter: blur(10px) saturate(1.12);
+      pointer-events: none;
+    }
+    .think-thumb.is-progress .think-aurora-gr {
+      position: absolute;
+      inset: 0;
+      opacity: .07;
+      mix-blend-mode: overlay;
+      pointer-events: none;
+    }
+    .think-thumb.is-progress .think-aurora-copy {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
     }
     .think-thumb.is-progress b,
     .think-thumb.is-progress small { font-weight: 400; font-size: 14px; line-height: 22px; }
@@ -1345,7 +1378,18 @@ html.theme-dark body,
     html.theme-dark .think-step-agent { color: rgba(255, 255, 255, .4); }
     html.theme-dark .think-step:not(:last-child)::before { background: #434448; }
     html.theme-dark .think-thumb { background: rgba(243, 247, 255, .12); }
-    html.theme-dark .think-thumb.is-progress { color: rgba(255, 255, 255, .6); }
+    html.theme-dark .think-thumb.is-progress {
+      --aurora-bg: #0a1831;
+      --aurora-c1: #317af7;
+      --aurora-c2: #2255ad;
+      --aurora-c3: #5b6ef0;
+      --aurora-c4: #7f45e2;
+      --aurora-c5: #6a5ad6;
+      --aurora-peak: .85;
+      color: rgba(255, 255, 255, .7);
+      background: var(--aurora-bg);
+    }
+    html.theme-dark .think-thumb.is-progress .think-aurora-gr { opacity: .096; }
     html.theme-dark .ask {
       background: var(--card);
       border-color: #292b2e;
@@ -1954,7 +1998,7 @@ function aiFaceHtml(state) {
         tiles.push(`<button type="button" class="think-thumb${on}" data-thumb-index="${i}" data-thumb-src="${esc(src)}" data-thumb-name="${esc(name)}" aria-label="查看大图 ${esc(name)}" aria-pressed="${on ? "true" : "false"}"><img src="${esc(src)}" alt=""></button>`);
       }
       if (state === "run" && ready < total) {
-        tiles.push(`<span class="think-thumb is-progress"><b>${ready}/${total}</b><small>生成中...</small></span>`);
+        tiles.push(`<span class="think-thumb is-progress" data-aurora aria-hidden="true"><canvas width="72" height="72"></canvas><i class="think-aurora-gr"></i><span class="think-aurora-copy"><b>${ready}/${total}</b><small>生成中...</small></span></span>`);
       }
       return tiles.length ? `<div class="think-thumbs">${tiles.join("")}</div>` : "";
     }
@@ -2122,6 +2166,166 @@ function aiFaceHtml(state) {
       if (!faceRaf) faceRaf = requestAnimationFrame(tickAiFaces);
     }
 
+    /* Progress aurora: Lucian #319 MIT (c) 2026 Seokwoooo · MoreAI palette + 10s orbit */
+    const AURORA_ORBIT_R = Math.sqrt(0.5 / Math.PI);
+    const AURORA_ORBIT_T = 10;
+    const auroraState = {
+      root: null,
+      cv: null,
+      cx: null,
+      gr: null,
+      probe: null,
+      bg: [243, 247, 255],
+      col: [[10, 89, 247], [74, 133, 255], [123, 142, 245], [155, 122, 232], [132, 112, 224]],
+      peak: 0.4,
+      blobs: [0, 1, 2, 3, 4].map(i => ({
+        bx: 0.2 + (i * 0.37) % 0.7,
+        by: 0.25 + (i * 0.53) % 0.6,
+        r: 0.38 + (i % 3) * 0.08,
+        ph: i * 1.7,
+        sp: 0.18 + i * 0.03
+      })),
+      follow: {
+        x: 0.5 + AURORA_ORBIT_R * Math.cos(Math.PI / 4),
+        y: 0.5 - AURORA_ORBIT_R * Math.sin(Math.PI / 4)
+      },
+      t: 0,
+      last: 0,
+      raf: 0,
+      vis: true,
+      grain: "",
+      reduced: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+      themeBound: false
+    };
+    function auroraOrbitAt(t) {
+      const th = Math.PI / 4 + (t / AURORA_ORBIT_T) * Math.PI * 2;
+      return { x: 0.5 + AURORA_ORBIT_R * Math.cos(th), y: 0.5 - AURORA_ORBIT_R * Math.sin(th) };
+    }
+    function auroraCssRgb(name, fallback) {
+      const probe = auroraState.probe;
+      if (!probe) return fallback;
+      probe.style.color = "";
+      probe.style.color = `var(${name})`;
+      const m = getComputedStyle(probe).color.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+      return m ? [+m[1], +m[2], +m[3]] : fallback;
+    }
+    function auroraLoadPalette() {
+      const root = auroraState.root;
+      if (!root) return;
+      auroraState.bg = auroraCssRgb("--aurora-bg", [243, 247, 255]);
+      auroraState.col = ["--aurora-c1", "--aurora-c2", "--aurora-c3", "--aurora-c4", "--aurora-c5"].map((name, i) => (
+        auroraCssRgb(name, auroraState.col[i] || [10, 89, 247])
+      ));
+      const peakRaw = getComputedStyle(root).getPropertyValue("--aurora-peak").trim();
+      const peak = Number(peakRaw);
+      auroraState.peak = Number.isFinite(peak) ? peak : (document.documentElement.classList.contains("theme-dark") ? 0.85 : 0.4);
+    }
+    function auroraEnsureGrain() {
+      if (auroraState.grain) return auroraState.grain;
+      const n = document.createElement("canvas");
+      n.width = n.height = 96;
+      const c = n.getContext("2d");
+      const d = c.createImageData(96, 96);
+      for (let i = 0; i < d.data.length; i += 4) {
+        const v = Math.random() * 255;
+        d.data[i] = d.data[i + 1] = d.data[i + 2] = v;
+        d.data[i + 3] = 255;
+      }
+      c.putImageData(d, 0, 0);
+      auroraState.grain = n.toDataURL();
+      return auroraState.grain;
+    }
+    function auroraDraw() {
+      const { cx, bg, col, blobs, follow, t, peak } = auroraState;
+      if (!cx) return;
+      const S = 72;
+      const ptr = auroraOrbitAt(t);
+      const dark = document.documentElement.classList.contains("theme-dark");
+      cx.globalCompositeOperation = "source-over";
+      cx.fillStyle = `rgb(${bg.map(Math.round).join(",")})`;
+      cx.fillRect(0, 0, S, S);
+      cx.globalCompositeOperation = dark ? "lighter" : "source-over";
+      blobs.forEach((b, i) => {
+        let x = b.bx + Math.sin(t * b.sp + b.ph) * 0.18;
+        let y = b.by + Math.cos(t * b.sp * 0.8 + b.ph * 1.3) * 0.16;
+        x += (ptr.x - x) * 0.18;
+        y += (ptr.y - y) * 0.18;
+        if (i === 0) { x = follow.x; y = follow.y; }
+        const c = col[i] || col[0];
+        const g = cx.createRadialGradient(x * S, y * S, 0, x * S, y * S, b.r * S);
+        g.addColorStop(0, `rgba(${c.map(Math.round).join(",")},${peak})`);
+        g.addColorStop(1, `rgba(${c.map(Math.round).join(",")},0)`);
+        cx.fillStyle = g;
+        cx.fillRect(0, 0, S, S);
+      });
+    }
+    function auroraFrame(now) {
+      auroraState.raf = 0;
+      const root = auroraState.root;
+      if (!root || !root.isConnected || !auroraState.vis) return;
+      const dt = Math.min(0.05, Math.max(0, (now - auroraState.last) / 1000));
+      auroraState.last = now;
+      auroraState.t += dt;
+      const aim = auroraOrbitAt(auroraState.t);
+      const k = 1 - Math.pow(0.15, dt);
+      auroraState.follow.x += (aim.x - auroraState.follow.x) * k;
+      auroraState.follow.y += (aim.y - auroraState.follow.y) * k;
+      auroraDraw();
+      auroraState.raf = requestAnimationFrame(auroraFrame);
+    }
+    function auroraRun() {
+      if (auroraState.reduced) {
+        auroraDraw();
+        return;
+      }
+      if (!auroraState.raf && auroraState.vis && auroraState.root) {
+        auroraState.last = performance.now();
+        auroraState.raf = requestAnimationFrame(auroraFrame);
+      }
+    }
+    function mountThinkAurora() {
+      const root = document.querySelector(".think-thumb.is-progress[data-aurora]");
+      if (!root) {
+        auroraState.root = null;
+        auroraState.cv = null;
+        auroraState.cx = null;
+        return;
+      }
+      const cv = root.querySelector("canvas");
+      const gr = root.querySelector(".think-aurora-gr");
+      if (!cv || !gr) return;
+      auroraState.root = root;
+      auroraState.cv = cv;
+      auroraState.cx = cv.getContext("2d");
+      auroraState.gr = gr;
+      if (!auroraState.probe) {
+        const probe = document.createElement("div");
+        probe.style.cssText = "position:absolute;left:-9999px;top:0;width:1px;height:1px;pointer-events:none;";
+        document.body.appendChild(probe);
+        auroraState.probe = probe;
+      }
+      gr.style.backgroundImage = `url(${auroraEnsureGrain()})`;
+      auroraLoadPalette();
+      if (!auroraState.themeBound) {
+        auroraState.themeBound = true;
+        const mo = new MutationObserver(() => {
+          if (!auroraState.root) return;
+          auroraLoadPalette();
+          auroraDraw();
+        });
+        mo.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+      }
+      if ("IntersectionObserver" in window && !root._auroraIo) {
+        root._auroraIo = new IntersectionObserver(entries => {
+          auroraState.vis = entries[0].isIntersecting;
+          auroraRun();
+        });
+        root._auroraIo.observe(root);
+      }
+      auroraDraw();
+      auroraRun();
+    }
+
     function messageHtml(item, index) {
       if (item.type === "user") return `<div class="msg user">${esc(item.text)}</div>`;
       if (item.type === "think") return thinkHtml(item, index);
@@ -2177,6 +2381,7 @@ function aiFaceHtml(state) {
       messages.innerHTML = session ? session.messages.map(messageHtml).join("") : "";
       bindThink();
       mountAiFaces();
+      mountThinkAurora();
       tickThinkClocks();
       if (scroll) messages.scrollTop = messages.scrollHeight;
       syncComposerBusy();
@@ -2516,7 +2721,7 @@ function aiFaceHtml(state) {
         { id: "steps", num: "4", group: "feature", title: "步骤时间线", body: "【行为】挂在阶段标题下；仅已开始步骤出现。绿勾完成、红叉失败、灰圈 loading（仅进行中旋转）；进行中标题带 … 与扫光。" },
         { id: "fold", num: "5", group: "feature", title: "折叠规则", body: "【行为】步骤态点阶段标题折叠列表；完成后默认收进「已完成 用时…」，点开可看全部步骤。" },
         { id: "s1", group: "scene", title: "分析 vibe coding 市场", body: "【落地】新对话页：标题下方居中输入框，默认填入「分析 vibe coding 市场」；也可点 starter 切换。发送后输入框沉底进入对话。\n【期望】先等待态约 2.4s，再按 Figma 样本四步推进，完成收进「已完成 用时…」，再流式回复。\n【回放】历史会话直接打开已完成 think（默认折叠）+ 回复。" },
-        { id: "s2", group: "scene", title: "生成红楼梦PPT", body: "【触发】发送「生成红楼梦PPT」或点 starter。\n【差异】末步文案为「生成PPT图片，预计需要 1-5 分钟…」；步骤内 86×86 缩略图一张一张出现并可换行；点小图右侧打开大图预览（页签「红楼梦首页.png」+ 关闭 / 展开），选中小图蓝描边半透明遮罩。\n【其余】等待 / 阶段标题 / 折叠 / MoreAI 与 vibe 场景相同。" },
+        { id: "s2", group: "scene", title: "生成红楼梦PPT", body: "【触发】发送「生成红楼梦PPT」或点 starter。\n【差异】末步文案为「生成PPT图片，预计需要 1-5 分钟…」；步骤内 86×86 缩略图一张一张出现并可换行；进行中占位卡用 aurora 光斑（浅色浅底 / 深色深底，10s 圆轨）；点小图右侧打开大图预览，选中小图蓝描边半透明遮罩。\n【其余】等待 / 阶段标题 / 折叠 / MoreAI 与 vibe 场景相同。" },
       ];
       const embedded = document.getElementById("revEmbedded");
       let saved = {};
