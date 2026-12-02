@@ -826,12 +826,15 @@
     .think-thumbs-viewport { position: relative; width: 100%; }
     .think-thumbs-shell { display: flex; flex-wrap: wrap; gap: 4px; width: 100%; }
     .think-thumbs { display: flex; flex-wrap: wrap; gap: 4px; width: 100%; }
-    .think-thumbs-wrap:not(.is-collapsed) .think-thumbs-head,
-    .think-thumbs-wrap:not(.is-collapsed) .think-thumbs-more,
-    .think-thumbs-wrap:not(.is-collapsed) .think-thumbs-clip,
-    .think-thumbs-wrap:not(.is-collapsed) .think-thumbs-extra { display: contents; }
-    .think-thumbs-wrap.is-collapsed .think-thumbs-shell { flex-direction: column; flex-wrap: nowrap; gap: 0; }
-    .think-thumbs-wrap.is-collapsed .think-thumbs-head { display: flex; flex-wrap: wrap; gap: 4px; width: 100%; }
+    /* 仅稳态展开用 contents 连成一行流；动画中必须实体盒，否则 grid 高度 transition 跑不起来 */
+    .think-thumbs-wrap:not(.is-collapsed):not(.is-animating) .think-thumbs-head,
+    .think-thumbs-wrap:not(.is-collapsed):not(.is-animating) .think-thumbs-more,
+    .think-thumbs-wrap:not(.is-collapsed):not(.is-animating) .think-thumbs-clip,
+    .think-thumbs-wrap:not(.is-collapsed):not(.is-animating) .think-thumbs-extra { display: contents; }
+    .think-thumbs-wrap.is-collapsed .think-thumbs-shell,
+    .think-thumbs-wrap.is-animating .think-thumbs-shell { flex-direction: column; flex-wrap: nowrap; gap: 0; }
+    .think-thumbs-wrap.is-collapsed .think-thumbs-head,
+    .think-thumbs-wrap.is-animating .think-thumbs-head { display: flex; flex-wrap: wrap; gap: 4px; width: 100%; }
     .think-thumbs-more {
       display: grid;
       grid-template-rows: 1fr;
@@ -839,8 +842,9 @@
       transition: grid-template-rows .5s cubic-bezier(.3, .9, .3, 1);
     }
     .think-thumbs-wrap.is-collapsed .think-thumbs-more { grid-template-rows: 0fr; }
-    .think-thumbs-clip { min-height: 0; overflow: hidden; }
-    .think-thumbs-wrap.is-collapsed .think-thumbs-extra { display: flex; flex-wrap: wrap; gap: 4px; width: 100%; }
+    .think-thumbs-clip { position: relative; min-height: 0; overflow: hidden; }
+    .think-thumbs-wrap.is-collapsed .think-thumbs-extra,
+    .think-thumbs-wrap.is-animating .think-thumbs-extra { display: flex; flex-wrap: wrap; gap: 4px; width: 100%; }
     .think-thumbs-wrap:not(.is-collapsed) .think-progress-only-collapsed,
     .think-thumbs-wrap.is-collapsed .think-progress-only-expanded { display: none !important; }
     .think-thumbs-fade {
@@ -854,14 +858,15 @@
       opacity: 0;
       background: linear-gradient(180deg, rgba(255, 255, 255, .1) 0%, rgba(255, 255, 255, .7) 100%);
     }
+    /* linear：关键帧百分比 = 真实时间；约 72% 时淡出完，早于高度 0.5s 结束 */
     .think-thumbs-wrap.is-animating .think-thumbs-fade {
-      animation: think-thumbs-fade-pulse .5s cubic-bezier(.3, .9, .3, 1) forwards;
+      animation: think-thumbs-fade-pulse .5s linear forwards;
     }
     @keyframes think-thumbs-fade-pulse {
       0% { opacity: 0; }
-      14% { opacity: 1; }
-      48% { opacity: 1; }
-      78% { opacity: 0; }
+      12% { opacity: 1; }
+      50% { opacity: 1; }
+      72% { opacity: 0; }
       100% { opacity: 0; }
     }
     .think-thumbs-toggle {
@@ -1016,7 +1021,7 @@
     }
     @media (prefers-reduced-motion: reduce) {
       .think-thumb.is-progress .think-dots i { opacity: 1; animation: none; }
-      .think-thumbs-more, .think-thumbs-toggle-ico svg, .think-thumbs-fade { transition: none; }
+      .think-thumbs-more, .think-thumbs-toggle-ico svg, .think-thumbs-fade { transition: none; animation: none; }
     }
     .doc.img-doc { display: none; background: #fff; border-radius: 24px; overflow: hidden; min-width: 0; min-height: 0; }
     #stage.with-doc > .doc.img-doc { display: flex; flex-direction: column; }
@@ -2196,7 +2201,7 @@ function aiFaceHtml(state) {
         extra.push(thinkProgressHtml(ready, total, "think-progress-only-expanded"));
       }
       const label = expanded ? "收起" : "展开";
-      return `<div class="think-thumbs-wrap${expanded ? "" : " is-collapsed"}" data-thumbs-wrap data-per-row="${perRow}"><div class="think-thumbs-viewport"><div class="think-thumbs-shell"><div class="think-thumbs-head">${head.join("")}</div><div class="think-thumbs-more" aria-hidden="${expanded ? "false" : "true"}"><div class="think-thumbs-clip"><div class="think-thumbs-extra">${extra.join("")}</div></div></div></div><i class="think-thumbs-fade" aria-hidden="true"></i></div><button type="button" class="think-thumbs-toggle" data-thumbs-toggle aria-expanded="${expanded ? "true" : "false"}"><span class="think-thumbs-toggle-label">${label}</span>${thinkThumbsToggleIco}</button></div>`;
+      return `<div class="think-thumbs-wrap${expanded ? "" : " is-collapsed"}" data-thumbs-wrap data-per-row="${perRow}"><div class="think-thumbs-viewport"><div class="think-thumbs-shell"><div class="think-thumbs-head">${head.join("")}</div><div class="think-thumbs-more" aria-hidden="${expanded ? "false" : "true"}"><div class="think-thumbs-clip"><div class="think-thumbs-extra">${extra.join("")}</div><i class="think-thumbs-fade" aria-hidden="true"></i></div></div></div></div><button type="button" class="think-thumbs-toggle" data-thumbs-toggle aria-expanded="${expanded ? "true" : "false"}"><span class="think-thumbs-toggle-label">${label}</span>${thinkThumbsToggleIco}</button></div>`;
     }
     function thinkStepHtml(step, state) {
       const running = state === "run";
@@ -2291,15 +2296,13 @@ function aiFaceHtml(state) {
       const stepIndex = [...li.parentElement.children].indexOf(li);
       const step = (think.steps || [])[stepIndex];
       if (!step || !step.thumbs) return;
-      const expanded = wrap.classList.contains("is-collapsed");
-      step.thumbsExpanded = expanded;
+      const willExpand = wrap.classList.contains("is-collapsed");
+      step.thumbsExpanded = willExpand;
       const more = wrap.querySelector(".think-thumbs-more");
-      wrap.classList.add("is-animating");
-      wrap.classList.toggle("is-collapsed", !expanded);
-      button.setAttribute("aria-expanded", expanded ? "true" : "false");
+      button.setAttribute("aria-expanded", willExpand ? "true" : "false");
       const label = button.querySelector(".think-thumbs-toggle-label");
-      if (label) label.textContent = expanded ? "收起" : "展开";
-      if (more) more.setAttribute("aria-hidden", expanded ? "false" : "true");
+      if (label) label.textContent = willExpand ? "收起" : "展开";
+      if (more) more.setAttribute("aria-hidden", willExpand ? "false" : "true");
       const clearAnim = () => {
         if (more) more.removeEventListener("transitionend", onEnd);
         wrap.classList.remove("is-animating");
@@ -2308,13 +2311,25 @@ function aiFaceHtml(state) {
         if (event.target !== more || event.propertyName !== "grid-template-rows") return;
         clearAnim();
       };
-      if (more && !faceReduced) {
-        more.addEventListener("transitionend", onEnd);
-        setTimeout(clearAnim, 520);
+      const runHeight = () => {
+        wrap.classList.toggle("is-collapsed", !willExpand);
+        if (more && !faceReduced) {
+          more.addEventListener("transitionend", onEnd);
+          setTimeout(clearAnim, 520);
+        } else {
+          clearAnim();
+        }
+        mountThinkAurora();
+      };
+      // 先进入 is-animating，去掉 contents 布局，再改 is-collapsed，高度 transition 才能播
+      wrap.classList.add("is-animating");
+      if (faceReduced) {
+        runHeight();
       } else {
-        clearAnim();
+        requestAnimationFrame(() => {
+          requestAnimationFrame(runHeight);
+        });
       }
-      mountThinkAurora();
     }
     let thumbsRelayoutTimer = 0;
     let thumbsResizeObs = null;
