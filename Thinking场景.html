@@ -779,7 +779,6 @@
     .think-row .ai-face-art { left: 1.15px; top: 1.82px; transform: scale(0.6733, 0.6731); }
     .think-name { color: #1c2330; font-size: 16px; line-height: 24px; font-weight: 600; }
     .think-clock-row { display: inline-flex; align-items: center; gap: 8px; color: #828a99; font-size: 14px; line-height: 22px; font-weight: 400; }
-    .think-wait-bulb { flex: none; display: block; color: #828a99; }
     .think-clock { white-space: nowrap; }
     .think-done-head,
     .think-stage-head { display: inline-flex; align-items: center; gap: 4px; border: 0; background: transparent; padding: 0; font: inherit; color: #333; cursor: pointer; }
@@ -855,7 +854,7 @@
       z-index: 2;
       background: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, var(--bg-color-container, #fff) 88%);
     }
-    .think-thumbs-wrap.is-collapsed .think-thumbs-fade { display: block; }
+    .think-thumbs-wrap.is-animating .think-thumbs-fade { display: block; }
     .think-thumbs-toggle {
       display: inline-flex;
       align-items: center;
@@ -1517,7 +1516,6 @@ html.theme-dark body,
     html.theme-dark .lead,
     html.theme-dark .ask-note { color: var(--ink); }
     html.theme-dark .think-clock-row,
-    html.theme-dark .think-wait-bulb,
     html.theme-dark .think-done-head,
     html.theme-dark .think-done-head .think-chev { color: rgba(255, 255, 255, .6); }
     html.theme-dark .think-stage-title,
@@ -1904,7 +1902,6 @@ const toastIcons = {
     function thinkDoneLabel(m) {
       return `已完成 用时${formatCompactDuration(thinkElapsedSec(m))}`;
     }
-    const thinkWaitBulb = `<svg class="think-wait-bulb" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><g transform="translate(2.1 0.57)"><path d="M8.75 4.9C8.75 4.37758 8.64922 3.8781 8.44766 3.40157C8.25287 2.94102 7.97777 2.53305 7.62236 2.17764C7.26695 1.82223 6.85898 1.54713 6.39843 1.35234C5.9219 1.15078 5.42242 1.05 4.9 1.05C4.37758 1.05 3.8781 1.15078 3.40157 1.35234C2.94102 1.54713 2.53305 1.82223 2.17764 2.17764C1.82223 2.53305 1.54713 2.94102 1.35234 3.40157C1.15078 3.8781 1.05 4.37758 1.05 4.9C1.05 5.60109 1.22688 6.25171 1.58064 6.85185C1.92447 7.43514 2.38938 7.89628 2.97538 8.23526L3.2375 8.38689V10.5875C3.2375 10.9258 3.3571 11.2145 3.59629 11.4537C3.83549 11.6929 4.12423 11.8125 4.4625 11.8125H5.3375C5.67577 11.8125 5.96451 11.6929 6.20371 11.4537C6.4429 11.2145 6.5625 10.9258 6.5625 10.5875V8.38689L6.82462 8.23526C7.41062 7.89628 7.87553 7.43514 8.21936 6.85185C8.57312 6.2517 8.75 5.60109 8.75 4.9ZM9.8 4.9C9.8 5.79205 9.57464 6.6204 9.12391 7.38504C8.68671 8.12673 8.09553 8.7131 7.35038 9.14415L7.0875 8.6897H7.6125V10.5875C7.6125 10.8958 7.55283 11.1911 7.4335 11.4732C7.31835 11.7455 7.15591 11.9865 6.94617 12.1962C6.73642 12.4059 6.49543 12.5684 6.22319 12.6835C5.94106 12.8028 5.64583 12.8625 5.3375 12.8625H4.4625C4.15417 12.8625 3.85894 12.8028 3.57681 12.6835C3.30457 12.5684 3.06358 12.4059 2.85383 12.1962C2.64409 11.9865 2.48165 11.7455 2.3665 11.4732C2.24717 11.1911 2.1875 10.8958 2.1875 10.5875V8.6897H2.7125L2.44962 9.14415C1.70447 8.7131 1.11329 8.12673 0.676093 7.38504C0.225364 6.62039 0 5.79205 0 4.9C0 4.23563 0.128427 3.59981 0.385282 2.99254C0.633262 2.40625 0.983227 1.88713 1.43518 1.43518C1.88713 0.983227 2.40625 0.633262 2.99254 0.385282C3.59981 0.128427 4.23563 0 4.9 0C5.56437 0 6.20019 0.128427 6.80746 0.385282C7.39375 0.633262 7.91287 0.983227 8.36482 1.43518C8.81677 1.88713 9.16674 2.40625 9.41472 2.99254C9.67157 3.59981 9.8 4.23563 9.8 4.9Z" fill="currentColor"/><path d="M2.7125 8.3125H7.0875V9.3625H2.7125V8.3125Z" fill="currentColor"/></g></svg>`;
     /* Figma 校验-大 / 关闭-大：实例 12×12；loading 轨 14×14 */
     const thinkStepDoneIco = `<svg width="12" height="12" viewBox="1 5 12 12" fill="none" aria-hidden="true"><path d="M11.3976 7.39551C11.5933 7.20085 11.9098 7.20178 12.1046 7.39746C12.2992 7.5932 12.2983 7.90974 12.1026 8.10449L5.57138 14.6045C5.37635 14.7985 5.06134 14.7985 4.8663 14.6045L1.89755 11.6499C1.70186 11.4551 1.70092 11.1386 1.8956 10.9429C2.09034 10.7472 2.40689 10.7463 2.60263 10.9409L5.21884 13.5444L11.3976 7.39551Z" fill="#64BB5C"/></svg>`;
     const thinkStepFailIco = `<svg width="12" height="12" viewBox="1 112 12 12" fill="none" aria-hidden="true"><path d="M10.6465 113.647C10.8417 113.451 11.1583 113.451 11.3535 113.647C11.5487 113.842 11.5488 114.158 11.3535 114.354L7.70703 118L11.3535 121.647C11.5487 121.842 11.5488 122.158 11.3535 122.354C11.1583 122.549 10.8417 122.549 10.6465 122.354L7 118.707L3.35352 122.354C3.15826 122.549 2.84174 122.549 2.64648 122.354C2.45123 122.158 2.45125 121.842 2.64648 121.647L6.29297 118L2.64648 114.354C2.45123 114.158 2.45125 113.842 2.64648 113.647C2.84175 113.451 3.15825 113.451 3.35352 113.647L7 117.293L10.6465 113.647Z" fill="#FE3E48"/></svg>`;
@@ -2148,6 +2145,19 @@ function aiFaceHtml(state) {
       const cls = modeClass ? ` ${modeClass}` : "";
       return `<span class="think-thumb is-progress${cls}" data-aurora aria-hidden="true"><canvas width="72" height="72"></canvas><i class="think-aurora-gr"></i><span class="think-aurora-copy"><b>${ready}/${total}</b><span class="think-progress-label">生成中<span class="think-dots"><i>.</i><i>.</i><i>.</i></span></span></span></span>`;
     }
+    const THUMB_PX = 86;
+    const THUMB_GAP = 4;
+    function thumbsPerRow(width) {
+      if (!width || width <= 0) return 4;
+      return Math.max(1, Math.floor((width + THUMB_GAP) / (THUMB_PX + THUMB_GAP)));
+    }
+    function getThumbsHostWidth() {
+      const live = messages.querySelector("[data-thumbs-wrap] .think-thumbs-shell, [data-thumbs-wrap] .think-thumbs-head, .think-step-copy");
+      if (live && live.clientWidth) return live.clientWidth;
+      const think = messages.querySelector(".think");
+      if (think && think.clientWidth) return Math.max(120, think.clientWidth - 24);
+      return Math.max(120, Math.min(576, (messages.clientWidth || 600) - 24));
+    }
     function thinkThumbsHtml(step, state) {
       if (!step.thumbs) return "";
       const total = step.thumbs.total || 0;
@@ -2159,13 +2169,14 @@ function aiFaceHtml(state) {
       const showProgress = state === "run" && ready < total;
       if (!ready && !showProgress) return "";
       const expanded = step.thumbsExpanded !== false;
-      const collapsedCap = showProgress ? 3 : 4;
+      const perRow = thumbsPerRow(getThumbsHostWidth());
+      const collapsedCap = showProgress ? Math.max(1, perRow - 1) : perRow;
       const canToggle = ready > collapsedCap;
       if (!canToggle) {
         const tiles = [];
         for (let i = 0; i < ready; i++) tiles.push(thinkThumbTileHtml(i, src));
         if (showProgress) tiles.push(thinkProgressHtml(ready, total));
-        return `<div class="think-thumbs-wrap" data-thumbs-wrap><div class="think-thumbs-viewport"><div class="think-thumbs-shell"><div class="think-thumbs">${tiles.join("")}</div></div></div></div>`;
+        return `<div class="think-thumbs-wrap" data-thumbs-wrap data-per-row="${perRow}"><div class="think-thumbs-viewport"><div class="think-thumbs-shell"><div class="think-thumbs">${tiles.join("")}</div></div></div></div>`;
       }
       const head = [];
       for (let i = 0; i < Math.min(collapsedCap, ready); i++) head.push(thinkThumbTileHtml(i, src));
@@ -2176,7 +2187,7 @@ function aiFaceHtml(state) {
         extra.push(thinkProgressHtml(ready, total, "think-progress-only-expanded"));
       }
       const label = expanded ? "收起" : "展开";
-      return `<div class="think-thumbs-wrap${expanded ? "" : " is-collapsed"}" data-thumbs-wrap><div class="think-thumbs-viewport"><div class="think-thumbs-shell"><div class="think-thumbs-head">${head.join("")}</div><div class="think-thumbs-more" aria-hidden="${expanded ? "false" : "true"}"><div class="think-thumbs-clip"><div class="think-thumbs-extra">${extra.join("")}</div></div></div></div><i class="think-thumbs-fade" aria-hidden="true"></i></div><button type="button" class="think-thumbs-toggle" data-thumbs-toggle aria-expanded="${expanded ? "true" : "false"}"><span class="think-thumbs-toggle-label">${label}</span>${thinkThumbsToggleIco}</button></div>`;
+      return `<div class="think-thumbs-wrap${expanded ? "" : " is-collapsed"}" data-thumbs-wrap data-per-row="${perRow}"><div class="think-thumbs-viewport"><div class="think-thumbs-shell"><div class="think-thumbs-head">${head.join("")}</div><div class="think-thumbs-more" aria-hidden="${expanded ? "false" : "true"}"><div class="think-thumbs-clip"><div class="think-thumbs-extra">${extra.join("")}</div></div></div></div><i class="think-thumbs-fade" aria-hidden="true"></i></div><button type="button" class="think-thumbs-toggle" data-thumbs-toggle aria-expanded="${expanded ? "true" : "false"}"><span class="think-thumbs-toggle-label">${label}</span>${thinkThumbsToggleIco}</button></div>`;
     }
     function thinkStepHtml(step, state) {
       const running = state === "run";
@@ -2199,14 +2210,14 @@ function aiFaceHtml(state) {
     function thinkHtml(m, index) {
       const face = `<span class="think-row">${aiFaceHtml(thinkFace(m))}<span class="think-name">MoreAI</span></span>`;
       if (m.phase === "waiting") {
-        return `<div class="think paper-think is-waiting" data-think-root="${index}">${face}<div class="think-clock-row">${thinkWaitBulb}<span class="think-clock" data-think-clock="${index}">${esc(thinkLiveLabel(m))}</span></div><p class="think-stage-msg think-shine">等待大模型响应...</p></div>`;
+        return `<div class="think paper-think is-waiting" data-think-root="${index}">${face}<div class="think-clock-row"><span class="think-clock" data-think-clock="${index}">${esc(thinkLiveLabel(m))}</span></div><p class="think-stage-msg think-shine">等待大模型响应...</p></div>`;
       }
       if (m.done) {
         return `<div class="think paper-think done${m.open ? " open" : ""}" data-think-root="${index}">${face}<button class="think-done-head" type="button" data-think="${index}" aria-expanded="${m.open ? "true" : "false"}"><span class="think-clock" data-think-clock="${index}">${esc(thinkDoneLabel(m))}</span>${thinkChev}</button>${thinkStepsBody(m)}</div>`;
       }
       const current = (m.steps || [])[Math.max(0, m.shown - 1)];
       const stage = current ? current.t : "";
-      return `<div class="think paper-think${m.open ? " open" : ""}" data-think-root="${index}">${face}<div class="think-clock-row">${thinkWaitBulb}<span class="think-clock" data-think-clock="${index}">${esc(thinkLiveLabel(m))}</span></div><button class="think-stage-head" type="button" data-think="${index}" aria-expanded="${m.open ? "true" : "false"}"><span class="think-stage-title think-shine-ink">${esc(stage)}</span>${thinkChev}</button>${thinkStepsBody(m)}</div>`;
+      return `<div class="think paper-think${m.open ? " open" : ""}" data-think-root="${index}">${face}<div class="think-clock-row"><span class="think-clock" data-think-clock="${index}">${esc(thinkLiveLabel(m))}</span></div><button class="think-stage-head" type="button" data-think="${index}" aria-expanded="${m.open ? "true" : "false"}"><span class="think-stage-title think-shine-ink">${esc(stage)}</span>${thinkChev}</button>${thinkStepsBody(m)}</div>`;
     }
     const imagePreview = { open: false, index: -1, src: "", name: "" };
     const imgPreviewName = document.getElementById("imgPreviewName");
@@ -2273,13 +2284,64 @@ function aiFaceHtml(state) {
       if (!step || !step.thumbs) return;
       const expanded = wrap.classList.contains("is-collapsed");
       step.thumbsExpanded = expanded;
+      const more = wrap.querySelector(".think-thumbs-more");
+      wrap.classList.add("is-animating");
       wrap.classList.toggle("is-collapsed", !expanded);
       button.setAttribute("aria-expanded", expanded ? "true" : "false");
       const label = button.querySelector(".think-thumbs-toggle-label");
       if (label) label.textContent = expanded ? "收起" : "展开";
-      const more = wrap.querySelector(".think-thumbs-more");
       if (more) more.setAttribute("aria-hidden", expanded ? "false" : "true");
+      const clearAnim = () => {
+        wrap.classList.remove("is-animating");
+        if (more) more.removeEventListener("transitionend", onEnd);
+      };
+      const onEnd = event => {
+        if (event.target !== more || event.propertyName !== "grid-template-rows") return;
+        clearAnim();
+      };
+      if (more && !faceReduced) {
+        more.addEventListener("transitionend", onEnd);
+        setTimeout(clearAnim, 650);
+      } else {
+        clearAnim();
+      }
       mountThinkAurora();
+    }
+    let thumbsRelayoutTimer = 0;
+    let thumbsResizeObs = null;
+    function relayoutThinkThumbs() {
+      const session = current();
+      if (!session || session.id !== activeId) return;
+      session.messages.forEach((m, index) => {
+        if (m.type !== "think" || !m.open) return;
+        const root = messages.querySelector(`[data-think-root="${index}"]`);
+        const list = root && root.querySelector(".think-steps");
+        if (!list) return;
+        (m.steps || []).slice(0, m.shown).forEach((step, k) => {
+          if (!step.thumbs) return;
+          const li = list.children[k];
+          if (!li) return;
+          const state = step.state || (m.done ? (step.end || "done") : (k === m.shown - 1 ? "run" : (step.end || "done")));
+          const perRow = String(thumbsPerRow(getThumbsHostWidth()));
+          const wrap = li.querySelector("[data-thumbs-wrap]");
+          if (wrap && wrap.dataset.perRow === perRow) return;
+          applyThinkStepDom(li, step, state);
+        });
+      });
+      mountThinkAurora();
+    }
+    function scheduleThumbsRelayout() {
+      clearTimeout(thumbsRelayoutTimer);
+      thumbsRelayoutTimer = setTimeout(relayoutThinkThumbs, 120);
+    }
+    function observeThumbsHosts() {
+      if (typeof ResizeObserver === "undefined") return;
+      if (!thumbsResizeObs) {
+        thumbsResizeObs = new ResizeObserver(() => scheduleThumbsRelayout());
+      }
+      messages.querySelectorAll(".think-step-copy, [data-thumbs-wrap]").forEach(el => {
+        thumbsResizeObs.observe(el);
+      });
     }
     function applyThinkStepDom(li, step, state) {
       if (li.dataset.s !== state) li.dataset.s = state;
@@ -2339,6 +2401,7 @@ function aiFaceHtml(state) {
         }
       });
       mountThinkAurora();
+      observeThumbsHosts();
       if (scroll) messages.scrollTop = messages.scrollHeight;
       return true;
     }
@@ -2362,6 +2425,7 @@ function aiFaceHtml(state) {
           root.insertAdjacentHTML("beforeend", thinkStepsBody(item));
           bindThinkThumbs(root);
           mountThinkAurora();
+          observeThumbsHosts();
         }
       } else if (body) {
         body.remove();
@@ -2695,6 +2759,7 @@ function aiFaceHtml(state) {
       bindThink();
       mountAiFaces();
       mountThinkAurora();
+      observeThumbsHosts();
       tickThinkClocks();
       if (scroll) messages.scrollTop = messages.scrollHeight;
       syncComposerBusy();
