@@ -787,9 +787,9 @@
     .think-stage-title,
     .think-stage-msg { margin: 0; color: #333; font-size: 12px; line-height: 20px; font-weight: 400; }
     .think-chev-box { display: flex; align-items: center; justify-content: center; width: 14px; height: 14px; flex: none; }
-    .think-chev { flex: none; color: #333; transition: transform .2s ease; }
+    .think-chev { flex: none; color: #333; transition: transform .45s cubic-bezier(.3, 1.5, .5, 1); }
     .think-done-head .think-chev { color: #828a99; }
-    .think.open .think-chev { transform: rotate(180deg); }
+    .think.open .think-chev { transform: rotate(90deg); }
     .think-body { display: flex; flex-direction: column; align-items: flex-start; width: 100%; margin-top: 0; }
     .think-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 7px; width: 100%; }
     .think-step { position: relative; display: flex; align-items: flex-start; gap: 10px; width: 100%; }
@@ -1031,14 +1031,32 @@
     .think-shine { color: #98a2b3; }
     .think-shine-ink { color: #333; }
     @supports ((-webkit-background-clip: text) or (background-clip: text)) {
-      .think-shine { background-image: linear-gradient(100deg, #98a2b3 0%, #98a2b3 36%, #ffffff 50%, #98a2b3 64%, #98a2b3 100%); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: think-shine 1.6s linear infinite; }
-      .think-shine-ink { background-image: linear-gradient(100deg, #333 0%, #333 36%, #c2bebe 50%, #333 64%, #333 100%); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: think-shine 1.6s linear infinite; }
+      .think-shine {
+        background-image: linear-gradient(100deg, #98a2b3 0 36%, #ffffff 50%, #98a2b3 64% 100%);
+        background-size: 280% 100%;
+        background-position: 100% 0;
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        color: transparent;
+        animation: think-shine 1.9s cubic-bezier(.45, 0, .55, 1) infinite;
+      }
+      .think-shine-ink {
+        background-image: linear-gradient(100deg, #333 0 36%, #c2bebe 50%, #333 64% 100%);
+        background-size: 280% 100%;
+        background-position: 100% 0;
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        color: transparent;
+        animation: think-shine 1.9s cubic-bezier(.45, 0, .55, 1) infinite;
+      }
     }
-    @keyframes think-shine { from { background-position: 100% 0; } to { background-position: -80% 0; } }
+    @keyframes think-shine { to { background-position: 0 0; } }
     @keyframes spin { to { transform: rotate(360deg); } }
     @media (prefers-reduced-motion: reduce) {
       .think-shine, .think-shine-ink, .think-step-spin { animation: none; }
-      .think-step-layer { transition: none; }
+      .think-step-layer, .think-chev { transition: none; }
     }
     .ai-face { position: relative; width: 38.86px; height: 50px; flex: none; pointer-events: none; }
     .ai-face-rig { position: absolute; inset: 0; transform-origin: 24px 29px; }
@@ -1816,7 +1834,7 @@ const toastIcons = {
     const thinkStepDoneIco = `<svg width="12" height="12" viewBox="1 5 12 12" fill="none" aria-hidden="true"><path d="M11.3976 7.39551C11.5933 7.20085 11.9098 7.20178 12.1046 7.39746C12.2992 7.5932 12.2983 7.90974 12.1026 8.10449L5.57138 14.6045C5.37635 14.7985 5.06134 14.7985 4.8663 14.6045L1.89755 11.6499C1.70186 11.4551 1.70092 11.1386 1.8956 10.9429C2.09034 10.7472 2.40689 10.7463 2.60263 10.9409L5.21884 13.5444L11.3976 7.39551Z" fill="#64BB5C"/></svg>`;
     const thinkStepFailIco = `<svg width="12" height="12" viewBox="1 112 12 12" fill="none" aria-hidden="true"><path d="M10.6465 113.647C10.8417 113.451 11.1583 113.451 11.3535 113.647C11.5487 113.842 11.5488 114.158 11.3535 114.354L7.70703 118L11.3535 121.647C11.5487 121.842 11.5488 122.158 11.3535 122.354C11.1583 122.549 10.8417 122.549 10.6465 122.354L7 118.707L3.35352 122.354C3.15826 122.549 2.84174 122.549 2.64648 122.354C2.45123 122.158 2.45125 121.842 2.64648 121.647L6.29297 118L2.64648 114.354C2.45123 114.158 2.45125 113.842 2.64648 113.647C2.84175 113.451 3.15825 113.451 3.35352 113.647L7 117.293L10.6465 113.647Z" fill="#FE3E48"/></svg>`;
     const thinkStepRunIco = `<svg class="think-step-spin" width="14" height="14" viewBox="0 192 14 14" fill="none" aria-hidden="true"><path d="M12.8335 199.001C12.8335 197.547 12.2907 196.146 11.3115 195.071C10.3323 193.997 8.98724 193.327 7.5398 193.192C6.09236 193.058 4.64686 193.469 3.48649 194.344C2.32611 195.22 1.53447 196.497 1.26666 197.926C0.998847 199.355 1.27416 200.832 2.03866 202.068C2.80316 203.305 4.00176 204.211 5.39965 204.61C6.79753 205.009 8.29397 204.871 9.5958 204.225C10.8976 203.578 11.911 202.468 12.4375 201.113" stroke="#999" stroke-width="1.17" stroke-linecap="round"/></svg>`;
-    const thinkChev = `<span class="think-chev-box"><svg class="think-chev" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M10.5 5.25 7 8.75 3.5 5.25" stroke="currentColor" stroke-width="1.17" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`;
+    const thinkChev = `<span class="think-chev-box"><svg class="think-chev" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M5.25 3.5 8.75 7 5.25 10.5" stroke="currentColor" stroke-width="1.17" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`;
     function wait(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
     function tempRgb(t) {
       const stops = [[-15, [88, 176, 255]], [0, [110, 206, 255]], [8, [120, 214, 168]], [16, [255, 214, 90]], [24, [255, 159, 48]], [34, [255, 96, 48]]];
