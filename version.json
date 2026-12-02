@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.02-19",
-  "updatedAt": "2026-12-02 18:05",
-  "note": "Thinking场景：开合行距固定4px，缩略图递补 FLIP 过渡"
+  "version": "2026.12.02-20",
+  "updatedAt": "2026-12-02 18:10",
+  "note": "Thinking场景：跨行换位改渐隐渐显，去掉抬层 FLIP"
 }

@@ -833,7 +833,25 @@
     .think-thumbs-wrap:not(.is-collapsed):not(.is-animating) .think-thumbs-extra { display: contents; }
     .think-thumbs-wrap.is-collapsed .think-thumbs-shell,
     .think-thumbs-wrap.is-animating .think-thumbs-shell { flex-direction: column; flex-wrap: nowrap; gap: 4px; }
-    .think-thumb.is-flipping { z-index: 3; pointer-events: none; will-change: transform; }
+    .think-thumb.is-fading { pointer-events: none; }
+    .think-thumb-ghost {
+      position: fixed;
+      width: 86px;
+      height: 86px;
+      margin: 0;
+      padding: 0;
+      border-radius: 12px;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 6;
+      opacity: 1;
+      box-sizing: border-box;
+      transition: opacity .2s ease;
+      background: #f3f7ff;
+    }
+    .think-thumb-ghost.is-out { opacity: 0; }
+    .think-thumb-ghost img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .think-thumb-ghost.is-progress-ghost { border: 1px solid transparent; }
     .think-thumbs-wrap.is-collapsed .think-thumbs-head,
     .think-thumbs-wrap.is-animating .think-thumbs-head { display: flex; flex-wrap: wrap; gap: 4px; width: 100%; }
     .think-thumbs-more {
@@ -1545,6 +1563,7 @@ html.theme-dark body,
     html.theme-dark .think-step-agent { color: rgba(255, 255, 255, .4); }
     html.theme-dark .think-step:not(:last-child)::before { background: #434448; }
     html.theme-dark .think-thumb { background: rgba(243, 247, 255, .12); }
+    html.theme-dark .think-thumb-ghost { background: #0a1831; }
     html.theme-dark .think-thumb.is-progress {
       --aurora-bg: #0a1831;
       --aurora-c1: #317af7;
@@ -2286,59 +2305,74 @@ function aiFaceHtml(state) {
       });
     }
     const THUMBS_MOTION_MS = 500;
-    const THUMBS_MOTION_EASE = "cubic-bezier(.3, .9, .3, 1)";
-    function thumbsFlipKey(el) {
+    const THUMBS_FADE_MS = 200;
+    function thumbsFadeKey(el) {
       if (el.classList.contains("is-progress")) return "progress";
       return `i-${el.dataset.thumbIndex || ""}`;
     }
-    function flushThumbsFlip(wrap) {
-      wrap.querySelectorAll(".think-thumb.is-flipping").forEach(el => {
+    function flushThumbsFade(wrap) {
+      wrap.querySelectorAll(".think-thumb.is-fading").forEach(el => {
         el.style.transition = "none";
-        el.style.transform = "";
-        el.classList.remove("is-flipping");
+        el.style.opacity = "";
+        el.classList.remove("is-fading");
       });
       void wrap.offsetWidth;
     }
     function captureThumbsRects(wrap) {
-      flushThumbsFlip(wrap);
+      flushThumbsFade(wrap);
       const map = new Map();
       wrap.querySelectorAll(".think-thumb").forEach(el => {
         if (getComputedStyle(el).display === "none") return;
         const r = el.getBoundingClientRect();
         if (r.width < 1 && r.height < 1) return;
-        map.set(thumbsFlipKey(el), { left: r.left, top: r.top });
+        map.set(thumbsFadeKey(el), { left: r.left, top: r.top });
       });
       return map;
     }
-    function playThumbsFlip(wrap, firstMap) {
+    function spawnThumbGhost(el, first) {
+      const ghost = document.createElement("i");
+      ghost.className = "think-thumb-ghost";
+      ghost.setAttribute("aria-hidden", "true");
+      ghost.style.left = `${first.left}px`;
+      ghost.style.top = `${first.top}px`;
+      const img = el.querySelector("img");
+      if (img) {
+        const src = img.currentSrc || img.getAttribute("src") || "";
+        if (src) ghost.innerHTML = `<img src="${src}" alt="">`;
+      } else {
+        ghost.classList.add("is-progress-ghost");
+      }
+      document.body.appendChild(ghost);
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => ghost.classList.add("is-out"));
+      });
+      setTimeout(() => ghost.remove(), THUMBS_FADE_MS + 40);
+    }
+    function playThumbsFade(wrap, firstMap) {
       if (faceReduced || !firstMap || !firstMap.size) return;
       wrap.querySelectorAll(".think-thumb").forEach(el => {
         if (getComputedStyle(el).display === "none") return;
-        const first = firstMap.get(thumbsFlipKey(el));
+        const first = firstMap.get(thumbsFadeKey(el));
         if (!first) return;
         const last = el.getBoundingClientRect();
         if (last.width < 1 && last.height < 1) return;
         const dx = first.left - last.left;
         const dy = first.top - last.top;
-        if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) return;
-        el.classList.add("is-flipping");
+        // 仅跨行 / 明显换位：旧位幽灵淡出 + 新位淡入；同行微移跳过
+        if (Math.abs(dy) < 20 && Math.hypot(dx, dy) < THUMB_PX * 0.45) return;
+        spawnThumbGhost(el, first);
+        el.classList.add("is-fading");
         el.style.transition = "none";
-        el.style.transform = `translate(${dx}px, ${dy}px)`;
+        el.style.opacity = "0";
         void el.offsetWidth;
-        el.style.transition = `transform ${THUMBS_MOTION_MS}ms ${THUMBS_MOTION_EASE}`;
-        el.style.transform = "";
+        el.style.transition = `opacity ${THUMBS_FADE_MS}ms ease`;
+        el.style.opacity = "1";
         const clear = () => {
           el.style.transition = "";
-          el.style.transform = "";
-          el.classList.remove("is-flipping");
-          el.removeEventListener("transitionend", onEnd);
+          el.style.opacity = "";
+          el.classList.remove("is-fading");
         };
-        const onEnd = event => {
-          if (event.propertyName !== "transform") return;
-          clear();
-        };
-        el.addEventListener("transitionend", onEnd);
-        setTimeout(clear, THUMBS_MOTION_MS + 40);
+        setTimeout(clear, THUMBS_FADE_MS + 40);
       });
     }
     function toggleThumbsExpand(button) {
@@ -2391,17 +2425,17 @@ function aiFaceHtml(state) {
       }
 
       if (willExpand) {
-        // 展开：长高时「生成中」离席 FLIP；高度结束后 contents 合并做递补 FLIP
+        // 展开：长高时「生成中」离席淡入淡出；高度结束后 contents 合并做递补淡入淡出
         wrap.classList.add("is-animating");
         requestAnimationFrame(() => {
           requestAnimationFrame(() => {
             const beforeHeight = captureThumbsRects(wrap);
             wrap.classList.remove("is-collapsed");
-            playThumbsFlip(wrap, beforeHeight);
+            playThumbsFade(wrap, beforeHeight);
             armHeightEnd(() => {
               const beforeMerge = captureThumbsRects(wrap);
               wrap.classList.remove("is-animating");
-              playThumbsFlip(wrap, beforeMerge);
+              playThumbsFade(wrap, beforeMerge);
             });
             mountThinkAurora();
           });
@@ -2409,13 +2443,13 @@ function aiFaceHtml(state) {
         return;
       }
 
-      // 收起：先落到实体盒 1fr，再收起；FLIP 从展开落点一次滑到收起落点（含逆递补）
+      // 收起：一次布局切到收起落点，跨行换位淡入淡出
       const beforeCollapse = captureThumbsRects(wrap);
       wrap.classList.add("is-animating");
       requestAnimationFrame(() => {
         requestAnimationFrame(() => {
           wrap.classList.add("is-collapsed");
-          playThumbsFlip(wrap, beforeCollapse);
+          playThumbsFade(wrap, beforeCollapse);
           armHeightEnd(() => {
             wrap.classList.remove("is-animating");
           });
