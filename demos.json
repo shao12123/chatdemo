@@ -134,7 +134,7 @@
       "title": "思考步骤说明与生图",
       "file": "思考步骤-PRD.html",
       "owner": "共同维护",
-      "summary": "PRD：步骤标题下增加说明；生图一步内逐张展示缩略图。交互以 Thinking场景 Demo 为准",
+      "summary": "PRD：步骤说明单独下发；生图一步需后端给出生成页数、逐页图片和状态。交互以 Thinking场景 Demo 为准",
       "kind": "demo"
     },
     {
