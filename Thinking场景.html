@@ -823,7 +823,42 @@
     .think-step-agent { display: flex; align-items: flex-start; gap: 4px; }
     .think-step-agent b { font-weight: 400; flex: none; white-space: nowrap; }
     .think-step-agent span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .think-thumbs { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; width: 100%; }
+    .think-thumbs-wrap { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; margin-top: 8px; width: 100%; }
+    .think-thumbs { display: flex; flex-wrap: wrap; gap: 4px; width: 100%; }
+    .think-thumbs-more {
+      display: grid;
+      grid-template-rows: 1fr;
+      width: 100%;
+      transition: grid-template-rows .5s cubic-bezier(.3, .9, .3, 1);
+    }
+    .think-thumbs-wrap.is-collapsed .think-thumbs-more { grid-template-rows: 0fr; }
+    .think-thumbs-clip { min-height: 0; overflow: hidden; }
+    .think-thumbs-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-radius: 4px;
+      background: transparent;
+      color: #333;
+      font: inherit;
+      font-size: 12px;
+      line-height: 20px;
+      font-weight: 400;
+      cursor: pointer;
+      transition: color .2s ease, background-color .2s ease;
+    }
+    .think-thumbs-toggle:hover { color: #1c2330; background: rgba(0, 0, 0, .04); }
+    .think-thumbs-toggle-chev {
+      display: block;
+      width: 12px;
+      height: 12px;
+      flex: none;
+      transition: transform .45s cubic-bezier(.3, 1.5, .5, 1);
+    }
+    .think-thumbs-wrap.is-collapsed .think-thumbs-toggle-chev { transform: rotate(180deg); }
     .think-thumb {
       position: relative;
       width: 86px;
@@ -943,6 +978,7 @@
     }
     @media (prefers-reduced-motion: reduce) {
       .think-thumb.is-progress .think-dots i { opacity: 1; animation: none; }
+      .think-thumbs-more, .think-thumbs-toggle-chev { transition: none; }
     }
     .doc.img-doc { display: none; background: #fff; border-radius: 24px; overflow: hidden; min-width: 0; min-height: 0; }
     #stage.with-doc > .doc.img-doc { display: flex; flex-direction: column; }
@@ -1060,7 +1096,7 @@
     @keyframes spin { to { transform: rotate(360deg); } }
     @media (prefers-reduced-motion: reduce) {
       .think-shine, .think-shine-ink, .think-step-spin { animation: none; }
-      .think-step-layer, .think-chev { transition: none; }
+      .think-step-layer, .think-chev, .think-thumbs-toggle-chev, .think-thumbs-more { transition: none; }
     }
     .ai-face { position: relative; width: 38.86px; height: 50px; flex: none; pointer-events: none; }
     .ai-face-rig { position: absolute; inset: 0; transform-origin: 24px 29px; }
@@ -1457,7 +1493,9 @@ html.theme-dark body,
     html.theme-dark .think-stage-title,
     html.theme-dark .think-stage-msg,
     html.theme-dark .think-step-t,
-    html.theme-dark .think-chev { color: rgba(255, 255, 255, .8); }
+    html.theme-dark .think-chev,
+    html.theme-dark .think-thumbs-toggle { color: rgba(255, 255, 255, .8); }
+    html.theme-dark .think-thumbs-toggle:hover { color: rgba(255, 255, 255, .92); background: rgba(255, 255, 255, .06); }
     html.theme-dark .think-step-n,
     html.theme-dark .think-step-agent { color: rgba(255, 255, 255, .4); }
     html.theme-dark .think-step:not(:last-child)::before { background: #434448; }
@@ -1744,6 +1782,7 @@ html.theme-dark body,
       if (step.thumbs) {
         next.thumbs = { ...step.thumbs };
         next.thumbsReady = state && state !== "run" ? step.thumbs.total : (step.thumbs.startReady || 0);
+        next.thumbsExpanded = typeof step.thumbsExpanded === "boolean" ? step.thumbsExpanded : true;
       }
       return next;
     }
@@ -2067,6 +2106,15 @@ function aiFaceHtml(state) {
     function thumbFileName(index) {
       return index === 0 ? "红楼梦首页.png" : `红楼梦第${index + 1}页.png`;
     }
+    const thinkThumbsToggleChev = `<svg class="think-thumbs-toggle-chev" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M3 7.5 6 4.5 9 7.5" stroke="currentColor" stroke-width="1.17" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    function thinkThumbTileHtml(index, src) {
+      const on = imagePreview.open && imagePreview.index === index ? " is-on" : "";
+      const name = thumbFileName(index);
+      return `<button type="button" class="think-thumb${on}" data-thumb-index="${index}" data-thumb-src="${esc(src)}" data-thumb-name="${esc(name)}" aria-label="查看大图 ${esc(name)}" aria-pressed="${on ? "true" : "false"}"><img src="${esc(src)}" alt=""></button>`;
+    }
+    function thinkProgressHtml(ready, total) {
+      return `<span class="think-thumb is-progress" data-aurora aria-hidden="true"><canvas width="72" height="72"></canvas><i class="think-aurora-gr"></i><span class="think-aurora-copy"><b>${ready}/${total}</b><span class="think-progress-label">生成中<span class="think-dots"><i>.</i><i>.</i><i>.</i></span></span></span></span>`;
+    }
     function thinkThumbsHtml(step, state) {
       if (!step.thumbs) return "";
       const total = step.thumbs.total || 0;
@@ -2075,16 +2123,23 @@ function aiFaceHtml(state) {
         ? step.thumbsReady
         : (state === "run" ? (step.thumbs.startReady || 0) : total);
       ready = Math.max(0, Math.min(total, ready));
-      const tiles = [];
-      for (let i = 0; i < ready; i++) {
-        const on = imagePreview.open && imagePreview.index === i ? " is-on" : "";
-        const name = thumbFileName(i);
-        tiles.push(`<button type="button" class="think-thumb${on}" data-thumb-index="${i}" data-thumb-src="${esc(src)}" data-thumb-name="${esc(name)}" aria-label="查看大图 ${esc(name)}" aria-pressed="${on ? "true" : "false"}"><img src="${esc(src)}" alt=""></button>`);
+      const showProgress = state === "run" && ready < total;
+      if (!ready && !showProgress) return "";
+      const expanded = step.thumbsExpanded !== false;
+      const canToggle = ready > 3;
+      if (!canToggle) {
+        const tiles = [];
+        for (let i = 0; i < ready; i++) tiles.push(thinkThumbTileHtml(i, src));
+        if (showProgress) tiles.push(thinkProgressHtml(ready, total));
+        return `<div class="think-thumbs-wrap" data-thumbs-wrap><div class="think-thumbs">${tiles.join("")}</div></div>`;
       }
-      if (state === "run" && ready < total) {
-        tiles.push(`<span class="think-thumb is-progress" data-aurora aria-hidden="true"><canvas width="72" height="72"></canvas><i class="think-aurora-gr"></i><span class="think-aurora-copy"><b>${ready}/${total}</b><span class="think-progress-label">生成中<span class="think-dots"><i>.</i><i>.</i><i>.</i></span></span></span></span>`);
-      }
-      return tiles.length ? `<div class="think-thumbs">${tiles.join("")}</div>` : "";
+      const head = [];
+      for (let i = 0; i < Math.min(3, ready); i++) head.push(thinkThumbTileHtml(i, src));
+      if (showProgress) head.push(thinkProgressHtml(ready, total));
+      const extra = [];
+      for (let i = 3; i < ready; i++) extra.push(thinkThumbTileHtml(i, src));
+      const label = expanded ? "收起" : "展开";
+      return `<div class="think-thumbs-wrap${expanded ? "" : " is-collapsed"}" data-thumbs-wrap><div class="think-thumbs think-thumbs-head">${head.join("")}</div><div class="think-thumbs-more" aria-hidden="${expanded ? "false" : "true"}"><div class="think-thumbs-clip"><div class="think-thumbs think-thumbs-extra">${extra.join("")}</div></div></div><button type="button" class="think-thumbs-toggle" data-thumbs-toggle aria-expanded="${expanded ? "true" : "false"}"><span class="think-thumbs-toggle-label">${label}</span>${thinkThumbsToggleChev}</button></div>`;
     }
     function thinkStepHtml(step, state) {
       const running = state === "run";
@@ -2155,6 +2210,38 @@ function aiFaceHtml(state) {
           openImagePreview(button.dataset.thumbSrc, button.dataset.thumbName, Number(button.dataset.thumbIndex));
         });
       });
+      bindThinkThumbsToggle(scope);
+    }
+    function bindThinkThumbsToggle(scope) {
+      (scope || messages).querySelectorAll("[data-thumbs-toggle]").forEach(button => {
+        if (button.dataset.boundToggle === "1") return;
+        button.dataset.boundToggle = "1";
+        button.addEventListener("click", event => {
+          event.stopPropagation();
+          toggleThumbsExpand(button);
+        });
+      });
+    }
+    function toggleThumbsExpand(button) {
+      const wrap = button.closest("[data-thumbs-wrap]");
+      const root = button.closest("[data-think-root]");
+      const li = button.closest(".think-step");
+      const session = current();
+      if (!wrap || !root || !li || !session) return;
+      const msgIndex = Number(root.dataset.thinkRoot);
+      const think = session.messages[msgIndex];
+      if (!think || think.type !== "think") return;
+      const stepIndex = [...li.parentElement.children].indexOf(li);
+      const step = (think.steps || [])[stepIndex];
+      if (!step || !step.thumbs) return;
+      const expanded = wrap.classList.contains("is-collapsed");
+      step.thumbsExpanded = expanded;
+      wrap.classList.toggle("is-collapsed", !expanded);
+      button.setAttribute("aria-expanded", expanded ? "true" : "false");
+      const label = button.querySelector(".think-thumbs-toggle-label");
+      if (label) label.textContent = expanded ? "收起" : "展开";
+      const more = wrap.querySelector(".think-thumbs-more");
+      if (more) more.setAttribute("aria-hidden", expanded ? "false" : "true");
     }
     function applyThinkStepDom(li, step, state) {
       if (li.dataset.s !== state) li.dataset.s = state;
@@ -2167,7 +2254,7 @@ function aiFaceHtml(state) {
       const copy = li.querySelector(".think-step-copy");
       if (!copy) return;
       const nextThumbs = thinkThumbsHtml(step, state);
-      const thumbs = copy.querySelector(".think-thumbs");
+      const thumbs = copy.querySelector("[data-thumbs-wrap]");
       if (!nextThumbs) {
         if (thumbs) thumbs.remove();
         return;
