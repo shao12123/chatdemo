@@ -1636,6 +1636,8 @@ html.theme-dark body,
             thumbs: {
               total: 8,
               startReady: 0,
+              stepMs: 800,
+              lastMs: 20000,
               src: "assets/thinking/ppt-thumb.png"
             }
           }
@@ -2201,20 +2203,34 @@ function aiFaceHtml(state) {
       const th = Math.PI / 4 + (t / AURORA_ORBIT_T) * Math.PI * 2;
       return { x: 0.5 + AURORA_ORBIT_R * Math.cos(th), y: 0.5 - AURORA_ORBIT_R * Math.sin(th) };
     }
-    function auroraCssRgb(name, fallback) {
+    function auroraParseColor(raw, fallback) {
+      const value = String(raw || "").trim();
+      if (!value) return fallback;
+      const hex = value.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
+      if (hex) {
+        let h = hex[1];
+        if (h.length === 3) h = h.split("").map(ch => ch + ch).join("");
+        return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+      }
+      const rgb = value.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/i);
+      return rgb ? [+rgb[1], +rgb[2], +rgb[3]] : fallback;
+    }
+    function auroraReadVar(root, name, fallback) {
+      const direct = auroraParseColor(getComputedStyle(root).getPropertyValue(name), null);
+      if (direct) return direct;
       const probe = auroraState.probe;
       if (!probe) return fallback;
+      if (probe.parentElement !== root) root.appendChild(probe);
       probe.style.color = "";
       probe.style.color = `var(${name})`;
-      const m = getComputedStyle(probe).color.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
-      return m ? [+m[1], +m[2], +m[3]] : fallback;
+      return auroraParseColor(getComputedStyle(probe).color, fallback);
     }
     function auroraLoadPalette() {
       const root = auroraState.root;
       if (!root) return;
-      auroraState.bg = auroraCssRgb("--aurora-bg", [243, 247, 255]);
+      auroraState.bg = auroraReadVar(root, "--aurora-bg", [243, 247, 255]);
       auroraState.col = ["--aurora-c1", "--aurora-c2", "--aurora-c3", "--aurora-c4", "--aurora-c5"].map((name, i) => (
-        auroraCssRgb(name, auroraState.col[i] || [10, 89, 247])
+        auroraReadVar(root, name, auroraState.col[i] || [10, 89, 247])
       ));
       const peakRaw = getComputedStyle(root).getPropertyValue("--aurora-peak").trim();
       const peak = Number(peakRaw);
@@ -2301,10 +2317,11 @@ function aiFaceHtml(state) {
       if (!auroraState.probe) {
         const probe = document.createElement("div");
         probe.style.cssText = "position:absolute;left:-9999px;top:0;width:1px;height:1px;pointer-events:none;";
-        document.body.appendChild(probe);
         auroraState.probe = probe;
       }
+      if (auroraState.probe.parentElement !== root) root.appendChild(auroraState.probe);
       gr.style.backgroundImage = `url(${auroraEnsureGrain()})`;
+      auroraState.vis = true;
       auroraLoadPalette();
       if (!auroraState.themeBound) {
         auroraState.themeBound = true;
@@ -2315,12 +2332,13 @@ function aiFaceHtml(state) {
         });
         mo.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
       }
-      if ("IntersectionObserver" in window && !root._auroraIo) {
-        root._auroraIo = new IntersectionObserver(entries => {
+      if ("IntersectionObserver" in window) {
+        if (auroraState.io) auroraState.io.disconnect();
+        auroraState.io = new IntersectionObserver(entries => {
           auroraState.vis = entries[0].isIntersecting;
           auroraRun();
         });
-        root._auroraIo.observe(root);
+        auroraState.io.observe(root);
       }
       auroraDraw();
       auroraRun();
@@ -2466,9 +2484,13 @@ function aiFaceHtml(state) {
           step.thumbsReady = ready;
           if (activeId === session.id) renderThread(i === 0);
           while (ready < total) {
-            await wait(560);
+            const next = ready + 1;
+            const delay = next >= total
+              ? (step.thumbs.lastMs || 20000)
+              : (step.thumbs.stepMs || 800);
+            await wait(delay);
             if (session.token !== token) return;
-            ready += 1;
+            ready = next;
             step.thumbsReady = ready;
             if (activeId === session.id) renderThread(false);
           }
@@ -2721,7 +2743,7 @@ function aiFaceHtml(state) {
         { id: "steps", num: "4", group: "feature", title: "步骤时间线", body: "【行为】挂在阶段标题下；仅已开始步骤出现。绿勾完成、红叉失败、灰圈 loading（仅进行中旋转）；进行中标题带 … 与扫光。" },
         { id: "fold", num: "5", group: "feature", title: "折叠规则", body: "【行为】步骤态点阶段标题折叠列表；完成后默认收进「已完成 用时…」，点开可看全部步骤。" },
         { id: "s1", group: "scene", title: "分析 vibe coding 市场", body: "【落地】新对话页：标题下方居中输入框，默认填入「分析 vibe coding 市场」；也可点 starter 切换。发送后输入框沉底进入对话。\n【期望】先等待态约 2.4s，再按 Figma 样本四步推进，完成收进「已完成 用时…」，再流式回复。\n【回放】历史会话直接打开已完成 think（默认折叠）+ 回复。" },
-        { id: "s2", group: "scene", title: "生成红楼梦PPT", body: "【触发】发送「生成红楼梦PPT」或点 starter。\n【差异】末步文案为「生成PPT图片，预计需要 1-5 分钟…」；步骤内 86×86 缩略图一张一张出现并可换行；进行中占位卡用 aurora 光斑（浅色浅底 / 深色深底，10s 圆轨）；点小图右侧打开大图预览，选中小图蓝描边半透明遮罩。\n【其余】等待 / 阶段标题 / 折叠 / MoreAI 与 vibe 场景相同。" },
+        { id: "s2", group: "scene", title: "生成红楼梦PPT", body: "【触发】发送「生成红楼梦PPT」或点 starter。\n【差异】末步文案为「生成PPT图片，预计需要 1-5 分钟…」；步骤内 86×86 缩略图一张一张出现并可换行；进行中占位卡用 aurora 光斑（浅色浅底 / 深色深底，10s 圆轨）；Demo 里最后一张出图故意等约 20s 便于看动效（线上以真实生成时长为准）；点小图右侧打开大图预览。\n【其余】等待 / 阶段标题 / 折叠 / MoreAI 与 vibe 场景相同。" },
       ];
       const embedded = document.getElementById("revEmbedded");
       let saved = {};
