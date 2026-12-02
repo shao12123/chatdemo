@@ -848,14 +848,21 @@
       left: 0;
       right: 0;
       bottom: 0;
-      height: 40px;
+      height: 16px;
       pointer-events: none;
       z-index: 2;
       opacity: 0;
-      transition: opacity .28s cubic-bezier(.2, .8, .2, 1);
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, var(--bg-color-container, #fff) 88%);
+      background: linear-gradient(180deg, rgba(255, 255, 255, .7) 0%, rgba(255, 255, 255, .1) 100%);
     }
-    .think-thumbs-wrap.is-animating .think-thumbs-fade { opacity: 1; transition-duration: .12s; }
+    .think-thumbs-wrap.is-animating .think-thumbs-fade {
+      animation: think-thumbs-fade-pulse .5s cubic-bezier(.3, .9, .3, 1) forwards;
+    }
+    @keyframes think-thumbs-fade-pulse {
+      0% { opacity: 0; }
+      18% { opacity: 1; }
+      72% { opacity: 1; }
+      100% { opacity: 0; }
+    }
     .think-thumbs-toggle {
       display: inline-flex;
       align-items: center;
@@ -1525,7 +1532,7 @@ html.theme-dark body,
     html.theme-dark .think-chev,
     html.theme-dark .think-thumbs-toggle { color: rgba(255, 255, 255, .8); }
     html.theme-dark .think-thumbs-fade {
-      background: linear-gradient(180deg, rgba(22, 24, 27, 0) 0%, var(--bg-color-container, #16181b) 88%);
+      background: linear-gradient(180deg, rgba(22, 24, 27, .7) 0%, rgba(22, 24, 27, .1) 100%);
     }
     html.theme-dark .think-step-n,
     html.theme-dark .think-step-agent { color: rgba(255, 255, 255, .4); }
@@ -2292,20 +2299,17 @@ function aiFaceHtml(state) {
       const label = button.querySelector(".think-thumbs-toggle-label");
       if (label) label.textContent = expanded ? "收起" : "展开";
       if (more) more.setAttribute("aria-hidden", expanded ? "false" : "true");
-      let fadeTimer = 0;
       const clearAnim = () => {
         if (more) more.removeEventListener("transitionend", onEnd);
-        clearTimeout(fadeTimer);
         wrap.classList.remove("is-animating");
       };
       const onEnd = event => {
         if (event.target !== more || event.propertyName !== "grid-template-rows") return;
-        more.removeEventListener("transitionend", onEnd);
-        fadeTimer = setTimeout(clearAnim, 80);
+        clearAnim();
       };
       if (more && !faceReduced) {
         more.addEventListener("transitionend", onEnd);
-        setTimeout(clearAnim, 780);
+        setTimeout(clearAnim, 520);
       } else {
         clearAnim();
       }
