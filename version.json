@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.02-11",
-  "updatedAt": "2026-12-02 17:07",
-  "note": "Thinking场景：缩略图超过一行支持收起/展开"
+  "version": "2026.12.02-12",
+  "updatedAt": "2026-12-02 17:16",
+  "note": "Thinking场景：缩略图收起/展开进度位、渐变与 Figma icon 修正"
 }
