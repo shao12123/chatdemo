@@ -832,7 +832,8 @@
     .think-thumbs-wrap:not(.is-collapsed):not(.is-animating) .think-thumbs-clip,
     .think-thumbs-wrap:not(.is-collapsed):not(.is-animating) .think-thumbs-extra { display: contents; }
     .think-thumbs-wrap.is-collapsed .think-thumbs-shell,
-    .think-thumbs-wrap.is-animating .think-thumbs-shell { flex-direction: column; flex-wrap: nowrap; gap: 0; }
+    .think-thumbs-wrap.is-animating .think-thumbs-shell { flex-direction: column; flex-wrap: nowrap; gap: 4px; }
+    .think-thumb.is-flipping { z-index: 3; pointer-events: none; will-change: transform; }
     .think-thumbs-wrap.is-collapsed .think-thumbs-head,
     .think-thumbs-wrap.is-animating .think-thumbs-head { display: flex; flex-wrap: wrap; gap: 4px; width: 100%; }
     .think-thumbs-more {
@@ -2284,6 +2285,62 @@ function aiFaceHtml(state) {
         });
       });
     }
+    const THUMBS_MOTION_MS = 500;
+    const THUMBS_MOTION_EASE = "cubic-bezier(.3, .9, .3, 1)";
+    function thumbsFlipKey(el) {
+      if (el.classList.contains("is-progress")) return "progress";
+      return `i-${el.dataset.thumbIndex || ""}`;
+    }
+    function flushThumbsFlip(wrap) {
+      wrap.querySelectorAll(".think-thumb.is-flipping").forEach(el => {
+        el.style.transition = "none";
+        el.style.transform = "";
+        el.classList.remove("is-flipping");
+      });
+      void wrap.offsetWidth;
+    }
+    function captureThumbsRects(wrap) {
+      flushThumbsFlip(wrap);
+      const map = new Map();
+      wrap.querySelectorAll(".think-thumb").forEach(el => {
+        if (getComputedStyle(el).display === "none") return;
+        const r = el.getBoundingClientRect();
+        if (r.width < 1 && r.height < 1) return;
+        map.set(thumbsFlipKey(el), { left: r.left, top: r.top });
+      });
+      return map;
+    }
+    function playThumbsFlip(wrap, firstMap) {
+      if (faceReduced || !firstMap || !firstMap.size) return;
+      wrap.querySelectorAll(".think-thumb").forEach(el => {
+        if (getComputedStyle(el).display === "none") return;
+        const first = firstMap.get(thumbsFlipKey(el));
+        if (!first) return;
+        const last = el.getBoundingClientRect();
+        if (last.width < 1 && last.height < 1) return;
+        const dx = first.left - last.left;
+        const dy = first.top - last.top;
+        if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) return;
+        el.classList.add("is-flipping");
+        el.style.transition = "none";
+        el.style.transform = `translate(${dx}px, ${dy}px)`;
+        void el.offsetWidth;
+        el.style.transition = `transform ${THUMBS_MOTION_MS}ms ${THUMBS_MOTION_EASE}`;
+        el.style.transform = "";
+        const clear = () => {
+          el.style.transition = "";
+          el.style.transform = "";
+          el.classList.remove("is-flipping");
+          el.removeEventListener("transitionend", onEnd);
+        };
+        const onEnd = event => {
+          if (event.propertyName !== "transform") return;
+          clear();
+        };
+        el.addEventListener("transitionend", onEnd);
+        setTimeout(clear, THUMBS_MOTION_MS + 40);
+      });
+    }
     function toggleThumbsExpand(button) {
       const wrap = button.closest("[data-thumbs-wrap]");
       const root = button.closest("[data-think-root]");
@@ -2296,6 +2353,7 @@ function aiFaceHtml(state) {
       const stepIndex = [...li.parentElement.children].indexOf(li);
       const step = (think.steps || [])[stepIndex];
       if (!step || !step.thumbs) return;
+      if (wrap.classList.contains("is-animating")) return;
       const willExpand = wrap.classList.contains("is-collapsed");
       step.thumbsExpanded = willExpand;
       const more = wrap.querySelector(".think-thumbs-more");
@@ -2303,33 +2361,67 @@ function aiFaceHtml(state) {
       const label = button.querySelector(".think-thumbs-toggle-label");
       if (label) label.textContent = willExpand ? "收起" : "展开";
       if (more) more.setAttribute("aria-hidden", willExpand ? "false" : "true");
-      const clearAnim = () => {
-        if (more) more.removeEventListener("transitionend", onEnd);
-        wrap.classList.remove("is-animating");
-      };
-      const onEnd = event => {
-        if (event.target !== more || event.propertyName !== "grid-template-rows") return;
-        clearAnim();
-      };
-      const runHeight = () => {
-        wrap.classList.toggle("is-collapsed", !willExpand);
+
+      const armHeightEnd = onDone => {
+        let done = false;
+        const finish = () => {
+          if (done) return;
+          done = true;
+          if (more) more.removeEventListener("transitionend", onEnd);
+          onDone();
+        };
+        const onEnd = event => {
+          if (event.target !== more || event.propertyName !== "grid-template-rows") return;
+          finish();
+        };
         if (more && !faceReduced) {
           more.addEventListener("transitionend", onEnd);
-          setTimeout(clearAnim, 520);
+          setTimeout(finish, THUMBS_MOTION_MS + 40);
         } else {
-          clearAnim();
+          finish();
         }
-        mountThinkAurora();
       };
-      // 先进入 is-animating，去掉 contents 布局，再改 is-collapsed，高度 transition 才能播
-      wrap.classList.add("is-animating");
+
       if (faceReduced) {
-        runHeight();
-      } else {
-        requestAnimationFrame(() => {
-          requestAnimationFrame(runHeight);
-        });
+        wrap.classList.add("is-animating");
+        wrap.classList.toggle("is-collapsed", !willExpand);
+        wrap.classList.remove("is-animating");
+        mountThinkAurora();
+        return;
       }
+
+      if (willExpand) {
+        // 展开：长高时「生成中」离席 FLIP；高度结束后 contents 合并做递补 FLIP
+        wrap.classList.add("is-animating");
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            const beforeHeight = captureThumbsRects(wrap);
+            wrap.classList.remove("is-collapsed");
+            playThumbsFlip(wrap, beforeHeight);
+            armHeightEnd(() => {
+              const beforeMerge = captureThumbsRects(wrap);
+              wrap.classList.remove("is-animating");
+              playThumbsFlip(wrap, beforeMerge);
+            });
+            mountThinkAurora();
+          });
+        });
+        return;
+      }
+
+      // 收起：先落到实体盒 1fr，再收起；FLIP 从展开落点一次滑到收起落点（含逆递补）
+      const beforeCollapse = captureThumbsRects(wrap);
+      wrap.classList.add("is-animating");
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          wrap.classList.add("is-collapsed");
+          playThumbsFlip(wrap, beforeCollapse);
+          armHeightEnd(() => {
+            wrap.classList.remove("is-animating");
+          });
+          mountThinkAurora();
+        });
+      });
     }
     let thumbsRelayoutTimer = 0;
     let thumbsResizeObs = null;
