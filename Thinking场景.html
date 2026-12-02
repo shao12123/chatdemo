@@ -750,6 +750,8 @@
     .rev-number, .rev-pin { display: grid; place-items: center; flex: none; width: 22px; height: 22px; background: #ff791e; color: white; border: 2px solid white; border-radius: 50%; font-size: 11px; font-weight: 700; box-shadow: 0 1px 4px #bf580c55; }
     .rev-edit { font-size: 12px; line-height: 20px; color: #1c61d7; padding: 1px 6px; border-radius: 5px; white-space: nowrap; }
     .rev-body { font-size: 12.5px; line-height: 1.65; white-space: pre-wrap; color: #505c70; margin: 8px 0 0; overflow-wrap: anywhere; }
+    .rev-link { margin: 8px 0 0; font-size: 12px; line-height: 18px; overflow-wrap: anywhere; }
+    .rev-link a { color: #1c61d7; }
     .rev-label { display: block; font-size: 12px; color: #768399; margin-top: 9px; }
     .rev-input, .rev-textarea { display: block; width: 100%; border: 1px solid #dce3ed; border-radius: 6px; padding: 8px; margin-top: 4px; color: #253047; font: 13px/1.55 var(--font); background: #fff; }
     .rev-textarea { min-height: 240px; resize: vertical; }
@@ -3325,6 +3327,10 @@ function aiFaceHtml(state) {
       const backupText = document.getElementById("revBackupText");
       const pins = document.getElementById("revPins");
       const esc = value => String(value ?? "").replace(/[&<>"]/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[char]));
+      function annHref(id) {
+        const scene = { s1: "vibe", s2: "ppt", s3: "live" }[id] || "live";
+        return `Thinking场景.html?scene=${encodeURIComponent(scene)}&ann=${encodeURIComponent(id)}`;
+      }
       const getEntry = id => ({ ...defaults.find(item => item.id === id), ...(edits[id] || {}) });
       function persist() {
         try {
@@ -3346,7 +3352,9 @@ function aiFaceHtml(state) {
             ? `<label class="rev-label">标题<input class="rev-input" data-rev-title="${item.id}" value="${esc(entry.title)}"></label><label class="rev-label">说明<textarea class="rev-textarea" data-rev-body="${item.id}">${esc(entry.body)}</textarea></label>`
             : `<p class="rev-body">${esc(entry.body)}</p>`;
           const badge = entry.status ? `<span class="rev-badge${entry.status === "已实现" ? "" : " is-pending"}">${esc(entry.status)}</span>` : "";
-          return `<article class="rev-item" id="rev-${item.id}"><div class="rev-item-top">${number}<div class="rev-item-heading"><strong>${esc(entry.title)}</strong>${badge}</div><button type="button" class="rev-edit" data-rev-edit="${item.id}">${editing ? "完成" : "编辑"}</button></div>${body}</article>`;
+          const href = annHref(item.id);
+          const link = `<p class="rev-link"><a href="${esc(href)}">${esc(href)}</a></p>`;
+          return `<article class="rev-item" id="rev-${item.id}"><div class="rev-item-top">${number}<div class="rev-item-heading"><strong>${esc(entry.title)}</strong>${badge}</div><button type="button" class="rev-edit" data-rev-edit="${item.id}">${editing ? "完成" : "编辑"}</button></div>${body}${link}</article>`;
         }).join("");
       }
       function drawPins() {
@@ -3472,8 +3480,46 @@ function aiFaceHtml(state) {
       if (stage) new MutationObserver(schedulePins).observe(stage, { subtree: true, childList: true, attributes: true });
       window.addEventListener("resize", schedulePins);
       document.addEventListener("scroll", schedulePins, true);
+      function revealAnnotation(id) {
+        const item = defaults.find(entry => entry.id === id);
+        if (!item) {
+          setMode(true);
+          return;
+        }
+        tab = item.group;
+        document.querySelectorAll("[data-rev-tab]").forEach(button => {
+          button.setAttribute("aria-selected", String(button.dataset.revTab === tab));
+        });
+        setMode(true);
+        const card = document.getElementById("rev-" + id);
+        if (!card) return;
+        card.scrollIntoView({ block: "nearest" });
+        card.classList.add("is-highlight");
+        setTimeout(() => card.classList.remove("is-highlight"), 1600);
+      }
+      function expandOpenThink() {
+        if (typeof sessions === "undefined" || typeof activeId === "undefined" || typeof renderThread !== "function") return;
+        const session = sessions.find(item => item.id === activeId);
+        if (!session) return;
+        const think = session.messages.find(item => item.type === "think");
+        if (!think || think.open) return;
+        think.open = true;
+        renderThread(false);
+      }
+      function openFromQuery() {
+        const params = new URLSearchParams(location.search);
+        const scene = params.get("scene");
+        const ann = params.get("ann");
+        if (!scene && !ann) return;
+        if (scene && typeof sessions !== "undefined" && sessions.some(item => item.id === scene) && typeof openSession === "function") {
+          openSession(scene);
+          expandOpenThink();
+        }
+        if (ann) revealAnnotation(ann);
+      }
       persist();
       render();
+      openFromQuery();
     })();
     function setTheme(mode) {
       const dark = mode === "dark";
