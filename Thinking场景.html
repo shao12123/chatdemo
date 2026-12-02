@@ -879,10 +879,19 @@
     }
     .think-thumb.is-progress b,
     .think-thumb.is-progress small { font-weight: 500; font-size: 14px; line-height: 22px; }
+    .think-thumb.is-progress .think-progress-label {
+      position: relative;
+      display: inline-block;
+      font-weight: 500;
+      font-size: 14px;
+      line-height: 22px;
+    }
     .think-thumb.is-progress .think-dots {
+      position: absolute;
+      left: 100%;
+      top: 0;
       display: inline-block;
       width: 3ch;
-      vertical-align: bottom;
       white-space: nowrap;
       text-align: left;
     }
@@ -2034,7 +2043,7 @@ function aiFaceHtml(state) {
         tiles.push(`<button type="button" class="think-thumb${on}" data-thumb-index="${i}" data-thumb-src="${esc(src)}" data-thumb-name="${esc(name)}" aria-label="查看大图 ${esc(name)}" aria-pressed="${on ? "true" : "false"}"><img src="${esc(src)}" alt=""></button>`);
       }
       if (state === "run" && ready < total) {
-        tiles.push(`<span class="think-thumb is-progress" data-aurora aria-hidden="true"><canvas width="72" height="72"></canvas><i class="think-aurora-gr"></i><span class="think-aurora-copy"><b>${ready}/${total}</b><small>生成中<span class="think-dots"><i>.</i><i>.</i><i>.</i></span></small></span></span>`);
+        tiles.push(`<span class="think-thumb is-progress" data-aurora aria-hidden="true"><canvas width="72" height="72"></canvas><i class="think-aurora-gr"></i><span class="think-aurora-copy"><b>${ready}/${total}</b><span class="think-progress-label">生成中<span class="think-dots"><i>.</i><i>.</i><i>.</i></span></span></span></span>`);
       }
       return tiles.length ? `<div class="think-thumbs">${tiles.join("")}</div>` : "";
     }
