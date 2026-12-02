@@ -2213,16 +2213,37 @@ function aiFaceHtml(state) {
       if (scroll) messages.scrollTop = messages.scrollHeight;
       return true;
     }
+    function toggleThinkOpen(index) {
+      const session = current();
+      if (!session) return;
+      const item = session.messages[index];
+      if (!item || item.type !== "think" || item.phase === "waiting") return;
+      item.open = !item.open;
+      const root = messages.querySelector(`[data-think-root="${index}"]`);
+      const button = root && root.querySelector(`[data-think="${index}"]`);
+      if (!root || !button) {
+        renderThread(false);
+        return;
+      }
+      root.classList.toggle("open", item.open);
+      button.setAttribute("aria-expanded", item.open ? "true" : "false");
+      const body = root.querySelector(".think-body");
+      if (item.open) {
+        if (!body) {
+          root.insertAdjacentHTML("beforeend", thinkStepsBody(item));
+          bindThinkThumbs(root);
+          mountThinkAurora();
+        }
+      } else if (body) {
+        body.remove();
+      }
+    }
     function bindThink() {
       document.querySelectorAll("[data-think]").forEach(button => {
+        if (button.dataset.boundThink === "1") return;
+        button.dataset.boundThink = "1";
         button.addEventListener("click", () => {
-          const session = current();
-          if (!session) return;
-          const index = Number(button.dataset.think);
-          const item = session.messages[index];
-          if (!item || item.type !== "think" || item.phase === "waiting") return;
-          item.open = !item.open;
-          renderThread(false);
+          toggleThinkOpen(Number(button.dataset.think));
         });
       });
       bindThinkThumbs(messages);

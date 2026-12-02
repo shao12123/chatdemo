@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.02-8",
-  "updatedAt": "2026-12-02 16:16",
-  "note": "Thinking场景：扫光与展开箭头对齐 Lucian #453"
+  "version": "2026.12.02-9",
+  "updatedAt": "2026-12-02 16:18",
+  "note": "Thinking场景：展开箭头就地切换以播放 spring 过渡"
 }
