@@ -1373,7 +1373,7 @@
     .hp-film-media .hp-wait-bar{width:78%;height:3px}
     .hp-revise-status{position:relative;z-index:1;display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 12px 0 10px;border-radius:999px;background:#fff;color:#0a59f7;font:500 12px/20px var(--font);box-shadow:0 4px 14px rgba(15,23,42,.16)}
     .hp-revise-status::before{content:"";width:6px;height:6px;border-radius:50%;background:#0a59f7;box-shadow:0 0 0 3px rgba(10,89,247,.16);animation:hp-revise-pulse 1.4s ease-in-out infinite}
-    .hp-film-media .hp-revise-status{position:absolute;left:50%;bottom:7px;z-index:2;transform:translateX(-50%);height:14px;max-width:calc(100% - 8px);padding:0 5px 0 4px;gap:3px;font-size:8px;line-height:14px;box-shadow:0 2px 6px rgba(15,23,42,.16)}
+    .hp-film-media .hp-revise-status{position:relative;z-index:2;left:auto;bottom:auto;transform:none;height:14px;max-width:calc(100% - 8px);padding:0 5px 0 4px;gap:3px;font-size:8px;line-height:14px;box-shadow:0 2px 6px rgba(15,23,42,.16)}
     .hp-film-media .hp-revise-status::before{width:4px;height:4px;box-shadow:0 0 0 2px rgba(10,89,247,.16)}
     .hp-redraw-overlay>.hp-wait-bar{position:absolute;bottom:0;left:0;right:0;z-index:2;width:auto;height:4px;border-radius:0;background:rgba(255,255,255,.92);box-shadow:inset 0 1px 0 rgba(10,89,247,.45),0 -1px 8px rgba(10,89,247,.35);outline:none}
     .hp-redraw-overlay>.hp-wait-bar::after{content:"";position:absolute;top:0;bottom:0;left:0;width:28%;background:linear-gradient(90deg,transparent,rgba(10,89,247,.5),transparent);animation:hp-bar-sheen 1.6s ease-in-out infinite}
@@ -1413,7 +1413,8 @@
     .hp-film button[data-page-state=deleting] .hp-film-media img,.hp-film button[data-page-state=deleting] .hp-film-media .hp-thumb-placeholder{opacity:.45}
     .hp-film button[data-page-state=redrawing] .hp-film-image,.oo-app .hp-film button[aria-current=page][data-page-state=redrawing] .hp-film-image{border-width:.5px;border-color:#6c9bfa;box-shadow:none}
     .hp-film button[data-page-state=revising] .hp-page-scan,.hp-film button[data-page-state=revising] .hp-wait-bar{display:none}
-    .hp-film button[data-page-state=revising] .hp-redraw-overlay{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
+    .hp-film button[data-page-state=revising] .hp-redraw-overlay{background:rgba(255,255,255,.22);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);justify-content:center;align-items:center;padding:0}
+    html.theme-dark .hp-film button[data-page-state=revising] .hp-redraw-overlay{background:rgba(25,26,29,.35)}
     @keyframes hp-remove-out{to{opacity:0;transform:scale(.94)}}
     @media(prefers-reduced-motion:reduce){.hp-page-tile.deleting,.hp-slide-zoom.deleting,.hp-preview-placeholder.deleting,.hp-delete-loading{animation:none}}
     .hp-thumb-placeholder{display:grid;place-items:center;aspect-ratio:16/9;font-size:8px;color:rgba(0,0,0,.6);background:rgba(9,11,14,.04);font-family:var(--font)}
