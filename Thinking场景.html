@@ -846,7 +846,7 @@
       z-index: 6;
       opacity: 1;
       box-sizing: border-box;
-      transition: opacity .2s ease;
+      transition: opacity .12s ease;
       background: #f3f7ff;
     }
     .think-thumb-ghost.is-out { opacity: 0; }
@@ -2305,7 +2305,7 @@ function aiFaceHtml(state) {
       });
     }
     const THUMBS_MOTION_MS = 500;
-    const THUMBS_FADE_MS = 200;
+    const THUMBS_FADE_MS = 120;
     function thumbsFadeKey(el) {
       if (el.classList.contains("is-progress")) return "progress";
       return `i-${el.dataset.thumbIndex || ""}`;
@@ -2443,19 +2443,16 @@ function aiFaceHtml(state) {
         return;
       }
 
-      // 收起：一次布局切到收起落点，跨行换位淡入淡出
+      // 收起：实体盒 reflow 后立刻 is-collapsed，避免「首行空洞」中间帧上屏
       const beforeCollapse = captureThumbsRects(wrap);
       wrap.classList.add("is-animating");
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          wrap.classList.add("is-collapsed");
-          playThumbsFade(wrap, beforeCollapse);
-          armHeightEnd(() => {
-            wrap.classList.remove("is-animating");
-          });
-          mountThinkAurora();
-        });
+      void wrap.offsetWidth;
+      wrap.classList.add("is-collapsed");
+      playThumbsFade(wrap, beforeCollapse);
+      armHeightEnd(() => {
+        wrap.classList.remove("is-animating");
       });
+      mountThinkAurora();
     }
     let thumbsRelayoutTimer = 0;
     let thumbsResizeObs = null;
