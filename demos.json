@@ -126,7 +126,15 @@
       "title": "Thinking场景",
       "file": "Thinking场景.html",
       "owner": "共同维护",
-      "summary": "Chat thinking：等待态 + 阶段时间线；双场景（vibe 市场 / 红楼梦PPT 带图步骤）；对应 GitHub #1",
+      "summary": "Chat thinking 演示。红楼梦文案和本地图只是示意；说明行与生图缩略图见思考步骤 PRD",
+      "kind": "demo"
+    },
+    {
+      "id": "thinking-step-prd",
+      "title": "思考步骤说明与生图",
+      "file": "思考步骤-PRD.html",
+      "owner": "共同维护",
+      "summary": "PRD：步骤标题下增加说明；生图一步内逐张展示缩略图。交互以 Thinking场景 Demo 为准",
       "kind": "demo"
     },
     {
