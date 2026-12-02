@@ -1401,6 +1401,57 @@ html.theme-dark body,
     .mail.is-sent .mail-head { margin: 0; }
     .mail.is-sent .mail-status { color: var(--gc-muted); font-size: var(--fs-body-medium); line-height: var(--lh-body-medium); font-weight: var(--fw-body); }
     .mail-body { margin: 0; color: var(--gc-ink); font-size: var(--fs-body-large); line-height: var(--lh-body-large); font-weight: var(--fw-body); }
+    .mail-files {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .mail-files > span:first-child {
+      color: var(--gc-faint);
+      font-size: var(--fs-body-medium);
+      line-height: var(--lh-body-medium);
+      font-weight: var(--fw-body);
+    }
+    .mail-fc {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      width: min(200px, 100%);
+      padding: 7px 13px;
+      border: 1px solid var(--component-border);
+      border-radius: 12px;
+      background: var(--bg-color-container);
+      color: var(--text-color-primary);
+    }
+    .mail-fc-ico {
+      flex: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      color: var(--brand-color);
+      background: var(--brand-color-soft);
+    }
+    .mail-fc-copy { min-width: 0; flex: 1; }
+    .mail-fc-copy b {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: var(--fs-body-large);
+      line-height: var(--lh-body-large);
+      font-weight: var(--fw-body);
+      color: var(--text-color-primary);
+    }
+    .mail-fc-copy small {
+      display: block;
+      color: var(--text-color-placeholder);
+      font-size: var(--fs-body-medium);
+      line-height: var(--lh-body-medium);
+    }
+    .mail.is-sent .mail-files { margin-top: 0; }
     .auth-mail {
       margin: 12px 0 0;
       padding: 10px 12px;
@@ -1414,6 +1465,13 @@ html.theme-dark body,
       white-space: pre-wrap;
       word-break: break-word;
     }
+    .auth-files {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 12px 0 0;
+    }
+    html.theme-dark .mail-fc { background: var(--bg-color-container); border-color: var(--component-border); }
     html.theme-dark .mail { background: var(--bg-color-secondarycontainer); }
     html.theme-dark .mail.is-sent { background: transparent; }
     html.theme-dark .mail-send { border-color: #2762c6; background: var(--brand); color: #fff; }
@@ -1548,6 +1606,7 @@ html.theme-dark body,
       <p class="auth-mail" id="authBody">你好，
 
 写这封信是想问候一下，祝你这周顺利。</p>
+      <div class="auth-files" id="authFiles" hidden></div>
       <button class="auth-go" type="button" data-auth-go>确认发送</button>
     </div>
   </div>
@@ -1600,6 +1659,20 @@ html.theme-dark body,
         state: "failed",
         replies: [],
         ...mailSeed
+      },
+      {
+        id: "attach",
+        title: "带附件的邮件",
+        prompt: "发一封问候邮件到我的飞书邮箱，带上本周周报",
+        seconds: 2,
+        steps: ["确认要发到飞书邮箱", "写上主题「问候邮件」", "附上本周周报", "等确认后才发送"],
+        state: "ask",
+        replies: [],
+        attachments: [
+          { name: "周报.docx", size: "128 KB", kind: "docx" },
+          { name: "本周安排.pdf", size: "256 KB", kind: "pdf" }
+        ],
+        ...mailSeed
       }
     ];
     const sessions = scenes.map(scene => ({
@@ -1643,8 +1716,27 @@ const toastIcons = {
       if (/失败|没发出|发不出|重发/.test(text)) return "fail";
       if (/发出去了|已经发|已发送|发好了/.test(text)) return "sent";
       if (/关掉|先别|不发|取消发送|先不/.test(text)) return "cancel";
+      if (/附件|周报|带上/.test(text)) return "attach";
       if (/邮件|问候|飞书|邮箱|发送/.test(text)) return "draft";
       return "";
+    }
+    function attachList(scene) {
+      return Array.isArray(scene.attachments) ? scene.attachments : [];
+    }
+    function attachNames(scene) {
+      return attachList(scene).map(file => file.name).filter(Boolean);
+    }
+    function attachLine(scene) {
+      const names = attachNames(scene);
+      if (!names.length) return "";
+      return `附件：${names.join("、")}。`;
+    }
+    const mailFileIcon = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg>`;
+    function mailFilesHtml(scene) {
+      const files = attachList(scene);
+      if (!files.length) return "";
+      const chips = files.map(file => `<span class="mail-fc" title="${esc(file.name)}"><span class="mail-fc-ico">${mailFileIcon}</span><span class="mail-fc-copy"><b>${esc(file.name)}</b><small>${esc(file.size || "")}</small></span></span>`).join("");
+      return `<div class="mail-files" aria-label="附件"><span>附件</span>${chips}</div>`;
     }
     function clip(value, empty) {
       const text = String(value || "").trim();
@@ -1654,16 +1746,20 @@ const toastIcons = {
       return esc(String(text || "").replace(/\s*\n+\s*/g, ""));
     }
     function sentText(scene) {
-      return `邮件已发送给 ${clip(scene.to, "（未填写收件人）")}。主题是「${clip(scene.subject, "（无主题）")}」，发件人 ${clip(scene.from, "（未填写发件人）")}。对方会在飞书邮箱里看到正文：\n${clip(scene.body, "（没有正文）")}`;
+      const files = attachLine(scene);
+      return `邮件已发送给 ${clip(scene.to, "（未填写收件人）")}。主题是「${clip(scene.subject, "（无主题）")}」，发件人 ${clip(scene.from, "（未填写发件人）")}。${files}对方会在飞书邮箱里看到正文：\n${clip(scene.body, "（没有正文）")}`;
     }
     function cancelText(scene) {
-      return `确认窗口关掉了，这封问候邮件还没发出。主题是「${clip(scene.subject, "（无主题）")}」，发件人 ${clip(scene.from, "（未填写发件人）")}，收件人 ${clip(scene.to, "（未填写收件人）")}。正文是：\n${clip(scene.body, "（没有正文）")}\n需要的话再点发送，确认后才会发出。`;
+      const files = attachLine(scene);
+      return `确认窗口关掉了，这封问候邮件还没发出。主题是「${clip(scene.subject, "（无主题）")}」，发件人 ${clip(scene.from, "（未填写发件人）")}，收件人 ${clip(scene.to, "（未填写收件人）")}。${files}正文是：\n${clip(scene.body, "（没有正文）")}\n需要的话再点发送，确认后才会发出。`;
     }
     function failText(scene) {
-      return `问候邮件这次没有发出。主题是「${clip(scene.subject, "（无主题）")}」，发件人 ${clip(scene.from, "（未填写发件人）")}，收件人 ${clip(scene.to, "（未填写收件人）")}。正文是：\n${clip(scene.body, "（没有正文）")}\n点卡片上的发送，确认后可以再试一次。`;
+      const files = attachLine(scene);
+      return `问候邮件这次没有发出。主题是「${clip(scene.subject, "（无主题）")}」，发件人 ${clip(scene.from, "（未填写发件人）")}，收件人 ${clip(scene.to, "（未填写收件人）")}。${files}正文是：\n${clip(scene.body, "（没有正文）")}\n点卡片上的发送，确认后可以再试一次。`;
     }
     function proposalText(scene) {
-      return `写好了一封问候邮件，发出前可以改。主题是「${clip(scene.subject, "（无主题）")}」，发件人 ${clip(scene.from, "（未填写发件人）")}，收件人 ${clip(scene.to, "（未填写收件人）")}。正文是：\n${clip(scene.body, "（没有正文）")}\n改完点发送才会发出。`;
+      const files = attachLine(scene);
+      return `写好了一封问候邮件，发出前可以改。主题是「${clip(scene.subject, "（无主题）")}」，发件人 ${clip(scene.from, "（未填写发件人）")}，收件人 ${clip(scene.to, "（未填写收件人）")}。${files}正文是：\n${clip(scene.body, "（没有正文）")}\n改完点发送才会发出。`;
     }
     function openingText(scene) {
       if (scene.replies && scene.replies.length && scene.frozenLead) return scene.frozenLead;
@@ -1688,12 +1784,13 @@ const toastIcons = {
     }
     function mailCardHtml(scene) {
       const locked = scene.state === "sent";
+      const files = mailFilesHtml(scene);
       if (locked) {
         const line = oneLine(scene.body) || "（没有正文）";
-        return `<article class="mail is-sent" aria-label="问候邮件已发送"><div class="mail-head"><h3>问候邮件</h3><span class="mail-status is-sent mail-done">已发送</span></div><p class="mail-body">${esc(line)}</p></article>`;
+        return `<article class="mail is-sent" aria-label="问候邮件已发送"><div class="mail-head"><h3>问候邮件</h3><span class="mail-status is-sent mail-done">已发送</span></div><p class="mail-body">${esc(line)}</p>${files}</article>`;
       }
       const foot = `<div class="mail-foot">${mailActions(scene)}</div>`;
-      return `<article class="mail" aria-label="问候邮件"><div class="mail-head"><h3>问候邮件</h3></div>${mailField("主题", "mailSubject", scene.subject, 80, false, false)}${mailField("发件人", "mailFrom", scene.from, 120, false, false)}${mailField("收件人", "mailTo", scene.to, 120, false, false)}${mailField("正文", "mailBody", scene.body, 1000, true, false)}${foot}</article>`;
+      return `<article class="mail" aria-label="问候邮件"><div class="mail-head"><h3>问候邮件</h3></div>${mailField("主题", "mailSubject", scene.subject, 80, false, false)}${mailField("发件人", "mailFrom", scene.from, 120, false, false)}${mailField("收件人", "mailTo", scene.to, 120, false, false)}${mailField("正文", "mailBody", scene.body, 1000, true, false)}${files}${foot}</article>`;
     }
     function readMail(scene) {
       if (!scene || scene.state === "sent") return;
@@ -1711,10 +1808,16 @@ const toastIcons = {
       const from = document.getElementById("authFrom");
       const to = document.getElementById("authTo");
       const body = document.getElementById("authBody");
+      const files = document.getElementById("authFiles");
       if (subject) subject.textContent = scene.subject.trim() || "（无主题）";
       if (from) from.textContent = scene.from.trim() || "（未填写发件人）";
       if (to) to.textContent = scene.to.trim() || "（未填写收件人）";
       if (body) body.textContent = scene.body.trim() || "（没有正文）";
+      if (files) {
+        const html = mailFilesHtml(scene);
+        files.hidden = !html;
+        files.innerHTML = html;
+      }
     }
 
     function aiFaceHtml(state) {
@@ -2131,7 +2234,8 @@ const toastIcons = {
         { id: "s1", group: "scene", title: "问候邮件", body: "【前置】打开左侧「问候邮件」。\n【期望】对话先写明主题、发件人、收件人和正文，并说明改完点发送才会发出。卡片可改这些字段。点发送出现确认窗。点确认发送后，下面补上「确认发送」，并说明已经发到飞书邮箱。关掉确认窗则补上「先不发了」，邮件还没发出。\n【当前】点这条对话即可从确认走到发出或关掉。" },
         { id: "s2", group: "scene", title: "已经发出", body: "【前置】打开左侧「已经发出」。\n【期望】对话写明收件人、主题、发件人和正文。卡片是横条，标题在左，已发送在右，下面一行是正文。\n【当前】点这条对话即可看到已发送。" },
         { id: "s3", group: "scene", title: "关掉确认窗口", body: "【前置】打开左侧「关掉确认窗口」。\n【期望】对话写明主题、发件人、收件人和正文，并说明窗口已关掉、邮件还没发出。卡片仍可修改，再点发送可以重新确认。\n【当前】点这条对话即可看到未发出的邮件。" },
-        { id: "s4", group: "scene", title: "发送失败", body: "【前置】打开左侧「发送失败」。\n【期望】对话写明主题、发件人、收件人和正文，并说明这次没有发出。卡片右侧按钮文案是发送。点发送出现确认窗，确认后变成已发送。关掉窗口则仍是失败，并补一句还是没有发出。\n【当前】点这条对话即可看到失败，并可再次发送。" }
+        { id: "s4", group: "scene", title: "发送失败", body: "【前置】打开左侧「发送失败」。\n【期望】对话写明主题、发件人、收件人和正文，并说明这次没有发出。卡片右侧按钮文案是发送。点发送出现确认窗，确认后变成已发送。关掉窗口则仍是失败，并补一句还是没有发出。\n【当前】点这条对话即可看到失败，并可再次发送。" },
+        { id: "s5", group: "scene", title: "带附件的邮件", body: "【前置】打开左侧「带附件的邮件」。\n【期望】对话写明主题、发件人、收件人、正文和附件名。卡片正文下有附件区，每个文件一张芯片（周报.docx、本周安排.pdf）。点发送后确认窗也显示附件。确认发送后横条仍保留附件芯片。\n【当前】点这条对话即可看到带附件的草稿。" }
       ];
       const embedded = document.getElementById("revEmbedded");
       let saved = {};
