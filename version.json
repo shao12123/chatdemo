@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.02-2",
-  "updatedAt": "2026-12-02 15:15",
-  "note": "Thinking场景：修复 aurora 黑屏，末张出图 Demo 约 20s"
+  "version": "2026.12.02-3",
+  "updatedAt": "2026-12-02 15:18",
+  "note": "Thinking场景：生成中卡中性描边 + 字重 500"
 }
