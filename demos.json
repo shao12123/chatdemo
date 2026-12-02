@@ -124,17 +124,9 @@
     {
       "id": "thinking-scene",
       "title": "Thinking场景",
-      "file": "Thinking场景.html",
-      "owner": "共同维护",
-      "summary": "Chat thinking 演示。新增「模拟线上生成PPT」11 步；红楼梦仍是旧演示。说明与生图见思考步骤 PRD",
-      "kind": "demo"
-    },
-    {
-      "id": "thinking-step-prd",
-      "title": "思考步骤说明与生图",
       "file": "思考步骤-PRD.html",
       "owner": "共同维护",
-      "summary": "PRD：步骤标题下可有一句说明；生图一步展示页数和逐张缩略图。交互以 Thinking场景 Demo 为准",
+      "summary": "PRD：步骤标题下可有一句说明；生图一步展示页数和逐张缩略图；可打开 Demo",
       "kind": "demo"
     },
     {
