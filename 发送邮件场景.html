@@ -1404,9 +1404,22 @@ html.theme-dark body,
     .mail-files {
       display: flex;
       flex-direction: column;
+      gap: 6px;
+      margin-top: 12px;
+      width: 100%;
+    }
+    .mail-files-label {
+      color: var(--gc-faint);
+      font-size: var(--fs-body-medium);
+      line-height: var(--lh-body-medium);
+      font-weight: var(--fw-body);
+    }
+    .mail-files-list {
+      display: flex;
+      flex-wrap: wrap;
       align-items: flex-start;
       gap: 8px;
-      margin-top: 12px;
+      width: 100%;
     }
     .mail-fc {
       display: inline-flex;
@@ -1474,7 +1487,7 @@ html.theme-dark body,
       gap: 8px;
       margin: 12px 0 0;
     }
-    html.theme-dark .mail-fc { background: var(--bg-color-container); border-color: var(--component-border); }
+    html.theme-dark .mail-fc { background: transparent; border-color: var(--component-border); }
     html.theme-dark .mail { background: var(--bg-color-secondarycontainer); }
     html.theme-dark .mail.is-sent { background: transparent; }
     html.theme-dark .mail-send { border-color: #2762c6; background: var(--brand); color: #fff; }
@@ -1756,7 +1769,7 @@ const toastIcons = {
         const icon = mailFileIcons[kind] || mailFileIcons.docx;
         return `<span class="mail-fc is-${kind}" title="${esc(file.name)}"><span class="mail-fc-ico">${icon}</span><span class="mail-fc-copy">${esc(file.name)}</span></span>`;
       }).join("");
-      return `<div class="mail-files" aria-label="附件">${chips}</div>`;
+      return `<div class="mail-files"><span class="mail-files-label">附件</span><div class="mail-files-list" aria-label="附件">${chips}</div></div>`;
     }
     function clip(value, empty) {
       const text = String(value || "").trim();
@@ -2255,7 +2268,7 @@ const toastIcons = {
         { id: "s2", group: "scene", title: "已经发出", body: "【前置】打开左侧「已经发出」。\n【期望】对话写明收件人、主题、发件人和正文。卡片是横条，标题在左，已发送在右，下面一行是正文。\n【当前】点这条对话即可看到已发送。" },
         { id: "s3", group: "scene", title: "关掉确认窗口", body: "【前置】打开左侧「关掉确认窗口」。\n【期望】对话写明主题、发件人、收件人和正文，并说明窗口已关掉、邮件还没发出。卡片仍可修改，再点发送可以重新确认。\n【当前】点这条对话即可看到未发出的邮件。" },
         { id: "s4", group: "scene", title: "发送失败", body: "【前置】打开左侧「发送失败」。\n【期望】对话写明主题、发件人、收件人和正文，并说明这次没有发出。卡片右侧按钮文案是发送。点发送出现确认窗，确认后变成已发送。关掉窗口则仍是失败，并补一句还是没有发出。\n【当前】点这条对话即可看到失败，并可再次发送。" },
-        { id: "s5", group: "scene", title: "带附件的邮件", body: "【前置】打开左侧「带附件的邮件」。\n【期望】对话写明主题、发件人、收件人、正文和附件名。卡片正文下每个附件一张芯片：垫 4、圆角 12、浅灰描边、24 类型色图标 + 文件名（无大小）。点发送后确认窗也显示附件。确认发送后横条仍保留附件芯片。\n【当前】点这条对话即可看到带附件的草稿。" }
+        { id: "s5", group: "scene", title: "带附件的邮件", body: "【前置】打开左侧「带附件的邮件」。\n【期望】对话写明主题、发件人、收件人、正文和附件名。卡片正文下有「附件」标题，芯片横向排列、放不下换行；垫 4、圆角 12、浅色白底 / 深色只留描边、24 类型色图标 + 文件名。点发送后确认窗也显示附件。确认发送后横条仍保留附件芯片。\n【当前】点这条对话即可看到带附件的草稿。" }
       ];
       const embedded = document.getElementById("revEmbedded");
       let saved = {};
