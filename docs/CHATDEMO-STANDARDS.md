@@ -207,8 +207,9 @@ Figma：[MoreAI 任务排队 · node 163-759](https://www.figma.com/design/dazbZ
 |---|---|---|---|
 | A | MoreAI 只加在跟帖 / 失败分支，**首轮思考漏掉** | 对话里**每一段** AI 输出（含第一次「已思考」）上方有没有头像+「MoreAI」？渲染入口是否都包了（如 `hpThoughtHtml` / `routeThinkHtml` / `annoThreadHtml` / `paperThinkHtml`）？ | 每个 AI 渲染函数入口都加；不要假定「有思考文案就够了」 |
 | B | 异常 UI 自造描边「重新生成」，与《生成异常与恢复》不一致 | 失败卡是不是 `.net-card` 灰底无描边？按钮是不是主色「重试」？有没有圆形叉号？ | 直接抄异常 Demo 的 Error Card；业务失败也走同一套，禁止另起一套失败条 |
+| C | 用户的 query 被写进 PRD | 正文、表头、引用里有没有「怎么写、不要写字段、由开发决定」这类给助手的指令？ | 删掉指令，只留产品要交付的功能、逻辑、交互和 UI |
 
-核对清单输出时，这两项不合规要单独列出来问用户。
+核对清单输出时，这三项不合规要单独列出来问用户。
 
 ---
 
@@ -216,5 +217,6 @@ Figma：[MoreAI 任务排队 · node 163-759](https://www.figma.com/design/dazbZ
 
 - 先讨论、用户说「修改」再改
 - 需要给开发 / AGENT 落地时：PRD MD + HTML（可复制 MD、下载、新开 Demo）。**PRD 只写功能、产品逻辑、交互、UI**；不写接口、前后端分工、埋点、实现任务拆分。触发判定可另附 TOOL 文档
+- **用户的 query 不进 PRD**。对话里发给助手的话（怎么写、写到哪一节、不要写什么、先讨论还是直接改）是指令，不能出现在 PRD 的正文、表头、引用或验收里。只保留产品要交付的内容。适用于本仓库的每一次对话
 - 上传：用户明确要求后再 commit / push；先 `git pull --ff-only`；同步 origin / codeup / cursor
 - 版本：改 Demo 后更新 `version.json`
