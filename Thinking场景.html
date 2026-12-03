@@ -650,6 +650,8 @@
     }
     #stage .messages-inner > .msg.assistant,
     #stage .messages-inner > .think,
+    #stage .messages-inner > .net-wrap,
+    #stage .messages-inner > .msg-notice,
     #stage .messages-inner > .artifact,
     #stage .messages-inner > .pick-card,
     #stage .messages-inner > .revise-card { margin-top: 0; }
@@ -672,7 +674,9 @@
     #stage .msg-note { white-space: pre-wrap; }
     #stage .messages-inner > .msg.user + .msg.assistant,
     #stage .messages-inner > .msg.user + .think { margin-top: 20px; }
-    #stage .messages-inner > .think + .msg.assistant { margin-top: -4px; }
+    #stage .messages-inner > .think + .msg.assistant,
+    #stage .messages-inner > .think + .msg-notice,
+    #stage .messages-inner > .think + .net-wrap { margin-top: -4px; }
     #stage .messages-inner > .msg.assistant + .msg.assistant { margin-top: -12px; }
     #stage .msg.assistant p,
     #stage .msg.assistant h4,
@@ -794,6 +798,19 @@
     .think-body { display: flex; flex-direction: column; align-items: flex-start; width: 100%; margin-top: 0; gap: 8px; }
     .think-result-note { margin: 0; color: #828a99; font-size: 12px; line-height: 20px; font-weight: 400; }
     .think-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 7px; width: 100%; }
+    .msg-notice { align-self: stretch; width: 100%; max-width: 100%; color: var(--ink); }
+    .msg-notice p { margin: 0; display: flex; align-items: flex-start; gap: 8px; font-size: 14px; line-height: 22px; }
+    .msg-tone { flex: none; display: inline-flex; margin-top: 3px; color: var(--err-icon); }
+    .msg-notice-actions { display: flex; gap: 8px; margin-top: 12px; }
+    .act-primary { display: inline-flex; align-items: center; justify-content: center; height: 30px; padding: 0 12px; border: 1px solid #84acfb; border-radius: 8px; background: linear-gradient(180deg, #4a85ff 0%, #3370ff 100%); color: #fff; font-size: 14px; font-weight: 400; line-height: 22px; }
+    .act-primary:hover { background: linear-gradient(90deg, rgba(10, 89, 247, .5), rgba(10, 89, 247, .5)), linear-gradient(180deg, #4a85ff 0%, #3370ff 100%); }
+    .net-wrap { align-self: stretch; width: 100%; max-width: 100%; display: flex; flex-direction: column; gap: 8px; }
+    .net-card { display: flex; flex-direction: column; gap: 8px; padding: 12px 16px; border: 0; border-radius: 14px; background: var(--err-card); }
+    .net-main { margin: 0; display: flex; align-items: flex-start; gap: 8px; color: var(--err-text); font-size: 14px; line-height: 22px; }
+    .net-main .msg-tone { color: var(--err-icon); margin-top: 3px; }
+    .net-actions { display: flex; justify-content: flex-end; align-items: center; gap: 8px; }
+    .net-x { width: 22px; height: 22px; border: 0; border-radius: 4px; background: transparent; color: var(--err-text-2); display: inline-flex; align-items: center; justify-content: center; }
+    .net-x:hover { background: var(--err-x-hover); color: var(--err-text); }
     .think-step { position: relative; display: flex; align-items: flex-start; gap: 10px; width: 100%; }
     /* Figma：图标 12、轨 14；竖线起止与图标上下各约 10px，不穿进 gap */
     .think-step:not(:last-child)::before { content: ""; position: absolute; left: 7px; top: 26px; bottom: 0; width: 1px; background: #999; transform: translateX(-50%); }
@@ -1911,7 +1928,9 @@ html.theme-dark body,
               { t: "搭建结构", n: "按成稿体量拆成若干节。", end: "done" },
               { t: "写入文档", n: "写到第 5 节时用户停止。步骤名不变，不在标题后拼「（已停止）」。", end: "done" }
             ],
-            reply: ["生成已停止。可以从断点继续，或换个方向重来。"]
+            notices: [
+              { kind: "resume", text: "已停止生成。可以继续生成。", label: "继续生成" }
+            ]
           },
           {
             prompt: "按刚才的方向继续写课程论文",
@@ -1926,7 +1945,9 @@ html.theme-dark body,
                 end: "fail"
               }
             ],
-            reply: ["检索连续失败，本轮生成中断。可以重试，或稍后再发。"]
+            notices: [
+              { kind: "error-card", text: "检索文献连续 3 次超时，还没有写入文档。", label: "重试" }
+            ]
           },
           {
             prompt: "把课程论文写完整一点",
@@ -1939,7 +1960,9 @@ html.theme-dark body,
               { t: "搭建结构", n: "节数加多，准备逐节写入。", end: "done" },
               { t: "写入文档", n: "写到第 6 节时达到单次上限，本轮停在这里。", end: "done" }
             ],
-            reply: ["已达单次上限。已写入的内容保留，下一次可接着写。"]
+            notices: [
+              { kind: "resume", text: "内容超出单次生成上限。点「继续生成」接着往下写。", label: "继续生成" }
+            ]
           },
           {
             prompt: "断网恢复后继续写入文档",
@@ -1955,7 +1978,9 @@ html.theme-dark body,
                 end: "done"
               }
             ],
-            reply: ["网络已恢复。本轮思考区显示「已重新连接」；需要时再开一轮继续写入。"]
+            notices: [
+              { kind: "net-recovered", text: "网络已恢复，从第 4 节接着写。" }
+            ]
           }
         ]
       }
@@ -1974,6 +1999,16 @@ html.theme-dark body,
         next.thumbsExpanded = typeof step.thumbsExpanded === "boolean" ? step.thumbsExpanded : true;
       }
       return next;
+    }
+    function noticeFromSpec(spec) {
+      if (typeof spec === "string") return { type: "assistant", text: spec, done: true };
+      if (spec.kind === "error-card") {
+        return { type: "notice", variant: "error-card", text: spec.text, label: spec.label || "重试", dismissed: false, used: false };
+      }
+      if (spec.kind === "net-recovered") {
+        return { type: "notice", variant: "net-recovered", text: spec.text, dismissed: false };
+      }
+      return { type: "notice", variant: "resume", text: spec.text, label: spec.label || "继续生成", used: false };
     }
     function makeReplayMessages(sceneId) {
       const scene = sceneById(sceneId);
@@ -1994,7 +2029,8 @@ html.theme-dark body,
             steps: (turn.steps || []).map(step => cloneThinkStep(step, step.end || "done")),
             hopped: true
           });
-          (turn.reply || []).forEach(text => out.push({ type: "assistant", text, done: true }));
+          const extras = turn.notices || turn.reply || [];
+          extras.forEach(item => out.push(noticeFromSpec(item)));
         });
         return out;
       }
@@ -3023,11 +3059,51 @@ function aiFaceHtml(state) {
       auroraRun();
     }
 
+    const noticeErrorIcon = `<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.33" fill="currentColor"/><path d="M5.4 5.4 10.6 10.6M10.6 5.4 5.4 10.6" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/></svg>`;
+    const noticeOkIcon = `<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.33" fill="var(--err-ok)"/><path d="M5.1 8.1 7.1 10.1 10.9 6.1" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    const noticeCloseIcon = `<svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M3 3l6 6M9 3 3 9" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>`;
+    function noticeHtml(item, index) {
+      if (item.dismissed) return "";
+      if (item.variant === "error-card") {
+        const btn = item.used ? "" : `<button class="act-primary" type="button" data-notice-act="retry" data-notice-index="${index}">${esc(item.label || "重试")}</button>`;
+        return `<div class="net-wrap"><div class="net-card failed"><p class="net-main"><i class="msg-tone">${noticeErrorIcon}</i><span>${esc(item.text || "")}</span></p><div class="net-actions">${btn}<button class="net-x" type="button" data-notice-act="close" data-notice-index="${index}" aria-label="关闭">${noticeCloseIcon}</button></div></div></div>`;
+      }
+      if (item.variant === "net-recovered") {
+        return `<div class="net-wrap"><div class="net-card recovered"><p class="net-main"><i class="msg-tone">${noticeOkIcon}</i><span>${esc(item.text || "")}</span></p><div class="net-actions"><button class="net-x" type="button" data-notice-act="close" data-notice-index="${index}" aria-label="关闭">${noticeCloseIcon}</button></div></div></div>`;
+      }
+      const action = item.used ? "" : `<div class="msg-notice-actions"><button class="act-primary" type="button" data-notice-act="resume" data-notice-index="${index}">${esc(item.label || "继续生成")}</button></div>`;
+      return `<div class="msg assistant msg-notice"><p><span>${esc(item.text || "")}</span></p>${action}</div>`;
+    }
     function messageHtml(item, index) {
       if (item.type === "user") return `<div class="msg user">${esc(item.text)}</div>`;
       if (item.type === "think") return thinkHtml(item, index);
+      if (item.type === "notice") return noticeHtml(item, index);
       const attrs = item.done === false ? ` data-msg="${index}"` : "";
       return `<div class="msg assistant"${attrs}>${esc(item.text || "")}</div>`;
+    }
+    function bindNoticeActions() {
+      messages.querySelectorAll("[data-notice-act]").forEach(button => {
+        if (button.dataset.boundNotice === "1") return;
+        button.dataset.boundNotice = "1";
+        button.addEventListener("click", () => {
+          const session = current();
+          if (!session) return;
+          const index = Number(button.dataset.noticeIndex);
+          const item = session.messages[index];
+          if (!item || item.type !== "notice") return;
+          const act = button.dataset.noticeAct;
+          if (act === "close") {
+            item.dismissed = true;
+            renderThread(false);
+            return;
+          }
+          if (act === "retry" || act === "resume") {
+            item.used = true;
+            notify(act === "retry" ? "示意：重试（本 Demo 不接续跑）" : "示意：继续生成（本 Demo 不接续跑）", "info");
+            renderThread(false);
+          }
+        });
+      });
     }
     function renderSessions() {
       list.innerHTML = sessions.map(item => `<li class="session${item.id === activeId ? " active" : ""}" data-id="${item.id}"><button class="session-title" type="button">${esc(item.title)}</button></li>`).join("");
@@ -3077,6 +3153,7 @@ function aiFaceHtml(state) {
       const session = current();
       messages.innerHTML = session ? session.messages.map(messageHtml).join("") : "";
       bindThink();
+      bindNoticeActions();
       mountAiFaces();
       mountThinkAurora();
       observeThumbsHosts();
@@ -3441,7 +3518,7 @@ function aiFaceHtml(state) {
         { id: "s1", group: "scene", title: "常规thinking流程", body: "【落地】新对话页：标题下方居中输入框，默认填入「分析 vibe coding 市场」；也可点 starter 切换。发送后输入框沉底进入对话。\n【期望】先等待态约 2.4s，再按 Figma 样本四步推进，完成收进「已完成 用时…」，再流式回复。\n【回放】历史会话直接打开已完成 think（默认折叠）+ 回复。" },
         { id: "s2", group: "scene", title: "thinking流程中带生图", body: "【触发】发送「生成红楼梦PPT」或点 starter。\n【差异】末步文案为「生成PPT图片，预计需要 1-5 分钟…」；步骤内 86×86 缩略图一张一张出现并可换行；进行中占位卡用 aurora 光斑（浅色浅底 / 深色深底，10s 圆轨）；Demo 里最后一张出图故意等约 20s 便于看动效（线上以真实生成时长为准）；点小图右侧打开大图预览。\n【其余】等待 / 阶段标题 / 折叠 / MoreAI 与 vibe 场景相同。" },
         { id: "s3", group: "scene", title: "使用线上生成PPT真实thinking流程", body: "【触发】发送「模拟线上生成PPT」或点 starter。红楼梦那条仍是旧演示。\n【步骤】按线上 11 步：读角色工具、建交付目标、准备并分析、加载技能、解析附件两次、加载技能资源两次、写入清单、生成幻灯片图片、组装。每步有标题和说明，没有失败步，也不插入提问卡。\n【生图】缩略图只在「生成幻灯片图片」这一步。生成页数 10，一张一张出现。最后一张故意多等一会儿，只为看清生成中，不是产品时长。文案是新设计的示意句，不是线上原文。\n【标注】说明、缩略图、开合、大图和要提供的内容看功能标注 5–9。第 4 页是「图片生成失败」占位，用来看失败格。这一步本身不标成失败。" },
-        { id: "s4", group: "scene", title: "异常结束态", body: "【入口】欢迎区 starter「异常结束态」，或左侧历史同名会话；点 starter 直接打开四轮回放，不填进输入框再发。\n【收起】与正常完成相同：只留「已完成 用时…」一行，结果词不单独占阶段标题。\n【点开】步骤列表上方有「结束结果：已停止 / 生成中断 / 已达单次上限 / 已重新连接」；步骤说明里也能看出对应异常 Demo 场景。\n【对照】①已停止 ←「中途停止：继续生成」。②生成中断 ←「检索超时：3 次都失败」（检索步红叉）。③已达单次上限 ←「内容过长」。④已重新连接 ←「断网：重连期间恢复」。\n【深链】Thinking场景.html?scene=fault-end&ann=s4" },
+        { id: "s4", group: "scene", title: "异常结束态", body: "【入口】欢迎区 starter「异常结束态」，或左侧历史同名会话；点 starter 直接打开四轮回放，不填进输入框再发。\n【收起】与正常完成相同：只留「已完成 用时…」一行，结果词不单独占阶段标题。点开可见结束结果说明。\n【恢复卡】对齐《生成异常与恢复》：①已停止 → 普通提示 +「继续生成」。②生成中断 → 错误卡 +「重试」。③已达单次上限 → 普通提示 +「继续生成」。④已重新连接 → 断网恢复卡（绿勾）。按钮仅示意，不接续跑。\n【对照】①←「中途停止」。②←「检索超时：3 次都失败」。③←「内容过长」。④←「断网：重连期间恢复」。\n【深链】Thinking场景.html?scene=fault-end&ann=s4" },
       ];
       const embedded = document.getElementById("revEmbedded");
       let saved = {};
