@@ -1,5 +1,11 @@
 {
+<<<<<<< Updated upstream
   "version": "2026.12.03-2",
   "updatedAt": "2026-12-03 11:03",
   "note": "标注队列有上传文件时显示【x个附件】"
+=======
+  "version": "2026.12.03-3",
+  "updatedAt": "2026-12-03 11:05",
+  "note": "演示停顿不写入产品需求"
+>>>>>>> Stashed changes
 }
