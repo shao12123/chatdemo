@@ -1891,6 +1891,70 @@ html.theme-dark body,
           "标题和说明是按新设计写的示意句，线上以该步实际返回的文案为准。",
           "演示文稿已装订完成，可以下载，或指出要改的页。"
         ]
+      },
+      {
+        id: "fault-end",
+        title: "异常结束态",
+        prompt: "异常结束态四轮示意",
+        turns: [
+          {
+            prompt: "写一篇课程论文：生成式 AI 与代码评审",
+            seconds: 48,
+            result: "stopped",
+            steps: [
+              { t: "读取题目", n: "先看清题目和提交要求。", end: "done" },
+              { t: "确定方向", n: "按推荐定下研究问题、材料范围和成稿体量。", end: "done" },
+              { t: "检索文献", n: "按材料范围取公开文献。", end: "done" },
+              { t: "搭建结构", n: "按成稿体量拆成若干节。", end: "done" },
+              { t: "写入文档", n: "写到第 5 节时用户停止。步骤名不变，不在标题后拼「（已停止）」。", end: "done" }
+            ],
+            reply: ["生成已停止。可以从断点继续，或换个方向重来。"]
+          },
+          {
+            prompt: "按刚才的方向继续写课程论文",
+            seconds: 36,
+            result: "error",
+            steps: [
+              { t: "读取题目", n: "沿用上一轮的题目与要求。", end: "done" },
+              { t: "确定方向", n: "方向不变，准备重新检索。", end: "done" },
+              {
+                t: "检索文献",
+                n: "自动重试 3 次后仍失败。步骤名不变；失败用红叉，原因写在说明里。",
+                end: "fail"
+              }
+            ],
+            reply: ["检索连续失败，本轮生成中断。可以重试，或稍后再发。"]
+          },
+          {
+            prompt: "把课程论文写完整一点",
+            seconds: 62,
+            result: "limit",
+            steps: [
+              { t: "读取题目", n: "按加长后的体量重新核对要求。", end: "done" },
+              { t: "确定方向", n: "材料范围不变，成稿加长。", end: "done" },
+              { t: "检索文献", n: "沿用已取到的文献。", end: "done" },
+              { t: "搭建结构", n: "节数加多，准备逐节写入。", end: "done" },
+              { t: "写入文档", n: "写到第 6 节时达到单次上限，本轮停在这里。", end: "done" }
+            ],
+            reply: ["已达单次上限。已写入的内容保留，下一次可接着写。"]
+          },
+          {
+            prompt: "断网恢复后继续写入文档",
+            seconds: 41,
+            result: "resumed",
+            steps: [
+              { t: "读取题目", n: "断线前已读过题目。", end: "done" },
+              { t: "确定方向", n: "方向不变。", end: "done" },
+              { t: "检索文献", n: "文献已取到一部分。", end: "done" },
+              {
+                t: "写入文档",
+                n: "写入中断网；重连成功后，本轮以「已重新连接」结束。后续若再开一轮「重新连接 → 写入文档」，不在本示意里展开。",
+                end: "done"
+              }
+            ],
+            reply: ["网络已恢复。本轮思考区显示「已重新连接」；需要时再开一轮继续写入。"]
+          }
+        ]
       }
     ];
     /* Icons: Meteocons fill SVGs, MIT. Copyright (c) 2020-present Bas Milius. */
@@ -1910,6 +1974,27 @@ html.theme-dark body,
     }
     function makeReplayMessages(sceneId) {
       const scene = sceneById(sceneId);
+      if (Array.isArray(scene.turns) && scene.turns.length) {
+        const out = [];
+        scene.turns.forEach(turn => {
+          const elapsed = (turn.seconds || 30) * 1000;
+          out.push({ type: "user", text: turn.prompt });
+          out.push({
+            type: "think",
+            phase: "done",
+            done: true,
+            result: turn.result,
+            open: false,
+            started: Date.now() - elapsed,
+            elapsed,
+            shown: (turn.steps || []).length,
+            steps: (turn.steps || []).map(step => cloneThinkStep(step, step.end || "done")),
+            hopped: true
+          });
+          (turn.reply || []).forEach(text => out.push({ type: "assistant", text, done: true }));
+        });
+        return out;
+      }
       const elapsed = scene.seconds * 1000;
       return [
         { type: "user", text: scene.prompt },
@@ -1994,6 +2079,9 @@ const toastIcons = {
     }
     function thinkDoneLabel(m) {
       return `已完成 用时${formatCompactDuration(thinkElapsedSec(m))}`;
+    }
+    function thinkResultLabel(result) {
+      return ({ stopped: "已停止", error: "生成中断", limit: "已达单次上限", resumed: "已重新连接" })[result] || "";
     }
     /* Figma 校验-大 / 关闭-大：实例 12×12；loading 轨 14×14 */
     const thinkStepDoneIco = `<svg width="12" height="12" viewBox="1 5 12 12" fill="none" aria-hidden="true"><path d="M11.3976 7.39551C11.5933 7.20085 11.9098 7.20178 12.1046 7.39746C12.2992 7.5932 12.2983 7.90974 12.1026 8.10449L5.57138 14.6045C5.37635 14.7985 5.06134 14.7985 4.8663 14.6045L1.89755 11.6499C1.70186 11.4551 1.70092 11.1386 1.8956 10.9429C2.09034 10.7472 2.40689 10.7463 2.60263 10.9409L5.21884 13.5444L11.3976 7.39551Z" fill="#64BB5C"/></svg>`;
@@ -2323,6 +2411,10 @@ function aiFaceHtml(state) {
         return `<div class="think paper-think is-waiting" data-think-root="${index}">${face}<div class="think-clock-row"><span class="think-clock" data-think-clock="${index}">${esc(thinkLiveLabel(m))}</span></div><p class="think-stage-msg think-shine">等待大模型响应...</p></div>`;
       }
       if (m.done) {
+        const resultLabel = thinkResultLabel(m.result);
+        if (resultLabel) {
+          return `<div class="think paper-think done${m.open ? " open" : ""}" data-think-root="${index}" data-think-result="${esc(m.result)}">${face}<div class="think-clock-row"><span class="think-clock" data-think-clock="${index}">${esc(thinkDoneLabel(m))}</span></div><button class="think-stage-head" type="button" data-think="${index}" aria-expanded="${m.open ? "true" : "false"}"><span class="think-stage-title">${esc(resultLabel)}</span>${thinkChev}</button>${thinkStepsBody(m)}</div>`;
+        }
         return `<div class="think paper-think done${m.open ? " open" : ""}" data-think-root="${index}">${face}<button class="think-done-head" type="button" data-think="${index}" aria-expanded="${m.open ? "true" : "false"}"><span class="think-clock" data-think-clock="${index}">${esc(thinkDoneLabel(m))}</span>${thinkChev}</button>${thinkStepsBody(m)}</div>`;
       }
       const current = (m.steps || [])[Math.max(0, m.shown - 1)];
@@ -3031,7 +3123,8 @@ function aiFaceHtml(state) {
       clearComposer();
     }
     async function runThink(session, text) {
-      const scene = sceneById(sceneByText(text) || session.id || "vibe");
+      let scene = sceneById(sceneByText(text) || session.id || "vibe");
+      if (Array.isArray(scene.turns) && !scene.steps) scene = sceneById(sceneByText(text) || "vibe");
       session.running = true;
       session.token = (session.token || 0) + 1;
       const token = session.token;
@@ -3330,10 +3423,10 @@ function aiFaceHtml(state) {
     (() => {
       const key = "moreai-thinking-annotation-v1";
       const defaults = [
-        { id: "clock", num: "1", group: "feature", title: "思考中计时", body: "【行为】「思考中 N秒 / N分N秒」从发送起立刻计时；完成态改为「已完成 用时…」，动态阶段标题消失。" },
-        { id: "stage", num: "2", group: "feature", title: "动态阶段标题", body: "【行为】与「等待大模型响应...」同槽：等待态扫光文案；步骤态显示当前阶段名（如「读取任务输入」）+ chevron，标题始终扫光；完成态不渲染。" },
-        { id: "steps", num: "3", group: "feature", title: "步骤时间线", body: "【行为】挂在阶段标题下；仅已开始步骤出现。绿勾完成、红叉失败、灰圈 loading（仅进行中旋转）；进行中标题带 … 与扫光。" },
-        { id: "fold", num: "4", group: "feature", title: "折叠规则", body: "【行为】步骤态点阶段标题折叠列表；完成后默认收进「已完成 用时…」，点开可看全部步骤。" },
+        { id: "clock", num: "1", group: "feature", title: "思考中计时", body: "【行为】「思考中 N秒 / N分N秒」从发送起立刻计时；完成态改为「已完成 用时…」。正常完成时阶段标题消失；异常结束四态时计时行仍是「已完成 用时…」，结果词不写进计时行。" },
+        { id: "stage", num: "2", group: "feature", title: "动态阶段标题", body: "【行为】与「等待大模型响应...」同槽：等待态扫光文案；步骤态显示当前阶段名 + chevron，标题扫光；正常完成不渲染。\n【异常结束】已停止 / 生成中断 / 已达单次上限 / 已重新连接 时阶段标题不消失，只显示这四个词之一，不带秒数。字号字重与进行中阶段标题相同，不扫光。收起步骤后仍看得见。见场景「异常结束态」。" },
+        { id: "steps", num: "3", group: "feature", title: "步骤时间线", body: "【行为】挂在阶段标题下；仅已开始步骤出现。绿勾完成、红叉失败、灰圈 loading（仅进行中旋转）；进行中标题带 … 与扫光。异常结束时不在步骤标题后拼「失败」「（已停止）」。" },
+        { id: "fold", num: "4", group: "feature", title: "折叠规则", body: "【行为】步骤态点阶段标题折叠列表；正常完成后默认收进「已完成 用时…」，点开可看全部步骤。异常结束四态：计时行与阶段标题（结果词）收起后都还在，点阶段标题开合步骤列表。" },
         { id: "note", num: "5", group: "feature", title: "步骤说明", body: "【行为】标题下可另起一句说明，字更浅，可以换行，不截成一行省略号。没有说明时不留空行。说明不是新的一步，也不写进标题。进行中只有标题末尾加省略号并扫光，说明不扫光。同一步出现两次仍然是两行，不合并。\n【范围】演示稿里的句子只用于看版式，不作为产品文案。线上每一行用这一步自己的标题和说明。" },
         { id: "thumbs", num: "6", group: "feature", title: "生图缩略图", body: "【行为】缩略图只挂在这一轮里产出图片的那一步下面。演示里幻灯片这一步的标题是「生成幻灯片图片」，其它生图场景用这一步自己的标题。出很多张仍是这一步，不为每一张再开一行。\n【进度】出图之前就要有生成页数。还没画完的位置用「生成中」占一格，上面是已完成页数 / 生成页数，下面是「生成中」和逐个出现的省略号，并带流动光斑。浅色用浅底，深色用深底。每完成一页多一张，按页序从左到右、从上到下接在后面，直接就位。同一页序后来的图换掉原来的，不多占一格。生成页数在出图过程中不变。全部完成或这一步结束后，去掉「生成中」。\n【样子】每张是正方形，圆角，图片铺满。格子之间横竖都是 4px。当前打开大图的那一张有品牌色描边和半透明蒙层。失败的仍占一格，和缩略图同尺寸、同圆角。浅红底，中间是红色坏图图标，不写字，没有光斑，也不转圈，不能点开。不算进已完成页数。" },
         { id: "thumbs-toggle", num: "7", group: "feature", title: "缩略图开合", body: "【出现】放得下一行时不出现收起、展开。超过一行才出现，默认展开。按钮在缩略图下面，左对齐，没有底色。文案在「收起」「展开」之间切换，箭头朝向跟着变。\n【排布】收起后只留第一行。还在生成时，「生成中」占第一行最后一格，这一行里的图少一张，被挤下去的图还在。展开后这些图回到同一片网格，「生成中」回到全部图后面，原来第二行的第一张补进第一行空出的那一格。\n【动效】开合全过程横竖间距都是 4px。多出来的行跟着高度收放。收起时直接变成收起后的排布，不能先闪出一行空位。跨行、位置明显变化的格子在旧位置淡出、在新位置淡入，不从别的格子上面滑过去，也不挡住旁边的图。同一行只挪动一点的不播这段。淡入淡出很短，行高收放更慢，裁切边上的淡出在行高结束前先消失，并跟着当前底色。系统要求减少动效时直接切换。时长以本场景现在的开合为准。\n【过程中】生成中途如果已经收起，新图进到第一行后面，「生成中」仍占最后一格，数字跟着变。这一步结束去掉「生成中」后，收起状态下第一行可以多放一张。对话变窄或变宽时一行张数重算。缩略图自己的收起或展开会保留；整张步骤卡收起再打开，仍是刚才的样子。" },
@@ -3342,6 +3435,7 @@ function aiFaceHtml(state) {
         { id: "s1", group: "scene", title: "常规thinking流程", body: "【落地】新对话页：标题下方居中输入框，默认填入「分析 vibe coding 市场」；也可点 starter 切换。发送后输入框沉底进入对话。\n【期望】先等待态约 2.4s，再按 Figma 样本四步推进，完成收进「已完成 用时…」，再流式回复。\n【回放】历史会话直接打开已完成 think（默认折叠）+ 回复。" },
         { id: "s2", group: "scene", title: "thinking流程中带生图", body: "【触发】发送「生成红楼梦PPT」或点 starter。\n【差异】末步文案为「生成PPT图片，预计需要 1-5 分钟…」；步骤内 86×86 缩略图一张一张出现并可换行；进行中占位卡用 aurora 光斑（浅色浅底 / 深色深底，10s 圆轨）；Demo 里最后一张出图故意等约 20s 便于看动效（线上以真实生成时长为准）；点小图右侧打开大图预览。\n【其余】等待 / 阶段标题 / 折叠 / MoreAI 与 vibe 场景相同。" },
         { id: "s3", group: "scene", title: "使用线上生成PPT真实thinking流程", body: "【触发】发送「模拟线上生成PPT」或点 starter。红楼梦那条仍是旧演示。\n【步骤】按线上 11 步：读角色工具、建交付目标、准备并分析、加载技能、解析附件两次、加载技能资源两次、写入清单、生成幻灯片图片、组装。每步有标题和说明，没有失败步，也不插入提问卡。\n【生图】缩略图只在「生成幻灯片图片」这一步。生成页数 10，一张一张出现。最后一张故意多等一会儿，只为看清生成中，不是产品时长。文案是新设计的示意句，不是线上原文。\n【标注】说明、缩略图、开合、大图和要提供的内容看功能标注 5–9。第 4 页是「图片生成失败」占位，用来看失败格。这一步本身不标成失败。" },
+        { id: "s4", group: "scene", title: "异常结束态", body: "【目的】对照《生成异常与恢复》四条结束场景，用新 Thinking 壳展示结束结果词落在阶段标题、计时行仍「已完成 用时…」。本会话一条历史、四轮 think，默认都收起；收起后仍能看到计时行 + 结果词。\n【对照】①已停止 ← 异常 Demo「中途停止：继续生成」。②生成中断 ←「检索超时：3 次都失败」（检索步红叉，标题不拼「失败」）。③已达单次上限 ←「内容过长：超出单次上限」。④已重新连接 ←「断网：重连期间恢复」。\n【修改点】改哪里 = 阶段标题。结果词字号/字重同进行中阶段标题，不扫光，不带秒数。计时行文案与正常完成相同。异常 Demo 旧做法是结果词和秒数挤在同一行标题里，这里拆开。\n【深链】Thinking场景.html?scene=fault-end&ann=s4" },
       ];
       const embedded = document.getElementById("revEmbedded");
       let saved = {};
@@ -3362,7 +3456,7 @@ function aiFaceHtml(state) {
       const pins = document.getElementById("revPins");
       const esc = value => String(value ?? "").replace(/[&<>"]/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[char]));
       function annHref(id) {
-        const scene = { s1: "vibe", s2: "ppt", s3: "live" }[id] || "live";
+        const scene = { s1: "vibe", s2: "ppt", s3: "live", s4: "fault-end" }[id] || "live";
         return `Thinking场景.html?scene=${encodeURIComponent(scene)}&ann=${encodeURIComponent(id)}`;
       }
       const getEntry = id => ({ ...defaults.find(item => item.id === id), ...(edits[id] || {}) });
@@ -3396,9 +3490,9 @@ function aiFaceHtml(state) {
         if (!annotationMode) return;
         const specs = [
           ["clock", "1", [".think-clock-row", ".think-done-head"]],
-          ["stage", "2", [".think-stage-msg", ".think-stage-head"]],
+          ["stage", "2", ["[data-think-result] .think-stage-head", ".think-stage-msg", ".think-stage-head"]],
           ["steps", "3", [".think-steps"]],
-          ["fold", "4", [".think-stage-head", ".think-done-head"]],
+          ["fold", "4", ["[data-think-result] .think-stage-head", ".think-stage-head", ".think-done-head"]],
           ["note", "5", [".think-step-n"]],
           ["thumbs", "6", ["[data-thumbs-wrap]"]],
           ["thumbs-toggle", "7", [".think-thumbs-toggle"]],
