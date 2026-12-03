@@ -1714,6 +1714,7 @@ html.theme-dark body,
             <button type="button" data-fill="vibe">分析 vibe coding 市场</button>
             <button type="button" data-fill="ppt">生成红楼梦PPT</button>
             <button type="button" data-fill="live">模拟线上生成PPT</button>
+            <button type="button" data-fill="fault-end">异常结束态</button>
           </div>
         </div>
       </div>
@@ -3297,6 +3298,10 @@ function aiFaceHtml(state) {
     document.getElementById("welcomeStarters")?.addEventListener("click", event => {
       const btn = event.target.closest("[data-fill]");
       if (!btn) return;
+      if (btn.dataset.fill === "fault-end") {
+        openSession("fault-end");
+        return;
+      }
       fillWelcomeComposer(btn.dataset.fill);
     });
     document.getElementById("imgPreviewClose")?.addEventListener("click", closeImagePreview);
@@ -3435,7 +3440,7 @@ function aiFaceHtml(state) {
         { id: "s1", group: "scene", title: "常规thinking流程", body: "【落地】新对话页：标题下方居中输入框，默认填入「分析 vibe coding 市场」；也可点 starter 切换。发送后输入框沉底进入对话。\n【期望】先等待态约 2.4s，再按 Figma 样本四步推进，完成收进「已完成 用时…」，再流式回复。\n【回放】历史会话直接打开已完成 think（默认折叠）+ 回复。" },
         { id: "s2", group: "scene", title: "thinking流程中带生图", body: "【触发】发送「生成红楼梦PPT」或点 starter。\n【差异】末步文案为「生成PPT图片，预计需要 1-5 分钟…」；步骤内 86×86 缩略图一张一张出现并可换行；进行中占位卡用 aurora 光斑（浅色浅底 / 深色深底，10s 圆轨）；Demo 里最后一张出图故意等约 20s 便于看动效（线上以真实生成时长为准）；点小图右侧打开大图预览。\n【其余】等待 / 阶段标题 / 折叠 / MoreAI 与 vibe 场景相同。" },
         { id: "s3", group: "scene", title: "使用线上生成PPT真实thinking流程", body: "【触发】发送「模拟线上生成PPT」或点 starter。红楼梦那条仍是旧演示。\n【步骤】按线上 11 步：读角色工具、建交付目标、准备并分析、加载技能、解析附件两次、加载技能资源两次、写入清单、生成幻灯片图片、组装。每步有标题和说明，没有失败步，也不插入提问卡。\n【生图】缩略图只在「生成幻灯片图片」这一步。生成页数 10，一张一张出现。最后一张故意多等一会儿，只为看清生成中，不是产品时长。文案是新设计的示意句，不是线上原文。\n【标注】说明、缩略图、开合、大图和要提供的内容看功能标注 5–9。第 4 页是「图片生成失败」占位，用来看失败格。这一步本身不标成失败。" },
-        { id: "s4", group: "scene", title: "异常结束态", body: "【目的】对照《生成异常与恢复》四条结束场景，用新 Thinking 壳展示结束结果词落在阶段标题、计时行仍「已完成 用时…」。本会话一条历史、四轮 think，默认都收起；收起后仍能看到计时行 + 结果词。\n【对照】①已停止 ← 异常 Demo「中途停止：继续生成」。②生成中断 ←「检索超时：3 次都失败」（检索步红叉，标题不拼「失败」）。③已达单次上限 ←「内容过长：超出单次上限」。④已重新连接 ←「断网：重连期间恢复」。\n【修改点】改哪里 = 阶段标题。结果词字号/字重同进行中阶段标题，不扫光，不带秒数。计时行文案与正常完成相同。异常 Demo 旧做法是结果词和秒数挤在同一行标题里，这里拆开。\n【深链】Thinking场景.html?scene=fault-end&ann=s4" },
+        { id: "s4", group: "scene", title: "异常结束态", body: "【入口】欢迎区 starter「异常结束态」，或左侧历史同名会话；点 starter 直接打开四轮回放，不填进输入框再发。\n【目的】对照《生成异常与恢复》四条结束场景，用新 Thinking 壳展示结束结果词落在阶段标题、计时行仍「已完成 用时…」。本会话一条历史、四轮 think，默认都收起；收起后仍能看到计时行 + 结果词。\n【对照】①已停止 ← 异常 Demo「中途停止：继续生成」。②生成中断 ←「检索超时：3 次都失败」（检索步红叉，标题不拼「失败」）。③已达单次上限 ←「内容过长：超出单次上限」。④已重新连接 ←「断网：重连期间恢复」。\n【修改点】改哪里 = 阶段标题。结果词字号/字重同进行中阶段标题，不扫光，不带秒数。计时行文案与正常完成相同。异常 Demo 旧做法是结果词和秒数挤在同一行标题里，这里拆开。\n【深链】Thinking场景.html?scene=fault-end&ann=s4" },
       ];
       const embedded = document.getElementById("revEmbedded");
       let saved = {};
