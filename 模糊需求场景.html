@@ -1501,7 +1501,100 @@ html.theme-dark body,
     }
     .ask-field:focus { border-color: #0a59f7; }
     .ask-field::placeholder { color: rgba(0, 0, 0, .4); }
-    .ask-field[type="datetime-local"] { color-scheme: light; }
+    .ask-trigger {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      height: 32px;
+      padding: 0 12px;
+      border: 1px solid #e3e4e7;
+      border-radius: 8px;
+      background: #fff;
+      color: #0c121a;
+      font: inherit;
+      font-size: 14px;
+      line-height: 22px;
+      text-align: left;
+      cursor: pointer;
+    }
+    .ask-trigger b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 400; }
+    .ask-trigger b.placeholder { color: rgba(0, 0, 0, .4); }
+    .ask-trigger svg { width: 16px; height: 16px; flex: none; color: #8f959e; }
+    .ask-trigger:hover { border-color: #c3c6cb; }
+    .ask-trigger.open { border-color: #0a59f7; }
+    .ask-trigger.open svg { color: var(--brand); }
+    .ask-pop {
+      position: fixed;
+      z-index: 30;
+      display: flex;
+      border: 1px solid #e3e4e7;
+      border-radius: 8px;
+      background: #fff;
+      color: #0c121a;
+      box-shadow: 0 8px 24px rgba(31, 35, 41, .12);
+      overflow: hidden;
+    }
+    .ask-cal { width: 280px; padding: 12px 12px 8px; box-sizing: border-box; }
+    .ask-cal-head { display: flex; align-items: center; justify-content: space-between; height: 32px; margin-bottom: 4px; }
+    .ask-cal-head strong { font-size: 14px; line-height: 22px; font-weight: 600; color: #0c121a; }
+    .ask-cal-nav {
+      width: 28px;
+      height: 28px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: rgba(0, 0, 0, .6);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+    .ask-cal-nav:hover { background: rgba(9, 11, 14, .04); color: #0c121a; }
+    .ask-week, .ask-days { display: grid; grid-template-columns: repeat(7, 1fr); }
+    .ask-week span { height: 32px; display: grid; place-items: center; color: rgba(0, 0, 0, .4); font-size: 12px; }
+    .ask-day {
+      width: 28px;
+      height: 28px;
+      margin: 1px auto;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: #0c121a;
+      font: inherit;
+      font-size: 14px;
+      padding: 0;
+      cursor: pointer;
+    }
+    .ask-day:hover:not(.on) { background: rgba(9, 11, 14, .04); }
+    .ask-day.out { color: rgba(0, 0, 0, .2); }
+    .ask-day.today:not(.on) { color: #0a59f7; }
+    .ask-day.on, .ask-day.on:hover { background: #0a59f7; color: #fff; }
+    .ask-time {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      width: 112px;
+      height: 280px;
+      box-sizing: border-box;
+      border-left: 1px solid #eef0f3;
+    }
+    .ask-time-col { min-height: 0; overflow: auto; padding: 6px; }
+    .ask-time-col::-webkit-scrollbar { width: 0; }
+    .ask-time-col button {
+      display: block;
+      width: 100%;
+      height: 32px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: #0c121a;
+      font: inherit;
+      font-size: 14px;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+    }
+    .ask-time-col button:hover:not(.on) { background: rgba(9, 11, 14, .04); }
+    .ask-time-col button.on { background: rgba(10, 89, 247, .12); color: #0a59f7; font-weight: 600; }
     .ask-done { display: flex; flex-direction: column; gap: 16px; }
     .ask-block { display: flex; flex-direction: column; gap: 16px; padding-bottom: 16px; border-bottom: 1px solid #eef0f3; }
     .ask-block:last-child { padding-bottom: 0; border-bottom: 0; }
@@ -1618,7 +1711,27 @@ html.theme-dark body,
     html.theme-dark .ask-opt:hover:not(.on) i { background: var(--gc-bg); }
     html.theme-dark .ask-opt.on { background: transparent; }
     html.theme-dark .ask-opt.on i { background: var(--brand); color: #fff; }
-    html.theme-dark .ask-field { background: var(--gc-input); border-color: #434448; color: var(--gc-ink); color-scheme: dark; }
+    html.theme-dark .ask-field,
+    html.theme-dark .ask-trigger,
+    html.theme-dark .ask-pop { background: var(--gc-input); border-color: #434448; color: var(--gc-ink); }
+    html.theme-dark .ask-trigger b.placeholder { color: var(--gc-faint); }
+    html.theme-dark .ask-trigger svg { color: var(--gc-muted); }
+    html.theme-dark .ask-trigger.open svg { color: var(--brand); }
+    html.theme-dark .ask-cal-head strong,
+    html.theme-dark .ask-day,
+    html.theme-dark .ask-time-col button { color: var(--gc-ink); }
+    html.theme-dark .ask-week span,
+    html.theme-dark .ask-day.out { color: var(--gc-faint); }
+    html.theme-dark .ask-cal-nav { color: var(--gc-muted); }
+    html.theme-dark .ask-cal-nav:hover,
+    html.theme-dark .ask-day:hover:not(.on),
+    html.theme-dark .ask-time-col button:hover:not(.on) { background: var(--gc-hover); color: var(--gc-ink); }
+    html.theme-dark .ask-day.today:not(.on),
+    html.theme-dark .ask-time-col button.on { color: var(--brand); }
+    html.theme-dark .ask-day.on,
+    html.theme-dark .ask-day.on:hover { background: var(--brand); color: #fff; }
+    html.theme-dark .ask-time-col button.on { background: var(--brand-soft); }
+    html.theme-dark .ask-time { border-left-color: #292b2e; }
     html.theme-dark .ask-fill { color: rgba(255, 255, 255, .4); }
     html.theme-dark .ask-block { border-color: #292b2e; }
     html.theme-dark .ask-more { color: var(--gc-muted); }
@@ -1962,13 +2075,23 @@ const toastIcons = {
       if (/报告|生成/.test(text)) return "ask";
       return "";
     }
-    function parseDatetimeLocal(value) {
-      const match = String(value || "").match(/^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})/);
-      return match ? { date: match[1], time: match[2] } : { date: "", time: "" };
+    function pad(value) { return String(value).padStart(2, "0"); }
+    function iso(date) { return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`; }
+    function shiftMonth(view, delta) {
+      const next = new Date(view.year, view.month - 1 + delta, 1);
+      return { year: next.getFullYear(), month: next.getMonth() + 1 };
     }
-    function toDatetimeLocal(value) {
-      if (!value || !value.date) return "";
-      return `${value.date}T${value.time || "00:00"}`;
+    function calendarCells(view) {
+      const first = new Date(view.year, view.month - 1, 1);
+      const cells = [];
+      for (let index = 0; index < first.getDay(); index += 1) cells.push(new Date(view.year, view.month - 1, index - first.getDay() + 1));
+      const count = new Date(view.year, view.month, 0).getDate();
+      for (let day = 1; day <= count; day += 1) cells.push(new Date(view.year, view.month - 1, day));
+      while (cells.length < 42) {
+        const last = cells[cells.length - 1];
+        cells.push(new Date(last.getFullYear(), last.getMonth(), last.getDate() + 1));
+      }
+      return cells;
     }
     function formatDue(value) {
       const parts = String(value.date || "").split("-");
@@ -2059,9 +2182,44 @@ const toastIcons = {
         return `<button class="ask-opt${on ? " on" : ""}" type="button" role="${role}" aria-checked="${on ? "true" : "false"}" data-ask="${esc(item.id)}"><i aria-hidden="true">${badge}</i><span>${esc(item.text)}</span></button>`;
       }).join("");
     }
-    function whenHtml(value) {
-      const local = toDatetimeLocal(value || {});
-      return `<input class="ask-field" type="datetime-local" data-ask-datetime value="${esc(local)}" />`;
+    function datePanel(scene, value) {
+      const today = iso(new Date());
+      const week = "日一二三四五六".split("").map(item => `<span>${item}</span>`).join("");
+      const days = calendarCells(scene.cal).map(date => {
+        const day = iso(date);
+        const classes = ["ask-day"];
+        if (date.getMonth() + 1 !== scene.cal.month) classes.push("out");
+        if (day === today) classes.push("today");
+        if (day === value.date) classes.push("on");
+        return `<button class="${classes.join(" ")}" type="button" data-ask-day="${day}">${date.getDate()}</button>`;
+      }).join("");
+      return `<div class="ask-cal"><div class="ask-cal-head"><button class="ask-cal-nav" type="button" data-ask-prev aria-label="上个月"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 6l-6 6 6 6"/></svg></button><strong>${scene.cal.year}年${scene.cal.month}月</strong><button class="ask-cal-nav" type="button" data-ask-next aria-label="下个月"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 6l6 6-6 6"/></svg></button></div><div class="ask-week">${week}</div><div class="ask-days">${days}</div></div>`;
+    }
+    function timePanel(value) {
+      const now = new Date();
+      const [hour, minute] = String(value.time || "").split(":");
+      const hours = Array.from({ length: 24 }, (_, index) => {
+        const label = pad(index);
+        const on = label === hour ? " on" : "";
+        const mark = !hour && index === now.getHours() ? " data-now" : "";
+        return `<button type="button" data-ask-hour="${label}" class="${on.trim()}"${mark}>${label}</button>`;
+      }).join("");
+      const minutes = Array.from({ length: 60 }, (_, index) => {
+        const label = pad(index);
+        const on = label === minute ? " on" : "";
+        const mark = !minute && index === now.getMinutes() ? " data-now" : "";
+        return `<button type="button" data-ask-minute="${label}" class="${on.trim()}"${mark}>${label}</button>`;
+      }).join("");
+      return `<div class="ask-time"><div class="ask-time-col" data-ask-col>${hours}</div><div class="ask-time-col" data-ask-col>${minutes}</div></div>`;
+    }
+    function whenHtml(scene, value) {
+      const filled = value.date && value.time;
+      const label = filled ? formatDue(value) : "请选择日期和时间";
+      const icon = `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 1C16.5523 1 17 1.44772 17 2V2.5H20.5C21.6046 2.5 22.5 3.39544 22.5 4.5V20C22.5 21.1046 21.6046 22 20.5 22H3.5C2.39544 22 1.5 21.1046 1.5 20V4.5C1.5 3.39543 2.39543 2.5 3.5 2.5H7V2C7 1.44772 7.44772 1 8 1C8.55228 1 9 1.44772 9 2V2.5H15V2C15 1.44772 15.4477 1 16 1ZM3.5 20H20.5V10.5H3.5V20ZM3.5 8.5H20.5V4.5H17V6C17 6.55228 16.5523 7 16 7C15.4477 7 15 6.55228 15 6V4.5H9V6C9 6.55228 8.55228 7 8 7C7.44772 7 7 6.55228 7 6V4.5H3.5V8.5Z"/></svg>`;
+      const open = scene.picker === "datetime";
+      const trigger = `<button class="ask-trigger${open ? " open" : ""}" type="button" data-ask-open="datetime"><b class="${filled ? "" : "placeholder"}">${esc(label)}</b>${icon}</button>`;
+      const pop = open ? `<div class="ask-pop" data-ask-pop>${datePanel(scene, value)}${timePanel(value)}</div>` : "";
+      return trigger + pop;
     }
     function askActiveHtml(scene) {
       const index = scene.index;
@@ -2070,7 +2228,7 @@ const toastIcons = {
       let body = "";
       if (question.type === "single" || question.type === "multi") body = `<div class="ask-list">${optionRows(question, answer.value)}</div>`;
       else if (question.type === "text") body = `<div class="ask-plain"><input class="ask-field" type="text" data-ask-text placeholder="${esc(question.placeholder)}" value="${esc(answer.value || "")}" /></div>`;
-      else if (question.type === "datetime") body = `<div class="ask-plain">${whenHtml(answer.value || { date: "", time: "" })}</div>`;
+      else if (question.type === "datetime") body = `<div class="ask-plain">${whenHtml(scene, answer.value || { date: "", time: "" })}</div>`;
       else if (question.type === "custom") {
         const value = answer.value || { id: "", text: "" };
         const customOn = value.id === "custom";
@@ -2198,16 +2356,28 @@ const toastIcons = {
       if (!scene || scene.state !== "asking") return;
       const text = document.querySelector("[data-ask-text]");
       if (text) scene.answers[scene.index].value = text.value;
-      const datetime = document.querySelector("[data-ask-datetime]");
-      if (datetime) {
-        scene.answers[scene.index].skipped = false;
-        scene.answers[scene.index].value = parseDatetimeLocal(datetime.value);
-      }
       const custom = document.querySelector("[data-ask-custom-text]");
       const answer = scene.answers[scene.index];
       if (custom && answer.value && answer.value.id === "custom") answer.value = { id: "custom", text: custom.value };
     }
     function syncAskConfirm() {}
+    function placeAskPop(scene) {
+      const pop = document.querySelector("[data-ask-pop]");
+      const trigger = document.querySelector('[data-ask-open="datetime"]');
+      if (!pop || !trigger) return;
+      const rect = trigger.getBoundingClientRect();
+      const width = pop.offsetWidth;
+      const height = pop.offsetHeight;
+      let left = Math.max(12, Math.min(rect.left, window.innerWidth - width - 12));
+      let top = rect.bottom + 6;
+      if (top + height > window.innerHeight - 12) top = Math.max(12, rect.top - height - 6);
+      pop.style.left = `${left}px`;
+      pop.style.top = `${top}px`;
+      pop.querySelectorAll("[data-ask-col]").forEach(col => {
+        const target = col.querySelector(".on") || col.querySelector("[data-now]");
+        if (target) col.scrollTop = target.offsetTop - (col.clientHeight - target.clientHeight) / 2;
+      });
+    }
     function finishAsk(scene) {
       scene.picker = "";
       scene.state = "done";
@@ -2436,6 +2606,7 @@ const toastIcons = {
       renderSessions();
       if (scroll) messages.parentElement.scrollTop = messages.parentElement.scrollHeight;
       mountAiFaces();
+      if (scene && scene.state === "asking" && scene.picker === "datetime") requestAnimationFrame(() => placeAskPop(scene));
     }
     function clearComposer() {
       document.querySelectorAll("#threadComposer textarea, #welcomeComposer textarea").forEach(text => {
@@ -2539,6 +2710,54 @@ const toastIcons = {
     function onAskClick(scene, event) {
       if (scene.state !== "asking") return false;
       readAskFields(scene);
+      const opener = event.target.closest("[data-ask-open]");
+      if (opener) {
+        const next = opener.dataset.askOpen;
+        scene.picker = scene.picker === next ? "" : next;
+        if (scene.picker === "datetime") {
+          const selected = String(scene.answers[scene.index].value?.date || "").split("-").map(Number);
+          const now = new Date();
+          scene.cal = selected[0] ? { year: selected[0], month: selected[1] } : { year: now.getFullYear(), month: now.getMonth() + 1 };
+        }
+        renderThread(false);
+        return true;
+      }
+      if (event.target.closest("[data-ask-pop]")) {
+        const answer = scene.answers[scene.index];
+        const value = answer.value || { date: "", time: "" };
+        answer.skipped = false;
+        if (event.target.closest("[data-ask-prev]")) {
+          scene.cal = shiftMonth(scene.cal, -1);
+          renderThread(false);
+          return true;
+        }
+        if (event.target.closest("[data-ask-next]")) {
+          scene.cal = shiftMonth(scene.cal, 1);
+          renderThread(false);
+          return true;
+        }
+        const day = event.target.closest("[data-ask-day]");
+        if (day) {
+          answer.value = { date: day.dataset.askDay, time: value.time || "" };
+          renderThread(false);
+          return true;
+        }
+        const hour = event.target.closest("[data-ask-hour]");
+        if (hour) {
+          const minute = (value.time || "00:00").split(":")[1] || "00";
+          answer.value = { date: value.date || "", time: `${hour.dataset.askHour}:${minute}` };
+          renderThread(false);
+          return true;
+        }
+        const minuteBtn = event.target.closest("[data-ask-minute]");
+        if (minuteBtn) {
+          const hourValue = (value.time || "00:00").split(":")[0] || "00";
+          answer.value = { date: value.date || "", time: `${hourValue}:${minuteBtn.dataset.askMinute}` };
+          renderThread(false);
+          return true;
+        }
+        return true;
+      }
       const opt = event.target.closest("[data-ask]");
       if (opt) {
         const question = askQuestions[scene.index];
@@ -2638,13 +2857,12 @@ const toastIcons = {
     document.addEventListener("click", event => {
       if (!event.target.closest(".composer")) closePops();
     });
-    messages.addEventListener("change", event => {
-      if (!event.target.matches("[data-ask-datetime]")) return;
+    document.addEventListener("click", event => {
       const scene = scenes.find(item => item.id === current()?.id);
-      if (!scene || scene.state !== "asking") return;
-      scene.answers[scene.index].skipped = false;
-      scene.answers[scene.index].value = parseDatetimeLocal(event.target.value);
-      syncAskConfirm(scene);
+      if (!scene || scene.state !== "asking" || scene.picker !== "datetime") return;
+      if (event.target.closest("[data-ask-pop], [data-ask-open]")) return;
+      scene.picker = "";
+      renderThread(false);
     });
     messages.addEventListener("input", event => {
       const scene = scenes.find(item => item.id === current()?.id);
@@ -2652,11 +2870,6 @@ const toastIcons = {
       if (event.target.matches("[data-ask-text]")) {
         scene.answers[scene.index].skipped = false;
         scene.answers[scene.index].value = event.target.value;
-        syncAskConfirm(scene);
-      }
-      if (event.target.matches("[data-ask-datetime]")) {
-        scene.answers[scene.index].skipped = false;
-        scene.answers[scene.index].value = parseDatetimeLocal(event.target.value);
         syncAskConfirm(scene);
       }
       if (event.target.matches("[data-ask-custom-text]")) {
