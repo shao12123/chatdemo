@@ -1555,12 +1555,15 @@ html.theme-dark body,
         title: "带附件的邮件",
         prompt: "发一封问候邮件到我的飞书邮箱，带上附件",
         seconds: 2,
-        steps: ["确认要发到飞书邮箱", "写上主题「问候邮件」", "附上 PPT 模板和安排", "点发送后发出"],
+        steps: ["确认要发到飞书邮箱", "写上主题「问候邮件」", "附上多个文件", "点发送后发出"],
         state: "ask",
         replies: [],
         attachments: [
           { name: "粗野PPT模板.pptx", kind: "pptx" },
-          { name: "本周安排.pdf", kind: "pdf" }
+          { name: "本周安排.pdf", kind: "pdf" },
+          { name: "会议纪要.docx", kind: "docx" },
+          { name: "访客指引.pdf", kind: "pdf" },
+          { name: "品牌物料.pptx", kind: "pptx" }
         ],
         ...mailSeed
       }
