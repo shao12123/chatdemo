@@ -1262,7 +1262,7 @@ html.theme-dark body,
     }
     .mail-wrap { width: min(436px, 100%); margin-top: 12px; }
     .mail-wrap .mail { margin-top: 0; width: 100%; }
-    .mail-after { display: flex; justify-content: flex-start; margin-top: 8px; }
+    .mail-wrap + .mail { margin-top: 12px; }
     .mail-field { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
     .mail-field > span { color: var(--gc-faint); font-size: var(--fs-body-medium); line-height: var(--lh-body-medium); font-weight: var(--fw-body); }
     .mail-field input,
@@ -1666,7 +1666,7 @@ const toastIcons = {
     }
     function failText(scene) {
       const files = attachLine(scene);
-      return `问候邮件这次没有发出。主题是「${clip(scene.subject, "（无主题）")}」，发件人 ${clip(scene.from, "（未填写发件人）")}，收件人 ${clip(scene.to, "（未填写收件人）")}。${files}正文是：\n${clip(scene.body, "（没有正文）")}\n卡片下方可以点重新发送再试一次。`;
+      return `问候邮件这次没有发出。主题是「${clip(scene.subject, "（无主题）")}」，发件人 ${clip(scene.from, "（未填写发件人）")}，收件人 ${clip(scene.to, "（未填写收件人）")}。${files}正文是：\n${clip(scene.body, "（没有正文）")}\n下面给你一张保留原文的邮件卡片，改完可以再发。`;
     }
     function proposalText(scene) {
       const files = attachLine(scene);
@@ -1693,21 +1693,24 @@ const toastIcons = {
       if (state === "failed") return `<span class="mail-status is-failed">发送失败</span>`;
       return "";
     }
-    function mailCardHtml(scene) {
+    function mailDraftHtml(scene) {
       const files = mailFilesHtml(scene);
-      if (scene.state === "sending" || scene.state === "sent" || scene.state === "failed") {
-        const line = oneLine(scene.body) || "（没有正文）";
-        const retry = scene.state === "failed"
-          ? `<div class="mail-after"><button class="mail-send" type="button" data-mail-retry>重新发送</button></div>`
-          : "";
-        return `<div class="mail-wrap"><article class="mail is-sent" aria-label="问候邮件"><div class="mail-head"><h3>问候邮件</h3>${mailStatusHtml(scene.state)}</div><p class="mail-body">${esc(line)}</p>${files}</article>${retry}</div>`;
-      }
       const disabled = scene.to.trim() ? "" : " disabled";
       const foot = `<div class="mail-foot"><button class="mail-send" type="button" data-mail-send${disabled}>发送</button></div>`;
       return `<article class="mail" aria-label="问候邮件"><div class="mail-head"><h3>问候邮件</h3></div>${mailField("主题", "mailSubject", scene.subject, 80, false)}${mailField("发件人", "mailFrom", scene.from, 120, false)}${mailField("收件人", "mailTo", scene.to, 120, false)}${mailField("正文", "mailBody", scene.body, 1000, true)}${files}${foot}</article>`;
     }
+    function mailSummaryHtml(scene) {
+      const files = mailFilesHtml(scene);
+      const line = oneLine(scene.body) || "（没有正文）";
+      return `<div class="mail-wrap"><article class="mail is-sent" aria-label="问候邮件"><div class="mail-head"><h3>问候邮件</h3>${mailStatusHtml(scene.state)}</div><p class="mail-body">${esc(line)}</p>${files}</article></div>`;
+    }
+    function mailCardHtml(scene) {
+      if (scene.state === "sending" || scene.state === "sent") return mailSummaryHtml(scene);
+      if (scene.state === "failed") return mailSummaryHtml(scene) + mailDraftHtml(scene);
+      return mailDraftHtml(scene);
+    }
     function readMail(scene) {
-      if (!scene || scene.state === "sent" || scene.state === "sending" || scene.state === "failed") return;
+      if (!scene || scene.state === "sent" || scene.state === "sending") return;
       const subject = document.getElementById("mailSubject");
       const from = document.getElementById("mailFrom");
       const to = document.getElementById("mailTo");
@@ -2063,7 +2066,7 @@ const toastIcons = {
     });
     messages.addEventListener("input", event => {
       const scene = sceneById(current()?.id);
-      if (!scene || scene.state === "sent" || scene.state === "sending" || scene.state === "failed") return;
+      if (!scene || scene.state === "sent" || scene.state === "sending") return;
       const map = { mailSubject: "subject", mailFrom: "from", mailTo: "to", mailBody: "body" };
       const key = map[event.target.id];
       if (!key) return;
@@ -2081,11 +2084,7 @@ const toastIcons = {
         renderThread(false);
         return;
       }
-      if (event.target.closest("[data-mail-send]") && scene.state === "ask") {
-        startSend(scene, true);
-        return;
-      }
-      if (event.target.closest("[data-mail-retry]") && scene.state === "failed") {
+      if (event.target.closest("[data-mail-send]") && (scene.state === "ask" || scene.state === "failed")) {
         startSend(scene, true);
       }
     });
@@ -2126,10 +2125,10 @@ const toastIcons = {
         { id: "card", num: "1", group: "feature", title: "问候邮件卡片", body: "【行为】发送邮件在对话里完成。草稿时卡片可改主题、发件人、收件人和正文，点发送直接发出，不再弹确认窗。发出过程中卡片收成摘要条，右侧状态依次为发送中 / 发送成功 / 发送失败。" },
         { id: "go", num: "2", group: "feature", title: "点发送", body: "【行为】草稿卡片点发送后立刻进入发送中：右侧文案左侧是 Figma「加载中」图标（#3370FF 角向渐变环，16×16，旋转）。约 1.6 秒后变成发送成功，并补一句已发到飞书邮箱的说明。没有二次确认弹窗。" },
         { id: "done", num: "3", group: "feature", title: "发送成功", body: "【行为】发送成功后卡片是摘要条：标题在左，右侧文案「发送成功」，下面一行正文；有附件时仍保留附件芯片。不再展开字段，也没有发送按钮。" },
-        { id: "cut", num: "4", group: "feature", title: "发送失败", body: "【行为】发送失败时摘要条右侧文案是「发送失败」，卡片下方另有「重新发送」。点重新发送会再走发送中，随后变成发送成功。" },
+        { id: "cut", num: "4", group: "feature", title: "发送失败", body: "【行为】发送失败时摘要条右侧文案是「发送失败」，其下再给一张保留原文的可编辑邮件卡片（主题、发件人、收件人、正文和附件不变）。没有「重新发送」按钮；在新卡片上点发送会再走发送中，随后变成发送成功。" },
         { id: "s1", group: "scene", title: "问候邮件", body: "【前置】打开左侧「问候邮件」。\n【期望】对话写明主题、发件人、收件人和正文，并说明改完点发送就会发出。点发送后卡片先显示发送中，再变成发送成功。\n【当前】点这条对话即可从草稿走到发出。" },
         { id: "s2", group: "scene", title: "已经发出", body: "【前置】打开左侧「已经发出」。\n【期望】对话写明收件人、主题、发件人和正文。卡片是摘要条，标题在左，右侧「发送成功」，下面一行是正文。\n【当前】点这条对话即可看到发送成功。" },
-        { id: "s3", group: "scene", title: "发送失败", body: "【前置】打开左侧「发送失败」。\n【期望】对话说明这次没有发出。卡片右侧是「发送失败」，下方有「重新发送」。点重新发送后先发送中，再变成发送成功。\n【当前】点这条对话即可看到失败，并可重新发送。" },
+        { id: "s3", group: "scene", title: "发送失败", body: "【前置】打开左侧「发送失败」。\n【期望】对话说明这次没有发出。上面是「发送失败」摘要条，下面是一张保留原文的可编辑邮件卡片。点新卡片上的发送后先发送中，再变成发送成功。\n【当前】点这条对话即可看到失败后的新卡片。" },
         { id: "s4", group: "scene", title: "带附件的邮件", body: "【前置】打开左侧「带附件的邮件」。\n【期望】对话写明主题、发件人、收件人、正文和附件名。卡片正文下有「附件」标题，芯片横向排列、放不下换行。点发送后摘要条仍保留附件芯片。\n【当前】点这条对话即可看到带附件的草稿。" }
       ];
       const embedded = document.getElementById("revEmbedded");
@@ -2181,7 +2180,7 @@ const toastIcons = {
           ["card", "1", [".mail-wrap .mail", ".mail"]],
           ["go", "2", ["[data-mail-send]"]],
           ["done", "3", [".mail-done"]],
-          ["cut", "4", ["[data-mail-retry]"]]
+          ["cut", "4", [".mail-status.is-failed", ".mail-wrap + .mail"]]
         ];
         specs.forEach(([id, num, selectors]) => {
           const target = selectors.map(selector => document.querySelector(selector)).find(node => {
