@@ -1224,104 +1224,8 @@ html.theme-dark body,
     .link-name svg { color: var(--brand); flex: none; }
     .link-desc { color: var(--gc-muted); font-size: 13px; line-height: 20px; }
     .link-actions { display: flex; align-items: center; gap: 8px; flex: none; }
-    .link-auth, .link-retry, .auth-go {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      height: 30px;
-      flex: none;
-      padding: 0 16px;
-      border-radius: 8px;
-      font-size: 14px;
-      font-weight: 400;
-      line-height: 22px;
-      font-family: inherit;
-    }
-    .link-auth, .link-retry, .auth-go {
-      border: 1px solid #84acfb;
-      background: linear-gradient(180deg, #4a85ff 0%, #3370ff 100%);
-      color: #fff;
-    }
-    .link-auth:hover, .link-retry:hover, .auth-go:hover {
-      background:
-        linear-gradient(90deg, rgba(10, 89, 247, 0.5), rgba(10, 89, 247, 0.5)),
-        linear-gradient(180deg, #4a85ff 0%, #3370ff 100%);
-    }
-    .link-done { flex: none; color: var(--brand); font-size: 13px; line-height: 20px; font-weight: 400; }
-    .link-fail { flex: none; color: #e84026; font-size: 13px; line-height: 20px; font-weight: 650; }
-    .auth-mask {
-      position: fixed;
-      inset: 0;
-      z-index: 80;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-      background: rgba(9, 11, 14, .45);
-    }
-    .auth-mask[hidden] { display: none; }
-    .auth {
-      position: relative;
-      width: min(400px, 100%);
-      border: 1px solid var(--gc-line-soft);
-      border-radius: 20px;
-      background: var(--gc-pop);
-      color: var(--gc-ink);
-      padding: 28px 24px 20px;
-      box-shadow: var(--gc-shadow);
-    }
-    .auth-x {
-      position: absolute;
-      top: 12px;
-      right: 12px;
-      width: 28px;
-      height: 28px;
-      border: 0;
-      border-radius: 6px;
-      background: transparent;
-      color: var(--gc-muted);
-      font-size: 18px;
-      line-height: 1;
-    }
-    .auth-x:hover { background: var(--gc-hover); color: var(--gc-ink); }
-    .auth-logo {
-      width: 64px;
-      height: 64px;
-      margin: 0 auto 14px;
-      border: 1px solid var(--gc-line-soft);
-      border-radius: 16px;
-      display: grid;
-      place-items: center;
-      color: var(--gc-ink);
-      background: var(--gc-bg);
-    }
-    .auth h2 { margin: 0; text-align: center; font-size: var(--fs-title-large); line-height: var(--lh-title-large); font-weight: var(--fw-title); color: var(--gc-ink); }
-    .auth-sub { margin: 6px 0 16px; text-align: center; color: var(--gc-muted); font-size: var(--fs-body-large); line-height: var(--lh-body-large); font-weight: var(--fw-body); }
-    .auth-points {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      padding: 16px;
-      border-radius: 12px;
-      background: var(--gc-hover);
-    }
-    .auth-points div { display: grid; grid-template-columns: 16px minmax(0, 1fr); column-gap: 10px; }
-    .auth-points svg { margin-top: 3px; color: var(--brand); }
-    .auth-points b, .auth-points span { grid-column: 2; }
-    .auth-points b { font-size: var(--fs-title-medium); line-height: var(--lh-title-medium); font-weight: var(--fw-title); color: var(--gc-ink); }
-    .auth-points span { color: var(--gc-muted); font-size: var(--fs-body-medium); line-height: var(--lh-body-medium); }
-    .auth-note { margin: 14px 0; text-align: center; color: var(--gc-muted); font-size: var(--fs-body-medium); line-height: var(--lh-body-medium); }
-    .auth-go { width: 100%; }
-    html.theme-dark .auth-mask { background: rgba(0, 0, 0, .62); }
-    html.theme-dark .link-auth,
-    html.theme-dark .link-retry,
-    html.theme-dark .auth-go { border-color: #2762c6; background: var(--brand); color: #fff; }
-    html.theme-dark .link-auth:hover,
-    html.theme-dark .link-retry:hover,
-    html.theme-dark .auth-go:hover { background: var(--brand-hover); }
-    html.theme-dark .link-fail { color: #ff8a78; }
-
-    #stage .msg.assistant:has(.mail) { width: min(436px, 100%); max-width: min(436px, 100%); white-space: normal; }
+    #stage .msg.assistant:has(.mail),
+    #stage .msg.assistant:has(.mail-wrap) { width: min(436px, 100%); max-width: min(436px, 100%); white-space: normal; }
     .mail {
       width: min(436px, 100%);
       margin-top: 12px;
@@ -1335,7 +1239,13 @@ html.theme-dark body,
     .mail-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
     .mail-head h3 { margin: 0; display: flex; align-items: center; gap: 8px; font-size: var(--fs-title-medium); line-height: var(--lh-title-medium); font-weight: var(--fw-title); color: var(--gc-ink); }
     .mail-status { flex: none; color: var(--gc-faint); font-size: var(--fs-body-medium); line-height: var(--lh-body-medium); font-weight: var(--fw-body); white-space: nowrap; }
-    .mail-status.is-sent { color: var(--brand); font-size: var(--fs-mark-medium); line-height: var(--lh-mark-medium); font-weight: var(--fw-mark); }
+    .mail-status.is-sending { color: var(--brand); }
+    .mail-status.is-sent { color: var(--gc-muted); }
+    .mail-status.is-failed { color: #e84026; }
+    html.theme-dark .mail-status.is-failed { color: #ff8a78; }
+    .mail-wrap { width: min(436px, 100%); margin-top: 12px; }
+    .mail-wrap .mail { margin-top: 0; width: 100%; }
+    .mail-after { display: flex; justify-content: flex-start; margin-top: 8px; }
     .mail-field { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
     .mail-field > span { color: var(--gc-faint); font-size: var(--fs-body-medium); line-height: var(--lh-body-medium); font-weight: var(--fw-body); }
     .mail-field input,
@@ -1399,7 +1309,6 @@ html.theme-dark body,
       background: transparent;
     }
     .mail.is-sent .mail-head { margin: 0; }
-    .mail.is-sent .mail-status { color: var(--gc-muted); font-size: var(--fs-body-medium); line-height: var(--lh-body-medium); font-weight: var(--fw-body); }
     .mail-body { margin: 0; color: var(--gc-ink); font-size: var(--fs-body-large); line-height: var(--lh-body-large); font-weight: var(--fw-body); }
     .mail-files {
       display: flex;
@@ -1468,25 +1377,6 @@ html.theme-dark body,
     html.theme-dark .mail-fc.is-xlsx .mail-fc-ico { background: #122211; }
     html.theme-dark .mail-fc.is-md .mail-fc-ico { background: #0d2424; }
     html.theme-dark .mail-fc.is-png .mail-fc-ico { background: #3a2410; }
-    .auth-mail {
-      margin: 12px 0 0;
-      padding: 10px 12px;
-      border-radius: 10px;
-      background: var(--gc-hover);
-      color: var(--gc-ink);
-      font-size: var(--fs-body-large);
-      line-height: var(--lh-body-large);
-      font-weight: var(--fw-body);
-      text-align: left;
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
-    .auth-files {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin: 12px 0 0;
-    }
     html.theme-dark .mail-fc { background: transparent; border-color: var(--component-border); }
     html.theme-dark .mail { background: var(--bg-color-secondarycontainer); }
     html.theme-dark .mail.is-sent { background: transparent; }
@@ -1608,24 +1498,6 @@ html.theme-dark body,
     </form>
   </template>
   <div class="hover-tip" id="hoverTip"></div>
-  <div class="auth-mask" id="authMask" hidden>
-    <div class="auth" role="dialog" aria-modal="true" aria-labelledby="authTitle">
-      <button class="auth-x" type="button" data-auth-close aria-label="关闭">×</button>
-      <div class="auth-logo" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M21 3C22.1046 3 23 3.89543 23 5V19C23 20.1046 22.1046 21 21 21H3C1.89543 21 1 20.1046 1 19V5C1 3.89543 1.89543 3 3 3H21ZM12.6143 12.7891C12.2532 13.0699 11.7469 13.0699 11.3857 12.7891L3 6.2666V19H21V6.2666L12.6143 12.7891ZM12 10.7324L19.3711 5H4.62891L12 10.7324Z" fill="currentColor"/></svg></div>
-      <h2 id="authTitle">发送问候邮件</h2>
-      <p class="auth-sub">确认后才会发到飞书邮箱</p>
-      <div class="auth-points">
-        <div><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.2 6.2 11.4 13 4.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><b>主题</b><span id="authSubject">问候邮件</span></div>
-        <div><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.2 6.2 11.4 13 4.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><b>发件人</b><span id="authFrom">zhy4444aaaa@gmail.com</span></div>
-        <div><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.2 6.2 11.4 13 4.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><b>收件人</b><span id="authTo">zhy4444aaaa@gmail.com</span></div>
-      </div>
-      <p class="auth-mail" id="authBody">你好，
-
-写这封信是想问候一下，祝你这周顺利。</p>
-      <div class="auth-files" id="authFiles" hidden></div>
-      <button class="auth-go" type="button" data-auth-go>确认发送</button>
-    </div>
-  </div>
   <div class="toast" id="toast" role="status"><img width="16" height="16" alt="" /><span></span></div>
 
   <script>
@@ -1641,7 +1513,7 @@ html.theme-dark body,
         title: "问候邮件",
         prompt: "发送一封问候邮件到我的飞书邮箱",
         seconds: 2,
-        steps: ["确认要发到飞书邮箱", "写上主题「问候邮件」", "填好收件人和问候正文", "等确认后才发送"],
+        steps: ["确认要发到飞书邮箱", "写上主题「问候邮件」", "填好收件人和问候正文", "点发送后发出"],
         state: "ask",
         replies: [],
         ...mailSeed
@@ -1653,16 +1525,6 @@ html.theme-dark body,
         seconds: 2,
         steps: ["找到这封问候邮件", "核对收件人是飞书邮箱", "确认已经发出"],
         state: "sent",
-        replies: [],
-        ...mailSeed
-      },
-      {
-        id: "cancel",
-        title: "关掉确认窗口",
-        prompt: "发送一封问候邮件到我的飞书邮箱",
-        seconds: 2,
-        steps: ["打开发送确认", "确认窗口被关掉", "邮件留在对话里，没有发出"],
-        state: "cancelled",
         replies: [],
         ...mailSeed
       },
@@ -1681,7 +1543,7 @@ html.theme-dark body,
         title: "带附件的邮件",
         prompt: "发一封问候邮件到我的飞书邮箱，带上附件",
         seconds: 2,
-        steps: ["确认要发到飞书邮箱", "写上主题「问候邮件」", "附上 PPT 模板和安排", "等确认后才发送"],
+        steps: ["确认要发到飞书邮箱", "写上主题「问候邮件」", "附上 PPT 模板和安排", "点发送后发出"],
         state: "ask",
         replies: [],
         attachments: [
@@ -1701,6 +1563,7 @@ html.theme-dark body,
     }));
     let activeId = null;
     let toastTimer = 0;
+    let sendTimer = 0;
     const stage = document.getElementById("stage");
     const main = document.getElementById("main");
     const list = document.getElementById("sessionList");
@@ -1730,8 +1593,7 @@ const toastIcons = {
     function sceneById(id) { return scenes.find(item => item.id === id) || scenes[0]; }
     function sceneByText(text) {
       if (/失败|没发出|发不出|重发/.test(text)) return "fail";
-      if (/发出去了|已经发|已发送|发好了/.test(text)) return "sent";
-      if (/关掉|先别|不发|取消发送|先不/.test(text)) return "cancel";
+      if (/发出去了|已经发|已发送|发好了|发送成功/.test(text)) return "sent";
       if (/附件|周报|带上/.test(text)) return "attach";
       if (/邮件|问候|飞书|邮箱|发送/.test(text)) return "draft";
       return "";
@@ -1782,51 +1644,49 @@ const toastIcons = {
       const files = attachLine(scene);
       return `邮件已发送给 ${clip(scene.to, "（未填写收件人）")}。主题是「${clip(scene.subject, "（无主题）")}」，发件人 ${clip(scene.from, "（未填写发件人）")}。${files}对方会在飞书邮箱里看到正文：\n${clip(scene.body, "（没有正文）")}`;
     }
-    function cancelText(scene) {
-      const files = attachLine(scene);
-      return `确认窗口关掉了，这封问候邮件还没发出。主题是「${clip(scene.subject, "（无主题）")}」，发件人 ${clip(scene.from, "（未填写发件人）")}，收件人 ${clip(scene.to, "（未填写收件人）")}。${files}正文是：\n${clip(scene.body, "（没有正文）")}\n需要的话再点发送，确认后才会发出。`;
-    }
     function failText(scene) {
       const files = attachLine(scene);
-      return `问候邮件这次没有发出。主题是「${clip(scene.subject, "（无主题）")}」，发件人 ${clip(scene.from, "（未填写发件人）")}，收件人 ${clip(scene.to, "（未填写收件人）")}。${files}正文是：\n${clip(scene.body, "（没有正文）")}\n点卡片上的发送，确认后可以再试一次。`;
+      return `问候邮件这次没有发出。主题是「${clip(scene.subject, "（无主题）")}」，发件人 ${clip(scene.from, "（未填写发件人）")}，收件人 ${clip(scene.to, "（未填写收件人）")}。${files}正文是：\n${clip(scene.body, "（没有正文）")}\n卡片下方可以点重新发送再试一次。`;
     }
     function proposalText(scene) {
       const files = attachLine(scene);
-      return `写好了一封问候邮件，发出前可以改。主题是「${clip(scene.subject, "（无主题）")}」，发件人 ${clip(scene.from, "（未填写发件人）")}，收件人 ${clip(scene.to, "（未填写收件人）")}。${files}正文是：\n${clip(scene.body, "（没有正文）")}\n改完点发送才会发出。`;
+      return `写好了一封问候邮件，发出前可以改。主题是「${clip(scene.subject, "（无主题）")}」，发件人 ${clip(scene.from, "（未填写发件人）")}，收件人 ${clip(scene.to, "（未填写收件人）")}。${files}正文是：\n${clip(scene.body, "（没有正文）")}\n改完点发送就会发出。`;
     }
     function openingText(scene) {
       if (scene.replies && scene.replies.length && scene.frozenLead) return scene.frozenLead;
       if (scene.state === "sent") return sentText(scene);
-      if (scene.state === "cancelled") return cancelText(scene);
       if (scene.state === "failed") return failText(scene);
       return proposalText(scene);
     }
     function oneLine(text) {
       return String(text || "").replace(/\s*\n+\s*/g, " ").trim();
     }
-    function mailField(label, id, value, max, area, locked) {
+    function mailField(label, id, value, max, area) {
       const text = value || "";
-      if (locked) return `<label class="mail-field"><span>${label}</span><p class="mail-read">${esc(text) || "（未填写）"}</p></label>`;
       if (area) return `<label class="mail-field"><span>${label}</span><textarea id="${id}" maxlength="${max}">${esc(text)}</textarea></label>`;
       return `<label class="mail-field"><span>${label}</span><input id="${id}" maxlength="${max}" value="${esc(text)}"></label>`;
     }
-    function mailActions(scene) {
-      const disabled = scene.to.trim() ? "" : " disabled";
-      if (scene.state === "failed") return `<button class="mail-send" type="button" data-mail-retry${disabled}>发送</button>`;
-      return `<button class="mail-send" type="button" data-mail-send${disabled}>发送</button>`;
+    function mailStatusHtml(state) {
+      if (state === "sending") return `<span class="mail-status is-sending">发送中</span>`;
+      if (state === "sent") return `<span class="mail-status is-sent mail-done">发送成功</span>`;
+      if (state === "failed") return `<span class="mail-status is-failed">发送失败</span>`;
+      return "";
     }
     function mailCardHtml(scene) {
-      const locked = scene.state === "sent";
       const files = mailFilesHtml(scene);
-      if (locked) {
+      if (scene.state === "sending" || scene.state === "sent" || scene.state === "failed") {
         const line = oneLine(scene.body) || "（没有正文）";
-        return `<article class="mail is-sent" aria-label="问候邮件已发送"><div class="mail-head"><h3>问候邮件</h3><span class="mail-status is-sent mail-done">已发送</span></div><p class="mail-body">${esc(line)}</p>${files}</article>`;
+        const retry = scene.state === "failed"
+          ? `<div class="mail-after"><button class="mail-send" type="button" data-mail-retry>重新发送</button></div>`
+          : "";
+        return `<div class="mail-wrap"><article class="mail is-sent" aria-label="问候邮件"><div class="mail-head"><h3>问候邮件</h3>${mailStatusHtml(scene.state)}</div><p class="mail-body">${esc(line)}</p>${files}</article>${retry}</div>`;
       }
-      const foot = `<div class="mail-foot">${mailActions(scene)}</div>`;
-      return `<article class="mail" aria-label="问候邮件"><div class="mail-head"><h3>问候邮件</h3></div>${mailField("主题", "mailSubject", scene.subject, 80, false, false)}${mailField("发件人", "mailFrom", scene.from, 120, false, false)}${mailField("收件人", "mailTo", scene.to, 120, false, false)}${mailField("正文", "mailBody", scene.body, 1000, true, false)}${files}${foot}</article>`;
+      const disabled = scene.to.trim() ? "" : " disabled";
+      const foot = `<div class="mail-foot"><button class="mail-send" type="button" data-mail-send${disabled}>发送</button></div>`;
+      return `<article class="mail" aria-label="问候邮件"><div class="mail-head"><h3>问候邮件</h3></div>${mailField("主题", "mailSubject", scene.subject, 80, false)}${mailField("发件人", "mailFrom", scene.from, 120, false)}${mailField("收件人", "mailTo", scene.to, 120, false)}${mailField("正文", "mailBody", scene.body, 1000, true)}${files}${foot}</article>`;
     }
     function readMail(scene) {
-      if (!scene || scene.state === "sent") return;
+      if (!scene || scene.state === "sent" || scene.state === "sending" || scene.state === "failed") return;
       const subject = document.getElementById("mailSubject");
       const from = document.getElementById("mailFrom");
       const to = document.getElementById("mailTo");
@@ -1836,21 +1696,48 @@ const toastIcons = {
       if (to) scene.to = to.value;
       if (body) scene.body = body.value;
     }
-    function paintAuth(scene) {
-      const subject = document.getElementById("authSubject");
-      const from = document.getElementById("authFrom");
-      const to = document.getElementById("authTo");
-      const body = document.getElementById("authBody");
-      const files = document.getElementById("authFiles");
-      if (subject) subject.textContent = scene.subject.trim() || "（无主题）";
-      if (from) from.textContent = scene.from.trim() || "（未填写发件人）";
-      if (to) to.textContent = scene.to.trim() || "（未填写收件人）";
-      if (body) body.textContent = scene.body.trim() || "（没有正文）";
-      if (files) {
-        const html = mailFilesHtml(scene);
-        files.hidden = !html;
-        files.innerHTML = html;
+    function clearSendTimer() {
+      clearTimeout(sendTimer);
+      sendTimer = 0;
+    }
+    function rememberLead(scene) {
+      if (!scene.frozenLead) scene.frozenLead = openingText(scene);
+      if (!scene.replies) scene.replies = [];
+    }
+    function finishSend(scene, ok) {
+      if (ok) {
+        scene.state = "sent";
+        scene.replies.push({ role: "assistant", text: sentText(scene) });
+        scene.steps = ["核对主题、收件人和正文", "邮件已经发到飞书邮箱"];
+        scene.seconds = Math.max(scene.seconds || 2, 3);
+        const session = current();
+        if (session && scene.subject.trim() && !scenes.some(item => item.id === session.id)) {
+          session.title = scene.subject.trim().slice(0, 18);
+        }
+        notify("已发送问候邮件");
+      } else {
+        scene.state = "failed";
+        if (!scene.replies.some(reply => reply.role === "assistant" && /没有发出|发送失败/.test(reply.text))) {
+          scene.replies.push({ role: "assistant", text: failText(scene) });
+        }
+        scene.steps = ["写好问候邮件", "向飞书邮箱发送", "这次没有成功"];
+        notify("发送失败", "error");
       }
+      renderSessions();
+      renderThread(true);
+    }
+    function startSend(scene, ok) {
+      readMail(scene);
+      if (!scene.to.trim()) return;
+      rememberLead(scene);
+      clearSendTimer();
+      scene.state = "sending";
+      scene.steps = ["核对主题、收件人和正文", "正在发送到飞书邮箱"];
+      renderThread(true);
+      sendTimer = setTimeout(() => {
+        sendTimer = 0;
+        finishSend(scene, ok);
+      }, 900);
     }
 
     function aiFaceHtml(state) {
@@ -2033,7 +1920,7 @@ const toastIcons = {
       });
     }
     function showLanding() {
-      hideAuth();
+      clearSendTimer();
       activeId = null;
       main.classList.remove("chatting");
       renderSessions();
@@ -2041,7 +1928,7 @@ const toastIcons = {
       clearComposer();
     }
     function openSession(id) {
-      hideAuth();
+      clearSendTimer();
       activeId = id;
       main.classList.add("chatting");
       renderSessions();
@@ -2155,13 +2042,13 @@ const toastIcons = {
     });
     messages.addEventListener("input", event => {
       const scene = sceneById(current()?.id);
-      if (!scene || scene.state === "sent") return;
+      if (!scene || scene.state === "sent" || scene.state === "sending" || scene.state === "failed") return;
       const map = { mailSubject: "subject", mailFrom: "from", mailTo: "to", mailBody: "body" };
       const key = map[event.target.id];
       if (!key) return;
       scene[key] = event.target.value;
       if (event.target.id === "mailTo") {
-        const button = messages.querySelector("[data-mail-send], [data-mail-retry]");
+        const button = messages.querySelector("[data-mail-send]");
         if (button) button.disabled = !event.target.value.trim();
       }
     });
@@ -2173,58 +2060,13 @@ const toastIcons = {
         renderThread(false);
         return;
       }
-      if (event.target.closest("[data-mail-send], [data-mail-retry]") && scene.state !== "sent") {
-        readMail(scene);
-        if (!scene.to.trim()) return;
-        paintAuth(scene);
-        document.getElementById("authMask").hidden = false;
-      }
-    });
-    const authMask = document.getElementById("authMask");
-    function hideAuth() {
-      if (authMask) authMask.hidden = true;
-    }
-    function rememberLead(scene) {
-      if (!scene.frozenLead) scene.frozenLead = openingText(scene);
-      if (!scene.replies) scene.replies = [];
-    }
-    authMask.addEventListener("click", event => {
-      const scene = sceneById(current()?.id);
-      if (event.target === authMask || event.target.closest("[data-auth-close]")) {
-        if (scene && scene.state !== "sent") {
-          readMail(scene);
-          rememberLead(scene);
-          scene.replies.push({ role: "user", text: "先不发了" });
-          if (scene.state === "failed") {
-            scene.replies.push({ role: "assistant", text: "确认窗口关掉了，这封问候邮件还是没有发出。点发送可以再确认一次。" });
-            scene.steps = ["写好问候邮件", "确认窗口被关掉", "这次仍然没有发出"];
-          } else {
-            scene.state = "cancelled";
-            scene.replies.push({ role: "assistant", text: cancelText(scene) });
-            scene.steps = ["打开发送确认", "确认窗口被关掉", "邮件留在对话里，没有发出"];
-          }
-        }
-        hideAuth();
-        if (scene) renderThread(true);
+      if (event.target.closest("[data-mail-send]") && scene.state === "ask") {
+        startSend(scene, true);
         return;
       }
-      if (!event.target.closest("[data-auth-go]")) return;
-      if (scene) {
-        readMail(scene);
-        if (!scene.to.trim()) return;
-        rememberLead(scene);
-        scene.replies.push({ role: "user", text: "确认发送" });
-        scene.state = "sent";
-        scene.replies.push({ role: "assistant", text: sentText(scene) });
-        scene.steps = ["核对主题、收件人和正文", "完成发送确认", "邮件已经发到飞书邮箱"];
-        scene.seconds = Math.max(scene.seconds || 2, 3);
-        const session = current();
-        if (session && scene.subject.trim()) session.title = scene.subject.trim().slice(0, 18);
+      if (event.target.closest("[data-mail-retry]") && scene.state === "failed") {
+        startSend(scene, true);
       }
-      hideAuth();
-      notify("已发送问候邮件");
-      renderSessions();
-      renderThread(true);
     });
     const hoverTip = document.getElementById("hoverTip");
     function placeTip(host) {
@@ -2260,15 +2102,14 @@ const toastIcons = {
     (() => {
       const key = "moreai-mail-annotation-v1";
       const defaults = [
-        { id: "card", num: "1", group: "feature", title: "问候邮件卡片", body: "【行为】发送邮件在对话里完成。未发送和失败时，卡片写出主题、发件人、收件人和正文，都可以改，点发送前先确认。发出后收成横条，宽度与执行步骤相同，圆角 12。标题在左，已发送在右，下面一行是正文。" },
-        { id: "go", num: "2", group: "feature", title: "发送确认", body: "【行为】点发送后先弹出确认。窗口里能看到主题、发件人、收件人和正文。点确认发送才算发出。关掉窗口则还没发出，对话会说明可以再发送。" },
-        { id: "done", num: "3", group: "feature", title: "已经发出", body: "【行为】确认发送后，卡片变成横条，宽度与执行步骤相同，圆角 12。标题用标题中号，已发送用正文中号并靠右，下面一行用正文大号写出正文。不再展开字段，也没有发送按钮。" },
-        { id: "cut", num: "4", group: "feature", title: "发送失败", body: "【行为】发送失败时，卡片仍可修改，右侧按钮文案仍是发送。点发送重新确认，确认后变成已发送。关掉窗口则仍是失败。" },
-        { id: "s1", group: "scene", title: "问候邮件", body: "【前置】打开左侧「问候邮件」。\n【期望】对话先写明主题、发件人、收件人和正文，并说明改完点发送才会发出。卡片可改这些字段。点发送出现确认窗。点确认发送后，下面补上「确认发送」，并说明已经发到飞书邮箱。关掉确认窗则补上「先不发了」，邮件还没发出。\n【当前】点这条对话即可从确认走到发出或关掉。" },
-        { id: "s2", group: "scene", title: "已经发出", body: "【前置】打开左侧「已经发出」。\n【期望】对话写明收件人、主题、发件人和正文。卡片是横条，标题在左，已发送在右，下面一行是正文。\n【当前】点这条对话即可看到已发送。" },
-        { id: "s3", group: "scene", title: "关掉确认窗口", body: "【前置】打开左侧「关掉确认窗口」。\n【期望】对话写明主题、发件人、收件人和正文，并说明窗口已关掉、邮件还没发出。卡片仍可修改，再点发送可以重新确认。\n【当前】点这条对话即可看到未发出的邮件。" },
-        { id: "s4", group: "scene", title: "发送失败", body: "【前置】打开左侧「发送失败」。\n【期望】对话写明主题、发件人、收件人和正文，并说明这次没有发出。卡片右侧按钮文案是发送。点发送出现确认窗，确认后变成已发送。关掉窗口则仍是失败，并补一句还是没有发出。\n【当前】点这条对话即可看到失败，并可再次发送。" },
-        { id: "s5", group: "scene", title: "带附件的邮件", body: "【前置】打开左侧「带附件的邮件」。\n【期望】对话写明主题、发件人、收件人、正文和附件名。卡片正文下有「附件」标题，芯片横向排列、放不下换行；垫 4、圆角 12、浅色白底 / 深色只留描边、24 类型色图标 + 文件名。点发送后确认窗也显示附件。确认发送后横条仍保留附件芯片。\n【当前】点这条对话即可看到带附件的草稿。" }
+        { id: "card", num: "1", group: "feature", title: "问候邮件卡片", body: "【行为】发送邮件在对话里完成。草稿时卡片可改主题、发件人、收件人和正文，点发送直接发出，不再弹确认窗。发出过程中卡片收成摘要条，右侧状态依次为发送中 / 发送成功 / 发送失败。" },
+        { id: "go", num: "2", group: "feature", title: "点发送", body: "【行为】草稿卡片点发送后立刻进入发送中，约 0.9 秒后变成发送成功，并补一句已发到飞书邮箱的说明。没有二次确认弹窗。" },
+        { id: "done", num: "3", group: "feature", title: "发送成功", body: "【行为】发送成功后卡片是摘要条：标题在左，右侧文案「发送成功」，下面一行正文；有附件时仍保留附件芯片。不再展开字段，也没有发送按钮。" },
+        { id: "cut", num: "4", group: "feature", title: "发送失败", body: "【行为】发送失败时摘要条右侧文案是「发送失败」，卡片下方另有「重新发送」。点重新发送会再走发送中，随后变成发送成功。" },
+        { id: "s1", group: "scene", title: "问候邮件", body: "【前置】打开左侧「问候邮件」。\n【期望】对话写明主题、发件人、收件人和正文，并说明改完点发送就会发出。点发送后卡片先显示发送中，再变成发送成功。\n【当前】点这条对话即可从草稿走到发出。" },
+        { id: "s2", group: "scene", title: "已经发出", body: "【前置】打开左侧「已经发出」。\n【期望】对话写明收件人、主题、发件人和正文。卡片是摘要条，标题在左，右侧「发送成功」，下面一行是正文。\n【当前】点这条对话即可看到发送成功。" },
+        { id: "s3", group: "scene", title: "发送失败", body: "【前置】打开左侧「发送失败」。\n【期望】对话说明这次没有发出。卡片右侧是「发送失败」，下方有「重新发送」。点重新发送后先发送中，再变成发送成功。\n【当前】点这条对话即可看到失败，并可重新发送。" },
+        { id: "s4", group: "scene", title: "带附件的邮件", body: "【前置】打开左侧「带附件的邮件」。\n【期望】对话写明主题、发件人、收件人、正文和附件名。卡片正文下有「附件」标题，芯片横向排列、放不下换行。点发送后摘要条仍保留附件芯片。\n【当前】点这条对话即可看到带附件的草稿。" }
       ];
       const embedded = document.getElementById("revEmbedded");
       let saved = {};
@@ -2316,10 +2157,10 @@ const toastIcons = {
         pins.replaceChildren();
         if (!annotationMode) return;
         const specs = [
-          ["card", "1", [".mail"]],
-          ["go", "2", [".auth", ".mail-send"]],
+          ["card", "1", [".mail-wrap .mail", ".mail"]],
+          ["go", "2", ["[data-mail-send]"]],
           ["done", "3", [".mail-done"]],
-          ["cut", "4", [".mail [data-mail-retry]"]]
+          ["cut", "4", ["[data-mail-retry]"]]
         ];
         specs.forEach(([id, num, selectors]) => {
           const target = selectors.map(selector => document.querySelector(selector)).find(node => {
