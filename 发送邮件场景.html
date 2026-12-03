@@ -1239,7 +1239,7 @@ html.theme-dark body,
     .mail-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
     .mail-head h3 { margin: 0; display: flex; align-items: center; gap: 8px; font-size: var(--fs-title-medium); line-height: var(--lh-title-medium); font-weight: var(--fw-title); color: var(--gc-ink); }
     .mail-status { flex: none; display: inline-flex; align-items: center; gap: 4px; color: var(--gc-faint); font-size: var(--fs-body-medium); line-height: var(--lh-body-medium); font-weight: var(--fw-body); white-space: nowrap; }
-    .mail-status.is-sending { color: var(--brand); }
+    .mail-status.is-sending { color: #3370ff; }
     .mail-status.is-sent { color: var(--gc-muted); }
     .mail-status.is-failed { color: #e84026; }
     html.theme-dark .mail-status.is-failed { color: #ff8a78; }
@@ -1248,6 +1248,11 @@ html.theme-dark body,
       display: block;
       width: 16px;
       height: 16px;
+      border: 0;
+      border-radius: 0;
+      background: conic-gradient(from 90deg, rgba(51, 112, 255, 0) 0deg, #3370ff 360deg);
+      -webkit-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2016%2016%27%3E%3Cpath%20fill%3D%27black%27%20d%3D%27M13.9995%208.00003C13.9995%206.50482%2013.441%205.06346%2012.4337%203.95836C11.4266%202.85344%2010.0434%202.16445%208.55474%202.02607C7.066%201.88775%205.57889%202.3098%204.38536%203.21031C3.19183%204.11092%202.37759%205.42499%202.1021%206.89456C1.82663%208.36416%202.10939%209.8839%202.89574%2011.1556C3.68205%2012.4273%204.91513%2013.3593%206.35286%2013.7696C7.79073%2014.1798%209.33032%2014.0384%2010.6694%2013.3731C12.0083%2012.7078%2013.0505%2011.5667%2013.592%2010.1732C13.7253%209.83001%2014.1121%209.65965%2014.4553%209.793C14.7984%209.92638%2014.9681%2010.3125%2014.8349%2010.6556C14.173%2012.359%2012.8991%2013.7539%2011.2625%2014.5671C9.62587%2015.3803%207.74436%2015.5535%205.98697%2015.0521C4.22976%2014.5507%202.72332%2013.411%201.76225%2011.8568C0.801153%2010.3025%200.454864%208.44528%200.791521%206.64912C1.12819%204.85301%202.12327%203.24727%203.58196%202.14651C5.04074%201.04576%206.85813%200.528897%208.67779%200.697945C10.4975%200.867009%2012.1884%201.70991%2013.4195%203.06058C14.6504%204.41123%2015.3329%206.17261%2015.3329%208.00003C15.3329%208.36822%2015.0344%208.66669%2014.6662%208.66669C14.298%208.66669%2013.9995%208.36822%2013.9995%208.00003Z%27%2F%3E%3C%2Fsvg%3E") center / 16px 16px no-repeat;
+      mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2016%2016%27%3E%3Cpath%20fill%3D%27black%27%20d%3D%27M13.9995%208.00003C13.9995%206.50482%2013.441%205.06346%2012.4337%203.95836C11.4266%202.85344%2010.0434%202.16445%208.55474%202.02607C7.066%201.88775%205.57889%202.3098%204.38536%203.21031C3.19183%204.11092%202.37759%205.42499%202.1021%206.89456C1.82663%208.36416%202.10939%209.8839%202.89574%2011.1556C3.68205%2012.4273%204.91513%2013.3593%206.35286%2013.7696C7.79073%2014.1798%209.33032%2014.0384%2010.6694%2013.3731C12.0083%2012.7078%2013.0505%2011.5667%2013.592%2010.1732C13.7253%209.83001%2014.1121%209.65965%2014.4553%209.793C14.7984%209.92638%2014.9681%2010.3125%2014.8349%2010.6556C14.173%2012.359%2012.8991%2013.7539%2011.2625%2014.5671C9.62587%2015.3803%207.74436%2015.5535%205.98697%2015.0521C4.22976%2014.5507%202.72332%2013.411%201.76225%2011.8568C0.801153%2010.3025%200.454864%208.44528%200.791521%206.64912C1.12819%204.85301%202.12327%203.24727%203.58196%202.14651C5.04074%201.04576%206.85813%200.528897%208.67779%200.697945C10.4975%200.867009%2012.1884%201.70991%2013.4195%203.06058C14.6504%204.41123%2015.3329%206.17261%2015.3329%208.00003C15.3329%208.36822%2015.0344%208.66669%2014.6662%208.66669C14.298%208.66669%2013.9995%208.36822%2013.9995%208.00003Z%27%2F%3E%3C%2Fsvg%3E") center / 16px 16px no-repeat;
       transform-origin: center;
       animation: mail-spin .8s linear infinite;
     }
@@ -1681,7 +1686,7 @@ const toastIcons = {
       if (area) return `<label class="mail-field"><span>${label}</span><textarea id="${id}" maxlength="${max}">${esc(text)}</textarea></label>`;
       return `<label class="mail-field"><span>${label}</span><input id="${id}" maxlength="${max}" value="${esc(text)}"></label>`;
     }
-    const mailSendingIcon = `<svg class="mail-status-spin" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M14.667 8A6.667 6.667 0 1 1 8 1.333" stroke="currentColor" stroke-width="1.33" stroke-linecap="round"/></svg>`;
+    const mailSendingIcon = `<i class="mail-status-spin" aria-hidden="true"></i>`;
     function mailStatusHtml(state) {
       if (state === "sending") return `<span class="mail-status is-sending">${mailSendingIcon}<span>发送中</span></span>`;
       if (state === "sent") return `<span class="mail-status is-sent mail-done">发送成功</span>`;
@@ -2119,7 +2124,7 @@ const toastIcons = {
       const key = "moreai-mail-annotation-v1";
       const defaults = [
         { id: "card", num: "1", group: "feature", title: "问候邮件卡片", body: "【行为】发送邮件在对话里完成。草稿时卡片可改主题、发件人、收件人和正文，点发送直接发出，不再弹确认窗。发出过程中卡片收成摘要条，右侧状态依次为发送中 / 发送成功 / 发送失败。" },
-        { id: "go", num: "2", group: "feature", title: "点发送", body: "【行为】草稿卡片点发送后立刻进入发送中：右侧文案左侧带蓝色旋转加载图标。约 1.6 秒后变成发送成功，并补一句已发到飞书邮箱的说明。没有二次确认弹窗。" },
+        { id: "go", num: "2", group: "feature", title: "点发送", body: "【行为】草稿卡片点发送后立刻进入发送中：右侧文案左侧是 Figma「加载中」图标（#3370FF 角向渐变环，16×16，旋转）。约 1.6 秒后变成发送成功，并补一句已发到飞书邮箱的说明。没有二次确认弹窗。" },
         { id: "done", num: "3", group: "feature", title: "发送成功", body: "【行为】发送成功后卡片是摘要条：标题在左，右侧文案「发送成功」，下面一行正文；有附件时仍保留附件芯片。不再展开字段，也没有发送按钮。" },
         { id: "cut", num: "4", group: "feature", title: "发送失败", body: "【行为】发送失败时摘要条右侧文案是「发送失败」，卡片下方另有「重新发送」。点重新发送会再走发送中，随后变成发送成功。" },
         { id: "s1", group: "scene", title: "问候邮件", body: "【前置】打开左侧「问候邮件」。\n【期望】对话写明主题、发件人、收件人和正文，并说明改完点发送就会发出。点发送后卡片先显示发送中，再变成发送成功。\n【当前】点这条对话即可从草稿走到发出。" },
