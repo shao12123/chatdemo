@@ -1595,6 +1595,21 @@ html.theme-dark body,
     .ask-done { display: flex; flex-direction: column; gap: 16px; }
     .ask-block { display: flex; flex-direction: column; gap: 16px; padding-bottom: 16px; border-bottom: 1px solid #eef0f3; }
     .ask-block:last-child { padding-bottom: 0; border-bottom: 0; }
+    .ask-done:not(.is-open) .ask-block:nth-child(n+3) { display: none; }
+    .ask-done:not(.is-open) .ask-block:nth-child(2) { padding-bottom: 0; border-bottom: 0; }
+    .ask-more {
+      align-self: flex-start;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: rgba(0, 0, 0, .6);
+      font: inherit;
+      font-size: 14px;
+      line-height: 22px;
+      cursor: pointer;
+    }
+    .ask-more:hover { color: var(--brand); }
     .ask-picked { display: flex; align-items: center; gap: 8px; min-width: 0; }
     .ask-picked + .ask-picked { margin-top: -8px; }
     .ask-picked i {
@@ -1700,6 +1715,8 @@ html.theme-dark body,
     html.theme-dark .ask-pick > span,
     html.theme-dark .ask-fill { color: rgba(255, 255, 255, .4); }
     html.theme-dark .ask-block { border-color: #292b2e; }
+    html.theme-dark .ask-more { color: var(--gc-muted); }
+    html.theme-dark .ask-more:hover { color: var(--brand); }
     html.theme-dark .slide,
     html.theme-dark .doc-top,
     html.theme-dark #doc .doc-scroll,
@@ -2259,9 +2276,13 @@ const toastIcons = {
     function reportCard(scene) {
       if (scene.state === "hold") return "";
       if (scene.state === "asking") return `<article class="ask" aria-label="补充信息">${askActiveHtml(scene)}</article>`;
-      const blocks = askQuestions.map((question, index) => resultBlock(scene, question, index)).join("");
+      const blocks = askQuestions.map((question, index) => resultBlock(scene, question, index)).filter(Boolean);
+      const open = !!scene.summaryOpen;
+      const more = blocks.length > 2
+        ? `<button class="ask-more" type="button" data-ask-summary-toggle>${open ? "收起" : `展开全部（${blocks.length - 2}）`}</button>`
+        : "";
       const file = scene.state === "done" ? fileCard(scene) : "";
-      return `<article class="ask done" aria-label="已补充"><div class="ask-done">${blocks}</div></article>${file}`;
+      return `<article class="ask done" aria-label="已补充"><div class="ask-done${open ? " is-open" : ""}">${blocks.join("")}</div>${more}</article>${file}`;
     }
     function sectionSlide(scene, part, index) {
       const topic = resolved(scene, 2).text;
@@ -2889,6 +2910,11 @@ const toastIcons = {
       }
       if (event.target.closest("[data-report-download]") && scene.state === "done") {
         downloadReport(scene);
+        return;
+      }
+      if (event.target.closest("[data-ask-summary-toggle]") && scene.state === "done") {
+        scene.summaryOpen = !scene.summaryOpen;
+        renderThread(false);
         return;
       }
       if (onAskClick(scene, event)) return;
