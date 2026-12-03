@@ -1026,7 +1026,8 @@
     .anno-revision-card li { margin: 4px 0; font-size: 13px; line-height: 20px; }
     .anno-revision-card li span { display: block; color: var(--label); font-size: 12px; line-height: 18px; }
     .msg-user-block { align-self: stretch; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; max-width: 100%; }
-    .msg-shots { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; max-width: 100%; }
+    .msg-shots { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 6px; max-width: 100%; }
+    .msg-shots .composer-chip { margin: 0; }
     .msg-shot-frame { flex: none; width: 54px; height: 54px; box-sizing: content-box; border: 1px solid #eef0f3; border-radius: 12px; overflow: hidden; display: block; background: transparent; }
     .msg-shot { width: 54px; height: 54px; border-radius: 0; object-fit: cover; display: block; background: transparent; }
     .msg-user-block .msg.user { width: max-content; max-width: 100%; background: #eef2ff; color: var(--ink); border-radius: 8px; padding: 10px 14px; }
@@ -5980,22 +5981,25 @@ const DESIGN_MOUTH = "M6.61285 13.736C7.26704 14.5537 9.06605 16.1892 11.0286 16
         }
         const tags = item.tags || [];
         const shots = (item.shots || []).filter(shot => shot && shot.src);
-        const files = msgFilesHtml(item.files);
         const title = tags.length ? tags.map(t => t.note || t.page).filter(Boolean).join("；") || "标注修改" : (item.text || "提问");
         if (shots.length || tags.length) {
-          const shotsHtml = shots.length
-            ? `<div class="msg-shots">${shots.map(shot => `<span class="msg-shot-frame"><img class="msg-shot" alt="${esc(shot.alt || "标注截图")}" src="${shot.src}"></span>`).join("")}</div>`
-            : "";
+          const media = [];
+          shots.forEach(shot => {
+            media.push(`<span class="msg-shot-frame"><img class="msg-shot" alt="${esc(shot.alt || "标注截图")}" src="${shot.src}"></span>`);
+            (shot.files || []).forEach(file => media.push(uploadChipHtml(file, 0, false)));
+          });
+          (item.files || []).forEach(file => media.push(uploadChipHtml(file, 0, false)));
+          const shotsHtml = media.length ? `<div class="msg-shots">${media.join("")}</div>` : "";
           const listItems = tags.map(tag => `<li>${esc(tag.note || "未填写")}</li>`);
           if (item.extra) listItems.push(`<li>${esc(item.extra)}</li>`);
           const note = listItems.length ? `<ol class="msg-anno-list">${listItems.join("")}</ol>` : "";
-          const bubble = note || files ? `<div class="msg user">${note}${files}</div>` : "";
+          const bubble = note ? `<div class="msg user">${note}</div>` : "";
           return `<div class="msg-user-block" data-qnav-anchor="u-${index}" data-qnav-title="${esc(title)}">${shotsHtml}${bubble}</div>`;
         }
         const quotes = (item.quotes || []).map(quote => `<div class="msg-quote" data-tip="${esc(quote.full)}"><span>${esc(quote.short)}</span></div>`).join("");
         const quoteBlock = quotes ? `<div class="msg-quotes">${quotes}</div>` : "";
         const note = item.text ? `<div class="msg-note">${esc(item.text)}</div>` : "";
-        return `<div class="msg user has-quote" data-qnav-anchor="u-${index}" data-qnav-title="${esc(title)}">${quoteBlock}${note}${files}</div>`;
+        return `<div class="msg user has-quote" data-qnav-anchor="u-${index}" data-qnav-title="${esc(title)}">${quoteBlock}${note}${msgFilesHtml(item.files)}</div>`;
       }).join("");
     }
     function paintAnnoRevision() {
@@ -6549,8 +6553,12 @@ const DESIGN_MOUTH = "M6.61285 13.736C7.26704 14.5537 9.06605 16.1892 11.0286 16
       const extra = (extraText || "").trim();
       const notes = items.map(item => ({ note: item.note, quote: item.quote ? item.quote.short : "" }));
       const text = [items.map(item => item.note).filter(Boolean).join("\n"), extra].filter(Boolean).join("\n");
-      const files = items.flatMap(item => item.files || []).concat(extraFiles || []);
-      const shots = items.map(item => ({ src: annoShotData(item.slide, item), alt: item.page || "标注截图" })).filter(shot => shot.src);
+      const shots = items.map(item => ({
+        src: annoShotData(item.slide, item),
+        alt: item.page || "标注截图",
+        files: [...(item.files || [])]
+      })).filter(shot => shot.src);
+      const files = [...(extraFiles || [])];
       const id = activeId;
       const key = annoKey();
       annoFollow[id] = annoFollow[id] || [];
@@ -6904,7 +6912,7 @@ const DESIGN_MOUTH = "M6.61285 13.736C7.26704 14.5537 9.06605 16.1892 11.0286 16
     (() => {
       const key = "moreai-ppt-annotation-v1";
       const defaults = [
-        { id: "f1", num: "1", group: "feature", title: "多个标注一起发送修改", body: "【用途】多处修改先入队，再一次发给 Agent。\n【行为】打开标注后可跨页框选并入队。换页不丢，编号整稿连续，单页不限数量。卡片上的发送只入队并留下序号，不进对话。点胶囊右侧的「修改」，或在输入框写下「修改标注内容」这类要求后发送，都会把全部标注一次发出，输入的文字和附件一并带上。输入框里没有文字、也没有附件时，发送键不可点。发送后退出标注。队列里改过的每一页进入修改中。修改文档发出标注后也退出标注，预览进入修改中，且不能滚动。修改中悬停「标注修改」，气泡写「修改中不可以开启标注功能」，不能再开标注。对话里每条标注是一张只含框选内容的截图，不带整页。" },
+        { id: "f1", num: "1", group: "feature", title: "多个标注一起发送修改", body: "【用途】多处修改先入队，再一次发给 Agent。\n【行为】打开标注后可跨页框选并入队。换页不丢，编号整稿连续，单页不限数量。卡片上的发送只入队并留下序号，不进对话。点胶囊右侧的「修改」，或在输入框写下「修改标注内容」这类要求后发送，都会把全部标注一次发出，输入的文字和附件一并带上。输入框里没有文字、也没有附件时，发送键不可点。发送后退出标注。队列里改过的每一页进入修改中。修改文档发出标注后也退出标注，预览进入修改中，且不能滚动。修改中悬停「标注修改」，气泡写「修改中不可以开启标注功能」，不能再开标注。对话里每条标注是一张只含框选内容的截图，不带整页。截图与附件同一行，顺序跟截图一致：截图后接该标注附件，输入框额外附件排最后；气泡只写文字。" },
         { id: "f2", num: "2", group: "feature", title: "存储标注的刘海和标注列表", body: "【用途】开启标注后，用顶部刘海查看未发送的标注。\n【行为】一进入标注模式，备注内容隐藏。刘海贴住预览框上沿，宽度 280，顶部两角是反向圆角，不盖住幻灯片。预览描边和刘海底色都是 #548BF9。左边是数量，中间是「几个标注」。展开箭头在分割线左侧，分割线右边是白底圆按钮，里面是朝右的箭头，悬停时在白底上叠一层 4% 的 #090B0E。数量圆标是浅蓝底、品牌色数字。有标注时点箭头展开队列，列表和刘海都是 280 宽，再点收起。新标注进队列时，左侧数字向上滚到新数量，数字不跳动。没有标注时箭头按钮不可用。每行显示序号和修改要求；有上传文件时，行右侧用二级文字色显示「x个附件」，不加括号。修改要求过长时，在距附件文案 16px 处用省略号截断。未悬停时行的左右留白一致；悬停出现编辑和删除，按钮下用渐变盖住文字。方案切换不展示。" },
         { id: "f3", num: "3", group: "feature", title: "点击标注修改内容", body: "【行为】点击页上的标注序号，展开标注框，即可修改内容。再发送会更新队列里的这一条。" },
         { id: "f4", num: "4", group: "feature", title: "预览图上也展示标注", body: "【行为】右侧预览图按大图上的位置，展示标注功能留下的标注。" },
