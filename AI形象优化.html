@@ -1623,14 +1623,21 @@ html.theme-dark body,
     html.theme-dark .mark-item textarea:disabled { background: #191a1d; border-color: #434448; color: #fff; }
 
     /* 按钮场景 · 日历顶栏按钮（Figma 1467:3976） */
-    .cal-surface { position: relative; display: none; flex: 1; min-height: 0; flex-direction: column; background: #fff; border-radius: 24px; overflow: hidden; }
+    .cal-shell {
+      display: none; flex: 1; min-height: 0; flex-direction: row; align-items: stretch; gap: 8px;
+      background: transparent;
+    }
+    .cal-card {
+      flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column;
+      background: #fff; border-radius: 24px; overflow: hidden;
+    }
     .main.cal-mode { background: transparent; }
     .main.cal-mode .main-head,
     .main.cal-mode .welcome,
     .main.cal-mode .thread,
     .main.cal-mode .composer-dock,
     .main.cal-mode .mascot { display: none !important; }
-    .main.cal-mode .cal-surface { display: flex; }
+    .main.cal-mode .cal-shell { display: flex; }
     .cal-head {
       display: flex; align-items: center; justify-content: space-between; gap: 12px;
       height: 56px; padding: 0 16px; background: #fff; border-bottom: 1px solid #dcdcdc; flex: none;
@@ -1683,18 +1690,17 @@ html.theme-dark body,
     .cal-ai .ai-face-art {
       left: 0; top: 3px; transform: scale(0.64); transform-origin: top left;
     }
-    .cal-surface.assist-open .cal-ai { visibility: hidden; pointer-events: none; }
-    /* 展开助手时日历让出右侧：8 间距 + 282 窗 + 8 外边距 */
-    .cal-surface.assist-open { padding-right: 298px; }
+    .cal-shell.assist-open .cal-ai { visibility: hidden; pointer-events: none; }
+    /* 助手窗与日历并排两张独立卡，不叠在日历上 */
     .cal-assist {
-      position: absolute; z-index: 8; right: 8px; top: 8px; bottom: 8px; width: 282px;
+      position: relative; z-index: 1; flex: none; width: 282px; align-self: stretch;
       display: none; flex-direction: column;
       border: 1px solid #fff; border-radius: 24px;
       background: linear-gradient(180deg, #efeeff 0%, #fff 13.5%);
       box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
       overflow: hidden;
     }
-    .cal-surface.assist-open .cal-assist { display: flex; }
+    .cal-shell.assist-open .cal-assist { display: flex; }
     .cal-assist-head {
       display: flex; align-items: center; gap: 10px; flex: none;
       height: 43px; padding: 0 12px; border-radius: 24px;
@@ -1808,7 +1814,7 @@ html.theme-dark body,
       );
     }
     .cal-col.today { background-color: rgba(10, 89, 247, 0.04); }
-    html.theme-dark .cal-surface,
+    html.theme-dark .cal-card,
     html.theme-dark .cal-head,
     html.theme-dark .cal-btn,
     html.theme-dark .cal-seg { background: #111216; }
@@ -1961,63 +1967,65 @@ html.theme-dark body,
         </div>
       </div>
       <div class="mascot" aria-hidden="true"></div>
-      <div class="cal-surface" id="calSurface" hidden aria-label="日历">
-        <header class="cal-head">
-          <div class="cal-head-left">
-            <h2 class="cal-title">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M8 3.5v3M16 3.5v3M3.5 9.5h17"/></svg>
-              日历
-            </h2>
-            <button class="cal-btn" type="button">今天</button>
-            <button class="cal-btn" type="button">
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 5.5h9M5 3v2.5M11 3v2.5M3.5 7v5.5a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1V7" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
-              飞书同步
-            </button>
-            <button class="cal-btn icon" type="button" aria-label="上一段">
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M10 3.5 5.5 8 10 12.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </button>
-            <button class="cal-btn icon" type="button" aria-label="下一段">
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </button>
-            <span class="cal-range">2026年11月30日 – 12月6日</span>
-          </div>
-          <div class="cal-head-right">
-            <div class="cal-head-tools">
-              <button class="cal-btn primary" type="button">
-                <img src="assets/cal-plus.svg" width="16" height="16" alt="">
-                新建日程
+      <div class="cal-shell" id="calSurface" hidden aria-label="日历与助手">
+        <div class="cal-card">
+          <header class="cal-head">
+            <div class="cal-head-left">
+              <h2 class="cal-title">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M8 3.5v3M16 3.5v3M3.5 9.5h17"/></svg>
+                日历
+              </h2>
+              <button class="cal-btn" type="button">今天</button>
+              <button class="cal-btn" type="button">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 5.5h9M5 3v2.5M11 3v2.5M3.5 7v5.5a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1V7" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+                飞书同步
               </button>
-              <div class="cal-seg" role="group" aria-label="视图">
-                <button type="button">日</button>
-                <button type="button" class="on">周</button>
-                <button type="button">月</button>
+              <button class="cal-btn icon" type="button" aria-label="上一段">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M10 3.5 5.5 8 10 12.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <button class="cal-btn icon" type="button" aria-label="下一段">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <span class="cal-range">2026年11月30日 – 12月6日</span>
+            </div>
+            <div class="cal-head-right">
+              <div class="cal-head-tools">
+                <button class="cal-btn primary" type="button">
+                  <img src="assets/cal-plus.svg" width="16" height="16" alt="">
+                  新建日程
+                </button>
+                <div class="cal-seg" role="group" aria-label="视图">
+                  <button type="button">日</button>
+                  <button type="button" class="on">周</button>
+                  <button type="button">月</button>
+                </div>
               </div>
+              <button class="cal-ai" type="button" data-tip="AI助手" aria-label="AI助手"></button>
             </div>
-            <button class="cal-ai" type="button" data-tip="AI助手" aria-label="AI助手"></button>
-          </div>
-        </header>
-        <div class="cal-body">
-          <aside class="cal-side">
-            <div class="cal-side-head">
-              <strong>2026年12月</strong>
-              <span>
-                <button class="cal-btn icon" type="button" aria-label="上一月"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M10 3.5 5.5 8 10 12.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-                <button class="cal-btn icon" type="button" aria-label="下一月"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-              </span>
-            </div>
-            <div class="cal-mini" id="calMini" aria-hidden="true"></div>
-            <div class="cal-cals">
-              <h4>我的日历</h4>
-              <label><span class="cal-dot" style="background:#0a59f7"></span>MoreAI 日历</label>
-              <label><span class="cal-dot" style="background:#f59a23"></span>任务日程</label>
-              <label><span class="cal-dot" style="background:#36b37e"></span>飞书日历</label>
-            </div>
-          </aside>
-          <div class="cal-week">
-            <div class="cal-week-head" id="calWeekHead"></div>
-            <div class="cal-week-grid">
-              <div class="cal-hours" id="calHours"></div>
-              <div class="cal-cols" id="calCols"></div>
+          </header>
+          <div class="cal-body">
+            <aside class="cal-side">
+              <div class="cal-side-head">
+                <strong>2026年12月</strong>
+                <span>
+                  <button class="cal-btn icon" type="button" aria-label="上一月"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M10 3.5 5.5 8 10 12.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                  <button class="cal-btn icon" type="button" aria-label="下一月"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                </span>
+              </div>
+              <div class="cal-mini" id="calMini" aria-hidden="true"></div>
+              <div class="cal-cals">
+                <h4>我的日历</h4>
+                <label><span class="cal-dot" style="background:#0a59f7"></span>MoreAI 日历</label>
+                <label><span class="cal-dot" style="background:#f59a23"></span>任务日程</label>
+                <label><span class="cal-dot" style="background:#36b37e"></span>飞书日历</label>
+              </div>
+            </aside>
+            <div class="cal-week">
+              <div class="cal-week-head" id="calWeekHead"></div>
+              <div class="cal-week-grid">
+                <div class="cal-hours" id="calHours"></div>
+                <div class="cal-cols" id="calCols"></div>
+              </div>
             </div>
           </div>
         </div>
