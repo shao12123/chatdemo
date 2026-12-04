@@ -2775,6 +2775,7 @@ html.theme-dark body,
         let tracked = false;
         const pageTrack = el.dataset.track === "page";
         const hoverTrack = el.dataset.track === "hover";
+        const assistTrack = el.dataset.track === "assist";
         const hoverHost = el.closest(".cal-ai, .cal-assist-face");
         const hoverOn = hoverTrack && !!hoverHost?.matches(":hover");
         if (!faceReduced && state !== "error" && state !== "thinking" && facePointer.on) {
@@ -2791,9 +2792,16 @@ html.theme-dark body,
               tracked = dist > 0.5;
             }
           } else {
-            const near = 112;
-            if (pageTrack || dist < near) {
-              const edge = pageTrack || dist <= near - 36 ? 1 : (near - dist) / 36;
+            // assist：鼠标在助手窗内或近距时跟指针（对齐对话区看向指针）
+            let inAssist = false;
+            if (assistTrack) {
+              const panel = el.closest(".cal-assist");
+              const pr = panel?.getBoundingClientRect();
+              inAssist = !!(pr && facePointer.x >= pr.left - 32 && facePointer.x <= pr.right + 32 && facePointer.y >= pr.top - 32 && facePointer.y <= pr.bottom + 32);
+            }
+            const near = assistTrack ? 180 : 112;
+            if (pageTrack || inAssist || dist < near) {
+              const edge = pageTrack || inAssist || dist <= near - 36 ? 1 : (near - dist) / 36;
               const reach = Math.min(1, dist / 72) * 4.5 * edge;
               const angle = Math.atan2(dy, dx);
               tx = Math.cos(angle) * reach;
@@ -2852,8 +2860,8 @@ html.theme-dark body,
             dy *= maxLead / lead;
           }
           const scleraTf = `translate(${sx.toFixed(3)}px, ${sy.toFixed(3)}px)`;
-          // 设计稿默认瞳孔略偏右（cal-ai-btn ≈ +1.23px）；hover 跟鼠标时关掉
-          const homeX = !tracked && (pageTrack || hoverTrack || faceBlink.rest) ? 4 * unit : 0;
+          // 设计稿默认瞳孔略偏右（cal-ai-btn ≈ +1.23px）；跟鼠标时关掉
+          const homeX = !tracked && (pageTrack || hoverTrack || assistTrack || faceBlink.rest) ? 4 * unit : 0;
           const pupilTf = `translate(${(sx + dx + homeX).toFixed(3)}px, ${(sy + dy).toFixed(3)}px)`;
           el.querySelectorAll(".ai-sclera").forEach(node => { node.style.transform = scleraTf; });
           pupils.forEach(node => { node.style.transform = pupilTf; });
@@ -3318,14 +3326,14 @@ html.theme-dark body,
       faceBlink.next = performance.now();
       if (!faceRaf) faceRaf = requestAnimationFrame(tickAiFaces);
     }
-    // assist：对齐「生成结束后」对话区——近距跟鼠标 + 默认偏右；header：仅 hover 跟
+    // assist：对齐对话区看向指针（窗内/近距跟随 + 眨眼）；header：仅 hover 跟
     function syncCalFaceMode(face, mode) {
       if (!face) return;
       if (mode === "assist") {
-        delete face.dataset.track;
-        faceBlink.rest = true;
-        faceBlink.phase = "wait";
-        faceBlink.next = Infinity;
+        face.dataset.track = "assist";
+        faceBlink.rest = false;
+        faceBlink.thinking = false;
+        if (faceBlink.phase === "wait") faceBlink.next = performance.now() + 900 + Math.random() * 900;
       } else {
         face.dataset.track = "hover";
       }
