@@ -560,7 +560,9 @@
     .composer-files.has-next::after { right: 0; background: linear-gradient(90deg, rgba(255, 255, 255, 0), #fff 80%); }
     .composer-files.has-prev::before { left: 0; background: linear-gradient(270deg, rgba(255, 255, 255, 0), #fff 80%); }
     .msg-files { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-    .msg-files .composer-chip-x { display: none; }
+    .msg-files .composer-chip-x,
+    .msg-shots .composer-chip-x { display: none; }
+    .msg.user > .msg-shots { margin-top: 8px; }
     .composer-file-input, .anno-file-input { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); border: 0; }
     .composer textarea {
       flex: 1;
@@ -1026,12 +1028,12 @@
     .anno-revision-card li { margin: 4px 0; font-size: 13px; line-height: 20px; }
     .anno-revision-card li span { display: block; color: var(--label); font-size: 12px; line-height: 18px; }
     .msg-user-block { align-self: stretch; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; max-width: 100%; }
-    .msg-shots-wrap { position: relative; align-self: stretch; width: 100%; max-width: 100%; }
-    .msg-shots { display: flex; flex-wrap: nowrap; justify-content: flex-end; align-items: center; gap: 6px; width: 100%; max-width: 100%; overflow: hidden; }
+    .msg-shots { position: relative; display: flex; flex-direction: column; align-items: flex-end; gap: 0; width: 100%; max-width: 100%; }
+    .msg-shots-track { display: flex; flex-wrap: nowrap; justify-content: flex-end; align-items: center; gap: 6px; width: 100%; max-width: 100%; overflow: hidden; }
     .msg-shots .composer-chip { margin: 0; }
     .msg-shots .composer-chip:not(.is-image):not(.is-video) { width: 200px; }
-    .msg-shot-frame { flex: none; width: 54px; height: 54px; box-sizing: content-box; border: 1px solid #eef0f3; border-radius: 12px; overflow: hidden; display: block; background: transparent; }
-    .msg-shot { width: 54px; height: 54px; border-radius: 0; object-fit: cover; display: block; background: transparent; }
+    .msg-media-item { flex: none; display: flex; }
+    .msg-media-item[hidden] { display: none !important; }
     .msg-shots-more {
       flex: none;
       box-sizing: border-box;
@@ -1043,99 +1045,96 @@
       border-radius: 12px;
       background: rgba(9, 11, 14, 0.04);
       color: rgba(0, 0, 0, 0.6);
-      font-size: 14px;
-      line-height: 22px;
-      font-weight: 400;
+      font: 400 14px/22px var(--font);
       cursor: pointer;
     }
-    .msg-shots-more:hover { background: rgba(9, 11, 14, 0.08); }
-    .msg-shots-pop {
+    .msg-shots-more[hidden] { display: none !important; }
+    .msg-shots-more:hover,
+    .msg-shots-more.is-open { background: rgba(9, 11, 14, 0.08); }
+    .msg-shots-menu {
       position: absolute;
-      right: 0;
       top: calc(100% + 4px);
-      z-index: 40;
+      right: 0;
+      z-index: 6;
       box-sizing: border-box;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
       width: min(320px, 100%);
       padding: 8px;
       border: 0.5px solid #dcdcdc;
       border-radius: 12px;
       background: #fff;
       box-shadow: 0 5px 5px -3px rgba(0, 0, 0, 0.1), 0 8px 10px 1px rgba(0, 0, 0, 0.06), 0 3px 14px 2px rgba(0, 0, 0, 0.05);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
     }
-    .msg-shots-pop[hidden] { display: none !important; }
-    .msg-shots-pop-row {
+    .msg-shots-menu[hidden] { display: none !important; }
+    .msg-shots-menu-item {
       position: relative;
       display: flex;
       align-items: center;
       gap: 8px;
       width: 100%;
-      min-width: 0;
+      min-height: 34px;
       padding: 6px 8px;
       border: 0;
       border-radius: 8px;
       background: transparent;
-      color: #000;
       text-align: left;
+      color: #000;
+      font: 400 14px/22px var(--font);
+      cursor: default;
     }
-    .msg-shots-pop-row:hover,
-    .msg-shots-pop-row:focus-within { background: rgba(9, 11, 14, 0.04); }
-    .msg-shots-pop-thumb {
-      flex: none;
-      width: 22px;
-      height: 22px;
-      border-radius: 6px;
-      object-fit: cover;
-      display: block;
-      background: #e9ebee;
-    }
-    .msg-shots-pop-icon {
+    .msg-shots-menu-item:hover { background: rgba(9, 11, 14, 0.04); }
+    .msg-shots-menu-icon {
       flex: none;
       width: 22px;
       height: 22px;
       border-radius: 6px;
       display: grid;
       place-items: center;
-    }
-    .msg-shots-pop-icon.is-md { background: #e5f6f7; }
-    .msg-shots-pop-icon.is-ppt { background: #fdece9; }
-    .msg-shots-pop-icon.is-xlsx { background: #eff8ef; }
-    .msg-shots-pop-icon.is-html { background: #f3ebff; }
-    .msg-shots-pop-icon.is-docx,
-    .msg-shots-pop-icon.is-file { background: #e6eefe; }
-    .msg-shots-pop-icon.is-image,
-    .msg-shots-pop-icon.is-video { background: #e9ebee; }
-    .msg-shots-pop-icon svg { width: 14px; height: 14px; display: block; }
-    .msg-shots-pop-name {
-      min-width: 0;
-      flex: 1;
       overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      font-size: 14px;
-      line-height: 22px;
-      font-weight: 400;
     }
-    .msg-shots-pop-dl {
-      display: none;
-      place-items: center;
-      flex: none;
+    .msg-shots-menu-icon.is-shot { background: #eef0f3; }
+    .msg-shots-menu-icon.is-docx, .msg-shots-menu-icon.is-file { background: #e6eefe; }
+    .msg-shots-menu-icon.is-md { background: #e5f6f7; }
+    .msg-shots-menu-icon.is-xlsx { background: #eff8ef; }
+    .msg-shots-menu-icon.is-ppt { background: #fdece9; }
+    .msg-shots-menu-icon.is-html { background: #f3ebff; }
+    .msg-shots-menu-icon.is-image, .msg-shots-menu-icon.is-video { background: transparent; padding: 0; }
+    .msg-shots-menu-icon img, .msg-shots-menu-icon video { width: 22px; height: 22px; object-fit: cover; display: block; }
+    .msg-shots-menu-icon svg { width: 14px; height: 14px; display: block; }
+    .msg-shots-menu-name { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .msg-shots-menu-dl {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      z-index: 1;
       width: 22px;
       height: 22px;
-      margin: 0;
-      padding: 0;
+      margin-top: -11px;
       border: 0;
       border-radius: 6px;
       background: transparent;
-      color: rgba(0, 0, 0, 0.6);
+      color: rgba(0, 0, 0, 0.45);
+      display: none;
+      place-items: center;
       cursor: pointer;
     }
-    .msg-shots-pop-row:hover .msg-shots-pop-dl,
-    .msg-shots-pop-row:focus-within .msg-shots-pop-dl { display: grid; }
-    .msg-shots-pop-row:hover .msg-shots-pop-name,
-    .msg-shots-pop-row:focus-within .msg-shots-pop-name { padding-right: 8px; }
+    .msg-shots-menu-item:hover .msg-shots-menu-dl { display: grid; }
+    .msg-shots-menu-item:hover .msg-shots-menu-name { padding-right: 28px; }
+    .msg-shots-menu-item:hover::after {
+      content: "";
+      position: absolute;
+      right: 0;
+      top: 2px;
+      bottom: 2px;
+      width: 49px;
+      border-radius: 0 8px 8px 0;
+      background: linear-gradient(90deg, rgba(245, 245, 245, 0), #f5f5f5 78%);
+      pointer-events: none;
+    }
+    .msg-shot-frame { flex: none; width: 54px; height: 54px; box-sizing: content-box; border: 1px solid #eef0f3; border-radius: 12px; overflow: hidden; display: block; background: transparent; }
+    .msg-shot { width: 54px; height: 54px; border-radius: 0; object-fit: cover; display: block; background: transparent; }
     .msg-user-block .msg.user { width: max-content; max-width: 100%; background: #eef2ff; color: var(--ink); border-radius: 8px; padding: 10px 14px; }
     .msg-user-block .msg-tags { width: 100%; max-width: 100%; min-width: 0; margin: 0; flex-wrap: nowrap; justify-content: flex-end; gap: 4px; overflow: hidden; }
     .msg-anno-list { margin: 0; padding-left: 21px; }
@@ -1999,13 +1998,6 @@
     html.theme-dark .hp-film button[data-page-state="deleting"] .hp-page-status { background: #3a1612; color: #ff8a7a; }
     html.theme-dark .hp-notes-grip { background-color: #434448; }
     html.theme-dark .msg-shot-frame { border-color: #292b2e; }
-    html.theme-dark .msg-shots-more { background: rgba(255, 255, 255, 0.08); color: var(--ink-2); }
-    html.theme-dark .msg-shots-more:hover { background: rgba(255, 255, 255, 0.12); }
-    html.theme-dark .msg-shots-pop { background: var(--card); border-color: #434448; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45); }
-    html.theme-dark .msg-shots-pop-row { color: var(--ink); }
-    html.theme-dark .msg-shots-pop-row:hover,
-    html.theme-dark .msg-shots-pop-row:focus-within { background: #292b2e; }
-    html.theme-dark .msg-shots-pop-dl { color: var(--ink-2); }
     html.theme-dark .msg-tag { background: #292b2e; color: var(--ink-2); }
     html.theme-dark .msg-tag b { background: #111216; color: var(--ink-2); }
     html.theme-dark .net-card .msg-tag { background: rgba(255, 255, 255, .08); }
@@ -2036,6 +2028,15 @@
     html.theme-dark .composer-file-nav:hover { background: #292b2e; }
     html.theme-dark .composer-files.has-next::after { background: linear-gradient(90deg, rgba(25, 26, 29, 0), #191a1d 80%); }
     html.theme-dark .composer-files.has-prev::before { background: linear-gradient(270deg, rgba(25, 26, 29, 0), #191a1d 80%); }
+    html.theme-dark .msg-shots-more { background: rgba(255, 255, 255, 0.08); color: var(--ink-2); }
+    html.theme-dark .msg-shots-more:hover,
+    html.theme-dark .msg-shots-more.is-open { background: rgba(255, 255, 255, 0.12); }
+    html.theme-dark .msg-shots-menu { background: #191a1d; border-color: #434448; }
+    html.theme-dark .msg-shots-menu-item { color: var(--ink); }
+    html.theme-dark .msg-shots-menu-item:hover { background: #292b2e; }
+    html.theme-dark .msg-shots-menu-item:hover::after { background: linear-gradient(90deg, rgba(41, 43, 46, 0), #292b2e 78%); }
+    html.theme-dark .msg-shots-menu-dl { color: var(--ink-2); }
+    html.theme-dark .msg-shots-menu-icon.is-shot { background: #292b2e; }
     html.theme-dark .plus-menu button { color: var(--ink); }
     html.theme-dark .strip-btn,
     html.theme-dark .strip-collapse,
@@ -2478,110 +2479,93 @@
       const icon = annoIcon[kind] || annoIcon.docx;
       return `<span class="composer-chip is-${kind}" title="${esc(file.name)}"><i class="composer-chip-icon">${icon}</i><span class="composer-chip-text"><b>${esc(file.name)}</b><small>${formatUploadSize(file.size)}</small></span>${remove}</span>`;
     }
+    function annoShotLabel(pageNo, markNo) {
+      return `第${pageNo}页，${markNo}号标注`;
+    }
+    function msgMediaItemHtml(part) {
+      const kind = part.kind || "file";
+      const label = part.label || "";
+      const href = part.href || "";
+      const thumb = part.thumb || "";
+      return `<span class="msg-media-item" data-media-kind="${esc(kind)}" data-media-label="${esc(label)}" data-media-href="${esc(href)}"${thumb ? ` data-media-thumb="${esc(thumb)}"` : ""}>${part.html}</span>`;
+    }
+    function msgMediaRowHtml(parts) {
+      if (!parts || !parts.length) return "";
+      const items = parts.map(msgMediaItemHtml).join("");
+      return `<div class="msg-shots" data-msg-media><div class="msg-shots-track">${items}<button class="msg-shots-more" type="button" data-msg-media-more hidden aria-expanded="false">+0</button></div><div class="msg-shots-menu" data-msg-media-menu hidden></div></div>`;
+    }
     function msgFilesHtml(files) {
       if (!files || !files.length) return "";
-      return `<div class="msg-files">${files.map(file => uploadChipHtml(file, 0, false)).join("")}</div>`;
+      return msgMediaRowHtml(files.map(file => ({
+        html: uploadChipHtml(file, 0, false),
+        label: file.name || "附件",
+        kind: file.kind || "docx",
+        href: file.url || "",
+        thumb: (file.kind === "image" || file.kind === "video") ? (file.url || "") : ""
+      })));
     }
-    const MSG_SHOTS_DL = `<svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M12.25 6.417c.322 0 .583.261.583.583v5.25a.583.583 0 0 1-.583.583H1.75a.583.583 0 0 1-.583-.583V7.002c0-.322.261-.583.583-.583s.583.261.583.583V11.667h9.334V7a.583.583 0 0 1 .583-.583ZM7.101 1.177a.59.59 0 0 1 .311.161l2.625 2.625a.583.583 0 1 1-.824.824L7.581 3.155v6.178a.583.583 0 0 1-1.167 0V3.16L4.787 4.787a.583.583 0 1 1-.824-.824L6.588 1.338a.59.59 0 0 1 .513-.161Z" fill="currentColor"/></svg>`;
-    function msgShotLabel(shot, index) {
-      const page = Number.isFinite(shot.page) ? shot.page : null;
-      const no = Number.isFinite(shot.no) ? shot.no : index + 1;
-      if (page != null) return `第${page}页，${no}号标注`;
-      return `${no}号标注`;
-    }
-    function msgMediaChipHtml(entry) {
-      if (entry.type === "shot") {
-        return `<span class="msg-shot-frame" data-msg-media data-msg-kind="shot" data-msg-label="${esc(entry.label)}" data-msg-href="${esc(entry.href || "")}"><img class="msg-shot" alt="${esc(entry.label)}" src="${entry.src}"></span>`;
-      }
-      const file = entry.file;
-      const kind = file.kind || "docx";
-      const label = file.name || "附件";
-      const href = file.url || "";
-      if (kind === "image" || kind === "video") {
-        const media = kind === "video" ? `<video src="${href}" muted playsinline preload="metadata"></video>` : `<img src="${href}" alt="">`;
-        return `<span class="composer-chip is-${kind}" title="${esc(label)}" data-msg-media data-msg-kind="${kind}" data-msg-label="${esc(label)}" data-msg-href="${esc(href)}">${media}</span>`;
-      }
+    const msgMediaDlIcon = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg>';
+    function msgMediaMenuIconHtml(item) {
+      const kind = item.dataset.mediaKind || "file";
+      const thumb = item.dataset.mediaThumb || "";
+      if (thumb) return `<i class="msg-shots-menu-icon is-${esc(kind)}"><img src="${esc(thumb)}" alt=""></i>`;
       const icon = annoIcon[kind] || annoIcon.docx;
-      return `<span class="composer-chip is-${kind}" title="${esc(label)}" data-msg-media data-msg-kind="${kind}" data-msg-label="${esc(label)}" data-msg-href="${esc(href)}"><i class="composer-chip-icon">${icon}</i><span class="composer-chip-text"><b>${esc(label)}</b><small>${formatUploadSize(file.size)}</small></span></span>`;
+      return `<i class="msg-shots-menu-icon is-${esc(kind === "shot" ? "file" : kind)}">${icon}</i>`;
     }
-    function msgShotsHtml(item) {
-      const media = [];
-      (item.shots || []).forEach((shot, index) => {
-        if (!shot || !shot.src) return;
-        media.push({ type: "shot", src: shot.src, label: msgShotLabel(shot, index), href: shot.src });
-        (shot.files || []).forEach(file => media.push({ type: "file", file }));
-      });
-      (item.files || []).forEach(file => media.push({ type: "file", file }));
-      if (!media.length) return "";
-      return `<div class="msg-shots-wrap" data-msg-shots><div class="msg-shots">${media.map(msgMediaChipHtml).join("")}</div></div>`;
-    }
-    function closeMsgShotsPops(except) {
-      document.querySelectorAll("[data-msg-shots]").forEach(host => {
+    function closeMsgMediaMenus(except) {
+      document.querySelectorAll("[data-msg-media]").forEach(host => {
         if (except && host === except) return;
-        const pop = host.querySelector(".msg-shots-pop");
-        const more = host.querySelector("[data-msg-shots-more]");
-        if (pop) pop.hidden = true;
-        if (more) more.setAttribute("aria-expanded", "false");
+        const more = host.querySelector("[data-msg-media-more]");
+        const menu = host.querySelector("[data-msg-media-menu]");
+        if (more) { more.classList.remove("is-open"); more.setAttribute("aria-expanded", "false"); }
+        if (menu) menu.hidden = true;
       });
     }
-    function buildMsgShotsPop(host, hiddenItems) {
-      let pop = host.querySelector(".msg-shots-pop");
-      if (!pop) {
-        pop = document.createElement("div");
-        pop.className = "msg-shots-pop";
-        pop.hidden = true;
-        host.appendChild(pop);
-      }
-      pop.innerHTML = hiddenItems.map(el => {
-        const kind = el.dataset.msgKind || "file";
-        const label = el.dataset.msgLabel || "";
-        const href = el.dataset.msgHref || "";
-        let icon = "";
-        if (kind === "shot" || kind === "image") {
-          const src = el.querySelector("img")?.getAttribute("src") || href;
-          icon = src ? `<img class="msg-shots-pop-thumb" alt="" src="${src}">` : `<i class="msg-shots-pop-icon is-image"></i>`;
-        } else if (kind === "video") {
-          icon = `<i class="msg-shots-pop-icon is-video">${annoIcon.docx}</i>`;
-        } else {
-          icon = `<i class="msg-shots-pop-icon is-${kind}">${annoIcon[kind] || annoIcon.docx}</i>`;
-        }
-        const dl = `<button class="msg-shots-pop-dl" type="button" data-msg-shots-dl="${esc(href)}" data-msg-shots-name="${esc(label)}" aria-label="下载">${MSG_SHOTS_DL}</button>`;
-        return `<div class="msg-shots-pop-row">${icon}<span class="msg-shots-pop-name">${esc(label)}</span>${dl}</div>`;
+    function fillMsgMediaMenu(host, hiddenItems) {
+      const menu = host.querySelector("[data-msg-media-menu]");
+      if (!menu) return;
+      menu.innerHTML = hiddenItems.map(item => {
+        const label = item.dataset.mediaLabel || "附件";
+        const href = item.dataset.mediaHref || "";
+        return `<div class="msg-shots-menu-item">${msgMediaMenuIconHtml(item)}<span class="msg-shots-menu-name" title="${esc(label)}">${esc(label)}</span><button class="msg-shots-menu-dl" type="button" data-msg-media-dl="${esc(href)}" data-msg-media-name="${esc(label)}" aria-label="下载">${msgMediaDlIcon}</button></div>`;
       }).join("");
-      return pop;
     }
-    function fitMsgShots() {
-      document.querySelectorAll("[data-msg-shots]").forEach(host => {
-        const row = host.querySelector(".msg-shots");
-        if (!row) return;
-        row.querySelectorAll("[data-msg-shots-more]").forEach(node => node.remove());
-        const existingPop = host.querySelector(".msg-shots-pop");
-        if (existingPop) existingPop.remove();
-        const items = [...row.querySelectorAll("[data-msg-media]")];
-        items.forEach(el => { el.hidden = false; delete el.dataset.msgOverflow; });
-        if (!items.length || row.scrollWidth <= row.clientWidth + 1) return;
-        const more = document.createElement("button");
-        more.type = "button";
-        more.className = "msg-shots-more";
-        more.setAttribute("data-msg-shots-more", "");
+    function fitMsgMedia() {
+      document.querySelectorAll("[data-msg-media]").forEach(host => {
+        const track = host.querySelector(".msg-shots-track");
+        const more = host.querySelector("[data-msg-media-more]");
+        const menu = host.querySelector("[data-msg-media-menu]");
+        if (!track || !more) return;
+        const items = [...track.querySelectorAll(".msg-media-item")];
+        items.forEach(item => { item.hidden = false; });
+        more.hidden = true;
+        more.classList.remove("is-open");
         more.setAttribute("aria-expanded", "false");
-        more.setAttribute("aria-label", "查看更多附件");
-        row.appendChild(more);
+        if (menu) { menu.hidden = true; menu.innerHTML = ""; }
+        if (!items.length || track.scrollWidth <= track.clientWidth + 1) return;
+        more.hidden = false;
+        more.textContent = "+0";
         let hidden = 0;
         for (let i = items.length - 1; i >= 0; i -= 1) {
+          if (track.scrollWidth <= track.clientWidth + 1) break;
           items[i].hidden = true;
-          items[i].dataset.msgOverflow = "1";
           hidden += 1;
           more.textContent = "+" + hidden;
-          if (row.scrollWidth <= row.clientWidth + 1) break;
         }
         if (!hidden) {
-          more.remove();
+          more.hidden = true;
           return;
         }
-        const overflow = items.filter(el => el.dataset.msgOverflow === "1");
-        buildMsgShotsPop(host, overflow);
+        fillMsgMediaMenu(host, items.filter(item => item.hidden));
       });
+    }
+    function downloadMsgMedia(href, name) {
+      if (!href || href === "#") { notify("演示文件暂不可下载"); return; }
+      const link = document.createElement("a");
+      link.href = href;
+      link.download = name || "download";
+      link.click();
+      notify("已下载" + (name || ""));
     }
     function syncComposerFileNav() {
       const host = document.getElementById("composerFiles");
@@ -4074,12 +4058,7 @@ const roastPhotos = {green: "data:image/jpeg;base64,/9j/4QCARXhpZgAASUkqAAgAAAAF
       sentText[conv]="帮我生成一份介绍《红楼梦》的 PPT。";
       sentFiles[conv]=[];
       annoFollow[conv]=[
-        {type:"user",text:"",tags:marks.map(spec=>({index:spec.no,page:"V1 · 第"+(spec.slide+1)+"页",note:spec.text})),shots:marks.map(spec=>({src:annoShotData(spec.slide,spec),alt:"V1 · 第"+(spec.slide+1)+"页",page:spec.slide+1,no:spec.no})),extra:"",quotes:[],files:[
-          {name:"设计文档设计文档.md",size:2988441,kind:"md",url:""},
-          {name:"需求说明.md",size:1853440,kind:"md",url:""},
-          {name:"评审记录.md",size:1024000,kind:"md",url:""},
-          {name:"参考资料.md",size:524288,kind:"md",url:""}
-        ]},
+        {type:"user",text:"",tags:marks.map(spec=>({index:spec.no,page:"V1 · 第"+(spec.slide+1)+"页",note:spec.text})),shots:marks.map(spec=>({src:annoShotData(spec.slide,spec),alt:annoShotLabel(spec.slide+1,spec.no),label:annoShotLabel(spec.slide+1,spec.no),pageNo:spec.slide+1,markNo:spec.no,slide:spec.slide,files:[]})),extra:"",quotes:[],files:[]},
         {type:"assistant",text:reply,failText:reply,results,retry:!pause,composerAction:pause,retrying:false,thoughts,thoughtDuration:pause?"12秒":partial?"18秒":"16秒",thoughtOpen:false,retryLabel:pause?"继续修改":"重试",retryBusy:pause?"正在继续修改…":"正在重试…",busyText:pause?"正在继续按标注修改…":"正在重新按标注修改…",at:Date.now()-8000,typing:false,feedback:null}
       ];
       annotateOn=true;
@@ -5269,7 +5248,7 @@ const roastPhotos = {green: "data:image/jpeg;base64,/9j/4QCARXhpZgAASUkqAAgAAAAF
       const thread = document.getElementById("thread");
       if (activeId === "roast") {
         thread.innerHTML = roastPhase !== "idle" ? roastThreadHtml(pending) : "";
-        requestAnimationFrame(() => { fitMsgTags(); fitMsgShots(); });
+        requestAnimationFrame(() => { fitMsgTags(); fitMsgMedia(); });
         paintQnav();
         return;
       }
@@ -5281,7 +5260,7 @@ const roastPhotos = {green: "data:image/jpeg;base64,/9j/4QCARXhpZgAASUkqAAgAAAAF
       const body = activeId === "recovery" ? rfBody() : pptConv() ? hpBody() : pending ? "" : demoBody(activeId);
       const firstTitle = esc(sentText[activeId] || "提问");
       thread.innerHTML = `<div class="messages-inner"><div class="msg user" data-qnav-anchor="u-root" data-qnav-title="${firstTitle}">${esc(sentText[activeId] || "")}${msgFilesHtml(sentFiles[activeId])}</div>${body}${annoThreadHtml(activeId)}</div>`;
-      requestAnimationFrame(() => { fitMsgTags(); fitMsgShots(); });
+      requestAnimationFrame(() => { fitMsgTags(); fitMsgMedia(); });
       paintQnav();
       requestAnimationFrame(() => { try { mountAiFaces(); } catch (err) {} });
     }
@@ -5529,6 +5508,29 @@ const roastPhotos = {green: "data:image/jpeg;base64,/9j/4QCARXhpZgAASUkqAAgAAAAF
       if (pair && activeId === "map") setMapPair(pair.dataset.pair);
     });
     document.getElementById("thread").addEventListener("click", event => {
+      const mediaDl = event.target.closest("[data-msg-media-dl]");
+      if (mediaDl) {
+        event.preventDefault();
+        event.stopPropagation();
+        downloadMsgMedia(mediaDl.dataset.msgMediaDl, mediaDl.dataset.msgMediaName);
+        return;
+      }
+      const mediaMore = event.target.closest("[data-msg-media-more]");
+      if (mediaMore) {
+        event.preventDefault();
+        event.stopPropagation();
+        const host = mediaMore.closest("[data-msg-media]");
+        const menu = host && host.querySelector("[data-msg-media-menu]");
+        const open = mediaMore.classList.contains("is-open");
+        closeMsgMediaMenus();
+        if (!open && menu) {
+          mediaMore.classList.add("is-open");
+          mediaMore.setAttribute("aria-expanded", "true");
+          menu.hidden = false;
+        }
+        return;
+      }
+      if (!event.target.closest("[data-msg-media-menu]")) closeMsgMediaMenus();
       if (activeId !== "roast") {
         if (demoSent() && !demoRunning()) onDemoThreadClick(event);
         return;
@@ -6207,7 +6209,34 @@ const DESIGN_MOUTH = "M6.61285 13.736C7.26704 14.5537 9.06605 16.1892 11.0286 16
         const shots = (item.shots || []).filter(shot => shot && shot.src);
         const title = tags.length ? tags.map(t => t.note || t.page).filter(Boolean).join("；") || "标注修改" : (item.text || "提问");
         if (shots.length || tags.length) {
-          const shotsHtml = msgShotsHtml(item);
+          const media = [];
+          shots.forEach((shot, shotIndex) => {
+            const pageNo = shot.pageNo || (Number.isFinite(shot.slide) ? shot.slide + 1 : shotIndex + 1);
+            const markNo = shot.markNo || shotIndex + 1;
+            const label = shot.label || annoShotLabel(pageNo, markNo);
+            media.push({
+              html: `<span class="msg-shot-frame"><img class="msg-shot" alt="${esc(label)}" src="${shot.src}"></span>`,
+              label,
+              kind: "shot",
+              href: shot.src || "",
+              thumb: shot.src || ""
+            });
+            (shot.files || []).forEach(file => media.push({
+              html: uploadChipHtml(file, 0, false),
+              label: file.name || "附件",
+              kind: file.kind || "docx",
+              href: file.url || "",
+              thumb: (file.kind === "image" || file.kind === "video") ? (file.url || "") : ""
+            }));
+          });
+          (item.files || []).forEach(file => media.push({
+            html: uploadChipHtml(file, 0, false),
+            label: file.name || "附件",
+            kind: file.kind || "docx",
+            href: file.url || "",
+            thumb: (file.kind === "image" || file.kind === "video") ? (file.url || "") : ""
+          }));
+          const shotsHtml = msgMediaRowHtml(media);
           const listItems = tags.map(tag => `<li>${esc(tag.note || "未填写")}</li>`);
           if (item.extra) listItems.push(`<li>${esc(item.extra)}</li>`);
           const note = listItems.length ? `<ol class="msg-anno-list">${listItems.join("")}</ol>` : "";
@@ -6771,13 +6800,20 @@ const DESIGN_MOUTH = "M6.61285 13.736C7.26704 14.5537 9.06605 16.1892 11.0286 16
       const extra = (extraText || "").trim();
       const notes = items.map(item => ({ note: item.note, quote: item.quote ? item.quote.short : "" }));
       const text = [items.map(item => item.note).filter(Boolean).join("\n"), extra].filter(Boolean).join("\n");
-      const shots = items.map((item, index) => ({
-        src: annoShotData(item.slide, item),
-        alt: item.page || "标注截图",
-        page: Number.isInteger(item.slide) ? item.slide + 1 : null,
-        no: index + 1,
-        files: [...(item.files || [])]
-      })).filter(shot => shot.src);
+      const shots = items.map((item, index) => {
+        const pageNo = Number.isInteger(item.slide) ? item.slide + 1 : index + 1;
+        const markNo = index + 1;
+        const label = annoShotLabel(pageNo, markNo);
+        return {
+          src: annoShotData(item.slide, item),
+          alt: label,
+          label,
+          pageNo,
+          markNo,
+          slide: item.slide,
+          files: [...(item.files || [])]
+        };
+      }).filter(shot => shot.src);
       const files = [...(extraFiles || [])];
       const id = activeId;
       const key = annoKey();
@@ -7073,7 +7109,7 @@ const DESIGN_MOUTH = "M6.61285 13.736C7.26704 14.5537 9.06605 16.1892 11.0286 16
       paneResize.setAttribute("aria-valuemax", String(bounds.max));
       paneResize.setAttribute("aria-valuenow", String(next));
       hpSyncNotesWidth();
-      requestAnimationFrame(() => { fitMsgTags(); fitMsgShots(); });
+      fitMsgMedia();
     }
     function paneResizeEnabled() {
       return stage.classList.contains("with-doc") && !stage.classList.contains("doc-max") && !window.matchMedia("(max-width: 980px)").matches;
@@ -7089,7 +7125,7 @@ const DESIGN_MOUTH = "M6.61285 13.736C7.26704 14.5537 9.06605 16.1892 11.0286 16
       const previousCursor = document.body.style.cursor;
       document.body.style.userSelect = "none";
       document.body.style.cursor = "col-resize";
-      function move(ev) { applyChatPane(startWidth + ev.clientX - startX); if (annotateOn) { placeAnnoLayer(); placeAnnoPop(); } }
+      function move(ev) { applyChatPane(startWidth + ev.clientX - startX); fitMsgMedia(); if (annotateOn) { placeAnnoLayer(); placeAnnoPop(); } }
       function stop() {
         paneResize.removeEventListener("pointermove", move);
         paneResize.removeEventListener("pointerup", stop);
@@ -7121,42 +7157,7 @@ const DESIGN_MOUTH = "M6.61285 13.736C7.26704 14.5537 9.06605 16.1892 11.0286 16
       placeAnnoBatch();
       hpSyncNotesWidth();
       fitMsgTags();
-      fitMsgShots();
-    });
-    document.addEventListener("click", event => {
-      const more = event.target.closest("[data-msg-shots-more]");
-      if (more) {
-        const host = more.closest("[data-msg-shots]");
-        if (!host) return;
-        const pop = host.querySelector(".msg-shots-pop");
-        const open = pop && !pop.hidden;
-        closeMsgShotsPops();
-        if (pop && !open) {
-          pop.hidden = false;
-          more.setAttribute("aria-expanded", "true");
-        }
-        event.preventDefault();
-        event.stopPropagation();
-        return;
-      }
-      const dl = event.target.closest("[data-msg-shots-dl]");
-      if (dl) {
-        const href = dl.getAttribute("data-msg-shots-dl") || "";
-        const name = dl.getAttribute("data-msg-shots-name") || "附件";
-        if (href) {
-          const a = document.createElement("a");
-          a.href = href;
-          a.download = name;
-          a.rel = "noopener";
-          a.click();
-        } else {
-          notify("演示附件暂不可下载");
-        }
-        event.preventDefault();
-        event.stopPropagation();
-        return;
-      }
-      if (!event.target.closest("[data-msg-shots]")) closeMsgShotsPops();
+      fitMsgMedia();
     });
     document.getElementById("doc").addEventListener("scroll", () => {
       if (!annotateOn) return;
@@ -7169,7 +7170,7 @@ const DESIGN_MOUTH = "M6.61285 13.736C7.26704 14.5537 9.06605 16.1892 11.0286 16
     (() => {
       const key = "moreai-ppt-annotation-v1";
       const defaults = [
-        { id: "f1", num: "1", group: "feature", title: "多个标注一起发送修改", body: "【用途】多处修改先入队，再一次发给 Agent。\n【行为】打开标注后可跨页框选并入队。换页不丢，编号整稿连续，单页不限数量。卡片上的发送只入队并留下序号，不进对话。点胶囊右侧的「修改」，或在输入框写下「修改标注内容」这类要求后发送，都会把全部标注一次发出，输入的文字和附件一并带上。输入框里没有文字、也没有附件时，发送键不可点。发送后退出标注。队列里改过的每一页进入修改中。修改文档发出标注后也退出标注，预览进入修改中，且不能滚动。修改中悬停「标注修改」，气泡写「修改中不可以开启标注功能」，不能再开标注。对话里每条标注是一张只含框选内容的截图，不带整页。截图与附件同一行，顺序跟截图一致：截图后接该标注附件，输入框额外附件排最后；一行放不下时末尾「+N」，点开列表，截图名是「第几页，几号标注」；气泡只写文字。" },
+        { id: "f1", num: "1", group: "feature", title: "多个标注一起发送修改", body: "【用途】多处修改先入队，再一次发给 Agent。\n【行为】打开标注后可跨页框选并入队。换页不丢，编号整稿连续，单页不限数量。卡片上的发送只入队并留下序号，不进对话。点胶囊右侧的「修改」，或在输入框写下「修改标注内容」这类要求后发送，都会把全部标注一次发出，输入的文字和附件一并带上。输入框里没有文字、也没有附件时，发送键不可点。发送后退出标注。队列里改过的每一页进入修改中。修改文档发出标注后也退出标注，预览进入修改中，且不能滚动。修改中悬停「标注修改」，气泡写「修改中不可以开启标注功能」，不能再开标注。对话里每条标注是一张只含框选内容的截图，不带整页。截图与附件同一行，顺序跟截图一致：截图后接该标注附件，输入框额外附件排最后；一行放不下时末尾 +N，点开列表里截图命名为「第几页，几号标注」；气泡只写文字。" },
         { id: "f2", num: "2", group: "feature", title: "存储标注的刘海和标注列表", body: "【用途】开启标注后，用顶部刘海查看未发送的标注。\n【行为】一进入标注模式，备注内容隐藏。刘海贴住预览框上沿，宽度 280，顶部两角是反向圆角，不盖住幻灯片。预览描边和刘海底色都是 #548BF9。左边是数量，中间是「几个标注」。展开箭头在分割线左侧，分割线右边是白底圆按钮，里面是朝右的箭头，悬停时在白底上叠一层 4% 的 #090B0E。数量圆标是浅蓝底、品牌色数字。有标注时点箭头展开队列，列表和刘海都是 280 宽，再点收起。新标注进队列时，左侧数字向上滚到新数量，数字不跳动。没有标注时箭头按钮不可用。每行显示序号和修改要求；有上传文件时，行右侧用二级文字色显示「x个附件」，不加括号。修改要求过长时，在距附件文案 16px 处用省略号截断。未悬停时行的左右留白一致；悬停出现编辑和删除，按钮下用渐变盖住文字。方案切换不展示。" },
         { id: "f3", num: "3", group: "feature", title: "点击标注修改内容", body: "【行为】点击页上的标注序号，展开标注框，即可修改内容。再发送会更新队列里的这一条。" },
         { id: "f4", num: "4", group: "feature", title: "预览图上也展示标注", body: "【行为】右侧预览图按大图上的位置，展示标注功能留下的标注。" },
