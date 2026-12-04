@@ -2015,6 +2015,100 @@ html.theme-dark body,
     html.theme-dark .login-field input {
       background: #191a1d; border-color: #434448; color: #fff;
     }
+
+    /* 首个项目生成完成 · Figma 1:2827 */
+    #stage > .main.gen-mode {
+      background: transparent;
+      border: 0;
+      box-shadow: none;
+      overflow: hidden;
+    }
+    .main.gen-mode .main-head,
+    .main.gen-mode .welcome,
+    .main.gen-mode .thread,
+    .main.gen-mode .composer-dock,
+    .main.gen-mode .mascot,
+    .main.gen-mode .cal-shell,
+    .main.gen-mode .login-shell { display: none !important; }
+    .main.gen-mode .gen-shell { display: flex; }
+    .gen-shell {
+      display: none; flex: 1; min-height: 0; position: relative; overflow: hidden;
+      align-items: center; justify-content: center;
+      border-radius: 24px;
+      background:
+        radial-gradient(48% 42% at 18% 78%, rgba(168, 148, 255, 0.28) 0%, rgba(168, 148, 255, 0) 70%),
+        radial-gradient(42% 38% at 78% 22%, rgba(132, 131, 255, 0.22) 0%, rgba(132, 131, 255, 0) 68%),
+        radial-gradient(55% 48% at 62% 86%, rgba(196, 180, 255, 0.2) 0%, rgba(196, 180, 255, 0) 72%),
+        linear-gradient(135deg, #eef1ff 0%, #f4f0ff 42%, #ebe8ff 100%);
+    }
+    .gen-shell::before {
+      content: "";
+      position: absolute; inset: 0;
+      background: rgba(241, 246, 255, 0.2);
+      backdrop-filter: blur(40px);
+      -webkit-backdrop-filter: blur(40px);
+      pointer-events: none;
+    }
+    .gen-stack {
+      position: relative; z-index: 1;
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+      transform: translateY(-24px);
+    }
+    .gen-mascot {
+      width: 140px; height: 150px;
+      display: grid; place-items: center;
+      position: relative;
+    }
+    .gen-wait {
+      width: 120px; height: 140px; object-fit: contain;
+      display: block; pointer-events: none;
+      animation: gen-breathe 2.4s ease-in-out infinite;
+    }
+    .gen-face {
+      width: 99px; height: 99px;
+      display: none; place-items: center;
+      pointer-events: none;
+    }
+    .gen-shell.is-done .gen-wait { display: none; }
+    .gen-shell.is-done .gen-face { display: grid; }
+    .gen-face .ai-face {
+      width: 99px; height: 99px; pointer-events: none;
+    }
+    .gen-face .ai-face-rig {
+      position: absolute; inset: 0; transform-origin: 49.5px 49.5px;
+    }
+    .gen-face .ai-face-art {
+      left: 2.7px; top: 11.7px;
+      transform: scale(1.87); transform-origin: top left;
+    }
+    .gen-status {
+      position: relative;
+      min-width: 177px; height: 40px; padding: 0 28px;
+      display: inline-flex; align-items: center; justify-content: center;
+      border-radius: 999px; border: 1px solid #fff;
+      background: linear-gradient(180deg, rgba(232, 243, 255, 0.8) 0%, rgba(254, 254, 254, 0.8) 100%);
+      box-shadow: 0 4px 4px #ced8fe, inset 0 0 50px rgba(255, 255, 255, 0.3);
+      backdrop-filter: blur(45px);
+      -webkit-backdrop-filter: blur(45px);
+      color: #27264d; font-size: 16px; line-height: 30px; font-weight: 500;
+      white-space: nowrap;
+    }
+    @keyframes gen-breathe {
+      0%, 100% { transform: translateY(0); opacity: 1; }
+      50% { transform: translateY(-4px); opacity: 0.92; }
+    }
+    html.theme-dark .gen-shell {
+      background:
+        radial-gradient(48% 42% at 18% 78%, rgba(132, 131, 255, 0.22) 0%, rgba(132, 131, 255, 0) 70%),
+        radial-gradient(42% 38% at 78% 22%, rgba(83, 88, 238, 0.2) 0%, rgba(83, 88, 238, 0) 68%),
+        linear-gradient(135deg, #1a1b28 0%, #171722 42%, #1c1a2a 100%);
+    }
+    html.theme-dark .gen-status {
+      border-color: rgba(255, 255, 255, 0.18);
+      background: linear-gradient(180deg, rgba(40, 44, 68, 0.88) 0%, rgba(28, 30, 42, 0.88) 100%);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+      color: #e8eaf8;
+    }
   </style>
 </head>
 <body>
@@ -2250,6 +2344,15 @@ html.theme-dark body,
           </div>
         </div>
       </div>
+      <div class="gen-shell" id="genSurface" hidden aria-label="首个项目生成">
+        <div class="gen-stack">
+          <div class="gen-mascot" aria-hidden="true">
+            <img class="gen-wait" id="genWait" src="assets/gen/wait-orb.png" width="120" height="140" alt="">
+            <div class="gen-face" id="genFace"></div>
+          </div>
+          <div class="gen-status" id="genStatus">正在生成中...</div>
+        </div>
+      </div>
     </section>
     <div class="pane-resize" id="paneResize" role="separator" aria-orientation="vertical" aria-label="调整对话和文档宽度" tabindex="0"></div>
 
@@ -2483,7 +2586,8 @@ html.theme-dark body,
         { type: "fail", text: "这次修改失败了。原来的文件还在，没有生成新版本。" }
       ] },
       { id: "button", title: "按钮场景", scheme: "2", cal: true, messages: [] },
-      { id: "login", title: "登陆", scheme: "2", login: true, messages: [] }
+      { id: "login", title: "登陆", scheme: "2", login: true, messages: [] },
+      { id: "gen", title: "首个项目生成完成", scheme: "2", gen: true, messages: [] }
     ];
 
     let activeId = null;
@@ -2877,9 +2981,10 @@ html.theme-dark body,
     function mountAiFaces() {
       const calOn = main.classList.contains("cal-mode");
       const loginOn = main.classList.contains("login-mode");
+      const genOn = main.classList.contains("gen-mode");
       let floater = document.querySelector(".ai-float");
-      // 按钮场景日历页 / 登陆页不展示右下角浮动助手
-      if (calOn || loginOn) {
+      // 按钮场景日历页 / 登陆页 / 首个项目生成页不展示右下角浮动助手
+      if (calOn || loginOn || genOn) {
         if (floater) floater.hidden = true;
       } else {
         if (!floater) {
@@ -3599,7 +3704,65 @@ html.theme-dark body,
         paintCalSurface();
         clearComposer();
         mountCalAiFace();
-      } else if (!main.classList.contains("login-mode")) {
+      } else if (!main.classList.contains("login-mode") && !main.classList.contains("gen-mode")) {
+        mountAiFaces();
+      }
+    }
+    let genTimers = [];
+    function clearGenTimers() {
+      genTimers.forEach(id => clearTimeout(id));
+      genTimers = [];
+    }
+    function paintGenWait() {
+      const surface = document.getElementById("genSurface");
+      const host = document.getElementById("genFace");
+      const status = document.getElementById("genStatus");
+      if (!surface || !host || !status) return;
+      surface.classList.remove("is-done");
+      host.innerHTML = "";
+      status.textContent = "正在生成中...";
+    }
+    function paintGenDone() {
+      const surface = document.getElementById("genSurface");
+      const host = document.getElementById("genFace");
+      if (!surface || !host) return;
+      faceScheme = "2";
+      host.innerHTML = aiFaceHtml("done");
+      const face = host.querySelector(".ai-face");
+      if (face) {
+        face.dataset.track = "page";
+        delete face.dataset.hop;
+      }
+      surface.classList.add("is-done");
+      mountAiFaces();
+    }
+    function startGenSequence() {
+      clearGenTimers();
+      paintGenWait();
+      mountAiFaces();
+      // 演示停顿：先看清等待态，再切完成形象与文案
+      genTimers.push(setTimeout(() => {
+        paintGenDone();
+        genTimers.push(setTimeout(() => {
+          const status = document.getElementById("genStatus");
+          if (status) status.textContent = "生成完成";
+        }, 420));
+      }, 2800));
+    }
+    function setGenMode(on) {
+      const surface = document.getElementById("genSurface");
+      main.classList.toggle("gen-mode", !!on);
+      if (!on) clearGenTimers();
+      if (surface) {
+        surface.hidden = !on;
+        surface.style.display = on ? "flex" : "";
+        if (!on) surface.classList.remove("is-done");
+      }
+      if (on) {
+        stage.classList.remove("with-doc");
+        clearComposer();
+        startGenSequence();
+      } else if (!main.classList.contains("cal-mode") && !main.classList.contains("login-mode")) {
         mountAiFaces();
       }
     }
@@ -3660,7 +3823,7 @@ html.theme-dark body,
         stage.classList.remove("with-doc");
         clearComposer();
         mountLoginFace();
-      } else if (!main.classList.contains("cal-mode")) {
+      } else if (!main.classList.contains("cal-mode") && !main.classList.contains("gen-mode")) {
         mountAiFaces();
       }
     }
@@ -3672,6 +3835,7 @@ html.theme-dark body,
       stage.classList.remove("with-doc");
       setCalMode(false);
       setLoginMode(false);
+      setGenMode(false);
       renderProgress(null);
       renderSessions();
       paintTitle();
@@ -3686,22 +3850,30 @@ html.theme-dark body,
       faceScheme = "2";
       const isCal = !!(session && session.cal);
       const isLogin = !!(session && session.login);
+      const isGen = !!(session && session.gen);
       main.classList.add("chatting");
       newChat.classList.add("show");
-      if (isLogin) {
+      if (isGen) {
         setCalMode(false);
+        setLoginMode(false);
+        setGenMode(true);
+      } else if (isLogin) {
+        setCalMode(false);
+        setGenMode(false);
         setLoginMode(true);
       } else if (isCal) {
         setLoginMode(false);
+        setGenMode(false);
         setCalMode(true);
       } else {
         setCalMode(false);
         setLoginMode(false);
+        setGenMode(false);
       }
       verOpen = false;
       hunkIndex = -1;
       renderSessions();
-      if (!isCal && !isLogin) {
+      if (!isCal && !isLogin && !isGen) {
         renderThread();
         paintDoc();
       }
@@ -6172,6 +6344,10 @@ html.theme-dark body,
       document.title = "登陆";
       openSession("login");
       paintTitle();
+    } else if (scene === "gen") {
+      document.title = "首个项目生成完成";
+      openSession("gen");
+      paintTitle();
     } else if (scene === "thinking" || scene === "paper") {
       const done = scene === "paper";
       document.title = done ? "论文完成" : "思考中";
@@ -6305,9 +6481,11 @@ html.theme-dark body,
         { id: "f4", num: "3", group: "feature", title: "失败返回", body: "【行为】生成失败后，这里返回失败说明，并给出「重新生成」。失败返回的内容见《生成异常与恢复》。\nhttps://shao12123.github.io/chatdemo/生成异常与恢复-PRD.html" },
         { id: "f5", num: "4", group: "feature", title: "日历顶栏 AI 助手", body: "【行为】点顶栏 AI 助手，展开右侧独立助手窗；形象出现在助手窗头，顶栏 AI 占位去掉、日周月贴右。关闭后形象回到顶栏。日历卡缩窄，与助手窗并排，不叠在日历上。此场景不显示右下角悬浮形象。\n【交互】未展开：悬停顶栏按钮无底色，眼睛跟鼠标并眨一次。展开后：形象与「AI形象演示」生成结束后对话区一致，鼠标靠近约 112px 内眼睛看向指针。" },
         { id: "f6", num: "5", group: "feature", title: "登陆页形象", body: "【行为】登陆页卡片上方出现 AI 形象，此场景不显示右下角悬浮形象。\n【交互】眼睛全程跟随鼠标移动。" },
+        { id: "f7", num: "6", group: "feature", title: "首个项目生成完成", body: "【行为】先进入等待态（玻璃球形象 +「正在生成中...」）。等待结束后，出现与「AI形象演示」生成结束相同的完成动画形象，随后文案改为「生成完成」。此场景不显示右下角悬浮形象。" },
         { id: "s1", group: "scene", title: "AI生成失败", body: "【前置】打开左侧「AI生成失败」。\n【期望】生成失败后，MoreAI 旁边的形象从默认睁眼换成失败状态：两只白色短线眼，不再眨眼。点「重新生成」后先进入思考，眼睛睁开并跟着动；思考结束再回到短线眼。\n【当前】点这条对话即可看到失败形象。点「重新生成」会先思考，再回到失败形象。" },
         { id: "s2", group: "scene", title: "按钮场景", body: "【前置】打开左侧「按钮场景」。\n【期望】进入日历页。顶栏有今天、飞书同步、新建日程（主按钮）、日/周/月分段，以及 AI 助手。点 AI 助手展开右侧独立助手窗，形象移到窗头；此场景无右下角悬浮形象。\n【当前】点「按钮场景」即可看到；点顶栏 AI 助手可展开/关闭。" },
-        { id: "s3", group: "scene", title: "登陆", body: "【前置】打开左侧「登陆」。\n【期望】进入登陆页：卡片上方有 AI 形象，眼睛跟随鼠标；可切换「创建新空间 / 加入空间」，填完字段后「下一步」可点。\n【当前】点「登陆」即可看到。" }
+        { id: "s3", group: "scene", title: "登陆", body: "【前置】打开左侧「登陆」。\n【期望】进入登陆页：卡片上方有 AI 形象，眼睛跟随鼠标；可切换「创建新空间 / 加入空间」，填完字段后「下一步」可点。\n【当前】点「登陆」即可看到。" },
+        { id: "s4", group: "scene", title: "首个项目生成完成", body: "【前置】打开左侧「首个项目生成完成」。\n【期望】先看到等待态，约数秒后切换为完成形象动画，文案变为「生成完成」。\n【当前】点该条目即可重放。" }
       ];
       const embedded = document.getElementById("revEmbedded");
       let saved = {};
@@ -6359,7 +6537,8 @@ html.theme-dark body,
           ["f2", "2", [".ai-float .ai-face"]],
           ["f4", "3", [".fail-note"], "on"],
           ["f5", "4", [".cal-assist-face .ai-face", ".cal-ai"]],
-          ["f6", "5", ["#loginFace .ai-face", "#loginFace"]]
+          ["f6", "5", ["#loginFace .ai-face", "#loginFace"]],
+          ["f7", "6", ["#genFace .ai-face", "#genWait", "#genStatus"]]
         ];
         specs.forEach(([id, num, selectors, place]) => {
           const target = selectors.map(selector => document.querySelector(selector)).find(node => {
