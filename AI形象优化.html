@@ -3318,22 +3318,36 @@ html.theme-dark body,
       faceBlink.next = performance.now();
       if (!faceRaf) faceRaf = requestAnimationFrame(tickAiFaces);
     }
-    function ensureCalFace(host) {
+    // assist：对齐「生成结束后」对话区——近距跟鼠标 + 默认偏右；header：仅 hover 跟
+    function syncCalFaceMode(face, mode) {
+      if (!face) return;
+      if (mode === "assist") {
+        delete face.dataset.track;
+        faceBlink.rest = true;
+        faceBlink.phase = "wait";
+        faceBlink.next = Infinity;
+      } else {
+        face.dataset.track = "hover";
+      }
+      if (!faceRaf) faceRaf = requestAnimationFrame(tickAiFaces);
+    }
+    function ensureCalFace(host, mode) {
       if (!host) return null;
       let face = host.querySelector(".ai-face");
       if (!face) {
         host.innerHTML = aiFaceHtml("idle");
         face = host.querySelector(".ai-face");
       }
-      if (face) face.dataset.track = "hover";
+      const kind = mode || (host.id === "calAssistFace" || host.classList.contains("cal-assist-face") ? "assist" : "header");
+      syncCalFaceMode(face, kind);
       return face;
     }
-    function moveCalFaceTo(host) {
+    function moveCalFaceTo(host, mode) {
       if (!host) return;
       const face = document.querySelector(".cal-ai .ai-face, .cal-assist-face .ai-face");
       if (face) host.appendChild(face);
-      else ensureCalFace(host);
-      if (face) face.dataset.track = "hover";
+      else ensureCalFace(host, mode);
+      syncCalFaceMode(host.querySelector(".ai-face"), mode);
     }
     function setCalAssistOpen(open) {
       const surface = document.getElementById("calSurface");
@@ -3343,8 +3357,8 @@ html.theme-dark body,
       if (!surface || !assist || !btn || !faceHost) return;
       surface.classList.toggle("assist-open", !!open);
       assist.hidden = !open;
-      if (open) moveCalFaceTo(faceHost);
-      else moveCalFaceTo(btn);
+      if (open) moveCalFaceTo(faceHost, "assist");
+      else moveCalFaceTo(btn, "header");
       mountAiFaces();
     }
     function mountCalAiFace() {
@@ -3353,15 +3367,11 @@ html.theme-dark body,
       if (!btn) return;
       const surface = document.getElementById("calSurface");
       const assistOpen = !!surface?.classList.contains("assist-open");
-      ensureCalFace(assistOpen ? faceHost : btn);
+      ensureCalFace(assistOpen ? faceHost : btn, assistOpen ? "assist" : "header");
       if (!btn.dataset.faceBound) {
         btn.dataset.faceBound = "1";
         btn.addEventListener("pointerenter", blinkCalFaceOnce);
         btn.addEventListener("click", () => setCalAssistOpen(true));
-      }
-      if (faceHost && !faceHost.dataset.faceBound) {
-        faceHost.dataset.faceBound = "1";
-        faceHost.addEventListener("pointerenter", blinkCalFaceOnce);
       }
       const assist = document.getElementById("calAssist");
       if (assist && !assist.dataset.closeBound) {
