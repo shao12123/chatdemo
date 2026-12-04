@@ -1684,6 +1684,8 @@ html.theme-dark body,
       left: 0; top: 3px; transform: scale(0.64); transform-origin: top left;
     }
     .cal-surface.assist-open .cal-ai { visibility: hidden; pointer-events: none; }
+    /* 展开助手时日历让出右侧：8 间距 + 282 窗 + 8 外边距 */
+    .cal-surface.assist-open { padding-right: 298px; }
     .cal-assist {
       position: absolute; z-index: 8; right: 8px; top: 8px; bottom: 8px; width: 282px;
       display: none; flex-direction: column;
