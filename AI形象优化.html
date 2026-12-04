@@ -1637,6 +1637,7 @@ html.theme-dark body,
     }
     .cal-head-left, .cal-head-right { display: flex; align-items: center; gap: 8px; min-width: 0; }
     .cal-head-left { gap: 8px; }
+    .cal-head-tools { display: inline-flex; align-items: center; gap: 8px; }
     .cal-title {
       display: inline-flex; align-items: center; gap: 8px; margin: 0 4px 0 0;
       font-size: 16px; line-height: 24px; font-weight: 600; color: var(--ink);
@@ -1668,11 +1669,18 @@ html.theme-dark body,
     }
     .cal-seg button.on { background: #0a59f7; color: #fff; }
     .cal-ai {
-      width: 32px; height: 32px; padding: 0; border: 0; border-radius: 6px;
-      background: transparent; display: grid; place-items: center;
+      width: 32px; height: 32px; margin-left: 16px; padding: 0; border: 0; border-radius: 6px;
+      background: transparent; display: grid; place-items: center; flex: none;
     }
+    /* 与左侧「新建日程 + 日周月」整组间距 16 */
+    .cal-head-right { gap: 0; }
     .cal-ai:hover { background: rgba(9, 11, 14, 0.04); }
-    .cal-ai img { width: 29px; height: 24px; display: block; }
+    .cal-ai-face {
+      width: 30.8px; height: 30.8px; display: grid; place-items: center; overflow: visible;
+    }
+    .cal-ai-face img {
+      width: 32.032px; height: 26.18px; max-width: none; display: block;
+    }
     .cal-body { display: flex; min-height: 0; flex: 1; }
     .cal-side {
       width: 240px; flex: none; border-right: 1px solid #e8eaed; padding: 16px 12px;
@@ -1877,17 +1885,19 @@ html.theme-dark body,
             <span class="cal-range">2026年11月30日 – 12月6日</span>
           </div>
           <div class="cal-head-right">
-            <button class="cal-btn primary" type="button">
-              <img src="assets/cal-plus.svg" width="16" height="16" alt="">
-              新建日程
-            </button>
-            <div class="cal-seg" role="group" aria-label="视图">
-              <button type="button">日</button>
-              <button type="button" class="on">周</button>
-              <button type="button">月</button>
+            <div class="cal-head-tools">
+              <button class="cal-btn primary" type="button">
+                <img src="assets/cal-plus.svg" width="16" height="16" alt="">
+                新建日程
+              </button>
+              <div class="cal-seg" role="group" aria-label="视图">
+                <button type="button">日</button>
+                <button type="button" class="on">周</button>
+                <button type="button">月</button>
+              </div>
             </div>
             <button class="cal-ai" type="button" data-tip="AI助手" aria-label="AI助手">
-              <img src="assets/cal-ai-btn.svg" width="29" height="24" alt="">
+              <span class="cal-ai-face"><img src="assets/cal-ai-btn.svg?v=2" width="32.032" height="26.18" alt=""></span>
             </button>
           </div>
         </header>

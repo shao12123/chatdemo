@@ -1,36 +1,33 @@
-<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="29.12" height="23.8" viewBox="0 0 29.12 23.8" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g id="Frame 1707481537" clip-path="url(#clip0_0_4)">
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="32.0358" height="26.1821" viewBox="0 0 32.0358 26.1821" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Frame 1707481537">
 <g id="Vector 151 (Stroke)" filter="url(#filter0_ii_0_4)">
-<path d="M14.5617 2.27526C15.9611 0.68871 18.0589 -0.176018 20.2353 0.0300647C23.0249 0.294243 25.3579 2.26188 26.089 4.96698L28.889 15.327C29.8573 18.9098 27.7378 22.5992 24.155 23.5676C22.1268 24.1157 20.0647 23.674 18.4812 22.5378C17.3599 23.3429 15.9961 23.8003 14.5617 23.8003C13.1272 23.8003 11.7633 23.343 10.642 22.5378C9.05848 23.6739 6.99654 24.1157 4.96844 23.5676C1.38565 22.5992 -0.73388 18.9098 0.234418 15.327L3.03442 4.96698L3.06997 4.84065C3.83866 2.20077 6.1421 0.290114 8.88817 0.0300647C11.0646 -0.176018 13.1624 0.68871 14.5617 2.27526Z" fill="#8479FF"/>
+<path d="M16.0179 2.50279C17.5572 0.757581 19.8647 -0.19362 22.2588 0.0330711C25.3274 0.323668 27.8937 2.48807 28.6979 5.46368L31.7779 16.8597C32.8431 20.8007 30.5116 24.8592 26.5705 25.9243C24.3395 26.5273 22.0712 26.0414 20.3293 24.7916C19.0958 25.6772 17.5957 26.1803 16.0179 26.1803C14.44 26.1803 12.9397 25.6773 11.7062 24.7916C9.96432 26.0412 7.6962 26.5273 5.46529 25.9243C1.52422 24.8592 -0.807268 20.8007 0.25786 16.8597L3.33786 5.46368L3.37696 5.32472C4.22253 2.42085 6.75632 0.319125 9.77699 0.0330711C12.171 -0.19362 14.4786 0.757581 16.0179 2.50279Z" fill="#8479FF"/>
 </g>
 <g id="Group 1707481536">
-<ellipse id="Ellipse 1559" cx="18.7617" cy="10.9203" rx="3.36" ry="3.92" fill="#F7F7F8"/>
-<ellipse id="Ellipse 1561" cx="19.8817" cy="10.9203" rx="1.68" ry="1.96" fill="#1C1B24"/>
+<ellipse id="Ellipse 1559" cx="20.638" cy="12.0123" rx="3.696" ry="4.312" fill="#F7F7F8"/>
+<ellipse id="Ellipse 1561" cx="21.87" cy="12.0123" rx="1.848" ry="2.156" fill="#1C1B24"/>
 </g>
 <g id="Group 1707481535">
-<ellipse id="Ellipse 1560" cx="10.3617" cy="10.9203" rx="3.36" ry="3.92" fill="#F7F7F8"/>
-<ellipse id="Ellipse 1562" cx="11.4818" cy="10.9203" rx="1.68" ry="1.96" fill="#1C1B24"/>
+<ellipse id="Ellipse 1560" cx="11.3979" cy="12.0123" rx="3.696" ry="4.312" fill="#F7F7F8"/>
+<ellipse id="Ellipse 1562" cx="12.63" cy="12.0123" rx="1.848" ry="2.156" fill="#1C1B24"/>
 </g>
 </g>
 <defs>
-<filter id="filter0_ii_0_4" x="9.25912e-10" y="3.53286e-09" width="29.1234" height="23.8019" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<filter id="filter0_ii_0_4" x="1.64153e-08" y="3.774e-09" width="32.0358" height="26.1821" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
 <feFlood flood-opacity="0" result="BackgroundImageFix"/>
 <feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
 <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
 <feOffset/>
-<feGaussianBlur stdDeviation="4.48"/>
+<feGaussianBlur stdDeviation="4.928"/>
 <feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1"/>
 <feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0"/>
 <feBlend mode="normal" in2="shape" result="effect1_innerShadow_0_4"/>
 <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
 <feOffset/>
-<feGaussianBlur stdDeviation="1.54"/>
+<feGaussianBlur stdDeviation="1.694"/>
 <feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1"/>
 <feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0"/>
 <feBlend mode="normal" in2="effect1_innerShadow_0_4" result="effect2_innerShadow_0_4"/>
 </filter>
-<clipPath id="clip0_0_4">
-<rect width="29.12" height="23.8" fill="white"/>
-</clipPath>
 </defs>
 </svg>
