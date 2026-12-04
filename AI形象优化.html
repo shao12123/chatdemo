@@ -1670,16 +1670,18 @@ html.theme-dark body,
     .cal-seg button.on { background: #0a59f7; color: #fff; }
     .cal-ai {
       width: 32px; height: 32px; margin-left: 16px; padding: 0; border: 0; border-radius: 6px;
-      background: transparent; display: grid; place-items: center; flex: none;
+      background: transparent; display: grid; place-items: center; flex: none; overflow: visible;
     }
-    /* 与左侧「新建日程 + 日周月」整组间距 16 */
+    /* 与左侧「新建日程 + 日周月」整组间距 16；hover 无底色，只动眼睛 */
     .cal-head-right { gap: 0; }
-    .cal-ai:hover { background: rgba(9, 11, 14, 0.04); }
-    .cal-ai-face {
-      width: 30.8px; height: 30.8px; display: grid; place-items: center; overflow: visible;
+    .cal-ai:hover,
+    .cal-ai:focus-visible { background: transparent; }
+    .cal-ai .ai-face {
+      width: 32px; height: 32px; pointer-events: none;
     }
-    .cal-ai-face img {
-      width: 32.032px; height: 26.18px; max-width: none; display: block;
+    .cal-ai .ai-face-rig { transform-origin: 16px 16px; }
+    .cal-ai .ai-face-art {
+      left: 0; top: 3px; transform: scale(0.64); transform-origin: top left;
     }
     .cal-body { display: flex; min-height: 0; flex: 1; }
     .cal-side {
@@ -1746,8 +1748,9 @@ html.theme-dark body,
     html.theme-dark .cal-btn { border-color: #434448; }
     html.theme-dark .cal-btn:hover,
     html.theme-dark .cal-btn.icon:hover,
-    html.theme-dark .cal-ai:hover,
     html.theme-dark .cal-cals label:hover { background: #292b2e; }
+    html.theme-dark .cal-ai:hover,
+    html.theme-dark .cal-ai:focus-visible { background: transparent; }
     html.theme-dark .cal-btn.primary { background: #317af7; border: 0; color: #fff; }
     html.theme-dark .cal-seg { border-color: #434448; }
     html.theme-dark .cal-seg button.on { background: #317af7; color: #fff; }
@@ -1896,9 +1899,7 @@ html.theme-dark body,
                 <button type="button">月</button>
               </div>
             </div>
-            <button class="cal-ai" type="button" data-tip="AI助手" aria-label="AI助手">
-              <span class="cal-ai-face"><img src="assets/cal-ai-btn.svg?v=2" width="32.032" height="26.18" alt=""></span>
-            </button>
+            <button class="cal-ai" type="button" data-tip="AI助手" aria-label="AI助手"></button>
           </div>
         </header>
         <div class="cal-body">
@@ -2639,19 +2640,31 @@ html.theme-dark body,
         let ty = 0;
         let tracked = false;
         const pageTrack = el.dataset.track === "page";
+        const hoverTrack = el.dataset.track === "hover";
+        const hoverOn = hoverTrack && !!el.closest(".cal-ai")?.matches(":hover");
         if (!faceReduced && state !== "error" && state !== "thinking" && facePointer.on) {
           const rect = el.getBoundingClientRect();
           const dx = facePointer.x - (rect.left + rect.width / 2);
           const dy = facePointer.y - (rect.top + rect.height / 2);
           const dist = Math.hypot(dx, dy);
-          const near = 112;
-          if (pageTrack || dist < near) {
-            const edge = pageTrack || dist <= near - 36 ? 1 : (near - dist) / 36;
-            const reach = Math.min(1, dist / 72) * 4.5 * edge;
-            const angle = Math.atan2(dy, dx);
-            tx = Math.cos(angle) * reach;
-            ty = Math.sin(angle) * reach;
-            tracked = dist > 0.5;
+          if (hoverTrack) {
+            if (hoverOn) {
+              const reach = Math.min(1, dist / 48) * 3.2;
+              const angle = Math.atan2(dy, dx);
+              tx = Math.cos(angle) * reach;
+              ty = Math.sin(angle) * reach;
+              tracked = dist > 0.5;
+            }
+          } else {
+            const near = 112;
+            if (pageTrack || dist < near) {
+              const edge = pageTrack || dist <= near - 36 ? 1 : (near - dist) / 36;
+              const reach = Math.min(1, dist / 72) * 4.5 * edge;
+              const angle = Math.atan2(dy, dx);
+              tx = Math.cos(angle) * reach;
+              ty = Math.sin(angle) * reach;
+              tracked = dist > 0.5;
+            }
           }
         }
         if (!tracked && !faceReduced && state === "thinking") {
@@ -3160,6 +3173,28 @@ html.theme-dark body,
         cols.innerHTML = week.map(d => `<div class="cal-col${d.today ? " today" : ""}"></div>`).join("");
       }
     }
+    function mountCalAiFace() {
+      const btn = document.querySelector(".cal-ai");
+      if (!btn) return;
+      if (!btn.querySelector(".ai-face")) {
+        btn.innerHTML = aiFaceHtml("idle");
+        const face = btn.querySelector(".ai-face");
+        if (face) face.dataset.track = "hover";
+      }
+      if (!btn.dataset.faceBound) {
+        btn.dataset.faceBound = "1";
+        btn.addEventListener("pointerenter", () => {
+          if (faceReduced) return;
+          faceBlink.rest = false;
+          faceBlink.double = false;
+          faceBlink.thinking = false;
+          faceBlink.phase = "wait";
+          faceBlink.next = performance.now();
+          if (!faceRaf) faceRaf = requestAnimationFrame(tickAiFaces);
+        });
+      }
+      mountAiFaces();
+    }
     function setCalMode(on) {
       const surface = document.getElementById("calSurface");
       main.classList.toggle("cal-mode", !!on);
@@ -3171,6 +3206,7 @@ html.theme-dark body,
         stage.classList.remove("with-doc");
         paintCalSurface();
         clearComposer();
+        mountCalAiFace();
       }
     }
     function showLanding() {
