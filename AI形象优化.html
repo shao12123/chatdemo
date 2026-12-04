@@ -1623,7 +1623,7 @@ html.theme-dark body,
     html.theme-dark .mark-item textarea:disabled { background: #191a1d; border-color: #434448; color: #fff; }
 
     /* 按钮场景 · 日历顶栏按钮（Figma 1467:3976） */
-    .cal-surface { display: none; flex: 1; min-height: 0; flex-direction: column; background: #fff; border-radius: 24px; overflow: hidden; }
+    .cal-surface { position: relative; display: none; flex: 1; min-height: 0; flex-direction: column; background: #fff; border-radius: 24px; overflow: hidden; }
     .main.cal-mode { background: transparent; }
     .main.cal-mode .main-head,
     .main.cal-mode .welcome,
@@ -1683,6 +1683,78 @@ html.theme-dark body,
     .cal-ai .ai-face-art {
       left: 0; top: 3px; transform: scale(0.64); transform-origin: top left;
     }
+    .cal-surface.assist-open .cal-ai { visibility: hidden; pointer-events: none; }
+    .cal-assist {
+      position: absolute; z-index: 8; right: 8px; top: 8px; bottom: 8px; width: 282px;
+      display: none; flex-direction: column;
+      border: 1px solid #fff; border-radius: 24px;
+      background: linear-gradient(180deg, #efeeff 0%, #fff 13.5%);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+      overflow: hidden;
+    }
+    .cal-surface.assist-open .cal-assist { display: flex; }
+    .cal-assist-head {
+      display: flex; align-items: center; gap: 10px; flex: none;
+      height: 43px; padding: 0 12px; border-radius: 24px;
+    }
+    .cal-assist-face {
+      width: 34px; height: 34px; flex: none; display: grid; place-items: center;
+      overflow: visible; cursor: default;
+    }
+    .cal-assist-face .ai-face { width: 34px; height: 34px; pointer-events: none; }
+    .cal-assist-face .ai-face-rig { transform-origin: 17px 17px; }
+    .cal-assist-face .ai-face-art {
+      left: 0; top: 3px; transform: scale(0.68); transform-origin: top left;
+    }
+    .cal-assist-div { width: 1px; height: 16px; background: rgba(0, 0, 0, 0.09); flex: none; }
+    .cal-assist-title {
+      display: inline-flex; align-items: center; gap: 4px; min-width: 0; flex: 1;
+      margin: 0; padding: 2px 2px 2px 2px; border: 0; border-radius: 20px;
+      background: transparent; color: #0e0f11; font-size: 14px; line-height: 21px; font-weight: 600;
+      text-align: left; cursor: pointer;
+    }
+    .cal-assist-title img { width: 12px; height: 12px; display: block; opacity: 0.7; }
+    .cal-assist-icon {
+      width: 32px; height: 32px; flex: none; border: 0; border-radius: 20px;
+      background: transparent; display: grid; place-items: center; padding: 0; color: #0e0f11;
+    }
+    .cal-assist-icon:hover { background: rgba(9, 11, 14, 0.04); }
+    .cal-assist-icon img { width: 16px; height: 16px; display: block; }
+    .cal-assist-icon .cal-assist-close { width: 18px; height: 18px; }
+    .cal-assist-body {
+      flex: 1; min-height: 0; overflow: auto; padding: 8px 16px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .cal-assist-body h3 {
+      margin: 0; font-size: 16px; line-height: 24px; font-weight: 500; color: #0e0f11;
+    }
+    .cal-assist-body p {
+      margin: 0; font-size: 14px; line-height: 22px; color: #0e0f11; opacity: 0.8;
+    }
+    .cal-assist-foot {
+      flex: none; padding: 18px 12px 12px; display: flex; flex-direction: column; align-items: center;
+    }
+    .cal-assist-input {
+      width: 100%; border: 1px solid #f0f0f0; border-radius: 20px; background: #fff;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04); padding: 12px 0;
+      display: flex; flex-direction: column; gap: 1px; align-items: center;
+    }
+    .cal-assist-ph {
+      width: 234px; padding: 0 8px; font-size: 14px; line-height: 22px; color: #828a99;
+    }
+    .cal-assist-bar {
+      width: 234px; height: 32px; display: flex; align-items: center; justify-content: space-between;
+    }
+    .cal-assist-attach {
+      width: 28px; height: 28px; border: 0; border-radius: 8px; background: transparent;
+      display: grid; place-items: center; padding: 0;
+    }
+    .cal-assist-attach img { width: 16px; height: 16px; display: block; }
+    .cal-assist-send {
+      width: 32px; height: 32px; border: 0; border-radius: 999px; background: #0a59f7;
+      display: grid; place-items: center; padding: 0; opacity: 0.5; cursor: default;
+    }
+    .cal-assist-send img { width: 16px; height: 16px; display: block; filter: brightness(0) invert(1); }
     .cal-body { display: flex; min-height: 0; flex: 1; }
     .cal-side {
       width: 240px; flex: none; border-right: 1px solid #e8eaed; padding: 16px 12px;
@@ -1751,6 +1823,26 @@ html.theme-dark body,
     html.theme-dark .cal-cals label:hover { background: #292b2e; }
     html.theme-dark .cal-ai:hover,
     html.theme-dark .cal-ai:focus-visible { background: transparent; }
+    html.theme-dark .cal-assist {
+      border-color: #292b2e;
+      background: linear-gradient(180deg, #2a2740 0%, #111216 13.5%);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+    }
+    html.theme-dark .cal-assist-title,
+    html.theme-dark .cal-assist-body h3 { color: #fff; }
+    html.theme-dark .cal-assist-body p { color: rgba(255, 255, 255, 0.8); opacity: 1; }
+    html.theme-dark .cal-assist-div { background: rgba(255, 255, 255, 0.12); }
+    html.theme-dark .cal-assist-icon:hover,
+    html.theme-dark .cal-assist-attach:hover { background: #292b2e; }
+    html.theme-dark .cal-assist-icon img,
+    html.theme-dark .cal-assist-title img,
+    html.theme-dark .cal-assist-attach img { filter: invert(1); opacity: 0.85; }
+    html.theme-dark .cal-assist-input {
+      background: #191a1d; border-color: #434448;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+    html.theme-dark .cal-assist-ph { color: rgba(255, 255, 255, 0.4); }
+    html.theme-dark .cal-assist-send { background: #317af7; }
     html.theme-dark .cal-btn.primary { background: #317af7; border: 0; color: #fff; }
     html.theme-dark .cal-seg { border-color: #434448; }
     html.theme-dark .cal-seg button.on { background: #317af7; color: #fff; }
@@ -1927,6 +2019,39 @@ html.theme-dark body,
             </div>
           </div>
         </div>
+        <aside class="cal-assist" id="calAssist" hidden aria-label="AI助手">
+          <header class="cal-assist-head">
+            <div class="cal-assist-face" id="calAssistFace" aria-hidden="true"></div>
+            <span class="cal-assist-div" aria-hidden="true"></span>
+            <button class="cal-assist-title" type="button" aria-label="新对话">
+              新对话
+              <img src="assets/cal-assist/chevron.svg" width="12" height="12" alt="">
+            </button>
+            <button class="cal-assist-icon" type="button" data-tip="新建" aria-label="新建">
+              <img src="assets/cal-assist/history.svg" width="16" height="16" alt="">
+            </button>
+            <button class="cal-assist-icon" type="button" data-assist-close data-tip="关闭" aria-label="关闭">
+              <img class="cal-assist-close" src="assets/cal-assist/close.svg" width="18" height="18" alt="">
+            </button>
+          </header>
+          <div class="cal-assist-body">
+            <h3>嗨，我是小More——你的AI队友👋</h3>
+            <p>今天想做点什么？</p>
+          </div>
+          <div class="cal-assist-foot">
+            <div class="cal-assist-input">
+              <div class="cal-assist-ph">有什么想问的</div>
+              <div class="cal-assist-bar">
+                <button class="cal-assist-attach" type="button" aria-label="添加">
+                  <img src="assets/cal-assist/plus.svg" width="16" height="16" alt="">
+                </button>
+                <button class="cal-assist-send" type="button" disabled aria-label="发送">
+                  <img src="assets/cal-assist/send.svg" width="16" height="16" alt="">
+                </button>
+              </div>
+            </div>
+          </div>
+        </aside>
       </div>
     </section>
     <div class="pane-resize" id="paneResize" role="separator" aria-orientation="vertical" aria-label="调整对话和文档宽度" tabindex="0"></div>
@@ -2552,42 +2677,49 @@ html.theme-dark body,
       setTimeout(finish, 980);
     }
     function mountAiFaces() {
+      const calOn = main.classList.contains("cal-mode");
       let floater = document.querySelector(".ai-float");
-      if (!floater) {
-        floater = document.createElement("div");
-        floater.className = "ai-float";
-        floater.setAttribute("aria-hidden", "true");
-        document.body.appendChild(floater);
-      }
-      if (!floater.querySelector(".ai-face")) floater.innerHTML = aiFaceHtml("idle");
-      const floatFace = floater.querySelector(".ai-face");
-      if (floatFace) {
-        floatFace.dataset.track = "page";
-        if (!floatFace.dataset.drag) {
-          floatFace.dataset.drag = "1";
-          let drag = null;
-          floatFace.addEventListener("pointerdown", event => {
-            if (event.button !== 0) return;
-            event.preventDefault();
-            drag = { x: event.clientX, y: event.clientY, dx: floater._dx || 0, dy: floater._dy || 0 };
-            floatFace.dataset.state = "drag";
-            floatFace.setPointerCapture(event.pointerId);
-            floater.classList.add("is-dragging");
-          });
-          const move = event => {
-            if (!drag) return;
-            floater._dx = drag.dx + event.clientX - drag.x;
-            floater._dy = drag.dy + event.clientY - drag.y;
-            floater.style.transform = `translate(${floater._dx}px, ${floater._dy}px)`;
-          };
-          const end = () => {
-            drag = null;
-            floater.classList.remove("is-dragging");
-            if (floatFace.dataset.state === "drag") floatFace.dataset.state = "idle";
-          };
-          floatFace.addEventListener("pointermove", move);
-          floatFace.addEventListener("pointerup", end);
-          floatFace.addEventListener("pointercancel", end);
+      // 按钮场景日历页不展示右下角浮动助手
+      if (calOn) {
+        if (floater) floater.hidden = true;
+      } else {
+        if (!floater) {
+          floater = document.createElement("div");
+          floater.className = "ai-float";
+          floater.setAttribute("aria-hidden", "true");
+          document.body.appendChild(floater);
+        }
+        floater.hidden = false;
+        if (!floater.querySelector(".ai-face")) floater.innerHTML = aiFaceHtml("idle");
+        const floatFace = floater.querySelector(".ai-face");
+        if (floatFace) {
+          floatFace.dataset.track = "page";
+          if (!floatFace.dataset.drag) {
+            floatFace.dataset.drag = "1";
+            let drag = null;
+            floatFace.addEventListener("pointerdown", event => {
+              if (event.button !== 0) return;
+              event.preventDefault();
+              drag = { x: event.clientX, y: event.clientY, dx: floater._dx || 0, dy: floater._dy || 0 };
+              floatFace.dataset.state = "drag";
+              floatFace.setPointerCapture(event.pointerId);
+              floater.classList.add("is-dragging");
+            });
+            const move = event => {
+              if (!drag) return;
+              floater._dx = drag.dx + event.clientX - drag.x;
+              floater._dy = drag.dy + event.clientY - drag.y;
+              floater.style.transform = `translate(${floater._dx}px, ${floater._dy}px)`;
+            };
+            const end = () => {
+              drag = null;
+              floater.classList.remove("is-dragging");
+              if (floatFace.dataset.state === "drag") floatFace.dataset.state = "idle";
+            };
+            floatFace.addEventListener("pointermove", move);
+            floatFace.addEventListener("pointerup", end);
+            floatFace.addEventListener("pointercancel", end);
+          }
         }
       }
       document.querySelectorAll(".ai-face").forEach(el => {
@@ -2641,7 +2773,8 @@ html.theme-dark body,
         let tracked = false;
         const pageTrack = el.dataset.track === "page";
         const hoverTrack = el.dataset.track === "hover";
-        const hoverOn = hoverTrack && !!el.closest(".cal-ai")?.matches(":hover");
+        const hoverHost = el.closest(".cal-ai, .cal-assist-face");
+        const hoverOn = hoverTrack && !!hoverHost?.matches(":hover");
         if (!faceReduced && state !== "error" && state !== "thinking" && facePointer.on) {
           const rect = el.getBoundingClientRect();
           const dx = facePointer.x - (rect.left + rect.width / 2);
@@ -3174,24 +3307,65 @@ html.theme-dark body,
         cols.innerHTML = week.map(d => `<div class="cal-col${d.today ? " today" : ""}"></div>`).join("");
       }
     }
+    function blinkCalFaceOnce() {
+      if (faceReduced) return;
+      faceBlink.rest = false;
+      faceBlink.double = false;
+      faceBlink.thinking = false;
+      faceBlink.phase = "wait";
+      faceBlink.next = performance.now();
+      if (!faceRaf) faceRaf = requestAnimationFrame(tickAiFaces);
+    }
+    function ensureCalFace(host) {
+      if (!host) return null;
+      let face = host.querySelector(".ai-face");
+      if (!face) {
+        host.innerHTML = aiFaceHtml("idle");
+        face = host.querySelector(".ai-face");
+      }
+      if (face) face.dataset.track = "hover";
+      return face;
+    }
+    function moveCalFaceTo(host) {
+      if (!host) return;
+      const face = document.querySelector(".cal-ai .ai-face, .cal-assist-face .ai-face");
+      if (face) host.appendChild(face);
+      else ensureCalFace(host);
+      if (face) face.dataset.track = "hover";
+    }
+    function setCalAssistOpen(open) {
+      const surface = document.getElementById("calSurface");
+      const assist = document.getElementById("calAssist");
+      const btn = document.querySelector(".cal-ai");
+      const faceHost = document.getElementById("calAssistFace");
+      if (!surface || !assist || !btn || !faceHost) return;
+      surface.classList.toggle("assist-open", !!open);
+      assist.hidden = !open;
+      if (open) moveCalFaceTo(faceHost);
+      else moveCalFaceTo(btn);
+      mountAiFaces();
+    }
     function mountCalAiFace() {
       const btn = document.querySelector(".cal-ai");
+      const faceHost = document.getElementById("calAssistFace");
       if (!btn) return;
-      if (!btn.querySelector(".ai-face")) {
-        btn.innerHTML = aiFaceHtml("idle");
-        const face = btn.querySelector(".ai-face");
-        if (face) face.dataset.track = "hover";
-      }
+      const surface = document.getElementById("calSurface");
+      const assistOpen = !!surface?.classList.contains("assist-open");
+      ensureCalFace(assistOpen ? faceHost : btn);
       if (!btn.dataset.faceBound) {
         btn.dataset.faceBound = "1";
-        btn.addEventListener("pointerenter", () => {
-          if (faceReduced) return;
-          faceBlink.rest = false;
-          faceBlink.double = false;
-          faceBlink.thinking = false;
-          faceBlink.phase = "wait";
-          faceBlink.next = performance.now();
-          if (!faceRaf) faceRaf = requestAnimationFrame(tickAiFaces);
+        btn.addEventListener("pointerenter", blinkCalFaceOnce);
+        btn.addEventListener("click", () => setCalAssistOpen(true));
+      }
+      if (faceHost && !faceHost.dataset.faceBound) {
+        faceHost.dataset.faceBound = "1";
+        faceHost.addEventListener("pointerenter", blinkCalFaceOnce);
+      }
+      const assist = document.getElementById("calAssist");
+      if (assist && !assist.dataset.closeBound) {
+        assist.dataset.closeBound = "1";
+        assist.addEventListener("click", event => {
+          if (event.target.closest("[data-assist-close]")) setCalAssistOpen(false);
         });
       }
       mountAiFaces();
@@ -3202,12 +3376,19 @@ html.theme-dark body,
       if (surface) {
         surface.hidden = !on;
         surface.style.display = on ? "flex" : "";
+        if (!on) {
+          surface.classList.remove("assist-open");
+          const assist = document.getElementById("calAssist");
+          if (assist) assist.hidden = true;
+        }
       }
       if (on) {
         stage.classList.remove("with-doc");
         paintCalSurface();
         clearComposer();
         mountCalAiFace();
+      } else {
+        mountAiFaces();
       }
     }
     function showLanding() {
