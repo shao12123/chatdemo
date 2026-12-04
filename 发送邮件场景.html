@@ -1299,22 +1299,20 @@ html.theme-dark body,
       align-items: center;
       justify-content: center;
       height: 30px;
+      min-width: 64px;
       padding: 0 16px;
       border: 1px solid #84acfb;
       border-radius: 8px;
-      background: linear-gradient(180deg, #4a85ff 0%, #3370ff 100%);
+      background: linear-gradient(180deg, #548bf9 0%, #3b7af9 100%);
       color: #fff;
       font-size: var(--fs-body-large);
       font-weight: var(--fw-body);
       line-height: var(--lh-body-large);
       font-family: inherit;
+      transition: opacity 150ms;
     }
-    .mail-send:hover:not(:disabled) {
-      background:
-        linear-gradient(90deg, rgba(10, 89, 247, 0.5), rgba(10, 89, 247, 0.5)),
-        linear-gradient(180deg, #4a85ff 0%, #3370ff 100%);
-    }
-    .mail-send:disabled { opacity: 0.3; cursor: default; }
+    .mail-send:hover:not(:disabled) { opacity: 0.9; }
+    .mail-send:disabled { opacity: 0.3; cursor: not-allowed; }
     .mail-done { flex: none; }
     .mail.is-sent {
       width: min(436px, 100%);
@@ -1397,8 +1395,19 @@ html.theme-dark body,
     html.theme-dark .mail-fc { background: transparent; border-color: var(--component-border); }
     html.theme-dark .mail { background: var(--bg-color-secondarycontainer); }
     html.theme-dark .mail.is-sent { background: transparent; }
-    html.theme-dark .mail-send { border-color: #2762c6; background: var(--brand); color: #fff; }
-    html.theme-dark .mail-send:hover:not(:disabled) { background: var(--brand-hover); }
+    html.theme-dark .mail-send {
+      border-color: #2255ad;
+      background: linear-gradient(180deg, #548bf9 0%, #3b7af9 100%);
+      color: #fff;
+    }
+    html.theme-dark .mail-send:hover:not(:disabled) {
+      opacity: 0.9;
+      background: linear-gradient(180deg, #548bf9 0%, #3b7af9 100%);
+    }
+    html.theme-dark .mail-send:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
 
 
   </style>
