@@ -1027,9 +1027,9 @@
     .anno-revision-card ol { margin: 0; padding-left: 18px; }
     .anno-revision-card li { margin: 4px 0; font-size: 13px; line-height: 20px; }
     .anno-revision-card li span { display: block; color: var(--label); font-size: 12px; line-height: 18px; }
-    .msg-user-block { align-self: stretch; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; max-width: 100%; }
-    .msg-shots { position: relative; display: flex; flex-direction: column; align-items: flex-end; gap: 0; width: 100%; max-width: 100%; }
-    .msg-shots-track { display: flex; flex-wrap: nowrap; justify-content: flex-end; align-items: center; gap: 6px; width: 100%; max-width: 100%; overflow: hidden; }
+    .msg-user-block { align-self: stretch; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; width: 100%; min-width: 0; max-width: 100%; }
+    .msg-shots { position: relative; display: flex; flex-direction: column; align-items: flex-end; gap: 0; width: 100%; min-width: 0; max-width: 100%; }
+    .msg-shots-track { display: flex; flex-wrap: nowrap; justify-content: flex-end; align-items: center; gap: 6px; width: 100%; min-width: 0; max-width: 100%; overflow: hidden; }
     .msg-shots .composer-chip { margin: 0; }
     .msg-shots .composer-chip:not(.is-image):not(.is-video) { width: 200px; }
     .msg-media-item { flex: none; display: flex; }
@@ -2542,22 +2542,54 @@
         more.classList.remove("is-open");
         more.setAttribute("aria-expanded", "false");
         if (menu) { menu.hidden = true; menu.innerHTML = ""; }
-        if (!items.length || track.scrollWidth <= track.clientWidth + 1) return;
-        more.hidden = false;
-        more.textContent = "+0";
+        const limit = Math.max(0, Math.floor(track.clientWidth));
+        if (!items.length || limit < 8) return;
+        const gap = 6;
+        const moreW = 54;
+        let used = 0;
+        let fit = 0;
+        for (let i = 0; i < items.length; i += 1) {
+          const width = Math.ceil(items[i].getBoundingClientRect().width) || 54;
+          const rest = items.length - i - 1;
+          const needMore = rest > 0;
+          const next = used + (fit ? gap : 0) + width + (needMore ? gap + moreW : 0);
+          if (next > limit) break;
+          used += (fit ? gap : 0) + width;
+          fit += 1;
+        }
+        if (fit >= items.length) return;
+        if (fit < 1) fit = 1;
         let hidden = 0;
-        for (let i = items.length - 1; i >= 0; i -= 1) {
-          if (track.scrollWidth <= track.clientWidth + 1) break;
+        for (let i = fit; i < items.length; i += 1) {
           items[i].hidden = true;
           hidden += 1;
-          more.textContent = "+" + hidden;
         }
-        if (!hidden) {
-          more.hidden = true;
-          return;
-        }
+        more.hidden = false;
+        more.textContent = "+" + hidden;
         fillMsgMediaMenu(host, items.filter(item => item.hidden));
       });
+    }
+    let msgMediaRo = null;
+    let msgMediaFitLock = false;
+    let msgMediaFitTimer = 0;
+    function watchMsgMedia() {
+      if (typeof ResizeObserver !== "function") return;
+      if (!msgMediaRo) {
+        msgMediaRo = new ResizeObserver(() => {
+          if (msgMediaFitLock) return;
+          scheduleFitMsgMedia();
+        });
+      }
+      document.querySelectorAll("[data-msg-media]").forEach(host => msgMediaRo.observe(host));
+    }
+    function scheduleFitMsgMedia() {
+      clearTimeout(msgMediaFitTimer);
+      msgMediaFitTimer = setTimeout(() => {
+        msgMediaFitLock = true;
+        fitMsgMedia();
+        watchMsgMedia();
+        requestAnimationFrame(() => { msgMediaFitLock = false; });
+      }, 16);
     }
     function downloadMsgMedia(href, name) {
       if (!href || href === "#") { notify("演示文件暂不可下载"); return; }
@@ -5248,7 +5280,7 @@ const roastPhotos = {green: "data:image/jpeg;base64,/9j/4QCARXhpZgAASUkqAAgAAAAF
       const thread = document.getElementById("thread");
       if (activeId === "roast") {
         thread.innerHTML = roastPhase !== "idle" ? roastThreadHtml(pending) : "";
-        requestAnimationFrame(() => { fitMsgTags(); fitMsgMedia(); });
+        requestAnimationFrame(() => { fitMsgTags(); scheduleFitMsgMedia(); });
         paintQnav();
         return;
       }
@@ -5260,7 +5292,7 @@ const roastPhotos = {green: "data:image/jpeg;base64,/9j/4QCARXhpZgAASUkqAAgAAAAF
       const body = activeId === "recovery" ? rfBody() : pptConv() ? hpBody() : pending ? "" : demoBody(activeId);
       const firstTitle = esc(sentText[activeId] || "提问");
       thread.innerHTML = `<div class="messages-inner"><div class="msg user" data-qnav-anchor="u-root" data-qnav-title="${firstTitle}">${esc(sentText[activeId] || "")}${msgFilesHtml(sentFiles[activeId])}</div>${body}${annoThreadHtml(activeId)}</div>`;
-      requestAnimationFrame(() => { fitMsgTags(); fitMsgMedia(); });
+      requestAnimationFrame(() => { fitMsgTags(); scheduleFitMsgMedia(); });
       paintQnav();
       requestAnimationFrame(() => { try { mountAiFaces(); } catch (err) {} });
     }
@@ -7109,7 +7141,7 @@ const DESIGN_MOUTH = "M6.61285 13.736C7.26704 14.5537 9.06605 16.1892 11.0286 16
       paneResize.setAttribute("aria-valuemax", String(bounds.max));
       paneResize.setAttribute("aria-valuenow", String(next));
       hpSyncNotesWidth();
-      fitMsgMedia();
+      scheduleFitMsgMedia();
     }
     function paneResizeEnabled() {
       return stage.classList.contains("with-doc") && !stage.classList.contains("doc-max") && !window.matchMedia("(max-width: 980px)").matches;
@@ -7125,7 +7157,7 @@ const DESIGN_MOUTH = "M6.61285 13.736C7.26704 14.5537 9.06605 16.1892 11.0286 16
       const previousCursor = document.body.style.cursor;
       document.body.style.userSelect = "none";
       document.body.style.cursor = "col-resize";
-      function move(ev) { applyChatPane(startWidth + ev.clientX - startX); fitMsgMedia(); if (annotateOn) { placeAnnoLayer(); placeAnnoPop(); } }
+      function move(ev) { applyChatPane(startWidth + ev.clientX - startX); scheduleFitMsgMedia(); if (annotateOn) { placeAnnoLayer(); placeAnnoPop(); } }
       function stop() {
         paneResize.removeEventListener("pointermove", move);
         paneResize.removeEventListener("pointerup", stop);
@@ -7157,7 +7189,7 @@ const DESIGN_MOUTH = "M6.61285 13.736C7.26704 14.5537 9.06605 16.1892 11.0286 16
       placeAnnoBatch();
       hpSyncNotesWidth();
       fitMsgTags();
-      fitMsgMedia();
+      scheduleFitMsgMedia();
     });
     document.getElementById("doc").addEventListener("scroll", () => {
       if (!annotateOn) return;
