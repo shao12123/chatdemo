@@ -1886,6 +1886,135 @@ html.theme-dark body,
     html.theme-dark .cal-col { background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 55px, #292b2e 55px, #292b2e 56px); }
     html.theme-dark .cal-col.today { background-color: rgba(49, 122, 247, 0.12); }
     html.theme-dark .cal-title svg { color: rgba(255, 255, 255, 0.6); }
+
+    /* 登陆场景 · Figma 1481:13588 */
+    #stage > .main.login-mode {
+      background: transparent;
+      border: 0;
+      box-shadow: none;
+      overflow: hidden;
+    }
+    .main.login-mode .main-head,
+    .main.login-mode .welcome,
+    .main.login-mode .thread,
+    .main.login-mode .composer-dock,
+    .main.login-mode .mascot,
+    .main.login-mode .cal-shell { display: none !important; }
+    .main.login-mode .login-shell { display: flex; }
+    .login-shell {
+      display: none; flex: 1; min-height: 0; position: relative; overflow: hidden;
+      align-items: center; justify-content: center;
+      border-radius: 24px;
+      background:
+        radial-gradient(48% 42% at 18% 78%, rgba(168, 148, 255, 0.28) 0%, rgba(168, 148, 255, 0) 70%),
+        radial-gradient(42% 38% at 78% 22%, rgba(132, 131, 255, 0.22) 0%, rgba(132, 131, 255, 0) 68%),
+        radial-gradient(55% 48% at 62% 86%, rgba(196, 180, 255, 0.2) 0%, rgba(196, 180, 255, 0) 72%),
+        linear-gradient(135deg, #eef1ff 0%, #f4f0ff 42%, #ebe8ff 100%);
+    }
+    .login-shell::before {
+      content: "";
+      position: absolute; inset: 0;
+      background: rgba(241, 246, 255, 0.2);
+      backdrop-filter: blur(40px);
+      -webkit-backdrop-filter: blur(40px);
+      pointer-events: none;
+    }
+    .login-stack {
+      position: relative; z-index: 1;
+      width: min(652px, calc(100% - 48px));
+      display: flex; flex-direction: column; align-items: center;
+      padding-top: 28px;
+    }
+    .login-face {
+      width: 99px; height: 99px; margin-bottom: -28px; z-index: 2;
+      display: grid; place-items: center; pointer-events: none;
+    }
+    .login-face .ai-face {
+      width: 99px; height: 99px; pointer-events: none;
+    }
+    .login-face .ai-face-rig {
+      position: absolute; inset: 0; transform-origin: 49.5px 49.5px;
+    }
+    .login-face .ai-face-art {
+      left: 2.7px; top: 11.7px;
+      transform: scale(1.87); transform-origin: top left;
+    }
+    .login-card {
+      width: 100%;
+      display: flex; flex-direction: column; align-items: flex-end; gap: 30px;
+      padding: 40px 30px; border-radius: 22px;
+      background: #fff; border: 1px solid rgba(229, 232, 236, 0.6);
+      box-shadow: 0 18px 48px rgba(83, 88, 238, 0.08), 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    .login-intro {
+      width: 100%; margin: 0;
+      font-size: 18px; line-height: 34px; color: #0e0f11; font-weight: 400;
+    }
+    .login-intro strong { font-weight: 600; }
+    .login-body {
+      width: 100%; display: flex; flex-direction: column; gap: 24px; align-items: flex-start;
+    }
+    .login-tabs {
+      display: inline-flex; align-items: center; gap: 2px; padding: 2px;
+      border-radius: 10px; background: #eef0f3;
+    }
+    .login-tabs button {
+      height: 28px; padding: 3px 8px; border: 0; border-radius: 8px;
+      background: transparent; color: #0e0f11; opacity: 0.5;
+      font-size: 14px; line-height: 22px; font-weight: 400; white-space: nowrap;
+    }
+    .login-tabs button.on {
+      background: #fff; opacity: 1; font-weight: 500;
+    }
+    .login-fields {
+      width: 100%; display: flex; flex-direction: column; gap: 24px;
+    }
+    .login-field {
+      width: 100%; display: flex; flex-direction: column; gap: 12px; align-items: flex-start;
+    }
+    .login-field label {
+      font-size: 16px; line-height: 24px; font-weight: 600; color: #1f2937;
+      letter-spacing: -0.32px;
+    }
+    .login-field input {
+      width: 100%; height: 46px; padding: 13px 17px; box-sizing: border-box;
+      border: 1px solid #e5e8ec; border-radius: 12px; background: #fff;
+      font: inherit; font-size: 14px; line-height: 20px; color: #0e0f11;
+    }
+    .login-field input::placeholder { color: rgba(107, 114, 126, 0.7); }
+    .login-field input:focus {
+      outline: none; border-color: #8483ff;
+      box-shadow: 0 0 0 3px rgba(132, 131, 255, 0.16);
+    }
+    .login-next {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      width: 202px; height: 40px; border: 0; border-radius: 14px;
+      color: #fcfcfc; font-size: 14px; line-height: 20px; font-weight: 600;
+      background: linear-gradient(135deg, #5358ee 0%, #8483ff 100%);
+      box-shadow: 0 8px 12px rgba(83, 88, 238, 0.5), 0 2px 3px rgba(83, 88, 238, 0.3);
+      opacity: 0.4; cursor: default;
+    }
+    .login-next img { width: 16px; height: 16px; display: block; filter: brightness(0) invert(1); }
+    .login-next.is-ready { opacity: 1; cursor: pointer; }
+    .login-next.is-ready:hover { filter: brightness(1.03); }
+    .login-panel[hidden] { display: none !important; }
+    html.theme-dark .login-shell {
+      background:
+        radial-gradient(48% 42% at 18% 78%, rgba(132, 131, 255, 0.22) 0%, rgba(132, 131, 255, 0) 70%),
+        radial-gradient(42% 38% at 78% 22%, rgba(83, 88, 238, 0.2) 0%, rgba(83, 88, 238, 0) 68%),
+        linear-gradient(135deg, #1a1b28 0%, #171722 42%, #1c1a2a 100%);
+    }
+    html.theme-dark .login-card {
+      background: #111216; border-color: #292b2e;
+    }
+    html.theme-dark .login-intro,
+    html.theme-dark .login-field label,
+    html.theme-dark .login-tabs button { color: #fff; }
+    html.theme-dark .login-tabs { background: #292b2e; }
+    html.theme-dark .login-tabs button.on { background: #191a1d; }
+    html.theme-dark .login-field input {
+      background: #191a1d; border-color: #434448; color: #fff;
+    }
   </style>
 </head>
 <body>
@@ -2082,6 +2211,44 @@ html.theme-dark body,
             </div>
           </div>
         </aside>
+      </div>
+      <div class="login-shell" id="loginSurface" hidden aria-label="登陆">
+        <div class="login-stack">
+          <div class="login-face" id="loginFace" aria-hidden="true"></div>
+          <div class="login-card">
+            <p class="login-intro"><strong>👋  嘿，我是小More——你的个人智能助手。</strong>我不只是一个任务执行者，更是每天与你并肩工作的伙伴。请先回答以下问题，帮助我更好的了解你。</p>
+            <div class="login-body">
+              <div class="login-tabs" role="tablist" aria-label="空间方式">
+                <button type="button" class="on" data-login-tab="create" role="tab" aria-selected="true">创建新空间</button>
+                <button type="button" data-login-tab="join" role="tab" aria-selected="false">加入空间</button>
+              </div>
+              <div class="login-fields" data-login-panel="create">
+                <div class="login-field">
+                  <label for="loginName">你的名字</label>
+                  <input id="loginName" type="text" placeholder="例如：产品小李、设计小王..." autocomplete="nickname">
+                </div>
+                <div class="login-field">
+                  <label for="loginSpace">工作空间名</label>
+                  <input id="loginSpace" type="text" placeholder="例如：产品小分队" autocomplete="organization">
+                </div>
+              </div>
+              <div class="login-fields login-panel" data-login-panel="join" hidden>
+                <div class="login-field">
+                  <label for="loginJoinName">你的名字</label>
+                  <input id="loginJoinName" type="text" placeholder="例如：产品小李、设计小王..." autocomplete="nickname">
+                </div>
+                <div class="login-field">
+                  <label for="loginInvite">邀请码</label>
+                  <input id="loginInvite" type="text" placeholder="请输入邀请码" autocomplete="off">
+                </div>
+              </div>
+            </div>
+            <button class="login-next" id="loginNext" type="button" disabled>
+              下一步
+              <img src="assets/login/arrow.svg" width="16" height="16" alt="">
+            </button>
+          </div>
+        </div>
       </div>
     </section>
     <div class="pane-resize" id="paneResize" role="separator" aria-orientation="vertical" aria-label="调整对话和文档宽度" tabindex="0"></div>
@@ -2315,7 +2482,8 @@ html.theme-dark body,
         ], open: false, done: true, keep: true, started: Date.now() - 3000, elapsed: 3000 },
         { type: "fail", text: "这次修改失败了。原来的文件还在，没有生成新版本。" }
       ] },
-      { id: "button", title: "按钮场景", scheme: "2", cal: true, messages: [] }
+      { id: "button", title: "按钮场景", scheme: "2", cal: true, messages: [] },
+      { id: "login", title: "登陆", scheme: "2", login: true, messages: [] }
     ];
 
     let activeId = null;
@@ -2708,9 +2876,10 @@ html.theme-dark body,
     }
     function mountAiFaces() {
       const calOn = main.classList.contains("cal-mode");
+      const loginOn = main.classList.contains("login-mode");
       let floater = document.querySelector(".ai-float");
-      // 按钮场景日历页不展示右下角浮动助手
-      if (calOn) {
+      // 按钮场景日历页 / 登陆页不展示右下角浮动助手
+      if (calOn || loginOn) {
         if (floater) floater.hidden = true;
       } else {
         if (!floater) {
@@ -3430,7 +3599,68 @@ html.theme-dark body,
         paintCalSurface();
         clearComposer();
         mountCalAiFace();
-      } else {
+      } else if (!main.classList.contains("login-mode")) {
+        mountAiFaces();
+      }
+    }
+    function syncLoginNext() {
+      const next = document.getElementById("loginNext");
+      if (!next) return;
+      const createOn = document.querySelector('[data-login-tab="create"]')?.classList.contains("on");
+      const ready = createOn
+        ? !!(document.getElementById("loginName")?.value.trim() && document.getElementById("loginSpace")?.value.trim())
+        : !!(document.getElementById("loginJoinName")?.value.trim() && document.getElementById("loginInvite")?.value.trim());
+      next.disabled = !ready;
+      next.classList.toggle("is-ready", ready);
+    }
+    function bindLoginForm() {
+      const surface = document.getElementById("loginSurface");
+      if (!surface || surface.dataset.bound) return;
+      surface.dataset.bound = "1";
+      surface.addEventListener("click", event => {
+        const tab = event.target.closest("[data-login-tab]");
+        if (!tab) return;
+        const mode = tab.dataset.loginTab;
+        surface.querySelectorAll("[data-login-tab]").forEach(btn => {
+          const on = btn === tab;
+          btn.classList.toggle("on", on);
+          btn.setAttribute("aria-selected", on ? "true" : "false");
+        });
+        surface.querySelectorAll("[data-login-panel]").forEach(panel => {
+          panel.hidden = panel.dataset.loginPanel !== mode;
+        });
+        syncLoginNext();
+      });
+      surface.querySelectorAll("input").forEach(input => {
+        input.addEventListener("input", syncLoginNext);
+      });
+    }
+    function mountLoginFace() {
+      const host = document.getElementById("loginFace");
+      if (!host) return;
+      if (!host.querySelector(".ai-face")) host.innerHTML = aiFaceHtml("idle");
+      const face = host.querySelector(".ai-face");
+      if (face) {
+        face.dataset.track = "page";
+        face.dataset.state = "idle";
+        faceBlink.rest = false;
+      }
+      bindLoginForm();
+      syncLoginNext();
+      mountAiFaces();
+    }
+    function setLoginMode(on) {
+      const surface = document.getElementById("loginSurface");
+      main.classList.toggle("login-mode", !!on);
+      if (surface) {
+        surface.hidden = !on;
+        surface.style.display = on ? "flex" : "";
+      }
+      if (on) {
+        stage.classList.remove("with-doc");
+        clearComposer();
+        mountLoginFace();
+      } else if (!main.classList.contains("cal-mode")) {
         mountAiFaces();
       }
     }
@@ -3441,6 +3671,7 @@ html.theme-dark body,
       newChat.classList.remove("show");
       stage.classList.remove("with-doc");
       setCalMode(false);
+      setLoginMode(false);
       renderProgress(null);
       renderSessions();
       paintTitle();
@@ -3454,13 +3685,23 @@ html.theme-dark body,
       const session = current();
       faceScheme = "2";
       const isCal = !!(session && session.cal);
+      const isLogin = !!(session && session.login);
       main.classList.add("chatting");
       newChat.classList.add("show");
-      setCalMode(isCal);
+      if (isLogin) {
+        setCalMode(false);
+        setLoginMode(true);
+      } else if (isCal) {
+        setLoginMode(false);
+        setCalMode(true);
+      } else {
+        setCalMode(false);
+        setLoginMode(false);
+      }
       verOpen = false;
       hunkIndex = -1;
       renderSessions();
-      if (!isCal) {
+      if (!isCal && !isLogin) {
         renderThread();
         paintDoc();
       }
@@ -5927,6 +6168,10 @@ html.theme-dark body,
       document.title = "按钮场景";
       openSession("button");
       paintTitle();
+    } else if (scene === "login") {
+      document.title = "登陆";
+      openSession("login");
+      paintTitle();
     } else if (scene === "thinking" || scene === "paper") {
       const done = scene === "paper";
       document.title = done ? "论文完成" : "思考中";
@@ -6059,8 +6304,10 @@ html.theme-dark body,
         { id: "f2", num: "2", group: "feature", title: "右下角悬浮形象", body: "【行为】形象停在屏幕右下角。可以拖拽改变位置，眼睛跟随鼠标。" },
         { id: "f4", num: "3", group: "feature", title: "失败返回", body: "【行为】生成失败后，这里返回失败说明，并给出「重新生成」。失败返回的内容见《生成异常与恢复》。\nhttps://shao12123.github.io/chatdemo/生成异常与恢复-PRD.html" },
         { id: "f5", num: "4", group: "feature", title: "日历顶栏 AI 助手", body: "【行为】点顶栏 AI 助手，展开右侧独立助手窗；形象出现在助手窗头，顶栏 AI 占位去掉、日周月贴右。关闭后形象回到顶栏。日历卡缩窄，与助手窗并排，不叠在日历上。此场景不显示右下角悬浮形象。\n【交互】未展开：悬停顶栏按钮无底色，眼睛跟鼠标并眨一次。展开后：形象与「AI形象演示」生成结束后对话区一致，鼠标靠近约 112px 内眼睛看向指针。" },
+        { id: "f6", num: "5", group: "feature", title: "登陆页形象", body: "【行为】登陆页卡片上方出现 AI 形象，此场景不显示右下角悬浮形象。\n【交互】眼睛全程跟随鼠标移动。" },
         { id: "s1", group: "scene", title: "AI生成失败", body: "【前置】打开左侧「AI生成失败」。\n【期望】生成失败后，MoreAI 旁边的形象从默认睁眼换成失败状态：两只白色短线眼，不再眨眼。点「重新生成」后先进入思考，眼睛睁开并跟着动；思考结束再回到短线眼。\n【当前】点这条对话即可看到失败形象。点「重新生成」会先思考，再回到失败形象。" },
-        { id: "s2", group: "scene", title: "按钮场景", body: "【前置】打开左侧「按钮场景」。\n【期望】进入日历页。顶栏有今天、飞书同步、新建日程（主按钮）、日/周/月分段，以及 AI 助手。点 AI 助手展开右侧独立助手窗，形象移到窗头；此场景无右下角悬浮形象。\n【当前】点「按钮场景」即可看到；点顶栏 AI 助手可展开/关闭。" }
+        { id: "s2", group: "scene", title: "按钮场景", body: "【前置】打开左侧「按钮场景」。\n【期望】进入日历页。顶栏有今天、飞书同步、新建日程（主按钮）、日/周/月分段，以及 AI 助手。点 AI 助手展开右侧独立助手窗，形象移到窗头；此场景无右下角悬浮形象。\n【当前】点「按钮场景」即可看到；点顶栏 AI 助手可展开/关闭。" },
+        { id: "s3", group: "scene", title: "登陆", body: "【前置】打开左侧「登陆」。\n【期望】进入登陆页：卡片上方有 AI 形象，眼睛跟随鼠标；可切换「创建新空间 / 加入空间」，填完字段后「下一步」可点。\n【当前】点「登陆」即可看到。" }
       ];
       const embedded = document.getElementById("revEmbedded");
       let saved = {};
@@ -6111,7 +6358,8 @@ html.theme-dark body,
           ["f3", "1", ["#messages .ai-face", "#messages"]],
           ["f2", "2", [".ai-float .ai-face"]],
           ["f4", "3", [".fail-note"], "on"],
-          ["f5", "4", [".cal-assist-face .ai-face", ".cal-ai"]]
+          ["f5", "4", [".cal-assist-face .ai-face", ".cal-ai"]],
+          ["f6", "5", ["#loginFace .ai-face", "#loginFace"]]
         ];
         specs.forEach(([id, num, selectors, place]) => {
           const target = selectors.map(selector => document.querySelector(selector)).find(node => {
