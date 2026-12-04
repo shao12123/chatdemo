@@ -1700,16 +1700,6 @@ html.theme-dark body,
     }
     /* 展开后去掉顶栏 AI 占位，日周月组贴右 */
     .cal-shell.assist-open .cal-ai { display: none; }
-    .cal-ai-fly {
-      position: fixed; z-index: 60; margin: 0; padding: 0; pointer-events: none;
-      transform: scale(1); transform-origin: center center;
-      filter: drop-shadow(0 10px 18px rgba(15, 23, 42, 0.22));
-      transition: left 0.5s cubic-bezier(.22, .61, .36, 1), top 0.5s cubic-bezier(.22, .61, .36, 1),
-        width 0.5s cubic-bezier(.22, .61, .36, 1), height 0.5s cubic-bezier(.22, .61, .36, 1),
-        transform 0.5s cubic-bezier(.22, .61, .36, 1);
-    }
-    .cal-ai-fly.is-lift { transform: scale(1.18); }
-    .cal-ai-fly .ai-face { width: 100% !important; height: 100% !important; }
     /* 助手窗与日历并排两张独立卡，中间露灰底，不叠在日历上 */
     .cal-assist {
       position: relative; z-index: 1; flex: none; width: 282px; align-self: stretch;
@@ -3384,105 +3374,23 @@ html.theme-dark body,
     function moveCalFaceTo(host, mode) {
       if (!host) return;
       const face = document.querySelector(".cal-ai .ai-face, .cal-assist-face .ai-face");
-      if (face) host.appendChild(face);
-      else ensureCalFace(host, mode);
-      syncCalFaceMode(host.querySelector(".ai-face"), mode);
-    }
-    let calAssistBusy = false;
-    function clearCalAiFly() {
-      document.querySelectorAll(".cal-ai-fly").forEach(node => node.remove());
-    }
-    function makeCalAiGhost(face, rect) {
-      const ghost = document.createElement("div");
-      ghost.className = "cal-ai-fly";
-      ghost.setAttribute("aria-hidden", "true");
-      ghost.style.left = rect.left + "px";
-      ghost.style.top = rect.top + "px";
-      ghost.style.width = rect.width + "px";
-      ghost.style.height = rect.height + "px";
-      ghost.innerHTML = face.outerHTML;
-      const ghostFace = ghost.querySelector(".ai-face");
-      if (ghostFace) {
-        ghostFace.style.width = "100%";
-        ghostFace.style.height = "100%";
-        ghostFace.style.opacity = "1";
-      }
-      document.body.appendChild(ghost);
-      return ghost;
-    }
-    function animateCalAiGhost(ghost, end, done) {
-      let finished = false;
-      const finish = () => {
-        if (finished) return;
-        finished = true;
-        ghost.removeEventListener("transitionend", onEnd);
-        clearCalAiFly();
-        done?.();
-      };
-      const onEnd = event => {
-        if (event.target !== ghost) return;
-        finish();
-      };
-      ghost.addEventListener("transitionend", onEnd);
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          ghost.classList.add("is-lift");
-          ghost.style.left = end.left + "px";
-          ghost.style.top = end.top + "px";
-          ghost.style.width = end.width + "px";
-          ghost.style.height = end.height + "px";
-          setTimeout(() => ghost.classList.remove("is-lift"), 220);
-        });
-      });
-      setTimeout(finish, 580);
-    }
-    // 形象从日历卡飞出到助手窗 / 再飞回日历卡
-    function flyCalFace(face, toHost, mode, startRect, done) {
-      if (!face || faceReduced || !startRect || startRect.width < 1) {
-        moveCalFaceTo(toHost, mode);
-        if (face) face.style.opacity = "";
-        done?.();
-        return;
-      }
-      clearCalAiFly();
-      const ghost = makeCalAiGhost(face, startRect);
-      face.style.opacity = "0";
-      moveCalFaceTo(toHost, mode);
-      const end = (toHost.querySelector(".ai-face") || toHost).getBoundingClientRect();
-      animateCalAiGhost(ghost, end, () => {
+      if (face) {
         face.style.opacity = "";
-        done?.();
-      });
+        host.appendChild(face);
+      } else ensureCalFace(host, mode);
+      syncCalFaceMode(host.querySelector(".ai-face"), mode);
     }
     function setCalAssistOpen(open) {
       const surface = document.getElementById("calSurface");
       const assist = document.getElementById("calAssist");
       const btn = document.querySelector(".cal-ai");
       const faceHost = document.getElementById("calAssistFace");
-      if (!surface || !assist || !btn || !faceHost || calAssistBusy) return;
-      clearCalAiFly();
-      if (open) {
-        const face = btn.querySelector(".ai-face") || ensureCalFace(btn, "header");
-        const start = face ? face.getBoundingClientRect() : null;
-        calAssistBusy = true;
-        assist.hidden = false;
-        surface.classList.add("assist-open");
-        flyCalFace(face, faceHost, "assist", start, () => {
-          calAssistBusy = false;
-          mountAiFaces();
-        });
-      } else {
-        const face = faceHost.querySelector(".ai-face") || document.querySelector(".cal-assist-face .ai-face");
-        const start = face ? face.getBoundingClientRect() : null;
-        calAssistBusy = true;
-        // 先收起窗、露出顶栏位，再飞回日历卡
-        surface.classList.remove("assist-open");
-        assist.hidden = true;
-        flyCalFace(face || ensureCalFace(btn, "header"), btn, "header", start, () => {
-          calAssistBusy = false;
-          mountAiFaces();
-        });
-      }
+      if (!surface || !assist || !btn || !faceHost) return;
+      surface.classList.toggle("assist-open", !!open);
+      assist.hidden = !open;
+      if (open) moveCalFaceTo(faceHost, "assist");
+      else moveCalFaceTo(btn, "header");
+      mountAiFaces();
     }
     function mountCalAiFace() {
       const btn = document.querySelector(".cal-ai");
@@ -6150,7 +6058,7 @@ html.theme-dark body,
         { id: "f3", num: "1", group: "feature", title: "对话里的形象", body: "【行为】形象出现在 MoreAI 旁边。思考时会眨眼、看向指针。步骤全部完成显示已完成，某一步失败时这一步标成失败。" },
         { id: "f2", num: "2", group: "feature", title: "右下角悬浮形象", body: "【行为】形象停在屏幕右下角。可以拖拽改变位置，眼睛跟随鼠标。" },
         { id: "f4", num: "3", group: "feature", title: "失败返回", body: "【行为】生成失败后，这里返回失败说明，并给出「重新生成」。失败返回的内容见《生成异常与恢复》。\nhttps://shao12123.github.io/chatdemo/生成异常与恢复-PRD.html" },
-        { id: "f5", num: "4", group: "feature", title: "日历顶栏 AI 助手", body: "【行为】点顶栏 AI 助手，展开右侧独立助手窗；形象从日历卡飞出到助手窗头，顶栏 AI 占位去掉、日周月贴右。关闭时形象再飞回日历卡。日历卡缩窄，与助手窗并排，不叠在日历上。此场景不显示右下角悬浮形象。\n【交互】未展开：悬停顶栏按钮无底色，眼睛跟鼠标并眨一次。展开后：形象与「AI形象演示」生成结束后对话区一致，鼠标靠近约 112px 内眼睛看向指针。" },
+        { id: "f5", num: "4", group: "feature", title: "日历顶栏 AI 助手", body: "【行为】点顶栏 AI 助手，展开右侧独立助手窗；形象出现在助手窗头，顶栏 AI 占位去掉、日周月贴右。关闭后形象回到顶栏。日历卡缩窄，与助手窗并排，不叠在日历上。此场景不显示右下角悬浮形象。\n【交互】未展开：悬停顶栏按钮无底色，眼睛跟鼠标并眨一次。展开后：形象与「AI形象演示」生成结束后对话区一致，鼠标靠近约 112px 内眼睛看向指针。" },
         { id: "s1", group: "scene", title: "AI生成失败", body: "【前置】打开左侧「AI生成失败」。\n【期望】生成失败后，MoreAI 旁边的形象从默认睁眼换成失败状态：两只白色短线眼，不再眨眼。点「重新生成」后先进入思考，眼睛睁开并跟着动；思考结束再回到短线眼。\n【当前】点这条对话即可看到失败形象。点「重新生成」会先思考，再回到失败形象。" },
         { id: "s2", group: "scene", title: "按钮场景", body: "【前置】打开左侧「按钮场景」。\n【期望】进入日历页。顶栏有今天、飞书同步、新建日程（主按钮）、日/周/月分段，以及 AI 助手。点 AI 助手展开右侧独立助手窗，形象移到窗头；此场景无右下角悬浮形象。\n【当前】点「按钮场景」即可看到；点顶栏 AI 助手可展开/关闭。" }
       ];
