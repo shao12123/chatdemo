@@ -1229,15 +1229,14 @@ html.theme-dark body,
       font-family: inherit;
     }
     .link-auth, .link-retry, .auth-go {
+      min-width: 64px;
       border: 1px solid #84acfb;
-      background: linear-gradient(180deg, #4a85ff 0%, #3370ff 100%);
+      background: linear-gradient(180deg, #548bf9 0%, #3b7af9 100%);
       color: #fff;
+      line-height: 24px;
+      transition: opacity 150ms;
     }
-    .link-auth:hover, .link-retry:hover, .auth-go:hover {
-      background:
-        linear-gradient(90deg, rgba(10, 89, 247, 0.5), rgba(10, 89, 247, 0.5)),
-        linear-gradient(180deg, #4a85ff 0%, #3370ff 100%);
-    }
+    .link-auth:hover, .link-retry:hover, .auth-go:hover { opacity: 0.9; }
     .link-done { flex: none; color: var(--brand); font-size: 13px; line-height: 20px; font-weight: 400; }
     .link-fail { flex: none; color: #e84026; font-size: 13px; line-height: 20px; font-weight: 650; }
     .auth-mask {
@@ -1306,10 +1305,14 @@ html.theme-dark body,
     html.theme-dark .auth-mask { background: rgba(0, 0, 0, .62); }
     html.theme-dark .link-auth,
     html.theme-dark .link-retry,
-    html.theme-dark .auth-go { border-color: #2762c6; background: var(--brand); color: #fff; }
+    html.theme-dark .auth-go {
+      border-color: #2255ad;
+      background: linear-gradient(180deg, #548bf9 0%, #3b7af9 100%);
+      color: #fff;
+    }
     html.theme-dark .link-auth:hover,
     html.theme-dark .link-retry:hover,
-    html.theme-dark .auth-go:hover { background: var(--brand-hover); }
+    html.theme-dark .auth-go:hover { opacity: 0.9; }
     html.theme-dark .link-fail { color: #ff8a78; }
 
     #stage .msg.assistant:has(.mail) { width: min(480px, 100%); max-width: min(480px, 100%); white-space: normal; }
@@ -1364,22 +1367,20 @@ html.theme-dark body,
       align-items: center;
       justify-content: center;
       height: 30px;
+      min-width: 64px;
       padding: 0 16px;
       border: 1px solid #84acfb;
       border-radius: 8px;
-      background: linear-gradient(180deg, #4a85ff 0%, #3370ff 100%);
+      background: linear-gradient(180deg, #548bf9 0%, #3b7af9 100%);
       color: #fff;
       font-size: var(--fs-body-large);
       font-weight: var(--fw-body);
       line-height: var(--lh-body-large);
       font-family: inherit;
+      transition: opacity 150ms;
     }
-    .mail-send:hover:not(:disabled) {
-      background:
-        linear-gradient(90deg, rgba(10, 89, 247, 0.5), rgba(10, 89, 247, 0.5)),
-        linear-gradient(180deg, #4a85ff 0%, #3370ff 100%);
-    }
-    .mail-send:disabled { opacity: 0.3; cursor: default; }
+    .mail-send:hover:not(:disabled) { opacity: 0.9; }
+    .mail-send:disabled { opacity: 0.3; cursor: not-allowed; }
     .mail-done { flex: none; }
     .mail.is-sent {
       width: min(436px, 100%);
@@ -1406,8 +1407,19 @@ html.theme-dark body,
       white-space: pre-wrap;
       word-break: break-word;
     }
-    html.theme-dark .mail-send { border-color: #2762c6; background: var(--brand); color: #fff; }
-    html.theme-dark .mail-send:hover:not(:disabled) { background: var(--brand-hover); }
+    html.theme-dark .mail-send {
+      border-color: #2255ad;
+      background: linear-gradient(180deg, #548bf9 0%, #3b7af9 100%);
+      color: #fff;
+    }
+    html.theme-dark .mail-send:hover:not(:disabled) {
+      opacity: 0.9;
+      background: linear-gradient(180deg, #548bf9 0%, #3b7af9 100%);
+    }
+    html.theme-dark .mail-send:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
 
 
     #stage .msg.assistant .lead { color: var(--ink); }
@@ -1472,21 +1484,39 @@ html.theme-dark body,
     .ask-opt.custom .ask-field { flex: 1; min-width: 0; width: auto; }
     .ask-foot { display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 0 8px; }
     .ask.done .ask-foot { padding: 0; }
-    .ask-skip, .ask-ok { height: 28px; border-radius: 8px; font: inherit; font-size: 14px; line-height: 22px; cursor: pointer; }
-    .ask-skip { padding: 0 16px; border: 0; background: transparent; color: rgba(0, 0, 0, .9); }
+    .ask-skip {
+      height: 28px;
+      border-radius: 8px;
+      font: inherit;
+      font-size: 14px;
+      line-height: 22px;
+      cursor: pointer;
+      padding: 0 16px;
+      border: 0;
+      background: transparent;
+      color: rgba(0, 0, 0, .9);
+    }
     .ask-skip:hover { background: rgba(9, 11, 14, .04); }
     .ask-ok {
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      height: 30px;
+      min-width: 64px;
       padding: 0 16px;
       border: 1px solid #84acfb;
+      border-radius: 8px;
       background: linear-gradient(180deg, #548bf9 0%, #3b7af9 100%);
       color: #fff;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 400;
+      line-height: 24px;
+      cursor: pointer;
       transition: opacity 150ms;
     }
     .ask-ok:hover:not(:disabled) { opacity: 0.9; }
-    .ask-ok:disabled { opacity: .3; cursor: not-allowed; }
+    .ask-ok:disabled { opacity: 0.3; cursor: not-allowed; }
     .ask-field {
       width: 100%;
       height: 32px;
@@ -1697,11 +1727,18 @@ html.theme-dark body,
     .slide-list article { border-top: 1px solid var(--gc-line-soft); padding-top: 10px; }
     html.theme-dark .ask { background: var(--gc-bg); border-color: var(--gc-line-soft); color: var(--gc-ink); }
     html.theme-dark .ask-ok {
-      border-color: #2255ad;
+      border: 1px solid #2255ad;
       background: linear-gradient(180deg, #548bf9 0%, #3b7af9 100%);
       color: #fff;
     }
-    html.theme-dark .ask-ok:hover:not(:disabled) { opacity: 0.9; }
+    html.theme-dark .ask-ok:hover:not(:disabled) {
+      opacity: 0.9;
+      background: linear-gradient(180deg, #548bf9 0%, #3b7af9 100%);
+    }
+    html.theme-dark .ask-ok:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
     html.theme-dark .ask { background: var(--gc-bg); border-color: #292b2e; }
     html.theme-dark .ask h3,
     html.theme-dark .ask-opt,
