@@ -2717,7 +2717,8 @@ html.theme-dark body,
             dy *= maxLead / lead;
           }
           const scleraTf = `translate(${sx.toFixed(3)}px, ${sy.toFixed(3)}px)`;
-          const homeX = !tracked && (pageTrack || faceBlink.rest) ? 4 * unit : 0;
+          // 设计稿默认瞳孔略偏右（cal-ai-btn ≈ +1.23px）；hover 跟鼠标时关掉
+          const homeX = !tracked && (pageTrack || hoverTrack || faceBlink.rest) ? 4 * unit : 0;
           const pupilTf = `translate(${(sx + dx + homeX).toFixed(3)}px, ${(sy + dy).toFixed(3)}px)`;
           el.querySelectorAll(".ai-sclera").forEach(node => { node.style.transform = scleraTf; });
           pupils.forEach(node => { node.style.transform = pupilTf; });
