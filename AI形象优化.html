@@ -1722,28 +1722,37 @@ html.theme-dark body,
     .cal-shell.assist-open .cal-assist { display: flex; }
     .cal-assist-head {
       display: flex; align-items: center; gap: 10px; flex: none;
-      height: 43px; padding: 0 12px; border-radius: 24px;
+      min-height: 48px; height: 48px; padding: 0 12px; border-radius: 24px;
     }
     .cal-assist-face {
       width: 34px; height: 34px; flex: none; display: grid; place-items: center;
-      overflow: visible; cursor: default;
+      overflow: visible; cursor: default; align-self: center;
     }
-    .cal-assist-face .ai-face { width: 34px; height: 34px; pointer-events: none; }
-    .cal-assist-face .ai-face-rig { transform-origin: 17px 17px; }
+    .cal-assist-face .ai-face {
+      width: 34px; height: 34px; pointer-events: none;
+      display: grid; place-items: center;
+    }
+    .cal-assist-face .ai-face-rig {
+      position: absolute; inset: 0; transform-origin: 17px 17px;
+    }
+    /* 形象画布在 34 槽内垂直居中，避免 top 偏移导致和「新对话」不齐 */
     .cal-assist-face .ai-face-art {
-      left: 0; top: 3px; transform: scale(0.68); transform-origin: top left;
+      left: 0; top: 0; transform: scale(0.68); transform-origin: top left;
     }
-    .cal-assist-div { width: 1px; height: 16px; background: rgba(0, 0, 0, 0.09); flex: none; }
+    .cal-assist-div {
+      width: 1px; height: 16px; background: rgba(0, 0, 0, 0.09); flex: none; align-self: center;
+    }
     .cal-assist-title {
       display: inline-flex; align-items: center; gap: 4px; min-width: 0; flex: 1;
-      margin: 0; padding: 2px 2px 2px 2px; border: 0; border-radius: 20px;
+      height: 32px; margin: 0; padding: 0 2px; border: 0; border-radius: 20px;
       background: transparent; color: #0e0f11; font-size: 14px; line-height: 21px; font-weight: 600;
-      text-align: left; cursor: pointer;
+      text-align: left; cursor: pointer; align-self: center;
     }
     .cal-assist-title img { width: 12px; height: 12px; display: block; opacity: 0.7; }
     .cal-assist-icon {
       width: 32px; height: 32px; flex: none; border: 0; border-radius: 20px;
       background: transparent; display: grid; place-items: center; padding: 0; color: #0e0f11;
+      align-self: center;
     }
     .cal-assist-icon:hover { background: rgba(9, 11, 14, 0.04); }
     .cal-assist-icon img { width: 16px; height: 16px; display: block; }
