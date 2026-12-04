@@ -2058,22 +2058,18 @@ html.theme-dark body,
       transform: translateY(-24px);
     }
     .gen-mascot {
-      width: 140px; height: 150px;
+      width: 120px; height: 120px;
       display: grid; place-items: center;
       position: relative;
     }
-    .gen-wait {
-      width: 120px; height: 140px; object-fit: contain;
-      display: block; pointer-events: none;
-      animation: gen-breathe 2.4s ease-in-out infinite;
-    }
     .gen-face {
       width: 99px; height: 99px;
-      display: none; place-items: center;
+      display: grid; place-items: center;
       pointer-events: none;
     }
-    .gen-shell.is-done .gen-wait { display: none; }
-    .gen-shell.is-done .gen-face { display: grid; }
+    .gen-shell:not(.is-done) .gen-face {
+      animation: gen-breathe 2.4s ease-in-out infinite;
+    }
     .gen-face .ai-face {
       width: 99px; height: 99px; pointer-events: none;
     }
@@ -2350,7 +2346,6 @@ html.theme-dark body,
       <div class="gen-shell" id="genSurface" hidden aria-label="首个项目生成">
         <div class="gen-stack">
           <div class="gen-mascot" aria-hidden="true">
-            <img class="gen-wait" id="genWait" src="assets/gen/wait-orb.png" width="120" height="140" alt="">
             <div class="gen-face" id="genFace"></div>
           </div>
           <div class="gen-status" id="genStatus">正在生成中...</div>
@@ -3716,28 +3711,33 @@ html.theme-dark body,
       genTimers.forEach(id => clearTimeout(id));
       genTimers = [];
     }
-    function paintGenWait() {
-      const surface = document.getElementById("genSurface");
+    function mountGenFace(state) {
       const host = document.getElementById("genFace");
-      const status = document.getElementById("genStatus");
-      if (!surface || !host || !status) return;
-      surface.classList.remove("is-done");
-      host.innerHTML = "";
-      status.textContent = "正在生成中...";
-    }
-    function paintGenDone() {
-      const surface = document.getElementById("genSurface");
-      const host = document.getElementById("genFace");
-      if (!surface || !host) return;
+      if (!host) return null;
       faceScheme = "2";
-      host.innerHTML = aiFaceHtml("done");
+      host.innerHTML = aiFaceHtml(state);
       const face = host.querySelector(".ai-face");
       if (face) {
         face.dataset.track = "page";
-        delete face.dataset.hop;
+        if (state === "done") delete face.dataset.hop;
+        else faceBlink.rest = false;
       }
-      surface.classList.add("is-done");
       mountAiFaces();
+      return face;
+    }
+    function paintGenWait() {
+      const surface = document.getElementById("genSurface");
+      const status = document.getElementById("genStatus");
+      if (!surface || !status) return;
+      surface.classList.remove("is-done");
+      status.textContent = "正在生成中...";
+      mountGenFace("idle");
+    }
+    function paintGenDone() {
+      const surface = document.getElementById("genSurface");
+      if (!surface) return;
+      surface.classList.add("is-done");
+      mountGenFace("done");
     }
     function startGenSequence() {
       clearGenTimers();
@@ -6484,11 +6484,11 @@ html.theme-dark body,
         { id: "f4", num: "3", group: "feature", title: "失败返回", body: "【行为】生成失败后，这里返回失败说明，并给出「重新生成」。失败返回的内容见《生成异常与恢复》。\nhttps://shao12123.github.io/chatdemo/生成异常与恢复-PRD.html" },
         { id: "f5", num: "4", group: "feature", title: "日历顶栏 AI 助手", body: "【行为】点顶栏 AI 助手，展开右侧独立助手窗；形象出现在助手窗头，顶栏 AI 占位去掉、日周月贴右。关闭后形象回到顶栏。日历卡缩窄，与助手窗并排，不叠在日历上。此场景不显示右下角悬浮形象。\n【交互】未展开：悬停顶栏按钮无底色，眼睛跟鼠标并眨一次。展开后：形象与「AI形象演示」生成结束后对话区一致，鼠标靠近约 112px 内眼睛看向指针。" },
         { id: "f6", num: "5", group: "feature", title: "登陆页形象", body: "【行为】登陆页卡片上方出现 AI 形象，此场景不显示右下角悬浮形象。\n【交互】眼睛全程跟随鼠标移动。" },
-        { id: "f7", num: "6", group: "feature", title: "首个项目生成完成", body: "【行为】先进入等待态（玻璃球形象 +「正在生成中...」）。等待结束后，出现与「AI形象演示」生成结束相同的完成动画形象，随后文案改为「生成完成」。此场景不显示右下角悬浮形象。" },
+        { id: "f7", num: "6", group: "feature", title: "首个项目生成完成", body: "【行为】等待态使用与登陆页相同的紫形象，眼睛跟随鼠标，文案为「正在生成中...」。等待结束后播放与「AI形象演示」生成结束相同的完成动画，随后文案改为「生成完成」。此场景不显示右下角悬浮形象。" },
         { id: "s1", group: "scene", title: "AI生成失败", body: "【前置】打开左侧「AI生成失败」。\n【期望】生成失败后，MoreAI 旁边的形象从默认睁眼换成失败状态：两只白色短线眼，不再眨眼。点「重新生成」后先进入思考，眼睛睁开并跟着动；思考结束再回到短线眼。\n【当前】点这条对话即可看到失败形象。点「重新生成」会先思考，再回到失败形象。" },
         { id: "s2", group: "scene", title: "按钮场景", body: "【前置】打开左侧「按钮场景」。\n【期望】进入日历页。顶栏有今天、飞书同步、新建日程（主按钮）、日/周/月分段，以及 AI 助手。点 AI 助手展开右侧独立助手窗，形象移到窗头；此场景无右下角悬浮形象。\n【当前】点「按钮场景」即可看到；点顶栏 AI 助手可展开/关闭。" },
         { id: "s3", group: "scene", title: "登陆", body: "【前置】打开左侧「登陆」。\n【期望】进入登陆页：卡片上方有 AI 形象，眼睛跟随鼠标；可切换「创建新空间 / 加入空间」，填完字段后「下一步」可点。\n【当前】点「登陆」即可看到。" },
-        { id: "s4", group: "scene", title: "首个项目生成完成", body: "【前置】打开左侧「首个项目生成完成」。\n【期望】先看到等待态，约数秒后切换为完成形象动画，文案变为「生成完成」。\n【当前】点该条目即可重放。" }
+        { id: "s4", group: "scene", title: "首个项目生成完成", body: "【前置】打开左侧「首个项目生成完成」。\n【期望】等待态为登陆同款紫形象（眼睛跟鼠标）+「正在生成中...」；约数秒后播放完成动画，文案变为「生成完成」。\n【当前】点该条目即可重放。" }
       ];
       const embedded = document.getElementById("revEmbedded");
       let saved = {};
@@ -6541,7 +6541,7 @@ html.theme-dark body,
           ["f4", "3", [".fail-note"], "on"],
           ["f5", "4", [".cal-assist-face .ai-face", ".cal-ai"]],
           ["f6", "5", ["#loginFace .ai-face", "#loginFace"]],
-          ["f7", "6", ["#genFace .ai-face", "#genWait", "#genStatus"]]
+          ["f7", "6", ["#genFace .ai-face", "#genStatus"]]
         ];
         specs.forEach(([id, num, selectors, place]) => {
           const target = selectors.map(selector => document.querySelector(selector)).find(node => {
