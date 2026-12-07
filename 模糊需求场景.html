@@ -2288,21 +2288,15 @@ const toastIcons = {
     function pickedRows(scene, question, index) {
       const answer = scene.answers[index];
       const item = resolved(scene, index);
-      const row = (n, text) => `<div class="ask-picked"><i>${n}</i><span>${esc(text)}</span></div>`;
-      if (!answer || answer.skipped || item.gap) return row(1, item.text);
-      if (question.type === "single") {
-        const n = Math.max(1, question.options.findIndex(option => option.id === answer.value) + 1);
-        return row(n, item.text);
-      }
+      const row = text => `<div class="ask-picked"><span>${esc(text)}</span></div>`;
+      if (!answer || answer.skipped || item.gap) return row(item.text);
+      if (question.type === "single") return row(item.text);
       if (question.type === "multi" && Array.isArray(answer.value)) {
         const picked = question.options.filter(option => answer.value.includes(option.id));
-        if (picked.length) return picked.map(option => row(question.options.indexOf(option) + 1, option.text)).join("");
+        if (picked.length) return picked.map(option => row(option.text)).join("");
       }
-      if (question.type === "custom" && answer.value && answer.value.id && answer.value.id !== "custom") {
-        const n = Math.max(1, question.options.findIndex(option => option.id === answer.value.id) + 1);
-        return row(n, item.text);
-      }
-      return row(1, item.text);
+      if (question.type === "custom" && answer.value) return row(item.text);
+      return row(item.text);
     }
     function resultBlock(scene, question, index) {
       if (resolved(scene, index).gap) return "";
