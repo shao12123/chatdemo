@@ -34,6 +34,14 @@
       "kind": "demo"
     },
     {
+      "id": "ppt-detail",
+      "title": "PPT详细说明",
+      "file": "PPT详细说明.html",
+      "owner": "张宏尧",
+      "summary": "红楼梦 PPT 正常生成：选清晰度、生成页面、组装下载；含 MoreAI 形象与浅色深色",
+      "kind": "demo"
+    },
+    {
       "id": "route-plan-prd",
       "title": "行程对比方案",
       "file": "三个路线方案-PRD.html",
