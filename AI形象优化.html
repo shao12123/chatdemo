@@ -193,64 +193,43 @@
     .follow-send[hidden] { display: none; }
     .next-chip { align-self: flex-start; max-width: 100%; min-height: 36px; border: 1px solid #e6e8ec; border-radius: 8px; background: #fff; color: var(--ink); padding: 8px 12px; font-size: 14px; line-height: 22px; text-align: left; }
     .next-chip:hover { border-color: #b9d0ff; background: #f3f7ff; color: var(--brand); }
-    .think { align-self: flex-start; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; width: auto; max-width: min(600px, 100%); }
-    .think-clock-row + .think-stage-msg,
-    .think-clock-row + .think-stage-head { margin-top: 10px; }
+    .think { align-self: flex-start; display: flex; flex-direction: column; gap: 8px; max-width: min(660px, 100%); }
+    .think-head { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; border: 0; background: transparent; padding: 0; text-align: left; cursor: pointer; }
     .think-row { display: flex; align-items: center; gap: 8px; height: 50px; margin-left: 0; }
     .think-row .ai-face { width: 36px; height: 36px; }
     .think-row .ai-face-rig { transform-origin: 18px 18.7px; }
     .think-row .ai-face-art { left: 1.15px; top: 1.82px; transform: scale(0.6733, 0.6731); }
-    .think-name { color: #1c2330; font-size: 16px; line-height: 24px; font-weight: 600; }
-    .think-clock-row { display: inline-flex; align-items: center; gap: 8px; color: #828a99; font-size: 14px; line-height: 22px; font-weight: 400; }
-    .think-clock { white-space: nowrap; }
-    .think-done-head,
-    .think-stage-head { display: inline-flex; align-items: center; gap: 4px; border: 0; background: transparent; padding: 0; font: inherit; color: #333; cursor: pointer; }
-    .think-done-head { color: #828a99; font-size: 14px; line-height: 22px; }
-    .think-stage-title,
-    .think-stage-msg { margin: 0; color: #333; font-size: 12px; line-height: 20px; font-weight: 400; }
-    .think-chev-box { display: flex; align-items: center; justify-content: center; width: 14px; height: 14px; flex: none; }
-    .think-chev { flex: none; color: #333; transition: transform .45s cubic-bezier(.3, 1.5, .5, 1); }
-    .think-done-head .think-chev { color: #828a99; }
-    .think.open .think-chev { transform: rotate(90deg); }
-    .think-body { display: flex; flex-direction: column; align-items: flex-start; width: 100%; margin-top: 0; }
-    .think-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 7px; width: 100%; }
-    .think-step { position: relative; display: flex; align-items: flex-start; gap: 10px; width: 100%; }
-    .think-step:not(:last-child)::before { content: ""; position: absolute; left: 7px; top: 26px; bottom: 0; width: 1px; background: #999; transform: translateX(-50%); }
-    .think-step-ico { position: relative; z-index: 1; width: 14px; height: 14px; margin-top: 4px; flex: none; background: var(--bg-color-container, #fff); }
-    .think-step-layer {
-      position: absolute; left: 50%; top: 50%; display: grid; place-items: center;
-      opacity: 0; transform: translate(-50%, -50%) scale(.3);
-      transition: opacity .25s cubic-bezier(.2, .8, .2, 1), transform .5s cubic-bezier(.34, 1.7, .5, 1);
-      pointer-events: none;
-    }
-    .think-step-layer.is-run { transform: translate(-50%, -50%) scale(.4); }
-    .think-step[data-s="run"] .think-step-layer.is-run,
-    .think-step[data-s="done"] .think-step-layer.is-done,
-    .think-step[data-s="fail"] .think-step-layer.is-fail {
-      opacity: 1; transform: translate(-50%, -50%) scale(1);
-    }
-    .think-step-ico svg { display: block; }
-    .think-step-spin { animation: spin .8s linear infinite; transform-origin: center; }
-    .think-step-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 0; min-width: 0; flex: 1; }
-    .think-step-t { color: #333; font-size: 12px; line-height: 20px; font-weight: 400; }
-    .think-step-n { margin: 0; color: rgba(0, 0, 0, .4); font-size: 12px; line-height: 18px; font-weight: 400; width: 100%; }
+    .think-name { color: #1c2330; font-size: 15px; line-height: 22px; font-weight: 600; }
+    .think-status { display: flex; align-items: center; gap: 8px; min-height: 20px; color: #98a2b3; font-size: 13px; line-height: 20px; }
+    .think-status b { font-weight: 400; }
+    .think-clock { display: inline-flex; align-items: center; }
+    .think-time { color: #98a2b3; font-size: 13px; line-height: 20px; }
+    .think-clock .think-time + .think-chev { margin-left: 3px; }
     .think-shine { color: #98a2b3; }
-    .think-shine-ink { color: #333; }
     @supports ((-webkit-background-clip: text) or (background-clip: text)) {
-      .think-shine {
-        background-image: linear-gradient(100deg, #98a2b3 0 36%, #ffffff 50%, #98a2b3 64% 100%);
-        background-size: 280% 100%; background-position: 100% 0;
-        -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent;
-        animation: think-shine 1.9s cubic-bezier(.45, 0, .55, 1) infinite;
-      }
-      .think-shine-ink {
-        background-image: linear-gradient(100deg, #333 0 36%, #c2bebe 50%, #333 64% 100%);
-        background-size: 280% 100%; background-position: 100% 0;
-        -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent;
-        animation: think-shine 1.9s cubic-bezier(.45, 0, .55, 1) infinite;
-      }
+      .think-shine { background-image: linear-gradient(100deg, #98a2b3 0%, #98a2b3 36%, #ffffff 50%, #98a2b3 64%, #98a2b3 100%); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: think-shine 1.6s linear infinite; }
     }
-    @keyframes think-shine { to { background-position: 0 0; } }
+    @keyframes think-shine { from { background-position: 100% 0; } to { background-position: -80% 0; } }
+    .think-chev { flex: none; color: #98a2b3; transition: transform .2s ease; }
+    .think.open .think-chev { transform: rotate(180deg); }
+    .think-body { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; width: 100%; }
+    .exec { width: min(436px, 100%); border: 1px solid #e7e9ee; border-radius: 12px; background: #fff; overflow: hidden; }
+    .exec-bar { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 8px 12px; color: #667085; font-size: 12px; line-height: 20px; }
+    .exec-title { font-weight: 500; }
+    .exec-chev { flex: none; color: #98a2b3; }
+    .exec-list { list-style: none; margin: 0 10px 10px; padding: 8px 10px; border-radius: 8px; background: #f6f7f9; display: flex; flex-direction: column; gap: 8px; }
+    .exec-item { position: relative; display: flex; align-items: center; gap: 8px; min-height: 20px; color: #667085; font-size: 12px; line-height: 20px; }
+    .exec-item:not(:last-child)::before { content: ""; position: absolute; left: 3px; top: 50%; width: 1px; height: calc(100% + 8px); background: #d0d5dd; transform: translateX(-50%); }
+    .exec-dot { position: relative; z-index: 1; width: 6px; height: 6px; border-radius: 50%; flex: none; background: #98a2b3; }
+    .exec-item.done .exec-dot { background: #98a2b3; }
+    .exec-item.fail { color: #667085; }
+    .exec-item.fail .exec-dot { background: #98a2b3; }
+    .exec-item span { min-width: 0; }
+    .exec-spin {
+      display: grid; place-items: center; flex: none; width: 14px; height: 14px;
+      transform-origin: center; animation: spin .8s linear infinite; will-change: transform;
+    }
+    .exec-spin img { display: block; width: 12.834px; height: 12.834px; max-width: none; }
     .think-wait { display: flex; align-items: center; gap: 5px; height: 22px; padding-left: 4px; }
     .think-wait i { width: 6px; height: 6px; border-radius: 50%; background: #98a2b3; animation: think-dot 1.05s infinite ease-in-out; }
     .think-wait i:nth-child(2) { animation-delay: .16s; }
@@ -267,7 +246,7 @@
     .ai-float.is-dragging .ai-face { cursor: grabbing; }
     .ai-face-rig { position: absolute; inset: 0; transform-origin: 24px 29px; }
     .ai-face-art { position: absolute; left: 8.83px; top: 9.83px; width: 50.0452px; height: 50.0452px; transform: scale(0.6, 0.6071); transform-origin: top left; }
-    .ai-face-orb { position: absolute; left: 0; top: 0; display: block; width: 50.0452px; height: 50.0452px; object-fit: contain; }
+    .ai-face-orb { position: absolute; left: 0; top: 0; display: block; }
     .ai-gaze { position: absolute; left: 13.5px; top: 19.57px; }
     .ai-face-features { display: block; clip-path: inset(64% 0 0 0); }
     .ai-blink { position: absolute; left: 0; top: 0; transform-origin: 50% 21.5%; }
@@ -285,12 +264,11 @@
       position: absolute; left: 0; top: 0; width: 50.0452px; height: 50.0452px;
       opacity: 0; pointer-events: none;
     }
-    /* 身体素材已含眼睛：默认藏叠层眨眼，避免双眼重叠；完成/拖拽用闭眼，失败用短线 */
-    .ai-face[data-scheme="2"] .ai-blink { opacity: 0; }
     .ai-face[data-scheme="2"][data-state="done"] .ai-blink,
     .ai-face[data-scheme="2"][data-state="drag"] .ai-blink { opacity: 0; }
     .ai-face[data-scheme="2"][data-state="done"] .ai-shut,
     .ai-face[data-scheme="2"][data-state="drag"] .ai-shut { opacity: 1; }
+    .ai-face[data-scheme="2"][data-state="error"] .ai-face-orb,
     .ai-face[data-scheme="2"][data-state="error"] .ai-blink,
     .ai-face[data-scheme="2"][data-state="error"] .ai-shut { opacity: 0; }
     .ai-face[data-scheme="2"][data-state="error"] .ai-fail { opacity: 1; }
@@ -350,8 +328,7 @@
     }
     @keyframes ai-spin { to { transform: rotate(360deg); } }
     @media (prefers-reduced-motion: reduce) {
-      .ai-face-rig, .ai-spin, .think-dots i, .think-wait i, .think-step-spin, .trace-spin, .think-shine, .think-shine-ink { animation: none; }
-      .think-step-layer, .think-chev { transition: none; }
+      .ai-face-rig, .ai-spin, .think-dots i, .think-wait i, .exec-spin, .trace-spin, .think-shine { animation: none; }
       .think-shine { color: #98a2b3; background: none; }
       .ai-face-features { transition: none; }
       .think-dots i { opacity: .7; }
@@ -1498,16 +1475,17 @@ html.theme-dark body,
     html.theme-dark .think-name,
     html.theme-dark .fail-note p { color: #fff; }
     html.theme-dark #stage .msg-quote { color: rgba(255, 255, 255, .6); border-left-color: #434448; }
-    html.theme-dark .think-clock-row,
-    html.theme-dark .think-done-head,
-    html.theme-dark .think-done-head .think-chev { color: rgba(255, 255, 255, .6); }
-    html.theme-dark .think-stage-title,
-    html.theme-dark .think-stage-msg,
-    html.theme-dark .think-step-t,
-    html.theme-dark .think-chev { color: rgba(255, 255, 255, .8); }
-    html.theme-dark .think-step-n { color: rgba(255, 255, 255, .4); }
-    html.theme-dark .think-step:not(:last-child)::before { background: #434448; }
-    html.theme-dark .think-step-ico { background: #16181b; }
+    html.theme-dark .think-status,
+    html.theme-dark .think-time,
+    html.theme-dark .think-chev,
+    html.theme-dark .think-shine { color: rgba(255, 255, 255, .6); }
+    html.theme-dark .exec { background: #111216; border-color: #292b2e; }
+    html.theme-dark .exec-bar,
+    html.theme-dark .exec-item { color: rgba(255, 255, 255, .6); }
+    html.theme-dark .exec-list { background: #191a1d; }
+    html.theme-dark .exec-item:not(:last-child)::before { background: #434448; }
+    html.theme-dark .exec-dot,
+    html.theme-dark .exec-item.done .exec-dot { background: rgba(255, 255, 255, .4); }
     html.theme-dark .artifact { background: #111216; border-color: #292b2e; }
     html.theme-dark .artifact:hover { background: #191a1d; }
     html.theme-dark .artifact-copy b { color: #fff; }
@@ -1578,7 +1556,8 @@ html.theme-dark body,
     html.theme-dark .rev-close:hover,
     html.theme-dark .rev-edit:hover,
     html.theme-dark .rev-export:hover { background: #292b2e; }
-    html.theme-dark .ai-face[data-scheme="2"] .ai-face-orb { filter: brightness(0.92) saturate(1.05); }
+    html.theme-dark .ai-face[data-scheme="2"] .ai-face-orb > g { filter: url(#ai-blob-shade-dark); }
+    html.theme-dark .ai-face[data-scheme="2"] .ai-face-orb path { fill: #978EFF; }
     .ai-fail-art-dark { display: none; }
     html.theme-dark .ai-face[data-scheme="2"] .ai-fail-art { display: none; }
     html.theme-dark .ai-face[data-scheme="2"] .ai-fail-art-dark { display: block; }
@@ -2600,7 +2579,7 @@ html.theme-dark body,
         { type: "think", steps: [
           { text: "读取题目", state: "done" },
           { text: "检索文献", state: "done" },
-          { text: "生成文档", state: "fail", n: "生成失败" }
+          { text: "生成文档失败", state: "fail" }
         ], open: false, done: true, keep: true, started: Date.now() - 3000, elapsed: 3000 },
         { type: "fail", text: "这次修改失败了。原来的文件还在，没有生成新版本。" }
       ] },
@@ -2932,7 +2911,7 @@ html.theme-dark body,
     }
     function aiFaceHtml2(state) {
       const box = `viewBox="28 27.5 104 104" width="50.0452" height="50.0452"`;
-      return `<span class="ai-face" data-scheme="2" data-state="${state}"><span class="ai-face-rig"><span class="ai-face-art"><img class="ai-face-orb" src="assets/moreai-orb.png?v=2" alt="" width="50.0452" height="50.0452" draggable="false"><span class="ai-blink"><span class="ai-sclera"><svg class="ai-blob-eyes" ${box} aria-hidden="true"><ellipse cx="65" cy="76" rx="12" ry="14" fill="#F7F7F8"/><ellipse cx="95" cy="76" rx="12" ry="14" fill="#F7F7F8"/></svg></span><span class="ai-pupil"><svg class="ai-blob-eyes" ${box} aria-hidden="true"><ellipse cx="65" cy="76" rx="6" ry="7" fill="#1C1B24"/><ellipse cx="95" cy="76" rx="6" ry="7" fill="#1C1B24"/></svg></span></span><span class="ai-shut"><svg class="ai-blob-eyes" ${box} aria-hidden="true"><g transform="translate(27.9938 36.9991)"><path d="M25.5388 31.0228C26.0094 29.6824 27.5046 28.9721 28.8789 29.4362L47.1257 35.5978C47.6505 35.7751 48.0813 36.0987 48.3876 36.5048C48.6637 36.8272 48.8637 37.2195 48.9523 37.6606C49.2318 39.0535 48.3022 40.4006 46.8767 40.6689L27.9499 44.2311C26.5244 44.4994 25.1426 43.588 24.8631 42.1951C24.5837 40.8022 25.5124 39.4558 26.9378 39.1875L36.4013 37.4056L27.1747 34.2899C25.8005 33.8258 25.0682 32.3633 25.5388 31.0228Z" fill="#fff"/><path d="M79.5195 31.0235C79.0489 29.6831 77.5528 28.9721 76.1785 29.4362L57.9316 35.5984C57.4055 35.7761 56.9738 36.1006 56.6673 36.5081C56.3926 36.8299 56.1942 37.2213 56.1059 37.661C55.8264 39.0538 56.7552 40.401 58.1806 40.6693L77.1075 44.2312C78.533 44.4995 79.9156 43.588 80.1951 42.1952C80.4746 40.8024 79.545 39.4561 78.1196 39.1878L68.6561 37.406L77.8828 34.2905C79.2568 33.8264 79.9899 32.3638 79.5195 31.0235Z" fill="#fff"/></g></svg></span><span class="ai-fail"><svg class="ai-blob-eyes" ${box} aria-hidden="true"><rect x="53" y="73" width="24" height="5" rx="2.5" fill="#F7F7F8"/><rect x="83" y="73" width="24" height="5" rx="2.5" fill="#F7F7F8"/></svg></span></span></span></span>`;
+      return `<span class="ai-face" data-scheme="2" data-state="${state}"><span class="ai-face-rig"><span class="ai-face-art"><svg class="ai-face-orb" ${box} aria-hidden="true"><g filter="url(#ai-blob-shade)"><path d="M80 45.125C84.9976 39.4588 92.4898 36.3704 100.263 37.1064C110.226 38.0499 118.558 45.0772 121.169 54.7383L131.169 91.7383C134.627 104.534 127.057 117.711 114.262 121.169C107.018 123.127 99.6536 121.549 93.998 117.491C89.9933 120.367 85.1229 122 80 122C74.8769 122 70.0058 120.367 66.001 117.491C60.3456 121.549 52.9815 123.127 45.7383 121.169C32.9426 117.711 25.3728 104.534 28.8311 91.7383L38.8311 54.7383L38.958 54.2871C41.7034 44.859 49.9299 38.0352 59.7373 37.1064C67.5102 36.3704 75.0024 39.4588 80 45.125Z" fill="#8479FF"/></g></svg><span class="ai-blink"><span class="ai-sclera"><svg class="ai-blob-eyes" ${box} aria-hidden="true"><ellipse cx="65" cy="76" rx="12" ry="14" fill="#F7F7F8"/><ellipse cx="95" cy="76" rx="12" ry="14" fill="#F7F7F8"/></svg></span><span class="ai-pupil"><svg class="ai-blob-eyes" ${box} aria-hidden="true"><ellipse cx="65" cy="76" rx="6" ry="7" fill="#1C1B24"/><ellipse cx="95" cy="76" rx="6" ry="7" fill="#1C1B24"/></svg></span></span><span class="ai-shut"><svg class="ai-blob-eyes" ${box} aria-hidden="true"><g transform="translate(27.9938 36.9991)"><path d="M25.5388 31.0228C26.0094 29.6824 27.5046 28.9721 28.8789 29.4362L47.1257 35.5978C47.6505 35.7751 48.0813 36.0987 48.3876 36.5048C48.6637 36.8272 48.8637 37.2195 48.9523 37.6606C49.2318 39.0535 48.3022 40.4006 46.8767 40.6689L27.9499 44.2311C26.5244 44.4994 25.1426 43.588 24.8631 42.1951C24.5837 40.8022 25.5124 39.4558 26.9378 39.1875L36.4013 37.4056L27.1747 34.2899C25.8005 33.8258 25.0682 32.3633 25.5388 31.0228Z" fill="#fff"/><path d="M79.5195 31.0235C79.0489 29.6831 77.5528 28.9721 76.1785 29.4362L57.9316 35.5984C57.4055 35.7761 56.9738 36.1006 56.6673 36.5081C56.3926 36.8299 56.1942 37.2213 56.1059 37.661C55.8264 39.0538 56.7552 40.401 58.1806 40.6693L77.1075 44.2312C78.533 44.4995 79.9156 43.588 80.1951 42.1952C80.4746 40.8024 79.545 39.4561 78.1196 39.1878L68.6561 37.406L77.8828 34.2905C79.2568 33.8264 79.9899 32.3638 79.5195 31.0235Z" fill="#fff"/></g></svg></span><span class="ai-fail"><svg class="ai-blob-eyes" ${box} aria-hidden="true"><image class="ai-fail-art" href="fail-face.svg?v=7723" x="27.9938" y="36.9991" width="104" height="85"/><image class="ai-fail-art-dark" href="fail-face-dark.svg?v=1" x="27.9938" y="36.9991" width="104" height="85"/></svg></span></span></span></span>`;
     }
     let face3Seq = 0;
     function aiFaceHtml3(state) {
@@ -3198,78 +3177,48 @@ html.theme-dark body,
       });
       faceRaf = requestAnimationFrame(tickAiFaces);
     }
-    function formatCompactDuration(sec) {
-      const s = Math.max(1, Math.round(sec));
-      if (s >= 60) {
-        const m = Math.floor(s / 60);
-        const r = s % 60;
-        return r ? `${m}分${r}秒` : `${m}分`;
-      }
-      return `${s}秒`;
+    function traceClock(m) {
+      if (!m.started) return "";
+      const ms = m.done ? (m.elapsed || 0) : Date.now() - m.started;
+      return Math.max(1, Math.round(ms / 1000)) + " 秒";
     }
-    function thinkElapsedSec(m) {
-      if (!m.started && !m.elapsed) return 1;
-      const ms = m.done ? (m.elapsed || 0) : Date.now() - (m.started || Date.now());
-      return Math.max(1, Math.round(ms / 1000));
+    function execIcon(state) {
+      if (state === "run") return `<span class="exec-spin" aria-hidden="true"><img src="load-icon.png" width="12.834" height="12.834" alt=""></span>`;
+      if (state === "fail") return `<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="#f04438" stroke-width="1.5"/><path d="M5.6 5.6 10.4 10.4M10.4 5.6 5.6 10.4" fill="none" stroke="#f04438" stroke-width="1.5" stroke-linecap="round"/></svg>`;
+      return `<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="#12b76a" stroke-width="1.5"/><path d="M5.2 8.1 7.1 10 10.8 6.1" fill="none" stroke="#12b76a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
     }
-    function thinkLiveLabel(m) {
-      return `思考中 ${formatCompactDuration(thinkElapsedSec(m))}`;
+    function execDot(state) {
+      return `<i class="exec-dot" data-state="${state}"></i>`;
     }
-    function thinkDoneLabel(m) {
-      return `已完成 用时${formatCompactDuration(thinkElapsedSec(m))}`;
+    function execRowHtml(step) {
+      const view = typeof step === "string" ? { text: step, state: "done" } : (step || {});
+      const state = view.state === "run" ? "run" : view.state === "fail" ? "fail" : "done";
+      const label = view.text || view.live || view.note || "";
+      return label ? `<li class="exec-item ${state}" data-state="${state}">${execDot(state)}<span>${esc(label)}</span></li>` : "";
     }
-    const thinkStepDoneIco = `<svg width="12" height="12" viewBox="1 5 12 12" fill="none" aria-hidden="true"><path d="M11.3976 7.39551C11.5933 7.20085 11.9098 7.20178 12.1046 7.39746C12.2992 7.5932 12.2983 7.90974 12.1026 8.10449L5.57138 14.6045C5.37635 14.7985 5.06134 14.7985 4.8663 14.6045L1.89755 11.6499C1.70186 11.4551 1.70092 11.1386 1.8956 10.9429C2.09034 10.7472 2.40689 10.7463 2.60263 10.9409L5.21884 13.5444L11.3976 7.39551Z" fill="#64BB5C"/></svg>`;
-    const thinkStepFailIco = `<svg width="12" height="12" viewBox="1 112 12 12" fill="none" aria-hidden="true"><path d="M10.6465 113.647C10.8417 113.451 11.1583 113.451 11.3535 113.647C11.5487 113.842 11.5488 114.158 11.3535 114.354L7.70703 118L11.3535 121.647C11.5487 121.842 11.5488 122.158 11.3535 122.354C11.1583 122.549 10.8417 122.549 10.6465 122.354L7 118.707L3.35352 122.354C3.15826 122.549 2.84174 122.549 2.64648 122.354C2.45123 122.158 2.45125 121.842 2.64648 121.647L6.29297 118L2.64648 114.354C2.45123 114.158 2.45125 113.842 2.64648 113.647C2.84175 113.451 3.15825 113.451 3.35352 113.647L7 117.293L10.6465 113.647Z" fill="#FE3E48"/></svg>`;
-    const thinkStepRunIco = `<svg class="think-step-spin" width="14" height="14" viewBox="0 192 14 14" fill="none" aria-hidden="true"><path d="M12.8335 199.001C12.8335 197.547 12.2907 196.146 11.3115 195.071C10.3323 193.997 8.98724 193.327 7.5398 193.192C6.09236 193.058 4.64686 193.469 3.48649 194.344C2.32611 195.22 1.53447 196.497 1.26666 197.926C0.998847 199.355 1.27416 200.832 2.03866 202.068C2.80316 203.305 4.00176 204.211 5.39965 204.61C6.79753 205.009 8.29397 204.871 9.5958 204.225C10.8976 203.578 11.911 202.468 12.4375 201.113" stroke="#999" stroke-width="1.17" stroke-linecap="round"/></svg>`;
-    const thinkChev = `<span class="think-chev-box"><svg class="think-chev" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M5.25 3.5 8.75 7 5.25 10.5" stroke="currentColor" stroke-width="1.17" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`;
-    function thinkStepTitle(step) {
-      if (!step) return "";
-      if (typeof step === "string") return step;
-      return step.t || step.text || step.live || step.note || "";
-    }
-    function thinkStepNote(step) {
-      if (!step || typeof step === "string") return "";
-      return step.n || step.detail || "";
-    }
-    function thinkStepState(step, working, isLast) {
-      if (!step || typeof step === "string") return "done";
-      if (step.state === "run" || step.state === "fail" || step.state === "done") return step.state;
-      return working && isLast ? "run" : "done";
-    }
-    function thinkStepIcoHtml() {
-      return `<i class="think-step-ico" aria-hidden="true"><span class="think-step-layer is-run">${thinkStepRunIco}</span><span class="think-step-layer is-done">${thinkStepDoneIco}</span><span class="think-step-layer is-fail">${thinkStepFailIco}</span></i>`;
-    }
-    function thinkStepHtml(step, state) {
-      const running = state === "run";
-      const title = `${esc(thinkStepTitle(step))}${running ? "..." : ""}`;
-      const titleClass = running ? "think-step-t think-shine-ink" : "think-step-t";
-      const note = thinkStepNote(step) ? `<p class="think-step-n">${esc(thinkStepNote(step))}</p>` : "";
-      return `<li class="think-step" data-s="${esc(state)}">${thinkStepIcoHtml()}<div class="think-step-copy"><span class="${titleClass}">${title}</span>${note}</div></li>`;
-    }
-    function thinkStepsBody(m) {
-      if (!m.open) return "";
-      const steps = (m.steps || []).filter(step => thinkStepTitle(step));
-      if (!steps.length) return "";
-      const working = !m.done;
-      const rows = steps.map((step, k) => thinkStepHtml(step, thinkStepState(step, working, k === steps.length - 1))).join("");
-      return `<div class="think-body"><ul class="think-steps">${rows}</ul></div>`;
-    }
-    function thinkBlockHtml(session, m, index) {
-      const list = m.steps || [];
-      if (m.quiet && !m.done) return "";
-      if (m.done && !list.length && !m.keep && !m.summary) return "";
-      const face = `<span class="think-row">${aiFaceHtml(faceState(session, m))}<span class="think-name">MoreAI</span></span>`;
-      if (m.done) {
-        return `<div class="think paper-think done${m.open ? " open" : ""}" data-think-root="${index}">${face}<button class="think-done-head" type="button" data-think="${index}" aria-expanded="${m.open ? "true" : "false"}"><span class="think-clock" data-think-clock="${index}">${esc(thinkDoneLabel(m))}</span>${thinkChev}</button>${thinkStepsBody(m)}</div>`;
-      }
-      const current = list.filter(step => thinkStepTitle(step)).slice(-1)[0];
-      const stage = thinkStepTitle(current) || m.stage || "思考中";
-      return `<div class="think paper-think${m.open ? " open" : ""}" data-think-root="${index}">${face}<div class="think-clock-row"><span class="think-clock" data-think-clock="${index}">${esc(thinkLiveLabel(m))}</span></div><button class="think-stage-head" type="button" data-think="${index}" aria-expanded="${m.open ? "true" : "false"}"><span class="think-stage-title think-shine-ink">${esc(stage)}</span>${thinkChev}</button>${thinkStepsBody(m)}</div>`;
+    function execHtml(list, working) {
+      const rows = list.map(execRowHtml).filter(Boolean);
+      if (!rows.length) return "";
+      const finished = list.filter(step => step && typeof step === "object" && step.state && step.state !== "run").length;
+      const title = finished ? `已执行 ${finished} 个步骤` : "正在执行";
+      const mark = working ? execIcon("run") : execIcon("done");
+      return `<div class="exec"><div class="exec-bar">${mark}<span class="exec-title">${title}</span></div><ul class="exec-list">${rows.join("")}</ul></div>`;
     }
     function messageHtml(session, m, index) {
       if (m.type === "assistant" && !m.text && !m.html) return "";
       if (m.type === "think") {
-        return thinkBlockHtml(session, m, index);
+        const list = m.steps || [];
+        if (m.quiet && !m.done) return "";
+        if (m.done && !list.length && !m.keep && !m.summary) return "";
+        const working = !m.done;
+        const time = traceClock(m);
+        const label = working ? `<b class="think-shine">思考中</b>` : `<b>已完成</b>`;
+        const chev = !working && list.length ? `<svg class="think-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>` : "";
+        const clock = (time || chev) ? `<span class="think-clock">${time ? `<span class="think-time">${esc(time)}</span>` : ""}${chev}</span>` : "";
+        const head = `<button class="think-head" type="button" ${working ? "" : `data-think="${index}"`} aria-expanded="${working || m.open ? "true" : "false"}"><span class="think-row">${aiFaceHtml(faceState(session, m))}<span class="think-name">MoreAI</span></span><span class="think-status">${label}${clock}</span></button>`;
+        const card = list.length ? execHtml(list, working) : "";
+        const body = (working || m.open) && card ? `<div class="think-body">${card}</div>` : "";
+        return `<div class="think${working ? "" : " done"}${m.open ? " open" : ""}">${head}${body}</div>`;
       }
       if (m.type === "artifact") {
         const win = (session.windows || []).find(w => w.id === m.winId);
@@ -3316,7 +3265,7 @@ html.theme-dark body,
       });
       const keptFaces = [...messages.querySelectorAll(".ai-face")];
       const keptShine = messages.querySelector(".think-shine");
-      const keptSpin = messages.querySelector(".think-step-spin");
+      const keptSpin = messages.querySelector(".exec-bar > .exec-spin");
       const shineAt = keptShine ? ((keptShine.getAnimations().find(anim => anim.animationName === "think-shine") || keptShine.getAnimations()[0] || {}).currentTime || 0) : 0;
       const spinAt = keptSpin ? ((keptSpin.getAnimations().find(anim => anim.animationName === "spin") || keptSpin.getAnimations()[0] || {}).currentTime || 0) : 0;
       messages.innerHTML = parts.join("");
@@ -3345,7 +3294,7 @@ html.theme-dark body,
         resume();
         if (!shine.getAnimations().length) requestAnimationFrame(resume);
       }
-      const spin = messages.querySelector(".think-step-spin");
+      const spin = messages.querySelector(".exec-bar > .exec-spin");
       if (spin && spinAt) {
         const resumeSpin = () => {
           const anim = [...spin.getAnimations()].find(item => item.animationName === "spin") || spin.getAnimations()[0];
@@ -4440,7 +4389,6 @@ html.theme-dark body,
       item.elapsed = Date.now() - (item.started || Date.now());
       session.thinking = false;
       session.trace = null;
-      stopThinkClock();
       if (activeId === session.id) renderThread();
     }
     function setTyped(el, text, typing) {
@@ -4455,57 +4403,37 @@ html.theme-dark body,
       if (!typing && caret) caret.remove();
     }
     function patchThink(node, item) {
-      const clock = node.querySelector("[data-think-clock]");
-      if (clock) {
-        const next = item.done ? thinkDoneLabel(item) : thinkLiveLabel(item);
-        if (clock.textContent !== next) clock.textContent = next;
-      }
-      const stage = node.querySelector(".think-stage-title");
-      const steps = (item.steps || []).filter(step => thinkStepTitle(step));
-      if (stage && !item.done) {
-        const current = steps.slice(-1)[0];
-        const nextStage = thinkStepTitle(current) || item.stage || "思考中";
-        if (stage.textContent !== nextStage) stage.textContent = nextStage;
-      }
-      if (!item.open) return true;
-      let list = node.querySelector(".think-steps");
-      if (!list) {
-        if (!steps.length) return true;
-        node.insertAdjacentHTML("beforeend", thinkStepsBody(item));
-        return true;
-      }
-      if (!steps.length) {
-        const body = node.querySelector(".think-body");
-        if (body) body.remove();
-        return true;
-      }
-      const rows = [...list.querySelectorAll(".think-step")];
-      const working = !item.done;
+      const clock = traceClock(item);
+      const time = node.querySelector(".think-time");
+      if (time && clock && time.textContent !== clock) time.textContent = clock;
+      const labelOf = step => !step ? "" : (typeof step === "string" ? step : (step.text || step.live || step.note || ""));
+      const stateOf = step => !step || typeof step === "string" ? "done" : (step.state === "run" ? "run" : step.state === "fail" ? "fail" : "done");
+      const steps = (item.steps || []).filter(step => labelOf(step));
+      const card = node.querySelector(".exec");
+      if (!steps.length) return !card;
+      if (!card) return false;
+      const list = card.querySelector(".exec-list");
+      if (!list) return false;
+      const rows = [...list.querySelectorAll(".exec-item")];
+      const finished = steps.filter(step => stateOf(step) !== "run").length;
+      const title = card.querySelector(".exec-title");
+      const nextTitle = finished ? `已执行 ${finished} 个步骤` : "正在执行";
+      if (title && title.textContent !== nextTitle) title.textContent = nextTitle;
       steps.forEach((step, i) => {
-        const state = thinkStepState(step, working, i === steps.length - 1);
-        const titleText = `${thinkStepTitle(step)}${state === "run" ? "..." : ""}`;
-        const noteText = thinkStepNote(step);
+        const state = stateOf(step);
+        const text = labelOf(step);
         let row = rows[i];
         if (!row) {
-          list.insertAdjacentHTML("beforeend", thinkStepHtml(step, state));
+          list.insertAdjacentHTML("beforeend", execRowHtml(step));
           return;
         }
-        row.dataset.s = state;
-        const title = row.querySelector(".think-step-t");
-        if (title) {
-          title.className = state === "run" ? "think-step-t think-shine-ink" : "think-step-t";
-          if (title.textContent !== titleText) title.textContent = titleText;
-        }
-        let note = row.querySelector(".think-step-n");
-        if (noteText) {
-          if (!note) {
-            row.querySelector(".think-step-copy")?.insertAdjacentHTML("beforeend", `<p class="think-step-n"></p>`);
-            note = row.querySelector(".think-step-n");
-          }
-          if (note && note.textContent !== noteText) note.textContent = noteText;
-        } else if (note) {
-          note.remove();
-        }
+        const name = row.querySelector("span");
+        if (name && name.textContent !== text) name.textContent = text;
+        if (row.dataset.state === state) return;
+        row.dataset.state = state;
+        row.className = "exec-item " + state;
+        const icon = row.querySelector("svg");
+        if (icon) icon.outerHTML = execDot(state);
       });
       rows.slice(steps.length).forEach(row => row.remove());
       return true;
@@ -4553,41 +4481,18 @@ html.theme-dark body,
       if (!sessions.includes(session) || item.done) return false;
       if (!step.keep) {
         entry.state = step.fail ? "fail" : "done";
-        if (step.fail && step.failText) entry.text = step.failText;
-        if (step.fail && step.failNote) entry.n = step.failNote;
+        if (step.fail) entry.text = step.failText || (String(entry.text || "").endsWith("失败") ? entry.text : `${entry.text}失败`);
         paintThink(session);
         await wait(step.after || 280);
       }
       return sessions.includes(session) && !item.done;
     }
-    let thinkClockTimer = 0;
-    function tickThinkClocks() {
-      const session = current();
-      if (!session) return;
-      session.messages.forEach((m, index) => {
-        if (!m || m.type !== "think" || m.done) return;
-        const clock = messages.querySelector(`[data-think-clock="${index}"]`);
-        if (clock) {
-          const next = thinkLiveLabel(m);
-          if (clock.textContent !== next) clock.textContent = next;
-        }
-      });
-    }
-    function armThinkClock() {
-      clearInterval(thinkClockTimer);
-      thinkClockTimer = setInterval(tickThinkClocks, 250);
-    }
-    function stopThinkClock() {
-      clearInterval(thinkClockTimer);
-      thinkClockTimer = 0;
-    }
     async function showThinking(session, steps) {
       session.thinkLead = "";
-      const item = { type: "think", steps: [], open: true, done: false, keep: true, job: session.job, purpose: "think", started: Date.now(), stage: "思考中", wait: true };
+      const item = { type: "think", steps: [], open: false, done: false, keep: true, job: session.job, purpose: "think", started: Date.now(), stage: "思考中", wait: true };
       session.messages.push(item);
       session.trace = item;
       session.thinking = true;
-      armThinkClock();
       paintThink(session);
       const plan = steps && steps.length ? steps : [{ text: "看了要求", live: "正在理解要求", wait: 720 }];
       for (const step of plan) {
@@ -5251,7 +5156,7 @@ html.theme-dark body,
       const thinkBtn = event.target.closest("[data-think]");
       if (thinkBtn) {
         const item = session.messages[Number(thinkBtn.dataset.think)];
-        if (item && item.type === "think") { item.open = !item.open; renderThread(false); }
+        if (item && item.done) { item.open = !item.open; renderThread(false); }
         return;
       }
       if (event.target.closest("[data-follow]")) { startFollow(session); return; }
@@ -6468,7 +6373,7 @@ html.theme-dark body,
         ? [
             { text: "读取题目", state: "done" },
             { text: "检索文献", state: "done" },
-            { text: "获取评审评论", state: "fail", n: "获取失败" },
+            { text: "获取评审评论失败", state: "fail" },
             { text: "写入文档", state: "done" }
           ]
         : [
@@ -6589,7 +6494,7 @@ html.theme-dark body,
     (() => {
       const key = "moreai-face-annotation-v1";
       const defaults = [
-        { id: "f3", num: "1", group: "feature", title: "对话里的形象", body: "【行为】形象出现在 MoreAI 旁边。思考时会眨眼、看向指针。完成后收成「已完成 用时…」，点开是绿勾时间线；某一步失败时该步用红叉，步骤名不变。" },
+        { id: "f3", num: "1", group: "feature", title: "对话里的形象", body: "【行为】形象出现在 MoreAI 旁边。思考时会眨眼、看向指针。步骤全部完成显示已完成，某一步失败时这一步标成失败。" },
         { id: "f2", num: "2", group: "feature", title: "右下角悬浮形象", body: "【行为】形象停在屏幕右下角。可以拖拽改变位置，眼睛跟随鼠标。" },
         { id: "f4", num: "3", group: "feature", title: "失败返回", body: "【行为】生成失败后，这里返回失败说明，并给出「重新生成」。失败返回的内容见《生成异常与恢复》。\nhttps://shao12123.github.io/chatdemo/生成异常与恢复-PRD.html" },
         { id: "f5", num: "4", group: "feature", title: "日历顶栏 AI 助手", body: "【行为】点顶栏 AI 助手，展开右侧独立助手窗；形象出现在助手窗头，顶栏 AI 占位去掉、日周月贴右。关闭后形象回到顶栏。日历卡缩窄，与助手窗并排，不叠在日历上。此场景不显示右下角悬浮形象。\n【交互】未展开：悬停顶栏按钮无底色，眼睛跟鼠标并眨一次。展开后：形象与「AI形象演示」生成结束后对话区一致，鼠标靠近约 112px 内眼睛看向指针。" },
