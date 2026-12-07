@@ -2300,7 +2300,7 @@ const toastIcons = {
     }
     function resultBlock(scene, question, index) {
       if (resolved(scene, index).gap) return "";
-      return `<section class="ask-block"><h3>${index + 1}.${esc(question.title)}</h3>${pickedRows(scene, question, index)}</section>`;
+      return `<section class="ask-block"><h3>${esc(question.title)}</h3>${pickedRows(scene, question, index)}</section>`;
     }
     function fileCard(scene) {
       const meta = fileMeta(scene);
