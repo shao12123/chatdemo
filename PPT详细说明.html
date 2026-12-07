@@ -3900,7 +3900,6 @@ const roastPhotos = {green: "data:image/jpeg;base64,/9j/4QCARXhpZgAASUkqAAgAAAAF
         function cancel(){clearTimeout(timer);reject(new Error('已取消'));}
         signal?.addEventListener('abort',cancel,{once:true});
       });
-      if(hp.scenario==='normal'&&page.file==='slide_08.jpg'&&page.attempts===1)throw new Error('演示：首次生成失败，稍后自动重试');
       if(hp.scenario==='recovery'&&['slide_02.jpg','slide_05.jpg','slide_07.jpg','slide_09.jpg'].includes(page.file)&&!page.recoverAllowed)throw new Error('图片生成服务暂时不可用，请稍后重试');
       return {full:pptSlideUrl(page,size.w,size.h),thumb:pptSlideUrl(page,768,432),width:size.w,height:size.h};
     }
@@ -3935,7 +3934,6 @@ const roastPhotos = {green: "data:image/jpeg;base64,/9j/4QCARXhpZgAASUkqAAgAAAAF
           }catch(error){
             if(token!==hp.runId||!hp.pages.includes(page)||page.status==='deleting')return;page.status='failed';page.error=error.message||'本页生成失败';if(page.revision)hp.scenarioPending=false;
             if(hp.scenario==='recovery'&&page.cycleAttempts<4){page.autoRetry=true;hpLater(1200,()=>{page.autoRetry=false;if(page.status!=='failed')return;page.status='pending';hp.queue.push(page);const i=hp.pages.indexOf(page);if(i>=0)hpUpdateProgress(i);hpPump(token);});}
-            if(hp.scenario==='normal'&&page.file==='slide_08.jpg'&&page.attempts===1){page.autoRetry=true;hp.notice='一页首次生成失败，已保留位置，稍后自动重试。';hpRefresh();hpLater(1800,()=>{page.autoRetry=false;if(page.status==='failed')hpRetryPage(hp.pages.indexOf(page));});}
           }finally{if(token===hp.runId){hp.activeJobs--;const i=hp.pages.indexOf(page);if(i>=0)hpUpdateProgress(i);hpPump(token);}}
         })();
       }
