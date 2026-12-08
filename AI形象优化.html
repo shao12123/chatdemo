@@ -3065,9 +3065,12 @@ html.theme-dark body,
             if (faceBlink.phase === "wait") faceBlink.next = Infinity;
           }
           if (state === "done" || (state === "idle" && spring.state === "thinking")) {
-            faceBlink.rest = true;
+            // 完成后恢复正视 + 间歇眨眼（不再偏右静默）
+            faceBlink.rest = false;
             faceBlink.phase = "wait";
-            faceBlink.next = Infinity;
+            if (!faceBlink.next || faceBlink.next === Infinity) {
+              faceBlink.next = now + 1400 + Math.random() * 1800;
+            }
           }
           spring.state = state;
         }
@@ -3154,15 +3157,14 @@ html.theme-dark body,
             dy *= maxLead / lead;
           }
           const scleraTf = `translate(${sx.toFixed(3)}px, ${sy.toFixed(3)}px)`;
-          // 设计稿默认瞳孔略偏右（cal-ai-btn ≈ +1.23px）；跟鼠标时关掉
-          const homeX = !tracked && (pageTrack || hoverTrack || faceBlink.rest) ? 4 * unit : 0;
-          const pupilTf = `translate(${(sx + dx + homeX).toFixed(3)}px, ${(sy + dy).toFixed(3)}px)`;
+          // 默认正视；跟鼠标时用 spring 位移
+          const pupilTf = `translate(${(sx + dx).toFixed(3)}px, ${(sy + dy).toFixed(3)}px)`;
           el.querySelectorAll(".ai-sclera").forEach(node => { node.style.transform = scleraTf; });
           pupils.forEach(node => { node.style.transform = pupilTf; });
         } else {
           el.querySelectorAll(".ai-gaze").forEach(gaze => { gaze.style.transform = gazeTf; });
         }
-        const open = pageTrack || state === "error" || (state === "done" && el.querySelector(".ai-shut")) ? 1 : spring.shut * (state === "done" ? 1 : blink);
+        const open = state === "error" || (state === "done" && el.querySelector(".ai-shut")) ? 1 : spring.shut * (state === "done" ? 1 : blink);
         el.querySelectorAll(".ai-blink").forEach(layer => { layer.style.transform = `scaleY(${open.toFixed(3)})`; });
         el.querySelectorAll(".ai-eye").forEach(eye => {
           const side = eye.dataset.side === "r" ? "r" : "l";
