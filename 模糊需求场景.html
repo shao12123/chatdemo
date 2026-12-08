@@ -2283,7 +2283,8 @@ const toastIcons = {
       const next = `<button type="button" data-ask-pager="next" aria-label="下一题"${index >= askQuestions.length - 1 ? " disabled" : ""}><svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M5.4 3.4 9 7l-3.6 3.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
       const okLabel = index >= askQuestions.length - 1 ? "确认" : "下一步";
       const title = question.type === "multi" ? `${question.title}（可多选）` : question.title;
-      return `<div class="ask-head"><h3>${esc(title)}</h3><div class="ask-pager" aria-label="第 ${index + 1} 题，共 ${askQuestions.length} 题">${prev}<span>${index + 1}/${askQuestions.length}</span>${next}</div></div>${body}<div class="ask-foot"><button class="ask-skip" type="button" data-ask-skip>跳过</button><button class="ask-ok" type="button" data-ask-ok>${okLabel}</button></div>`;
+      const okDisabled = askAnswerReady(scene) ? "" : " disabled";
+      return `<div class="ask-head"><h3>${esc(title)}</h3><div class="ask-pager" aria-label="第 ${index + 1} 题，共 ${askQuestions.length} 题">${prev}<span>${index + 1}/${askQuestions.length}</span>${next}</div></div>${body}<div class="ask-foot"><button class="ask-skip" type="button" data-ask-skip>跳过</button><button class="ask-ok" type="button" data-ask-ok${okDisabled}>${okLabel}</button></div>`;
     }
     function pickedRows(scene, question, index) {
       const answer = scene.answers[index];
@@ -2397,7 +2398,28 @@ const toastIcons = {
       const answer = scene.answers[scene.index];
       if (custom && answer.value && answer.value.id === "custom") answer.value = { id: "custom", text: custom.value };
     }
-    function syncAskConfirm() {}
+    function askAnswerReady(scene, index = scene && scene.index) {
+      if (!scene || scene.state !== "asking") return false;
+      const question = askQuestions[index];
+      const answer = scene.answers[index];
+      if (!question || !answer || answer.skipped) return false;
+      const value = answer.value;
+      if (question.type === "single") return Boolean(value);
+      if (question.type === "multi") return Array.isArray(value) && value.length > 0;
+      if (question.type === "text") return Boolean(String(value || "").trim());
+      if (question.type === "datetime") return Boolean(value && value.date && value.time);
+      if (question.type === "custom") {
+        if (!value || !value.id) return false;
+        if (value.id === "custom") return Boolean(String(value.text || "").trim());
+        return true;
+      }
+      return false;
+    }
+    function syncAskConfirm(scene) {
+      const btn = document.querySelector("[data-ask-ok]");
+      if (!btn || !scene || scene.state !== "asking") return;
+      btn.disabled = !askAnswerReady(scene);
+    }
     function placeAskPop(scene) {
       const pop = document.querySelector("[data-ask-pop]");
       const trigger = document.querySelector('[data-ask-open="datetime"]');
@@ -2434,6 +2456,8 @@ const toastIcons = {
     }
     function advanceAsk(scene) {
       if (!scene || scene.state !== "asking") return;
+      readAskFields(scene);
+      if (!askAnswerReady(scene)) return;
       scene.picker = "";
       scene.answers[scene.index].skipped = false;
       if (scene.index >= askQuestions.length - 1) finishAsk(scene);
@@ -2850,7 +2874,12 @@ const toastIcons = {
         renderThread(false);
         return true;
       }
-      if (event.target.closest("[data-ask-ok]")) { advanceAsk(scene); renderThread(true); return true; }
+      if (event.target.closest("[data-ask-ok]")) {
+        if (!askAnswerReady(scene)) return true;
+        advanceAsk(scene);
+        renderThread(true);
+        return true;
+      }
       return false;
     }
     mountComposer(document.getElementById("welcomeComposer"));
