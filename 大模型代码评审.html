@@ -1823,6 +1823,7 @@
     }
     .brief-tab-nav:hover { color: var(--ink); background: rgba(9, 11, 14, 0.04); }
     .brief-tab-nav[hidden] { display: none; }
+    .brief-tab-nav.is-idle { visibility: hidden; pointer-events: none; }
     .brief-tab-nav svg { display: block; }
     .brief-tab-nav[data-brief-tab-nav="-1"] svg { transform: scaleX(-1); }
     html.theme-dark .brief-tab-nav:hover { background: #292b2e; }
@@ -3953,21 +3954,19 @@
       if (!side) return;
       if (typeof briefTabScroll[activeId] === "number") side.scrollLeft = briefTabScroll[activeId];
       const update = () => {
-        briefTabScroll[activeId] = side.scrollLeft;
         const max = Math.max(0, side.scrollWidth - side.clientWidth);
         const overflow = max > 2;
-        if (prev) prev.hidden = !overflow || side.scrollLeft <= 1;
-        if (next) next.hidden = !overflow || side.scrollLeft >= max - 1;
+        if (prev) {
+          prev.hidden = !overflow;
+          prev.classList.toggle("is-idle", !overflow || side.scrollLeft <= 1);
+        }
+        if (next) {
+          next.hidden = !overflow;
+          next.classList.toggle("is-idle", !overflow || side.scrollLeft >= max - 1);
+        }
+        briefTabScroll[activeId] = side.scrollLeft;
       };
       side.onscroll = update;
-      const on = side.querySelector("button.on");
-      if (on) {
-        const left = on.offsetLeft;
-        const right = left + on.offsetWidth;
-        if (left < side.scrollLeft) side.scrollLeft = left - 8;
-        else if (right > side.scrollLeft + side.clientWidth) side.scrollLeft = right - side.clientWidth + 8;
-        briefTabScroll[activeId] = side.scrollLeft;
-      }
       update();
     }
     
