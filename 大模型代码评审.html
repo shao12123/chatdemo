@@ -1824,12 +1824,14 @@
     .brief-tab-nav {
       flex: none; position: relative; z-index: 3; box-sizing: border-box; width: 24px; height: 32px;
       margin: 0; padding: 0 0 6px; border: 0; border-bottom: 2px solid transparent;
-      background: transparent; color: #8f959e; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+      background: transparent; color: #8f959e; display: inline-flex; align-items: center; justify-content: center;
+      font-size: 14px; line-height: 20px; cursor: pointer;
     }
     .brief-tab-nav:hover { color: var(--ink); background: transparent; }
     .brief-tab-nav[hidden] { display: none; }
     .brief-tab-nav.is-idle { visibility: hidden; pointer-events: none; }
-    .brief-tab-nav svg { display: block; }
+    /* 汉字字面偏下，chevron 几何中心偏上：下移 1px 做光学对齐 */
+    .brief-tab-nav svg { display: block; flex: none; width: 12px; height: 14px; margin-top: 1px; }
     .brief-tab-nav[data-brief-tab-nav="-1"] svg { transform: scaleX(-1); }
     .brief-tabs::before,
     .brief-tabs::after {
@@ -3948,7 +3950,7 @@
       }
       return chapter.paras || [];
     }
-    const BRIEF_TAB_CHEV = `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.79297 5.29297C9.18349 4.90244 9.81651 4.90244 10.207 5.29297L16.207 11.293C16.5976 11.6835 16.5976 12.3165 16.207 12.707L10.207 18.707C9.81651 19.0976 9.18349 19.0976 8.79297 18.707C8.40244 18.3165 8.40244 17.6835 8.79297 17.293L14.0859 12L8.79297 6.70703C8.40244 6.31651 8.40244 5.68349 8.79297 5.29297Z"/></svg>`;
+    const BRIEF_TAB_CHEV = `<svg width="12" height="14" viewBox="8.5 5 8 14" fill="currentColor" aria-hidden="true"><path d="M8.79297 5.29297C9.18349 4.90244 9.81651 4.90244 10.207 5.29297L16.207 11.293C16.5976 11.6835 16.5976 12.3165 16.207 12.707L10.207 18.707C9.81651 19.0976 9.18349 19.0976 8.79297 18.707C8.40244 18.3165 8.40244 17.6835 8.79297 17.293L14.0859 12L8.79297 6.70703C8.40244 6.31651 8.40244 5.68349 8.79297 5.29297Z"/></svg>`;
     const briefTabScroll = {};
     function briefModuleChapters(chapters) {
       if (!chapters || !chapters.length) return "";
