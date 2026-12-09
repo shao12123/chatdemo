@@ -19,8 +19,43 @@
     body { display: flex; flex-direction: column; height: 100dvh; overflow: hidden; font-family: var(--font); color: var(--ink); background: var(--page); letter-spacing: 0; }
     button, textarea { font-family: inherit; letter-spacing: 0; }
     button { cursor: pointer; }
-    .app { display: flex; height: 100dvh; min-height: 640px; overflow: hidden; }
-    .sidebar { width: 210px; flex: none; display: flex; flex-direction: column; background: var(--sidebar); color: var(--nav); }
+
+    .app { display: flex; flex: 1; min-height: 0; width: 100%; overflow: hidden; }
+    .sidebar { width: 210px; flex: none; display: flex; flex-direction: column; background: var(--sidebar); color: var(--nav); border-right: 0; }
+    .sidebar.collapsed { width: 64px; }
+    .sidebar-scroll { flex: 1; min-height: 0; overflow: auto; padding: 0 8px 8px; display: flex; flex-direction: column; gap: 8px; }
+    .sidebar .nav { padding: 8px 0 0; }
+    .sidebar .nav ul { display: flex; flex-direction: column; gap: 4px; }
+    .nav-item { position: relative; }
+    .nav-item .nav-caret { margin-left: auto; opacity: .55; flex: none; }
+    .section-label { display: flex; align-items: center; justify-content: space-between; width: 100%; height: 34px; padding: 6px 12px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); font-size: 12px; line-height: 18px; text-align: left; }
+    .section-label .section-caret { flex: none; opacity: .7; transition: transform .15s ease; }
+    .sidebar-group.is-collapsed .section-caret { transform: rotate(-90deg); }
+    .sidebar-group.is-collapsed #sessionList,
+    .sidebar-group.is-collapsed #projectList,
+    .sidebar-group.is-collapsed .more-history { display: none; }
+    .sidebar-group #sessionList { margin-top: 0; }
+    .more-history { color: var(--brand); font-size: 13px; }
+    .more-history[hidden] { display: none !important; }
+    .project-list .empty-hint { padding: 6px 12px; color: var(--muted); font-size: 13px; line-height: 22px; list-style: none; }
+    .sidebar-foot { flex: none; padding: 8px 8px 22px; display: flex; flex-direction: column; gap: 12px; }
+    .promo { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; padding: 8px 10px; border-radius: 12px; background: linear-gradient(106deg, #fff 0%, #fef4ff 100%); box-shadow: 0 0 0 .5px rgba(119,119,113,.25); }
+    .promo-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .promo-copy strong { font-size: 13px; line-height: 18px; color: var(--ink); font-weight: 600; }
+    .promo-copy span { font-size: 12px; line-height: 16px; color: var(--muted); }
+    .promo-btn { flex: none; height: 28px; padding: 0 12px; border: 0; border-radius: 8px; background: #0a59f7; color: #fff; font-size: 12px; line-height: 28px; }
+    .promo-btn:hover { filter: brightness(1.05); }
+    .sidebar .user { margin: 0; width: 100%; }
+    .sidebar.collapsed .sidebar-scroll .section-label span,
+    .sidebar.collapsed .promo,
+    .sidebar.collapsed .user-meta,
+    .sidebar.collapsed .org-name { display: none; }
+    .sidebar.collapsed .nav-item { width: 36px; height: 36px; justify-content: center; padding: 0; margin: 0 auto; }
+    .sidebar.collapsed .nav-item span,
+    .sidebar.collapsed .nav-item .nav-caret { display: none; }
+    .sidebar.collapsed .sidebar-group { display: none; }
+    .sidebar.collapsed .org { justify-content: center; }
+    .sidebar.collapsed .sidebar-foot { align-items: center; padding-inline: 8px; }
     .sidebar.collapsed { width: 64px; }
     .org { display: flex; align-items: center; gap: 8px; min-height: 54px; padding: 16px 8px 8px; }
     .sidebar.collapsed .org { justify-content: center; padding: 8px 4px; }
@@ -52,6 +87,7 @@
     .history-head h2 { margin: 0; font-size: 16px; line-height: 24px; font-weight: 600; }
     .new-chat { display: none; align-items: center; gap: 8px; height: 34px; width: calc(100% - 24px); margin: 12px 12px 0; border: 0; border-radius: 8px; background: transparent; color: var(--muted); font-size: 14px; line-height: 22px; padding: 0 12px; }
     .new-chat.show { display: flex; }
+    .new-chat[hidden] { display: none !important; }
     .new-chat:hover { background: var(--hover); color: var(--brand); }
     .history-list { min-height: 0; flex: 1; overflow: auto; padding: 8px 12px 12px; }
     .session { position: relative; display: flex; align-items: center; height: 34px; border-radius: 8px; color: var(--muted); }
@@ -519,9 +555,7 @@
     .switch i { position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: #fff; transition: left .15s ease; }
     .switch.on i { left: 14px; }
     @media (max-width: 1100px) {
-      .sidebar { display: none; }
-      .stage { padding: 8px; }
-      .stage.with-doc .doc { width: min(560px, 58vw); }
+      .stage { padding: 0; }
     }
   
     .stage {
@@ -539,7 +573,7 @@
     .rail .spacer { flex: 1; }
     .rail ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; }
     .rail .nav-item { width: 34px; height: 34px; border-radius: 10px; padding: 0; display: grid; place-items: center; color: #6e778b; background: transparent; }
-    .rail .nav-item span, .rail .section-label, .projects, .org { display: none; }
+    .rail .nav-item span, .rail .section-label, .rail .projects, .rail .org { display: none; }
     .rail .nav-item.active, .rail .nav-item:hover { background: #eaf0ff; color: #3b6dff; }
     .chats { padding: 16px 12px; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
     .chats h1 { font-size: 16px; font-weight: 650; margin: 2px 8px 14px; }
@@ -882,7 +916,7 @@
       flex: 1;
       min-height: 0;
       display: grid;
-      grid-template-columns: 50px 8px minmax(200px, 300px) 8px minmax(0, 1fr) 8px;
+      grid-template-columns: 8px minmax(0, 1fr) 8px;
       grid-template-rows: 8px minmax(0, 1fr) 8px;
       gap: 0;
       padding: 0;
@@ -986,7 +1020,7 @@
       box-shadow: var(--shadow);
     }
     #stage > .main {
-      grid-column: 5;
+      grid-column: 2;
       grid-row: 2;
       min-width: 0;
       min-height: 0;
@@ -1011,23 +1045,23 @@
       box-shadow: var(--shadow);
     }
     #stage.with-doc {
-      grid-template-columns: 50px 8px minmax(200px, 300px) 8px var(--chat-pane, clamp(280px, calc((100% - 382px) * 15 / 47), 480px)) 8px minmax(240px, 1fr) 8px;
+      grid-template-columns: 8px var(--chat-pane, clamp(280px, calc((100% - 132px) * 15 / 47), 480px)) 8px minmax(240px, 1fr) 8px;
     }
     #stage.with-doc > .doc {
-      grid-column: 7;
+      grid-column: 4;
       grid-row: 2;
       display: flex;
       flex-direction: column;
     }
     #stage.chats-collapsed:not(.with-doc) {
-      grid-template-columns: 50px 8px 50px 8px minmax(0, 1fr) 8px;
+      grid-template-columns: 8px minmax(0, 1fr) 8px;
     }
     #stage.with-doc.chats-collapsed {
-      grid-template-columns: 50px 8px 50px 8px var(--chat-pane, clamp(340px, calc((100% - 132px) * 15 / 47), 480px)) 8px minmax(280px, 1fr) 8px;
+      grid-template-columns: 8px var(--chat-pane, clamp(340px, calc((100% - 24px) * 15 / 47), 480px)) 8px minmax(280px, 1fr) 8px;
     }
     #stage > .pane-resize {
       display: none;
-      grid-column: 6;
+      grid-column: 3;
       grid-row: 2;
       position: relative;
       z-index: 6;
@@ -1060,13 +1094,13 @@
     #stage > .pane-resize:focus-visible::after { background: #84acfb; }
     #stage > .pane-resize:focus-visible { outline: none; }
     #stage.panel-max.with-doc {
-      grid-template-columns: 50px 8px minmax(200px, 300px) 8px minmax(0, 1fr) 8px;
+      grid-template-columns: 8px minmax(0, 1fr) 8px;
     }
     #stage.panel-max.with-doc.chats-collapsed {
-      grid-template-columns: 50px 8px 50px 8px minmax(0, 1fr) 8px;
+      grid-template-columns: 8px minmax(0, 1fr) 8px;
     }
     #stage.panel-max .main { display: none; }
-    #stage.panel-max.with-doc > .doc { grid-column: 5; }
+    #stage.panel-max.with-doc > .doc { grid-column: 2; }
     #stage.chats-collapsed > .history { border-radius: 12px; }
     #stage.chats-collapsed .chats,
     #stage.chats-collapsed .chats-head { display: none; }
@@ -1129,6 +1163,14 @@
       font-size: 12px;
       line-height: 18px;
     }
+    #sidebar #sessionList,
+    #sessionList { gap: 4px; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+    #sidebar #sessionList .session,
+    #sessionList .session { position: relative; display: flex; align-items: center; min-height: 34px; border-radius: 8px; color: var(--sub); }
+    #sidebar #sessionList .session.active,
+    #sessionList .session.active { background: var(--brand-soft); color: var(--brand); }
+    #sidebar #sessionList .session-title,
+    #sessionList .session-title { flex: 1; border: 0; background: transparent; color: inherit; text-align: left; padding: 6px 12px; font-size: 14px; line-height: 22px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     #sessionList { gap: 4px; }
     #sessionList .session {
       height: auto;
@@ -1344,18 +1386,13 @@
       #stage.with-doc.chats-collapsed,
       #stage.panel-max.with-doc,
       #stage.panel-max.with-doc.chats-collapsed {
-        grid-template-columns: 50px 8px 50px 8px minmax(0, 1fr) 8px;
+        grid-template-columns: 8px minmax(0, 1fr) 8px;
         grid-template-rows: 8px minmax(240px, 1fr) 8px minmax(280px, .9fr) 8px;
       }
-      #stage.with-doc:not(.chats-collapsed),
-      #stage.panel-max.with-doc:not(.chats-collapsed) {
-        grid-template-columns: 50px 8px minmax(168px, 220px) 8px minmax(0, 1fr) 8px;
-      }
-      #stage.with-doc > .main { grid-column: 5; grid-row: 2; }
-      #stage.with-doc > .doc { grid-column: 5; grid-row: 4; }
+      #stage.with-doc > .main { grid-column: 2; grid-row: 2; }
+      #stage.with-doc > .doc { grid-column: 2; grid-row: 4; }
       #stage.panel-max.with-doc { grid-template-rows: 8px minmax(0, 1fr) 8px; }
       #stage.panel-max.with-doc > .doc { grid-row: 2; }
-      #stage.with-doc > .history { display: flex; }
     }
     .demo-version { margin-right: 10px; color: #98a2b3; font-size: 12px; font-weight: 500; line-height: 20px; white-space: nowrap; }
     .demo-version b { color: #667085; font-weight: 600; }
@@ -1521,6 +1558,10 @@
     html.theme-dark { color-scheme: dark; }
     html.theme-dark body,
     html.theme-dark #stage.stage { background: var(--bg-color-page); color: var(--text-color-primary); }
+    html.theme-dark .sidebar { background: #111216; color: var(--text-color-secondary); }
+    html.theme-dark .promo { background: linear-gradient(106deg, #1c1e22 0%, #2a2230 100%); box-shadow: 0 0 0 .5px rgba(255,255,255,.08); }
+    html.theme-dark .promo-copy strong { color: var(--text-color-primary); }
+    html.theme-dark .org-name { color: var(--text-color-primary); }
     html.theme-dark #stage > .rail { background: #111216; }
     html.theme-dark #stage > .rail .rail-ico img,
     html.theme-dark #stage .strip-btn img,
@@ -1884,83 +1925,64 @@
     </div>
   </header>
   <svg class="ai-blob-defs" width="0" height="0" aria-hidden="true"><defs><filter id="ai-blob-shade" x="27.9938" y="36.9991" width="104.012" height="85.0068" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/><feOffset/><feGaussianBlur stdDeviation="16"/><feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1"/><feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0"/><feBlend mode="normal" in2="shape" result="effect1_innerShadow_0_4"/><feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/><feOffset/><feGaussianBlur stdDeviation="5.5"/><feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1"/><feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0"/><feBlend mode="normal" in2="effect1_innerShadow_0_4" result="effect2_innerShadow_0_4"/></filter><filter id="ai-blob-shade-dark" x="27.9938" y="36.9991" width="104.012" height="85.0068" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/><feOffset/><feGaussianBlur stdDeviation="16"/><feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1"/><feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0"/><feBlend mode="normal" in2="shape" result="effect1_innerShadow_0_4"/><feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/><feOffset/><feGaussianBlur stdDeviation="5.5"/><feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1"/><feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0"/><feBlend mode="normal" in2="effect1_innerShadow_0_4" result="effect2_innerShadow_0_4"/></filter></defs></svg>
-  <div class="stage" id="stage">
-    <aside class="rail" aria-label="主导航">
-      <div class="rail-mark">产</div>
-      <nav class="rail-nav" aria-label="主导航">
-        <div class="rail-stack loose">
-          <button class="rail-ico on-gray" type="button" data-tip="搜索" aria-label="搜索">
-            <img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjE0IiBoZWlnaHQ9IjE0IiB2aWV3Qm94PSIwIDAgMTQgMTQiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSImIzIzMDsmIzE0NDsmIzE1NjsmIzIzMTsmIzE4MDsmIzE2Mjtfc2VhcmNoIDIiPgo8cGF0aCBpZD0iVmVjdG9yIChTdHJva2UpIiBkPSJNMTAuNSA2LjEyNUMxMC41IDMuNzA4NzcgOC41NDEyMyAxLjc1IDYuMTI1IDEuNzVDMy43MDg3NyAxLjc1IDEuNzUgMy43MDg3NyAxLjc1IDYuMTI1QzEuNzUgOC41NDEyMyAzLjcwODc3IDEwLjUgNi4xMjUgMTAuNUM4LjU0MTIzIDEwLjUgMTAuNSA4LjU0MTIzIDEwLjUgNi4xMjVaTTExLjY2NjcgNi4xMjVDMTEuNjY2NyA5LjE4NTU3IDkuMTg1NTcgMTEuNjY2NyA2LjEyNSAxMS42NjY3QzMuMDY0NDMgMTEuNjY2NyAwLjU4MzMzMyA5LjE4NTU3IDAuNTgzMzMzIDYuMTI1QzAuNTgzMzMzIDMuMDY0NDMgMy4wNjQ0MyAwLjU4MzMzMyA2LjEyNSAwLjU4MzMzM0M5LjE4NTU3IDAuNTgzMzMzIDExLjY2NjcgMy4wNjQ0MyAxMS42NjY3IDYuMTI1WiIgZmlsbD0iIzVFNjA2MyIvPgo8cGF0aCBpZD0iVmVjdG9yIChTdHJva2UpXzIiIGQ9Ik05LjI3NzIgOS4yNzcyM0M5LjUwNSA5LjA0OTQyIDkuODc0MjYgOS4wNDk0MiAxMC4xMDIxIDkuMjc3MjNMMTIuNTc3MiAxMS43NTE4QzEyLjgwNSAxMS45Nzk2IDEyLjgwNSAxMi4zNDk1IDEyLjU3NzIgMTIuNTc3M0MxMi4zNDk0IDEyLjgwNTEgMTEuOTc5NiAxMi44MDUxIDExLjc1MTggMTIuNTc3M0w5LjI3NzIgMTAuMTAyMUM5LjA0OTM5IDkuODc0MjkgOS4wNDkzOSA5LjUwNTAzIDkuMjc3MiA5LjI3NzIzWiIgZmlsbD0iIzVFNjA2MyIvPgo8L2c+Cjwvc3ZnPgo=" width="14" height="14" alt="" />
-          </button>
-          <div class="rail-stack tight">
-            <button class="rail-ico" type="button" data-tip="概述" aria-label="概述">
-              <img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjE0IiBoZWlnaHQ9IjE0IiB2aWV3Qm94PSIwIDAgMTQgMTQiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSImIzIzMDsmIzE2NjsmIzEzMDsmIzIzMjsmIzE5MTsmIzE3Njtfb3ZlcnZpZXciPgo8cGF0aCBpZD0iVW5pb24iIGQ9Ik01LjI1IDYuNzA4MDFDNS44OTQzMyA2LjcwODAxIDYuNDE2OTkgNy4yMzA2NyA2LjQxNjk5IDcuODc1VjExLjY2N0M2LjQxNjgyIDEyLjMxMTIgNS44OTQyMiAxMi44MzMgNS4yNSAxMi44MzNIMi4zMzMwMUMxLjY4ODkzIDEyLjgzMjggMS4xNjcxNyAxMi4zMTExIDEuMTY2OTkgMTEuNjY3VjcuODc1QzEuMTY2OTkgNy4yMzA3OCAxLjY4ODgzIDYuNzA4MTggMi4zMzMwMSA2LjcwODAxSDUuMjVaTTExLjY2NyA4LjQ1ODAxQzEyLjMxMTIgOC40NTgxOCAxMi44MzMgOC45ODA3OCAxMi44MzMgOS42MjVWMTEuNjY3QzEyLjgzMjggMTIuMzExMSAxMi4zMTExIDEyLjgzMjggMTEuNjY3IDEyLjgzM0g4Ljc1QzguMTA1NzggMTIuODMzIDcuNTgzMTggMTIuMzExMiA3LjU4MzAxIDExLjY2N1Y5LjYyNUM3LjU4MzAxIDguOTgwNjcgOC4xMDU2NyA4LjQ1ODAxIDguNzUgOC40NTgwMUgxMS42NjdaTTIuMzMzMDEgMTEuNjY3SDUuMjVWNy44NzVIMi4zMzMwMVYxMS42NjdaTTguNzUgMTEuNjY3SDExLjY2N1Y5LjYyNUg4Ljc1VjExLjY2N1pNMTEuNjY3IDEuMTY2OTlDMTIuMzExMSAxLjE2NzE3IDEyLjgzMjggMS42ODg5MyAxMi44MzMgMi4zMzMwMVY2LjEyNUMxMi44MzMgNi43NjkyMiAxMi4zMTEyIDcuMjkxODIgMTEuNjY3IDcuMjkxOTlIOC43NUM4LjEwNTY3IDcuMjkxOTkgNy41ODMwMSA2Ljc2OTMzIDcuNTgzMDEgNi4xMjVWMi4zMzMwMUM3LjU4MzE4IDEuNjg4ODMgOC4xMDU3OCAxLjE2Njk5IDguNzUgMS4xNjY5OUgxMS42NjdaTTguNzUgNi4xMjVIMTEuNjY3VjIuMzMzMDFIOC43NVY2LjEyNVpNNS4yNSAxLjE2Njk5QzUuODk0MjIgMS4xNjY5OSA2LjQxNjgyIDEuNjg4ODMgNi40MTY5OSAyLjMzMzAxVjQuMzc1QzYuNDE2OTkgNS4wMTkzMyA1Ljg5NDMzIDUuNTQxOTkgNS4yNSA1LjU0MTk5SDIuMzMzMDFDMS42ODg4MyA1LjU0MTgyIDEuMTY2OTkgNS4wMTkyMiAxLjE2Njk5IDQuMzc1VjIuMzMzMDFDMS4xNjcxNyAxLjY4ODkzIDEuNjg4OTMgMS4xNjcxNyAyLjMzMzAxIDEuMTY2OTlINS4yNVpNMi4zMzMwMSA0LjM3NUg1LjI1VjIuMzMzMDFIMi4zMzMwMVY0LjM3NVoiIGZpbGw9IiM1RTYwNjMiLz4KPC9nPgo8L3N2Zz4K" width="14" height="14" alt="" />
-            </button>
-            <button class="rail-ico" type="button" data-tip="AI助手" aria-label="AI助手">
-              <img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjE0IiBoZWlnaHQ9IjE0IiB2aWV3Qm94PSIwIDAgMTQgMTQiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJBSSYjMjI5OyYjMTM4OyYjMTY5OyYjMjMwOyYjMTM3OyYjMTM5OyI+CjxwYXRoIGlkPSJVbmlvbiIgZD0iTTcgMi4wNDE2OEM3LjMyMjE3IDIuMDQxNjggNy41ODMzMyAyLjMwMjg1IDcuNTgzMzMgMi42MjUwMUM3LjU4MzMyIDIuOTQ3MTYgNy4zMjIxNiAzLjIwODM0IDcgMy4yMDgzNEgxLjc1VjExLjY2NjdIMTIuMjVWNi44MzU5NEMxMi4yNSA2LjUxMzc4IDEyLjUxMTIgNi4yNTI2MSAxMi44MzMzIDYuMjUyNjFDMTMuMTU1NSA2LjI1MjYxIDEzLjQxNjcgNi41MTM3OCAxMy40MTY3IDYuODM1OTRWMTEuNjY2N0MxMy40MTY3IDEyLjMxMSAxMi44OTQzIDEyLjgzMzMgMTIuMjUgMTIuODMzM0gxLjc1QzEuMTA1NjggMTIuODMzMyAwLjU4MzM0OCAxMi4zMTEgMC41ODMzMzMgMTEuNjY2N1YzLjIwODM0QzAuNTgzMzMzIDIuNTY0MDEgMS4xMDU2NyAyLjA0MTY4IDEuNzUgMi4wNDE2OEg3Wk04Ljk5MTU0IDYuMDA0MjRDOS4yMTkzMyA1Ljc3NjQ3IDkuNTg4NjEgNS43NzY0NyA5LjgxNjQxIDYuMDA0MjRDMTAuMDQ0MiA2LjIzMjA0IDEwLjA0NDIgNi42MDEzIDkuODE2NDEgNi44MjkxMUw4Ljk5MTU0IDcuNjUzOThMOS44MTY0MSA4LjQ3ODg1QzEwLjA0NDIgOC43MDY2NSAxMC4wNDQyIDkuMDc2NDggOS44MTY0MSA5LjMwNDI4QzkuNTg4NjMgOS41MzE5MyA5LjIxOTMxIDkuNTMxOTMgOC45OTE1NCA5LjMwNDI4TDcuNzU0MjMgOC4wNjY0MUM3LjUyNjQ2IDcuODM4NiA3LjUyNjQ0IDcuNDY5MzQgNy43NTQyMyA3LjI0MTU0TDguOTkxNTQgNi4wMDQyNFpNNC42NjY2NyA1LjgzMzM0QzQuOTg4ODMgNS44MzMzNCA1LjI1IDYuMDk0NTEgNS4yNSA2LjQxNjY3VjguNzVDNS4yNDk5OSA5LjA3MjE2IDQuOTg4ODIgOS4zMzMzNCA0LjY2NjY3IDkuMzMzMzRDNC4zNDQ1MSA5LjMzMzM0IDQuMDgzMzUgOS4wNzIxNiA0LjA4MzMzIDguNzVWNi40MTY2N0M0LjA4MzMzIDYuMDk0NTEgNC4zNDQ1IDUuODMzMzQgNC42NjY2NyA1LjgzMzM0Wk0xMC45ODg4IDAuNzkwNzAzQzExLjA2MTMgMC41MTQyNTYgMTEuNDU1OCAwLjUxNDIzOCAxMS41MjgyIDAuNzkwNzAzVjAuNzkxODQyQzExLjY2OTggMS4zMzQ2NyAxMS45MDgyIDEuNzcwNTQgMTIuMjQzNyAyLjEwNzE5QzEyLjU3ODEgMi40NDE2IDEzLjAxNTEgMi42ODA1MyAxMy41NTkxIDIuODIyMTFDMTMuODM1NiAyLjg5NDU4IDEzLjgzNTYgMy4yODkxMiAxMy41NTkxIDMuMzYxNThDMTMuMDE1MiAzLjUwMzE3IDEyLjU3ODEgMy43NDE1NyAxMi4yNDM3IDQuMDc3MDhDMTEuOTA5MyA0LjQxMTQ3IDExLjY2OTggNC44NDg1IDExLjUyODIgNS4zOTI0MkMxMS40NTU4IDUuNjY4OSAxMS4wNjEyIDUuNjY4OSAxMC45ODg4IDUuMzkyNDJDMTAuODQ3MiA0Ljg0ODQ2IDEwLjYwODIgNC40MTE0OSAxMC4yNzI3IDQuMDc3MDhDOS45MzgyOCAzLjc0MjY5IDkuNTAxMzIgMy41MDMxNSA4Ljk1NzM2IDMuMzYxNThDOC42ODA5IDMuMjg5MTIgOC42ODA5NCAyLjg5NDYyIDguOTU3MzYgMi44MjIxMUM5LjUwMTM4IDIuNjgwNTMgOS45MzgyNiAyLjQ0MTYgMTAuMjcyNyAyLjEwNjA1QzEwLjYwNzIgMS43NzE2MSAxMC44NDcyIDEuMzM0NzMgMTAuOTg4OCAwLjc5MDcwM1oiIGZpbGw9IiM1RTYwNjMiLz4KPC9nPgo8L3N2Zz4K" width="14" height="14" alt="" />
-            </button>
-            <button class="rail-ico" type="button" data-tip="任务列表" aria-label="任务列表">
-              <img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjE0IiBoZWlnaHQ9IjE0IiB2aWV3Qm94PSIwIDAgMTQgMTQiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSImIzIyODsmIzE4NzsmIzE4NzsmIzIyOTsmIzEzODsmIzE2MTsmIzIyOTsmIzEzNjsmIzE1MTsmIzIzMjsmIzE2MTsmIzE2ODtfdGFzayBsaXN0Ij4KPHBhdGggaWQ9IlZlY3RvciAoU3Ryb2tlKSIgZD0iTTMuNjcwOSAxLjYyOTIzQzMuODk4NyAxLjQwMTQzIDQuMjY3OTYgMS40MDE0MyA0LjQ5NTc3IDEuNjI5MjNDNC43MjM1NyAxLjg1NzA0IDQuNzIzNTcgMi4yMjYzIDQuNDk1NzcgMi40NTQxTDIuNzQ1NzcgNC4yMDQxQzIuNTE3OTYgNC40MzE5MSAyLjE0ODcgNC40MzE5MSAxLjkyMDkgNC4yMDQxTDEuMDQ1OSAzLjMyOTFDMC44MTgwOTMgMy4xMDEzIDAuODE4MDkzIDIuNzMyMDQgMS4wNDU5IDIuNTA0MjNDMS4yNzM3IDIuMjc2NDMgMS42NDI5NiAyLjI3NjQzIDEuODcwNzcgMi41MDQyM0wyLjMzMzMzIDIuOTY2OEwzLjY3MDkgMS42MjkyM1oiIGZpbGw9IiM1RTYwNjMiLz4KPHBhdGggaWQ9IlZlY3RvciAoU3Ryb2tlKV8yIiBkPSJNMy42NzA5IDUuNzEyNTdDMy44OTg3IDUuNDg0NzYgNC4yNjc5NiA1LjQ4NDc2IDQuNDk1NzcgNS43MTI1N0M0LjcyMzU3IDUuOTQwMzcgNC43MjM1NyA2LjMwOTYzIDQuNDk1NzcgNi41Mzc0NEwyLjc0NTc3IDguMjg3NDRDMi41MTc5NiA4LjUxNTI0IDIuMTQ4NyA4LjUxNTI0IDEuOTIwOSA4LjI4NzQ0TDEuMDQ1OSA3LjQxMjQzQzAuODE4MDkzIDcuMTg0NjMgMC44MTgwOTMgNi44MTUzNyAxLjA0NTkgNi41ODc1N0MxLjI3MzcgNi4zNTk3NiAxLjY0Mjk2IDYuMzU5NzYgMS44NzA3NyA2LjU4NzU3TDIuMzMzMzMgNy4wNTAxM0wzLjY3MDkgNS43MTI1N1oiIGZpbGw9IiM1RTYwNjMiLz4KPHBhdGggaWQ9IlZlY3RvciAoU3Ryb2tlKV8zIiBkPSJNMy42NzA5IDkuNzk1OUMzLjg5ODcgOS41NjgwOSA0LjI2Nzk2IDkuNTY4MDkgNC40OTU3NyA5Ljc5NTlDNC43MjM1NyAxMC4wMjM3IDQuNzIzNTcgMTAuMzkzIDQuNDk1NzcgMTAuNjIwOEwyLjc0NTc3IDEyLjM3MDhDMi41MTc5NiAxMi41OTg2IDIuMTQ4NyAxMi41OTg2IDEuOTIwOSAxMi4zNzA4TDEuMDQ1OSAxMS40OTU4QzAuODE4MDkzIDExLjI2OCAwLjgxODA5MyAxMC44OTg3IDEuMDQ1OSAxMC42NzA5QzEuMjczNyAxMC40NDMxIDEuNjQyOTYgMTAuNDQzMSAxLjg3MDc3IDEwLjY3MDlMMi4zMzMzMyAxMS4xMzM1TDMuNjcwOSA5Ljc5NTlaIiBmaWxsPSIjNUU2MDYzIi8+CjxwYXRoIGlkPSJWZWN0b3IgKFN0cm9rZSlfNCIgZD0iTTEyLjU0MTcgNi40MTY2N0MxMi44NjM4IDYuNDE2NjcgMTMuMTI1IDYuNjc3ODMgMTMuMTI1IDdDMTMuMTI1IDcuMzIyMTcgMTIuODYzOCA3LjU4MzMzIDEyLjU0MTcgNy41ODMzM0g2LjEyNUM1LjgwMjgzIDcuNTgzMzMgNS41NDE2NyA3LjMyMjE3IDUuNTQxNjcgN0M1LjU0MTY3IDYuNjc3ODMgNS44MDI4MyA2LjQxNjY3IDYuMTI1IDYuNDE2NjdIMTIuNTQxN1oiIGZpbGw9IiM1RTYwNjMiLz4KPHBhdGggaWQ9IlZlY3RvciAoU3Ryb2tlKV81IiBkPSJNMTIuNTQxNyAxMC41QzEyLjg2MzggMTAuNSAxMy4xMjUgMTAuNzYxMiAxMy4xMjUgMTEuMDgzM0MxMy4xMjUgMTEuNDA1NSAxMi44NjM4IDExLjY2NjcgMTIuNTQxNyAxMS42NjY3SDYuMTI1QzUuODAyODMgMTEuNjY2NyA1LjU0MTY3IDExLjQwNTUgNS41NDE2NyAxMS4wODMzQzUuNTQxNjcgMTAuNzYxMiA1LjgwMjgzIDEwLjUgNi4xMjUgMTAuNUgxMi41NDE3WiIgZmlsbD0iIzVFNjA2MyIvPgo8cGF0aCBpZD0iVmVjdG9yIChTdHJva2UpXzYiIGQ9Ik0xMi41NDE3IDIuMzMzMzNDMTIuODYzOCAyLjMzMzMzIDEzLjEyNSAyLjU5NDUgMTMuMTI1IDIuOTE2NjdDMTMuMTI1IDMuMjM4ODMgMTIuODYzOCAzLjUgMTIuNTQxNyAzLjVINi4xMjVDNS44MDI4MyAzLjUgNS41NDE2NyAzLjIzODgzIDUuNTQxNjcgMi45MTY2N0M1LjU0MTY3IDIuNTk0NSA1LjgwMjgzIDIuMzMzMzMgNi4xMjUgMi4zMzMzM0gxMi41NDE3WiIgZmlsbD0iIzVFNjA2MyIvPgo8L2c+Cjwvc3ZnPgo=" width="14" height="14" alt="" />
-            </button>
-            <button class="rail-ico" type="button" data-tip="图层" aria-label="图层">
-              <img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjE0IiBoZWlnaHQ9IjE0IiB2aWV3Qm94PSIwIDAgMTQgMTQiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJGcmFtZSI+CjxwYXRoIGlkPSJVbmlvbiIgZD0iTTEwLjUgMS4xNjY5OUMxMC44MjE5IDEuMTY3MTcgMTEuMDgyOCAxLjQyODA5IDExLjA4MyAxLjc1VjUuODMzMDFIMTIuODMzQzEzLjE1NTEgNS44MzMwMSAxMy40MTU4IDYuMDk0IDEzLjQxNiA2LjQxNjAyVjExLjA4M0MxMy40MTYgMTEuNDA1MiAxMy4xNTUyIDExLjY2NiAxMi44MzMgMTEuNjY2SDExLjYxNjJMMTAuOTEyMSAxMi4zNzAxQzEwLjY4NDMgMTIuNTk3OSAxMC4zMTQ3IDEyLjU5NzkgMTAuMDg2OSAxMi4zNzAxTDkuMzgyODEgMTEuNjY2SDYuNDE2MDJDNi4wOTQgMTEuNjY1OCA1LjgzMzAxIDExLjQwNTEgNS44MzMwMSAxMS4wODNWOS4zMzM5OEg1LjE5OTIyTDQuMjA0MSAxMC4zMjkxQzMuOTc2MyAxMC41NTY5IDMuNjA2NzEgMTAuNTU2OSAzLjM3ODkxIDEwLjMyOTFMMi4zODI4MSA5LjMzMzk4SDEuMTY2MDJDMC44NDM5OTkgOS4zMzM4MSAwLjU4MzAwOCA5LjA3MjA2IDAuNTgzMDA4IDguNzVWMS43NUMwLjU4MzE4NCAxLjQyODA5IDAuODQ0MTA4IDEuMTY3MTcgMS4xNjYwMiAxLjE2Njk5SDEwLjVaTTExLjA4MyA4Ljc1QzExLjA4MyA4Ljc5MDM2IDExLjA3OTEgOC44MzAxMiAxMS4wNzEzIDguODY4MTZDMTEuMDYzNSA4LjkwNjA4IDExLjA1MTkgOC45NDI3IDExLjAzNzEgOC45Nzc1NEMxMC45NDg2IDkuMTg2NzMgMTAuNzQxNCA5LjMzMzg1IDEwLjUgOS4zMzM5OEg3VjEwLjVIOS42MjVDOS43Nzk1OSAxMC41MDAxIDkuOTI3NzkgMTAuNTYxNiAxMC4wMzcxIDEwLjY3MDlMMTAuNSAxMS4xMzI4TDEwLjk2MTkgMTAuNjcwOUwxMS4wMDQ5IDEwLjYzMThDMTEuMTA4NyAxMC41NDY4IDExLjIzOTYgMTAuNSAxMS4zNzUgMTAuNUgxMi4yNVY3SDExLjA4M1Y4Ljc1Wk0xLjc1IDguMTY2OTlIMi42MjVDMi43Nzk1OSA4LjE2NzA4IDIuOTI3NzkgOC4yMjg1NyAzLjAzNzExIDguMzM3ODlMMy43OTEwMiA5LjA5MThMNC41NDU5IDguMzM3ODlMNC41ODc4OSA4LjI5ODgzQzQuNjkxNyA4LjIxMzc2IDQuODIyNjIgOC4xNjY5OSA0Ljk1ODAxIDguMTY2OTlINi40MDYyNUM2LjQwOTUgOC4xNjY5NCA2LjQxMjc1IDguMTY2MDIgNi40MTYwMiA4LjE2NjAySDkuOTE2MDJWMi4zMzM5OEgxLjc1VjguMTY2OTlaTTMuNzkxOTkgNC42NjY5OUM0LjExNDA1IDQuNjY2OTkgNC4zNzQ4MiA0LjkyNzk4IDQuMzc1IDUuMjVDNC4zNzUgNS41NzIxNyA0LjExNDE2IDUuODMzOTggMy43OTE5OSA1LjgzMzk4SDMuNUMzLjE3Nzk4IDUuODMzODEgMi45MTY5OSA1LjU3MjA2IDIuOTE2OTkgNS4yNUMyLjkxNzE3IDQuOTI4MDkgMy4xNzgwOSA0LjY2NzE3IDMuNSA0LjY2Njk5SDMuNzkxOTlaTTUuODMzMDEgNC42NjY5OUM2LjE1NTA3IDQuNjY2OTkgNi40MTU4NCA0LjkyNzk4IDYuNDE2MDIgNS4yNUM2LjQxNjAyIDUuNTcyMTcgNi4xNTUxNyA1LjgzMzk4IDUuODMzMDEgNS44MzM5OEg1LjU0MTAyQzUuMjE5IDUuODMzODEgNC45NTgwMSA1LjU3MjA2IDQuOTU4MDEgNS4yNUM0Ljk1ODE4IDQuOTI4MDkgNS4yMTkxMSA0LjY2NzE3IDUuNTQxMDIgNC42NjY5OUg1LjgzMzAxWk03Ljg3NSA0LjY2Njk5QzguMTk3MTcgNC42NjY5OSA4LjQ1ODAxIDQuOTI3ODMgOC40NTgwMSA1LjI1QzguNDU4MDEgNS41NzIxNyA4LjE5NzE3IDUuODMzMDEgNy44NzUgNS44MzMwMUg3LjU4MzAxQzcuMjYwOTkgNS44MzI4MyA3IDUuNTcyMDYgNyA1LjI1QzcgNC45Mjc5NCA3LjI2MDk5IDQuNjY3MTcgNy41ODMwMSA0LjY2Njk5SDcuODc1WiIgZmlsbD0iIzZENkY3MiIvPgo8L2c+Cjwvc3ZnPgo=" width="14" height="14" alt="" />
-            </button>
-            <button class="rail-ico" type="button" data-tip="人群" aria-label="人群">
-              <img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjE0IiBoZWlnaHQ9IjE0IiB2aWV3Qm94PSIwIDAgMTQgMTQiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSImIzIyODsmIzE4NjsmIzE4NjsmIzIzMTsmIzE5MDsmIzE2NDtfcGVvcGxlcyI+CjxwYXRoIGlkPSJWZWN0b3IiIGQ9Ik01LjU0MTY3IDUuODMzMzNDNi42NjkyNSA1LjgzMzMzIDcuNTgzMzMgNC45MTkyNSA3LjU4MzMzIDMuNzkxNjdDNy41ODMzMyAyLjY2NDA5IDYuNjY5MjUgMS43NSA1LjU0MTY3IDEuNzVDNC40MTQwOCAxLjc1IDMuNSAyLjY2NDA5IDMuNSAzLjc5MTY3QzMuNSA0LjkxOTI1IDQuNDE0MDggNS44MzMzMyA1LjU0MTY3IDUuODMzMzNaIiBzdHJva2Utd2lkdGg9IjEuMTY2NjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlPSIjNjQ2QTczIi8+CjxwYXRoIGlkPSJWZWN0b3JfMiIgZD0iTTkuNTEwNzQgMi4wNDE1QzEwLjEwMzYgMi4zOTg3NyAxMC41MDAyIDMuMDQ4ODMgMTAuNTAwMiAzLjc5MTVDMTAuNTAwMiA0LjUzNDE3IDEwLjEwMzYgNS4xODQyNCA5LjUxMDc0IDUuNTQxNSIgc3Ryb2tlLXdpZHRoPSIxLjE2NjY3IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZT0iIzY0NkE3MyIvPgo8cGF0aCBpZD0iVmVjdG9yXzMiIGQ9Ik0xLjE2Njk5IDExLjg5OThWMTIuMjQ5OEg5LjkxNjk5VjExLjg5OThDOS45MTY5OSAxMC41OTMxIDkuOTE2OTkgOS45Mzk2NiA5LjY2MjY5IDkuNDQwNTNDOS40Mzg5OCA5LjAwMTQ5IDkuMDgyMDEgOC42NDQ1MiA4LjY0Mjk2IDguNDIwODFDOC4xNDM4MyA4LjE2NjUgNy40OTA0NCA4LjE2NjUgNi4xODM2NiA4LjE2NjVINC45MDAzM0MzLjU5MzU0IDguMTY2NSAyLjk0MDE1IDguMTY2NSAyLjQ0MTAyIDguNDIwODFDMi4wMDE5NyA4LjY0NDUyIDEuNjQ1MDEgOS4wMDE0OSAxLjQyMTMxIDkuNDQwNTNDMS4xNjY5OSA5LjkzOTY2IDEuMTY2OTkgMTAuNTkzMSAxLjE2Njk5IDExLjg5OThaIiBzdHJva2Utd2lkdGg9IjEuMTY2NjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlPSIjNjQ2QTczIi8+CjxwYXRoIGlkPSJWZWN0b3JfNCIgZD0iTTEyLjgzMjYgMTIuMjQ5OVYxMS44OTk5QzEyLjgzMjYgMTAuNTkzMSAxMi44MzI2IDkuOTM5NzIgMTIuNTc4MyA5LjQ0MDU5QzEyLjM1NDYgOS4wMDE1NSAxMS45OTc2IDguNjQ0NjEgMTEuNTU4NiA4LjQyMDkiIHN0cm9rZS13aWR0aD0iMS4xNjY2NyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2U9IiM2NDZBNzMiLz4KPC9nPgo8L3N2Zz4K" width="14" height="14" alt="" />
-            </button>
-          </div>
-        </div>
-        <div class="rail-stack tight">
-          <button class="rail-ico on-blue" type="button" data-tip="文件" aria-label="文件">
-            <img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjE0IiBoZWlnaHQ9IjE0IiB2aWV3Qm94PSIwIDAgMTQgMTQiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSImIzIzMDsmIzE1MDsmIzEzNTsmIzIyODsmIzE4NzsmIzE4MjtfZmlsZSI+CjxwYXRoIGlkPSJWZWN0b3IiIGQ9Ik0yLjMzMzAxIDEuNzQ5ODRDMi4zMzMwMSAxLjQyNzY3IDIuNTk0MTcgMS4xNjY1IDIuOTE2MzQgMS4xNjY1SDguNzQ5NjdMMTEuNjY2MyA0LjA4MzE3VjEyLjI0OThDMTEuNjY2MyAxMi41NzIgMTEuNDA1MiAxMi44MzMyIDExLjA4MyAxMi44MzMySDIuOTE2MzRDMi41OTQxNyAxMi44MzMyIDIuMzMzMDEgMTIuNTcyIDIuMzMzMDEgMTIuMjQ5OFYxLjc0OTg0WiIgc3Ryb2tlLXdpZHRoPSIxLjE2NjY3IiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2U9IiMwQTU5RjciLz4KPHBhdGggaWQ9IlZlY3Rvcl8yIiBkPSJNNC42NjY5OSA1LjgzMzVIOS4zMzM2NiIgc3Ryb2tlLXdpZHRoPSIxLjE2NjY3IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZT0iIzBBNTlGNyIvPgo8cGF0aCBpZD0iVmVjdG9yXzMiIGQ9Ik00LjY2Njk5IDguMTY2NUg5LjMzMzY2IiBzdHJva2Utd2lkdGg9IjEuMTY2NjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlPSIjMEE1OUY3Ii8+CjwvZz4KPC9zdmc+Cg==" width="14" height="14" alt="" />
-          </button>
-          <button class="rail-ico" type="button" data-tip="文件夹" aria-label="文件夹">
-            <img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjE0IiBoZWlnaHQ9IjE0IiB2aWV3Qm94PSIwIDAgMTQgMTQiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSImIzIzMDsmIzE1MDsmIzEzNTsmIzIyODsmIzE4NzsmIzE4MjsmIzIyOTsmIzE2NDsmIzE4NTtfc2VvLWZvbGRlciAoMSkgMSI+CjxwYXRoIGlkPSJWZWN0b3IiIGQ9Ik0xLjQ1ODAxIDIuMzMzMzNDMS40NTgwMSAyLjAxMTE3IDEuNzE5MTcgMS43NSAyLjA0MTM0IDEuNzVINS41NDEzNEw2Ljk5OTY3IDMuNUgxMS45NThDMTIuMjgwMiAzLjUgMTIuNTQxMyAzLjc2MTE2IDEyLjU0MTMgNC4wODMzM1YxMS42NjY3QzEyLjU0MTMgMTEuOTg4OCAxMi4yODAyIDEyLjI1IDExLjk1OCAxMi4yNUgyLjA0MTM0QzEuNzE5MTcgMTIuMjUgMS40NTgwMSAxMS45ODg4IDEuNDU4MDEgMTEuNjY2N1YyLjMzMzMzWiIgc3Ryb2tlLXdpZHRoPSIxLjE2NjY3IiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2U9IiM1RTYwNjMiLz4KPHBhdGggaWQ9IlZlY3Rvcl8yIiBkPSJNNC4wODMwMSA2LjQxNjVMNS41NDEzNCA3Ljg3NDg0TDQuMDgzMDEgOS4zMzMxNyIgc3Ryb2tlLXdpZHRoPSIxLjE2NjY3IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZT0iIzVFNjA2MyIvPgo8cGF0aCBpZD0iVmVjdG9yXzMiIGQ9Ik03LjU4MzAxIDkuMzMzNUg5LjkxNjM0IiBzdHJva2Utd2lkdGg9IjEuMTY2NjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlPSIjNUU2MDYzIi8+CjwvZz4KPC9zdmc+Cg==" width="14" height="14" alt="" />
-          </button>
-          <button class="rail-ico" type="button" data-tip="AI助手" aria-label="AI助手">
-            <img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjE0IiBoZWlnaHQ9IjE0IiB2aWV3Qm94PSIwIDAgMTQgMTQiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJBSSYjMjI5OyYjMTM4OyYjMTY5OyYjMjMwOyYjMTM3OyYjMTM5OyI+CjxwYXRoIGlkPSJVbmlvbiIgZD0iTTcgMi4wNDE2OEM3LjMyMjE3IDIuMDQxNjggNy41ODMzMyAyLjMwMjg1IDcuNTgzMzMgMi42MjUwMUM3LjU4MzMyIDIuOTQ3MTYgNy4zMjIxNiAzLjIwODM0IDcgMy4yMDgzNEgxLjc1VjExLjY2NjdIMTIuMjVWNi44MzU5NEMxMi4yNSA2LjUxMzc4IDEyLjUxMTIgNi4yNTI2MSAxMi44MzMzIDYuMjUyNjFDMTMuMTU1NSA2LjI1MjYxIDEzLjQxNjcgNi41MTM3OCAxMy40MTY3IDYuODM1OTRWMTEuNjY2N0MxMy40MTY3IDEyLjMxMSAxMi44OTQzIDEyLjgzMzMgMTIuMjUgMTIuODMzM0gxLjc1QzEuMTA1NjggMTIuODMzMyAwLjU4MzM0OCAxMi4zMTEgMC41ODMzMzMgMTEuNjY2N1YzLjIwODM0QzAuNTgzMzMzIDIuNTY0MDEgMS4xMDU2NyAyLjA0MTY4IDEuNzUgMi4wNDE2OEg3Wk04Ljk5MTU0IDYuMDA0MjRDOS4yMTkzMyA1Ljc3NjQ3IDkuNTg4NjEgNS43NzY0NyA5LjgxNjQxIDYuMDA0MjRDMTAuMDQ0MiA2LjIzMjA0IDEwLjA0NDIgNi42MDEzIDkuODE2NDEgNi44MjkxMUw4Ljk5MTU0IDcuNjUzOThMOS44MTY0MSA4LjQ3ODg1QzEwLjA0NDIgOC43MDY2NSAxMC4wNDQyIDkuMDc2NDggOS44MTY0MSA5LjMwNDI4QzkuNTg4NjMgOS41MzE5MyA5LjIxOTMxIDkuNTMxOTMgOC45OTE1NCA5LjMwNDI4TDcuNzU0MjMgOC4wNjY0MUM3LjUyNjQ2IDcuODM4NiA3LjUyNjQ0IDcuNDY5MzQgNy43NTQyMyA3LjI0MTU0TDguOTkxNTQgNi4wMDQyNFpNNC42NjY2NyA1LjgzMzM0QzQuOTg4ODMgNS44MzMzNCA1LjI1IDYuMDk0NTEgNS4yNSA2LjQxNjY3VjguNzVDNS4yNDk5OSA5LjA3MjE2IDQuOTg4ODIgOS4zMzMzNCA0LjY2NjY3IDkuMzMzMzRDNC4zNDQ1MSA5LjMzMzM0IDQuMDgzMzUgOS4wNzIxNiA0LjA4MzMzIDguNzVWNi40MTY2N0M0LjA4MzMzIDYuMDk0NTEgNC4zNDQ1IDUuODMzMzQgNC42NjY2NyA1LjgzMzM0Wk0xMC45ODg4IDAuNzkwNzAzQzExLjA2MTMgMC41MTQyNTYgMTEuNDU1OCAwLjUxNDIzOCAxMS41MjgyIDAuNzkwNzAzVjAuNzkxODQyQzExLjY2OTggMS4zMzQ2NyAxMS45MDgyIDEuNzcwNTQgMTIuMjQzNyAyLjEwNzE5QzEyLjU3ODEgMi40NDE2IDEzLjAxNTEgMi42ODA1MyAxMy41NTkxIDIuODIyMTFDMTMuODM1NiAyLjg5NDU4IDEzLjgzNTYgMy4yODkxMiAxMy41NTkxIDMuMzYxNThDMTMuMDE1MiAzLjUwMzE3IDEyLjU3ODEgMy43NDE1NyAxMi4yNDM3IDQuMDc3MDhDMTEuOTA5MyA0LjQxMTQ3IDExLjY2OTggNC44NDg1IDExLjUyODIgNS4zOTI0MkMxMS40NTU4IDUuNjY4OSAxMS4wNjEyIDUuNjY4OSAxMC45ODg4IDUuMzkyNDJDMTAuODQ3MiA0Ljg0ODQ2IDEwLjYwODIgNC40MTE0OSAxMC4yNzI3IDQuMDc3MDhDOS45MzgyOCAzLjc0MjY5IDkuNTAxMzIgMy41MDMxNSA4Ljk1NzM2IDMuMzYxNThDOC42ODA5IDMuMjg5MTIgOC42ODA5NCAyLjg5NDYyIDguOTU3MzYgMi44MjIxMUM5LjUwMTM4IDIuNjgwNTMgOS45MzgyNiAyLjQ0MTYgMTAuMjcyNyAyLjEwNjA1QzEwLjYwNzIgMS43NzE2MSAxMC44NDcyIDEuMzM0NzMgMTAuOTg4OCAwLjc5MDcwM1oiIGZpbGw9IiM1RTYwNjMiLz4KPC9nPgo8L3N2Zz4K" width="14" height="14" alt="" />
-          </button>
-        </div>
-        <button class="rail-ico" type="button" data-tip="时间" aria-label="时间">
-          <img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjE0IiBoZWlnaHQ9IjE0IiB2aWV3Qm94PSIwIDAgMTQgMTQiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSImIzIzMDsmIzE1MTsmIzE4MjsmIzIzMzsmIzE1MTsmIzE4MDtfdGltZSAoMSkgMiIgY2xpcC1wYXRoPSJ1cmwoI2NsaXAwXzBfMTYzKSI+CjxwYXRoIGlkPSJWZXJ0aWNhbCBjb250YWluZXIiIGQ9Ik03IDAuNTgzMDA4QzEwLjU0MzYgMC41ODMxODQgMTMuNDE1OSAzLjQ1NjM1IDEzLjQxNiA3QzEzLjQxNiAxMC41NDM3IDEwLjU0MzcgMTMuNDE2OCA3IDEzLjQxN0MzLjQ1NjE3IDEzLjQxNyAwLjU4MzAwOCAxMC41NDM4IDAuNTgzMDA4IDdDMC41ODMwOTYgMy40NTYyNSAzLjQ1NjIzIDAuNTgzMDA4IDcgMC41ODMwMDhaTTcgMS43NUM0LjEwMDU2IDEuNzUgMS43NTAwOSA0LjEwMDU4IDEuNzUgN0MxLjc1IDkuODk5NSA0LjEwMDUgMTIuMjUgNyAxMi4yNUM5Ljg5OTM1IDEyLjI0OTggMTIuMjUgOS44OTkzOSAxMi4yNSA3QzEyLjI0OTkgNC4xMDA2OSA5Ljg5OTI5IDEuNzUwMTggNyAxLjc1Wk03LjAwMjkzIDIuOTE2OTlDNy4zMjQ5NiAyLjkxNzE2IDcuNTg1OTQgMy4xNzc5NCA3LjU4NTk0IDMuNVY2LjQxODk1SDEwLjVDMTAuODIyMiA2LjQxODk1IDExLjA4MyA2LjY4MDc2IDExLjA4MyA3LjAwMjkzQzExLjA4MjcgNy4zMjQ4NSAxMC44MjIgNy41ODU5NCAxMC41IDcuNTg1OTRINy4wMDE5NUM2Ljg0NzQzIDcuNTg1ODUgNi42OTkxNSA3LjUyNDI3IDYuNTg5ODQgNy40MTUwNEM2LjQ4MDQ3IDcuMzA1NjMgNi40MTg5MyA3LjE1NjY1IDYuNDE4OTUgNy4wMDE5NUw2LjQxOTkyIDMuNUM2LjQxOTk1IDMuMTc3ODMgNi42ODA3NiAyLjkxNjk2IDcuMDAyOTMgMi45MTY5OVoiIGZpbGw9IiM1RTYwNjMiLz4KPC9nPgo8ZGVmcz4KPGNsaXBQYXRoIGlkPSJjbGlwMF8wXzE2MyI+CjxyZWN0IHdpZHRoPSIxNCIgaGVpZ2h0PSIxNCIgZmlsbD0id2hpdGUiLz4KPC9jbGlwUGF0aD4KPC9kZWZzPgo8L3N2Zz4K" width="14" height="14" alt="" />
+  <div class="app">
+    <aside class="sidebar" id="sidebar" aria-label="主导航">
+      <div class="org">
+        <span class="org-mark" aria-hidden="true">魔</span>
+        <span class="org-name">魔叮智能</span>
+        <button class="icon-btn" id="collapse" type="button" data-tip="收起导航" aria-label="收起导航">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h16"/></svg>
         </button>
-      </nav>
-      <img class="rail-tick" src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjIiIGhlaWdodD0iMjAiIHZpZXdCb3g9IjAgMCAyIDIwIiBmaWxsPSJub25lIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPgo8cGF0aCBpZD0iVmVjdG9yIDE2IiBkPSJNMSAxVjE5IiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlPSIjMTY1REZGIi8+Cjwvc3ZnPgo=" width="2" height="20" alt="" />
-      <div class="rail-avatar" data-tip="张宏尧" aria-label="张宏尧">
-        <img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjIwIiBoZWlnaHQ9IjIwIiB2aWV3Qm94PSIwIDAgMjAgMjAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJWZXJ0aWNhbCBjb250YWluZXIiPgo8cGF0aCBpZD0iVmVydGljYWwgY29udGFpbmVyXzIiIGQ9Ik0xMCAxMEMxNC42MDIzIDEwIDE4LjMzMzggMTMuNzMwOCAxOC4zMzQgMTguMzMzQzE4LjMzNCAxOC43OTMyIDE3Ljk2MDIgMTkuMTY3IDE3LjUgMTkuMTY3QzE3LjAzOTkgMTkuMTY2OCAxNi42NjcgMTguNzkzMSAxNi42NjcgMTguMzMzQzE2LjY2NjggMTQuNjUxMyAxMy42ODE4IDExLjY2NyAxMCAxMS42NjdDNi4zMTgzNyAxMS42NjcyIDMuMzM0MTYgMTQuNjUxNCAzLjMzMzk4IDE4LjMzM0MzLjMzMzk4IDE4Ljc5MzIgMi45NjAyNCAxOS4xNjcgMi41IDE5LjE2N0MyLjAzOTkxIDE5LjE2NjggMS42NjY5OSAxOC43OTMxIDEuNjY2OTkgMTguMzMzQzEuNjY3MTcgMTMuNzMwOSA1LjM5NzkgMTAuMDAwMiAxMCAxMFpNMTAgMC44MzMwMDhDMTIuMzAxIDAuODMzMTg0IDE0LjE2NiAyLjY5ODkyIDE0LjE2NiA1QzE0LjE2NTggNy4zMDA5MyAxMi4zMDA5IDkuMTY1ODQgMTAgOS4xNjYwMkM3LjY5ODkyIDkuMTY2MDIgNS44MzMxOCA3LjMwMTA0IDUuODMzMDEgNUM1LjgzMzAxIDIuNjk4ODEgNy42OTg4MSAwLjgzMzAwOCAxMCAwLjgzMzAwOFpNMTAgMi41QzguNjE5MjkgMi41IDcuNSAzLjYxOTI5IDcuNSA1QzcuNTAwMTggNi4zODA1NiA4LjYxOTQgNy41IDEwIDcuNUMxMS4zODA1IDcuNDk5ODIgMTIuNDk5OCA2LjM4MDQ1IDEyLjUgNUMxMi41IDMuNjE5NCAxMS4zODA2IDIuNTAwMTggMTAgMi41WiIgZmlsbD0iIzBBNTlGNyIvPgo8L2c+Cjwvc3ZnPgo=" width="20" height="20" alt="" />
+      </div>
+      <div class="sidebar-scroll">
+        <nav class="nav" aria-label="主导航">
+          <ul id="primaryNav">
+            <li><button class="nav-item active" type="button" data-tip="Chat" aria-label="Chat" aria-current="page"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/></svg><span>Chat</span></button></li>
+            <li><button class="nav-item" type="button" data-tip="仪表盘" aria-label="仪表盘"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg><span>仪表盘</span></button></li>
+            <li><button class="nav-item" type="button" data-tip="我的任务" aria-label="我的任务"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l2 2 4-4"/><path d="M9 12l2 2 4-4"/><path d="M9 18l2 2 4-4"/><path d="M4 6h1M4 12h1M4 18h1"/></svg><span>我的任务</span></button></li>
+            <li><button class="nav-item" type="button" data-tip="消息通知" aria-label="消息通知"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 7 3 7H3s3 0 3-7"/><path d="M10 19a2 2 0 0 0 4 0"/></svg><span>消息通知</span><svg class="nav-caret" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></li>
+            <li><button class="nav-item" type="button" data-tip="定时任务" aria-label="定时任务"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>定时任务</span></button></li>
+            <li><button class="nav-item" type="button" data-tip="会议" aria-label="会议"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 10l5-3v10l-5-3"/><rect x="3" y="7" width="12" height="10" rx="2"/></svg><span>会议</span></button></li>
+            <li><button class="nav-item" type="button" data-tip="日历" aria-label="日历"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 11h18"/></svg><span>日历</span></button></li>
+            <li><button class="nav-item" type="button" data-tip="云文档" aria-label="云文档"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg><span>云文档</span></button></li>
+            <li><button class="nav-item" type="button" data-tip="数据库" aria-label="数据库"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg><span>数据库</span></button></li>
+            <li><button class="nav-item" type="button" data-tip="应用 &amp; 资源" aria-label="应用与资源"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>应用 &amp; 资源</span><svg class="nav-caret" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></li>
+          </ul>
+        </nav>
+        <div class="sidebar-group" data-group="history">
+          <button class="section-label" id="historyToggle" type="button" aria-expanded="true">
+            <span>对话历史 (<span id="historyCount">0</span>)</span>
+            <svg class="section-caret" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          <button class="new-chat" id="newChat" type="button" hidden>+ 新建对话</button>
+          <ul id="sessionList"></ul>
+          <button class="row more-history" id="historyMore" type="button" hidden>查看更多</button>
+        </div>
+        <div class="sidebar-group" data-group="projects">
+          <button class="section-label" id="projectToggle" type="button" aria-expanded="true">
+            <span>项目列表 (<span id="projectCount">0</span>)</span>
+            <svg class="section-caret" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          <ul id="projectList" class="project-list">
+            <li class="empty-hint">暂无项目</li>
+          </ul>
+        </div>
+      </div>
+      <div class="sidebar-foot">
+        <div class="promo" aria-label="每日签到">
+          <div class="promo-copy">
+            <strong>每日签到</strong>
+            <span>10 积分</span>
+          </div>
+          <button class="promo-btn" type="button">签到</button>
+        </div>
+        <button class="user" type="button" aria-label="张宏尧">
+          <span class="avatar" aria-hidden="true">张</span>
+          <span class="user-meta"><strong>张宏尧</strong></span>
+        </button>
       </div>
     </aside>
-    <section class="history" id="sidebar" aria-label="AI对话">
-      <div class="history-collapsed-tools">
-        <button class="strip-btn strip-collapse" id="chatsExpand" type="button" hidden data-tip="展开历史对话" aria-label="展开历史对话">
-          <img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjE0IiBoZWlnaHQ9IjE0IiB2aWV3Qm94PSIwIDAgMTQgMTQiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSImIzIzMDsmIzE0ODsmIzE4MjsmIzIzMjsmIzE4MTsmIzE4MzsiPgo8cGF0aCBpZD0iVW5pb24iIGQ9Ik0xMS4zNzUgMS4xNjY2N0MxMi4xODA0IDEuMTY2NjcgMTIuODMzMyAxLjgxOTU5IDEyLjgzMzMgMi42MjVWMTEuMzc1QzEyLjgzMzMgMTIuMTgwNCAxMi4xODA0IDEyLjgzMzMgMTEuMzc1IDEyLjgzMzNIMi42MjVDMS44MTk1OSAxMi44MzMzIDEuMTY2NjcgMTIuMTgwNCAxLjE2NjY3IDExLjM3NVYyLjYyNUMxLjE2NjY3IDEuODE5NTkgMS44MTk1OSAxLjE2NjY3IDIuNjI1IDEuMTY2NjdIMTEuMzc1Wk0yLjYyNSAyLjMzMzMzQzIuNDYzOTIgMi4zMzMzMyAyLjMzMzMzIDIuNDYzOTIgMi4zMzMzMyAyLjYyNVYxMS4zNzVDMi4zMzMzMyAxMS41MzYxIDIuNDYzOTEgMTEuNjY2NyAyLjYyNSAxMS42NjY3SDExLjM3NUMxMS41MzYxIDExLjY2NjcgMTEuNjY2NyAxMS41MzYxIDExLjY2NjcgMTEuMzc1VjIuNjI1QzExLjY2NjcgMi40NjM5MSAxMS41MzYxIDIuMzMzMzMgMTEuMzc1IDIuMzMzMzNIMi42MjVaTTYuNDE2NjcgMy41QzYuNzM4ODMgMy41IDcgMy43NjExNyA3IDQuMDgzMzNWOS45MTY2N0M3IDEwLjIzODggNi43Mzg4MyAxMC41IDYuNDE2NjcgMTAuNUg0LjA4MzMzQzMuNzYxMTcgMTAuNSAzLjUgMTAuMjM4OCAzLjUgOS45MTY2N1Y0LjA4MzMzQzMuNSAzLjc2MTE3IDMuNzYxMTcgMy41IDQuMDgzMzMgMy41SDYuNDE2NjdaIiBmaWxsPSJibGFjayIgZmlsbC1vcGFjaXR5PSIwLjYiLz4KPC9nPgo8L3N2Zz4K" width="14" height="14" alt="" />
-        </button>
-        <button class="strip-btn strip-plus" id="chatsNewMini" type="button" data-tip="新建对话" aria-label="新建对话">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
-        </button>
-        <div class="strip-clock-wrap" id="histClockWrap">
-          <button class="strip-btn strip-clock" id="histClock" type="button" data-tip="历史对话" aria-label="历史对话">
-            <img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjE0IiBoZWlnaHQ9IjE0IiB2aWV3Qm94PSIwIDAgMTQgMTQiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSImIzIzMDsmIzE1MTsmIzE4MjsmIzIzMzsmIzE1MTsmIzE4MDtfdGltZSAoMSkgMiIgY2xpcC1wYXRoPSJ1cmwoI2NsaXAwXzBfMTYzKSI+CjxwYXRoIGlkPSJWZXJ0aWNhbCBjb250YWluZXIiIGQ9Ik03IDAuNTgzMDA4QzEwLjU0MzYgMC41ODMxODQgMTMuNDE1OSAzLjQ1NjM1IDEzLjQxNiA3QzEzLjQxNiAxMC41NDM3IDEwLjU0MzcgMTMuNDE2OCA3IDEzLjQxN0MzLjQ1NjE3IDEzLjQxNyAwLjU4MzAwOCAxMC41NDM4IDAuNTgzMDA4IDdDMC41ODMwOTYgMy40NTYyNSAzLjQ1NjIzIDAuNTgzMDA4IDcgMC41ODMwMDhaTTcgMS43NUM0LjEwMDU2IDEuNzUgMS43NTAwOSA0LjEwMDU4IDEuNzUgN0MxLjc1IDkuODk5NSA0LjEwMDUgMTIuMjUgNyAxMi4yNUM5Ljg5OTM1IDEyLjI0OTggMTIuMjUgOS44OTkzOSAxMi4yNSA3QzEyLjI0OTkgNC4xMDA2OSA5Ljg5OTI5IDEuNzUwMTggNyAxLjc1Wk03LjAwMjkzIDIuOTE2OTlDNy4zMjQ5NiAyLjkxNzE2IDcuNTg1OTQgMy4xNzc5NCA3LjU4NTk0IDMuNVY2LjQxODk1SDEwLjVDMTAuODIyMiA2LjQxODk1IDExLjA4MyA2LjY4MDc2IDExLjA4MyA3LjAwMjkzQzExLjA4MjcgNy4zMjQ4NSAxMC44MjIgNy41ODU5NCAxMC41IDcuNTg1OTRINy4wMDE5NUM2Ljg0NzQzIDcuNTg1ODUgNi42OTkxNSA3LjUyNDI3IDYuNTg5ODQgNy40MTUwNEM2LjQ4MDQ3IDcuMzA1NjMgNi40MTg5MyA3LjE1NjY1IDYuNDE4OTUgNy4wMDE5NUw2LjQxOTkyIDMuNUM2LjQxOTk1IDMuMTc3ODMgNi42ODA3NiAyLjkxNjk2IDcuMDAyOTMgMi45MTY5OVoiIGZpbGw9IiM1RTYwNjMiLz4KPC9nPgo8ZGVmcz4KPGNsaXBQYXRoIGlkPSJjbGlwMF8wXzE2MyI+CjxyZWN0IHdpZHRoPSIxNCIgaGVpZ2h0PSIxNCIgZmlsbD0id2hpdGUiLz4KPC9jbGlwUGF0aD4KPC9kZWZzPgo8L3N2Zz4K" width="14" height="14" alt="" />
-          </button>
-          <div class="hist-pop" id="histPop">
-            <p class="hist-pop-label">历史对话</p>
-            <div class="hist-pop-list" id="histPopList"></div>
-          </div>
-        </div>
-      </div>
-      <div class="chats">
-        <div class="chats-head">
-          <h1>AI对话</h1>
-          <button class="chats-toggle" id="chatsToggle" type="button" data-tip="收起历史对话" aria-label="收起历史对话">
-            <img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjE0IiBoZWlnaHQ9IjE0IiB2aWV3Qm94PSIwIDAgMTQgMTQiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSImIzIzMDsmIzE0ODsmIzE4MjsmIzIzMjsmIzE4MTsmIzE4MzsiPgo8cGF0aCBpZD0iVW5pb24iIGQ9Ik0xMS4zNzUgMS4xNjY2N0MxMi4xODA0IDEuMTY2NjcgMTIuODMzMyAxLjgxOTU5IDEyLjgzMzMgMi42MjVWMTEuMzc1QzEyLjgzMzMgMTIuMTgwNCAxMi4xODA0IDEyLjgzMzMgMTEuMzc1IDEyLjgzMzNIMi42MjVDMS44MTk1OSAxMi44MzMzIDEuMTY2NjcgMTIuMTgwNCAxLjE2NjY3IDExLjM3NVYyLjYyNUMxLjE2NjY3IDEuODE5NTkgMS44MTk1OSAxLjE2NjY3IDIuNjI1IDEuMTY2NjdIMTEuMzc1Wk0yLjYyNSAyLjMzMzMzQzIuNDYzOTIgMi4zMzMzMyAyLjMzMzMzIDIuNDYzOTIgMi4zMzMzMyAyLjYyNVYxMS4zNzVDMi4zMzMzMyAxMS41MzYxIDIuNDYzOTEgMTEuNjY2NyAyLjYyNSAxMS42NjY3SDExLjM3NUMxMS41MzYxIDExLjY2NjcgMTEuNjY2NyAxMS41MzYxIDExLjY2NjcgMTEuMzc1VjIuNjI1QzExLjY2NjcgMi40NjM5MSAxMS41MzYxIDIuMzMzMzMgMTEuMzc1IDIuMzMzMzNIMi42MjVaTTYuNDE2NjcgMy41QzYuNzM4ODMgMy41IDcgMy43NjExNyA3IDQuMDgzMzNWOS45MTY2N0M3IDEwLjIzODggNi43Mzg4MyAxMC41IDYuNDE2NjcgMTAuNUg0LjA4MzMzQzMuNzYxMTcgMTAuNSAzLjUgMTAuMjM4OCAzLjUgOS45MTY2N1Y0LjA4MzMzQzMuNSAzLjc2MTE3IDMuNzYxMTcgMy41IDQuMDgzMzMgMy41SDYuNDE2NjdaIiBmaWxsPSJibGFjayIgZmlsbC1vcGFjaXR5PSIwLjYiLz4KPC9nPgo8L3N2Zz4K" width="14" height="14" alt="" />
-          </button>
-        </div>
-        <button class="new-chat show" id="newChat" type="button">+ 新建对话</button>
-        <div class="hist-label">历史对话</div>
-        <ul id="sessionList"></ul>
-      </div>
-    </section>
-
+    <div class="stage" id="stage">
     <section class="chat panel main" id="main">
       <div class="main-head">
         <span id="convTitle">新对话</span>
@@ -2081,6 +2103,7 @@
         </div>
       </aside>
   </div>
+  </div><!-- /.app -->
   <div class="fmt-bubble" id="fmtBubble">
     <div class="fmt-drop">
       <button type="button" data-menu="type" data-tip="文本样式" aria-label="文本样式"><span style="font-weight:600">T</span><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
@@ -2284,11 +2307,19 @@
     function fillNav(el, items, active) {
       el.innerHTML = items.map(name => `<li><button class="nav-item${name === active ? " active" : ""}" type="button" data-tip="${esc(name)}" aria-label="${esc(name)}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="3"/></svg><span>${esc(name)}</span></button></li>`).join("");
     }
-    const primaryNav = document.getElementById("primaryNav");
-    const workNav = document.getElementById("workNav");
-    if (primaryNav) fillNav(primaryNav, primary, "");
-    if (workNav) fillNav(workNav, work, "Chat");
-    document.getElementById("collapse")?.addEventListener("click", () => document.getElementById("sidebar").classList.toggle("collapsed"));
+    document.getElementById("collapse")?.addEventListener("click", () => document.getElementById("sidebar")?.classList.toggle("collapsed"));
+    document.getElementById("historyToggle")?.addEventListener("click", () => {
+      const group = document.querySelector('.sidebar-group[data-group="history"]');
+      if (!group) return;
+      const open = group.classList.toggle("is-collapsed");
+      document.getElementById("historyToggle")?.setAttribute("aria-expanded", String(!open));
+    });
+    document.getElementById("projectToggle")?.addEventListener("click", () => {
+      const group = document.querySelector('.sidebar-group[data-group="projects"]');
+      if (!group) return;
+      const open = group.classList.toggle("is-collapsed");
+      document.getElementById("projectToggle")?.setAttribute("aria-expanded", String(!open));
+    });
 
     function sceneCopy(scene) {
       if (scene === "在现有项目上改") {
@@ -2427,10 +2458,11 @@
     }
 
     function renderSessions() {
-      const popList = document.getElementById("histPopList");
+      const countEl = document.getElementById("historyCount");
+      if (countEl) countEl.textContent = String(sessions.length);
+      if (!list) { paintTitle(); return; }
       if (!sessions.length) {
-        list.innerHTML = '<li class="empty" style="padding:24px 12px;text-align:center;color:var(--muted);font-size:13px">暂无历史会话</li>';
-        if (popList) popList.innerHTML = '<div style="padding:12px 8px;text-align:center;color:var(--muted);font-size:12px">暂无历史会话</div>';
+        list.innerHTML = '<li class="empty" style="padding:8px 12px;color:var(--muted);font-size:13px">暂无历史会话</li>';
         paintTitle();
         return;
       }
@@ -2439,9 +2471,6 @@
           <button class="session-title" type="button">${esc(s.title)}</button>
           <button class="more" type="button" data-tip="更多" aria-label="更多操作">···</button>
         </li>`).join("");
-      if (popList) {
-        popList.innerHTML = sessions.map(s => `<button class="hist-pop-item${s.id === activeId ? " active" : ""}" type="button" data-pop-id="${s.id}">${esc(s.title)}</button>`).join("");
-      }
       paintTitle();
     }
     function paintTitle() {
@@ -3622,7 +3651,7 @@
       verOpen = false;
       main.classList.remove("chatting");
       paintQnav(null);
-      newChat.classList.remove("show");
+      newChat?.classList.remove("show");
       stage.classList.remove("with-doc");
       renderProgress(null);
       renderSessions();
@@ -3636,7 +3665,7 @@
       redoStack = [];
       const session = current();
       main.classList.add("chatting");
-      newChat.classList.add("show");
+      newChat?.classList.add("show");
       verOpen = false;
       hunkIndex = -1;
       renderSessions();
@@ -4032,13 +4061,9 @@
 
 
     function setChatsOpen(open) {
+      // 历史已并入主导航侧栏，不再单独收起历史栏；保留函数以免打开文档等旧调用报错。
       stage.classList.toggle("chats-collapsed", !open);
-      const expand = document.getElementById("chatsExpand");
-      if (expand) expand.hidden = open;
     }
-    document.getElementById("chatsToggle").addEventListener("click", () => setChatsOpen(false));
-    document.getElementById("chatsExpand").addEventListener("click", () => setChatsOpen(true));
-    document.getElementById("chatsNewMini")?.addEventListener("click", () => document.getElementById("newChat").click());
     function confirmCard(session) {
       session.card.locked = true;
       session.messages.push({ type: "user", text: QUESTIONS.map((q, i) => q.key + "：" + session.card.answers[i]).join("\n") });
@@ -6414,7 +6439,7 @@
       const opened = current();
       if (opened?.demo === "paper" && !opened.messages.length) fillComposer(PAPER_PROMPT);
     });
-    newChat.addEventListener("click", showLanding);
+    newChat?.addEventListener("click", showLanding);
     document.addEventListener("click", event => {
       if (!event.target.closest(".composer") && !event.target.closest(".menu") && !event.target.closest(".more")) closePops();
       if (!event.target.closest(".ver-wrap") && verOpen) { verOpen = false; paintDoc(); }
@@ -6635,10 +6660,9 @@
     const paneResize = document.getElementById("paneResize");
     let chatPaneWidth = null;
     function chatPaneBounds() {
-      const historyWide = stage.classList.contains("with-doc") && !stage.classList.contains("chats-collapsed") && !stage.classList.contains("panel-max");
-      const available = stage.clientWidth - (historyWide ? 382 : 132);
+      const available = stage.clientWidth - 24;
       const max = Math.max(160, available - 280);
-      const min = Math.min(historyWide ? 280 : 340, max);
+      const min = Math.min(280, max);
       return { min, max };
     }
     function applyChatPane(px) {
@@ -7212,24 +7236,6 @@
       if (btn) setTheme(btn.dataset.themeMode);
     });
     try { setTheme(localStorage.getItem("moreai-conv-theme") === "dark" ? "dark" : "light"); } catch (err) { setTheme("light"); }
-    (() => {
-      const wrap = document.getElementById("histClockWrap");
-      const popList = document.getElementById("histPopList");
-      if (!wrap) return;
-      let timer = 0;
-      const openPop = () => { clearTimeout(timer); wrap.classList.add("is-open"); };
-      const closePop = () => { clearTimeout(timer); timer = setTimeout(() => wrap.classList.remove("is-open"), 160); };
-      wrap.addEventListener("mouseenter", openPop);
-      wrap.addEventListener("mouseleave", closePop);
-      wrap.addEventListener("focusin", openPop);
-      wrap.addEventListener("focusout", closePop);
-      popList?.addEventListener("click", event => {
-        const btn = event.target.closest("[data-pop-id]");
-        if (!btn) return;
-        wrap.classList.remove("is-open");
-        openSession(btn.dataset.popId);
-      });
-    })();
     mountAiFaces();
     dnInit();
     loadDemoVersion();
