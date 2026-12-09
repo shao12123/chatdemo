@@ -1812,21 +1812,33 @@
     .brief-limit { margin-top: 12px; }
     .brief-chapters { margin: 16px -16px 0; padding: 14px 16px 0; background: transparent; border-top: 1px solid #eceef2; }
     .brief-chapters .brief-kicker { margin: 0; }
-    .brief-tabs { position: relative; display: flex; align-items: stretch; gap: 0; margin-top: 8px; border-bottom: 1px solid #eceef2; }
-    .brief-side { display: flex; gap: 16px; flex: 1; min-width: 0; padding-top: 0; overflow-x: auto; scrollbar-width: none; -ms-overflow-style: none; }
+    .brief-tabs { position: relative; margin-top: 8px; border-bottom: 1px solid #eceef2; }
+    .brief-side { display: flex; gap: 16px; min-width: 0; padding-top: 0; overflow-x: auto; scrollbar-width: none; -ms-overflow-style: none; }
     .brief-side::-webkit-scrollbar { display: none; }
-    .brief-side button { flex: none; height: 32px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: #8f959e; padding: 0 0 6px; font-size: 14px; white-space: nowrap; }
+    .brief-side button { flex: none; height: 32px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: #8f959e; padding: 0 0 6px; font-size: 14px; line-height: 20px; white-space: nowrap; }
     .brief-side button.on { color: var(--ink); border-bottom-color: var(--ink); font-weight: 600; }
     .brief-tab-nav {
-      flex: none; width: 28px; height: 32px; margin: 0; padding: 0; border: 0; border-radius: 6px;
+      position: absolute; top: 5px; z-index: 3; width: 24px; height: 20px; margin: 0; padding: 0; border: 0;
       background: transparent; color: #8f959e; display: grid; place-items: center; cursor: pointer;
     }
-    .brief-tab-nav:hover { color: var(--ink); background: rgba(9, 11, 14, 0.04); }
+    .brief-tab-nav:hover { color: var(--ink); background: transparent; }
     .brief-tab-nav[hidden] { display: none; }
-    .brief-tab-nav.is-idle { visibility: hidden; pointer-events: none; }
+    .brief-tab-nav[data-brief-tab-nav="-1"] { left: 0; }
+    .brief-tab-nav[data-brief-tab-nav="1"] { right: 0; }
     .brief-tab-nav svg { display: block; }
     .brief-tab-nav[data-brief-tab-nav="-1"] svg { transform: scaleX(-1); }
-    html.theme-dark .brief-tab-nav:hover { background: #292b2e; }
+    .brief-tabs::before,
+    .brief-tabs::after {
+      content: ""; position: absolute; top: 0; bottom: 1px; width: 48px; z-index: 2; pointer-events: none; opacity: 0;
+    }
+    .brief-tabs.has-prev::before {
+      left: 0; opacity: 1;
+      background: linear-gradient(90deg, #fff 0%, rgba(255,255,255,.92) 36%, rgba(255,255,255,0) 100%);
+    }
+    .brief-tabs.has-next::after {
+      right: 0; opacity: 1;
+      background: linear-gradient(270deg, #fff 0%, rgba(255,255,255,.92) 36%, rgba(255,255,255,0) 100%);
+    }
     .brief-part { margin-top: 12px; }
     .brief-part b { display: block; font-size: 14px; line-height: 22px; font-weight: 600; }
     .brief-part p { margin: 4px 0 0; color: #3a3d42; font-size: 14px; line-height: 22px; }
@@ -3956,14 +3968,12 @@
       const update = () => {
         const max = Math.max(0, side.scrollWidth - side.clientWidth);
         const overflow = max > 2;
-        if (prev) {
-          prev.hidden = !overflow;
-          prev.classList.toggle("is-idle", !overflow || side.scrollLeft <= 1);
-        }
-        if (next) {
-          next.hidden = !overflow;
-          next.classList.toggle("is-idle", !overflow || side.scrollLeft >= max - 1);
-        }
+        const showPrev = overflow && side.scrollLeft > 1;
+        const showNext = overflow && side.scrollLeft < max - 1;
+        if (prev) prev.hidden = !showPrev;
+        if (next) next.hidden = !showNext;
+        wrap.classList.toggle("has-prev", showPrev);
+        wrap.classList.toggle("has-next", showNext);
         briefTabScroll[activeId] = side.scrollLeft;
       };
       side.onscroll = update;
