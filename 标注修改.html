@@ -3769,7 +3769,6 @@ const roastPhotos = {green: "data:image/jpeg;base64,/9j/4QCARXhpZgAASUkqAAgAAAAF
         if(hp.view==='preview'&&['done','partial','paused','error'].includes(hp.status))hpRenderStage();
         else hpUpdateViewer();
         hpSyncHistoryPanel();
-        paintDocRevise();
       }else paintDoc();
       syncSend();if(scroll){const thread=document.getElementById('thread');thread.scrollTop=thread.scrollHeight;}
     }
@@ -3820,7 +3819,10 @@ const roastPhotos = {green: "data:image/jpeg;base64,/9j/4QCARXhpZgAASUkqAAgAAAAF
     }
     function hpPageOperationOverlay(p,opts){
       if(!['deleting','redrawing','revising'].includes(p.status))return '';
-      if(p.status==='revising')return "";
+      if(p.status==='revising'){
+        if(opts&&opts.film)return `<span class="hp-delete-overlay hp-redraw-overlay"><span class="hp-revise-status">修改中</span></span>`;
+        return `<span class="hp-delete-overlay hp-redraw-overlay"><div class="doc-revise-card" role="status"><span class="hp-revise-status">修改中</span><p>正在按标注整理…</p>${hpReviseBar()}</div></span>`;
+      }
       const redrawing=p.status!=='deleting';
       const mark=`<i class="hp-delete-loading" aria-hidden="true"></i><span>${hpPageStatus(p)}</span>`;
       return `<span class="hp-delete-overlay${redrawing?' hp-redraw-overlay':''}"><i class="hp-page-scan" aria-hidden="true"></i>${mark}</span>`;
@@ -5750,8 +5752,7 @@ const roastPhotos = {green: "data:image/jpeg;base64,/9j/4QCARXhpZgAASUkqAAgAAAAF
     function paintDocRevise() {
       const doc = document.getElementById("doc");
       const host = document.querySelector("#doc .doc-main");
-      const pptBusy = hpRevising();
-      const on = docRevising() || pptBusy;
+      const on = docRevising();
       if (doc) doc.classList.toggle("is-revising", on);
       let overlay = document.getElementById("docRevise");
       if (!on || !host) {
@@ -5765,8 +5766,7 @@ const roastPhotos = {green: "data:image/jpeg;base64,/9j/4QCARXhpZgAASUkqAAgAAAAF
         overlay.setAttribute("aria-label", "修改中");
         host.appendChild(overlay);
       }
-      const bar = pptBusy ? hpReviseBar() : docReviseBar();
-      overlay.innerHTML = `<div class="doc-revise-card" role="status"><span class="hp-revise-status">修改中</span><p>正在按标注整理…</p>${bar}</div>`;
+      overlay.innerHTML = `<div class="doc-revise-card" role="status"><span class="hp-revise-status">修改中</span><p>正在按标注整理…</p>${docReviseBar()}</div>`;
     }
     function syncMarkBtn(markBtn) {
       if (!markBtn) return;
@@ -7202,7 +7202,7 @@ const DESIGN_MOUTH = "M6.61285 13.736C7.26704 14.5537 9.06605 16.1892 11.0286 16
     (() => {
       const key = "moreai-ppt-annotation-v1";
       const defaults = [
-        { id: "f1", num: "1", group: "feature", title: "多个标注一起发送修改", body: "【用途】多处修改先入队，再一次发给 Agent。\n【行为】打开标注后可跨页框选并入队。换页不丢，编号整稿连续，单页不限数量。卡片上的发送只入队并留下序号，不进对话。点胶囊右侧的「修改」，或在输入框写下「修改标注内容」这类要求后发送，都会把全部标注一次发出，输入的文字和附件一并带上。输入框里没有文字、也没有附件时，发送键不可点。发送后退出标注。队列里改过的每一页进入修改中。预览右侧整区蒙版+居中状态卡，和「修改文档」一致；缩略图不再显示修改中。修改文档发出标注后也退出标注，预览进入修改中，且不能滚动。修改中悬停「标注修改」，气泡写「修改中不可以开启标注功能」，不能再开标注。对话里每条标注是一张只含框选内容的截图，不带整页。截图与附件同一行，顺序跟截图一致：截图后接该标注附件，输入框额外附件排最后；一行放不下时末尾 +N，点开列表里截图命名为「第几页，几号标注」；气泡只写文字。" },
+        { id: "f1", num: "1", group: "feature", title: "多个标注一起发送修改", body: "【用途】多处修改先入队，再一次发给 Agent。\n【行为】打开标注后可跨页框选并入队。换页不丢，编号整稿连续，单页不限数量。卡片上的发送只入队并留下序号，不进对话。点胶囊右侧的「修改」，或在输入框写下「修改标注内容」这类要求后发送，都会把全部标注一次发出，输入的文字和附件一并带上。输入框里没有文字、也没有附件时，发送键不可点。发送后退出标注。队列里改过的每一页进入修改中。修改文档发出标注后也退出标注，预览进入修改中，且不能滚动。修改中悬停「标注修改」，气泡写「修改中不可以开启标注功能」，不能再开标注。对话里每条标注是一张只含框选内容的截图，不带整页。截图与附件同一行，顺序跟截图一致：截图后接该标注附件，输入框额外附件排最后；一行放不下时末尾 +N，点开列表里截图命名为「第几页，几号标注」；气泡只写文字。" },
         { id: "f2", num: "2", group: "feature", title: "存储标注的刘海和标注列表", body: "【用途】开启标注后，用顶部刘海查看未发送的标注。\n【行为】一进入标注模式，备注内容隐藏。刘海贴住预览框上沿，宽度 280，顶部两角是反向圆角，不盖住幻灯片。预览描边和刘海底色都是 #548BF9。左边是数量，中间是「几个标注」。展开箭头在分割线左侧，分割线右边是白底圆按钮，里面是朝右的箭头，悬停时在白底上叠一层 4% 的 #090B0E。数量圆标是浅蓝底、品牌色数字。有标注时点箭头展开队列，列表和刘海都是 280 宽，再点收起。新标注进队列时，左侧数字向上滚到新数量，数字不跳动。没有标注时箭头按钮不可用。每行显示序号和修改要求；有上传文件时，行右侧用二级文字色显示「x个附件」，不加括号。修改要求过长时，在距附件文案 16px 处用省略号截断。未悬停时行的左右留白一致；悬停出现编辑和删除，按钮下用渐变盖住文字。方案切换不展示。" },
         { id: "f3", num: "3", group: "feature", title: "点击标注修改内容", body: "【行为】点击页上的标注序号，展开标注框，即可修改内容。再发送会更新队列里的这一条。" },
         { id: "f4", num: "4", group: "feature", title: "预览图上也展示标注", body: "【行为】右侧预览图按大图上的位置，展示标注功能留下的标注。" },
