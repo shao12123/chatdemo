@@ -1821,11 +1821,11 @@
       flex: none; width: 28px; height: 32px; margin: 0; padding: 0; border: 0; border-radius: 6px;
       background: transparent; color: #8f959e; display: grid; place-items: center; cursor: pointer;
     }
-    .brief-tab-nav:hover:not(:disabled) { color: var(--ink); background: rgba(9, 11, 14, 0.04); }
-    .brief-tab-nav:disabled { opacity: 0.28; cursor: default; }
+    .brief-tab-nav:hover { color: var(--ink); background: rgba(9, 11, 14, 0.04); }
     .brief-tab-nav[hidden] { display: none; }
     .brief-tab-nav svg { display: block; }
-    html.theme-dark .brief-tab-nav:hover:not(:disabled) { background: #292b2e; }
+    .brief-tab-nav[data-brief-tab-nav="-1"] svg { transform: scaleX(-1); }
+    html.theme-dark .brief-tab-nav:hover { background: #292b2e; }
     .brief-part { margin-top: 12px; }
     .brief-part b { display: block; font-size: 14px; line-height: 22px; font-weight: 600; }
     .brief-part p { margin: 4px 0 0; color: #3a3d42; font-size: 14px; line-height: 22px; }
@@ -3931,8 +3931,7 @@
       }
       return chapter.paras || [];
     }
-    const BRIEF_TAB_CHEV_L = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>`;
-    const BRIEF_TAB_CHEV_R = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>`;
+    const BRIEF_TAB_CHEV = `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.79297 5.29297C9.18349 4.90244 9.81651 4.90244 10.207 5.29297L16.207 11.293C16.5976 11.6835 16.5976 12.3165 16.207 12.707L10.207 18.707C9.81651 19.0976 9.18349 19.0976 8.79297 18.707C8.40244 18.3165 8.40244 17.6835 8.79297 17.293L14.0859 12L8.79297 6.70703C8.40244 6.31651 8.40244 5.68349 8.79297 5.29297Z"/></svg>`;
     const briefTabScroll = {};
     function briefModuleChapters(chapters) {
       if (!chapters || !chapters.length) return "";
@@ -3942,7 +3941,7 @@
       const tabs = chapters.map(item => `<button type="button" data-brief-part="${esc(item.id)}" class="${item.id === current.id ? "on" : ""}">${esc(item.name)}</button>`).join("");
       const paras = briefChapterParas(current).map(line => `<p>${esc(line)}</p>`).join("");
       const note = current.text ? `<p class="brief-part-lead">${esc(current.text)}</p>` : "";
-      const nav = `<button class="brief-tab-nav" type="button" data-brief-tab-nav="-1" hidden aria-label="查看左侧章节">${BRIEF_TAB_CHEV_L}</button><div class="brief-side" role="tablist">${tabs}</div><button class="brief-tab-nav" type="button" data-brief-tab-nav="1" hidden aria-label="查看右侧章节">${BRIEF_TAB_CHEV_R}</button>`;
+      const nav = `<button class="brief-tab-nav" type="button" data-brief-tab-nav="-1" hidden aria-label="查看左侧章节">${BRIEF_TAB_CHEV}</button><div class="brief-side" role="tablist">${tabs}</div><button class="brief-tab-nav" type="button" data-brief-tab-nav="1" hidden aria-label="查看右侧章节">${BRIEF_TAB_CHEV}</button>`;
       return `<section class="brief-chapters"><p class="brief-kicker">按章节看原文</p><div class="brief-tabs">${nav}</div><div class="brief-part"><b>${esc(current.title)}</b>${note}${paras}</div></section>`;
     }
     function syncBriefTabs() {
@@ -3957,14 +3956,8 @@
         briefTabScroll[activeId] = side.scrollLeft;
         const max = Math.max(0, side.scrollWidth - side.clientWidth);
         const overflow = max > 2;
-        if (prev) {
-          prev.hidden = !overflow;
-          prev.disabled = !overflow || side.scrollLeft <= 1;
-        }
-        if (next) {
-          next.hidden = !overflow;
-          next.disabled = !overflow || side.scrollLeft >= max - 1;
-        }
+        if (prev) prev.hidden = !overflow || side.scrollLeft <= 1;
+        if (next) next.hidden = !overflow || side.scrollLeft >= max - 1;
       };
       side.onscroll = update;
       const on = side.querySelector("button.on");
@@ -6338,7 +6331,7 @@
         "status": "已实现",
         "anchor": ".brief-tabs",
         "title": "章节 Tab 溢出横滑",
-        "body": "【条件】章节名总宽超出报告卡可用宽度。\n【表现】Tab 不换行、不压缩；左右边缘出箭头按钮；点击按一段横滑；到头禁用对应箭头；未溢出隐藏箭头。\n【验收】见场景「章节很多」。"
+        "body": "【条件】章节名总宽超出报告卡可用宽度。\n【表现】Tab 不换行、不压缩；可向左/右滑时才出对应箭头（最左不显示左箭头，最右不显示右箭头）；点击按一段横滑；未溢出两端都不出。图标用规范 chevron，大小颜色沿用 Demo（14 / #8f959e）。\n【验收】见场景「章节很多」。"
       },
       {
         "id": "f-modules",
@@ -6402,7 +6395,7 @@
         "status": "模拟演示",
         "anchor": "[data-conv='many-tabs']",
         "title": "章节很多",
-        "body": "【前置】论文章节约 12 个，Tab 总宽超出卡片。\n【流程】发送 → 思考 → 导语 → 报告卡（多章节 Tab）。\n【验收】出现左右箭头；点右/左可看隐藏章节；到头箭头禁用；章节少时箭头不出现。"
+        "body": "【前置】论文章节约 12 个，Tab 总宽超出卡片。\n【流程】发送 → 思考 → 导语 → 报告卡（多章节 Tab）。\n【验收】初始只出右箭头；滑到中间左右都出；到最右只出左箭头；章节少时两端都不出。"
       }
     ];
     const DN_STATUS = ["已实现", "已实现（部分路径）", "模拟演示", "待补充", "待确认", "不纳入本期"];
