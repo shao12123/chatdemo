@@ -2267,6 +2267,77 @@
       const scene = PAPER_SCENES.find(item => item.id === id) || PAPER_SCENES[0];
       return { id: scene.id, title: scene.title, demo: "paper", scenario: scene.scenario, messages: [] };
     }
+    function seedFinishedPaper(session) {
+      const answers = QUESTIONS.map(q => q.options[0]);
+      const [q, mat, depth] = answers;
+      const blocks = blocksFrom(answers);
+      const heads = blocks.filter(b => b.kind === "h");
+      const names = heads.map(b => b.text.replace(/^[一二三四五六七八九十]+、/, ""));
+      const title = "生成式 AI 与代码评审";
+      const winId = "w-seed-" + session.id;
+      const now = Date.now();
+      session.title = session.title || "课程论文";
+      session.demo = "paper";
+      session.card = { step: QUESTIONS.length, answers, locked: true };
+      session.jobs = [{ phase: 1, open: false, phases: ["生成"] }];
+      session.job = 0;
+      session.phase = 1;
+      session.progress = false;
+      session.docOpen = true;
+      session.thinking = false;
+      session.running = false;
+      session.activePaper = null;
+      session.activeWork = null;
+      session.tag = null;
+      session.revise = null;
+      session.proposalDone = false;
+      session.variants = { g1: { count: 1, shown: 1 } };
+      session.windows = [{
+        id: winId,
+        title,
+        closed: false,
+        versions: [{ name: "版本1", time: clock(new Date()), summary: "生成完成", author: "MoreAI", blocks: cloneBlocks(blocks) }],
+        view: 0,
+        live: null,
+        caretKey: null,
+        draftHtml: null,
+        showChanges: false,
+        running: false,
+        undo: [],
+        redo: [],
+        stage: "ppt",
+        mode: "write"
+      }];
+      session.activeWin = 0;
+      applyWindow(session);
+      session.messages = [
+        { type: "user", text: PAPER_PROMPT, typed: true, at: now - 20000 },
+        {
+          type: "think", purpose: "paper", mode: "write", stage: "已完成",
+          rows: [
+            { key: "read", title: "读取题目", note: PAPER_INTRO.join(""), state: "done" },
+            { key: "decide", title: "确定方向", note: `按推荐定下：研究问题「${q}」，材料「${mat}」，成稿「${depth}」。需要换方向时，写完后再说。`, state: "done" },
+            { key: "search", title: "检索文献", note: `${PAPER_SEARCH[mat] || ""}找到 ${PAPER_REFS.length} 篇报告了观察、实验或调查的论文：2 篇讲代码评审，4 篇讲代码生成工具。`, state: "done", refs: PAPER_REFS.length },
+            { key: "comments", title: "获取评审评论", note: "公开材料里没有真实的评审评论，讨论里要把这个缺口写明。", state: "fail" },
+            { key: "outline", title: "搭建结构", note: `成稿是「${depth}」，分 ${names.length} 节：${names.join("、")}。每一节都回到研究问题「${q}」。`, state: "done" },
+            { key: "write", title: "写入文档", note: `${names.length} 节已写完。`, state: "done" },
+            { key: "check", title: "核对引用与篇幅", note: `参考文献里的 ${PAPER_REFS.length} 篇都在正文中用到；${names.length} 节齐全，符合「${depth}」的体量。`, state: "done" }
+          ],
+          open: false, done: true, started: now - 16000, elapsed: 16000, celebrated: true,
+          group: "g1", run: 1, jobAt: 0, at: now - 18000
+        },
+        {
+          type: "assistant",
+          html: [
+            "<p>按这个题目写好了一篇课程论文，从摘要写到参考文献。</p>",
+            `<p>正文现在的判断是：生成式 AI 改变了初级程序员送审的差异从哪来，评审要同时看作者能不能解释模型写出的代码。这是把代码评审研究和 Copilot 的使用研究对照出来的。材料只有「${mat}」，没有真实的评审评论。</p>`,
+            "<p>讨论里留了一个缺口：写代码变快，并不能直接证明评审意见变少。文档在下面，可以直接改。</p>"
+          ].join(""),
+          actions: true, redo: "paper", group: "g1", run: 1, at: now - 1000
+        },
+        { type: "artifact", job: 0, winId, title, name: title, state: "ready", group: "g1", run: 1, at: now }
+      ];
+    }
     const sessions = PAPER_SCENES.map(scene => paperSession(scene.id));
 
     let activeId = null;
@@ -6408,11 +6479,10 @@
           if (action === "replay" && item) {
             const fresh = paperSession(item.id);
             fresh.title = item.title;
+            seedFinishedPaper(fresh);
             sessions.splice(sessions.indexOf(item), 1, fresh);
-            if (activeId === id) {
-              openSession(id);
-              fillComposer(PAPER_PROMPT);
-            }
+            openSession(id);
+            setChatsOpen(false);
           }
           if (action === "rename" && item) {
             const next = prompt("重命名", item.title);
@@ -6430,7 +6500,11 @@
       }
       openSession(sessionEl.dataset.id);
       const opened = current();
-      if (opened?.demo === "paper" && !opened.messages.length) fillComposer(PAPER_PROMPT);
+      if (opened?.demo === "paper" && !opened.messages.length) {
+        seedFinishedPaper(opened);
+        openSession(opened.id);
+        setChatsOpen(false);
+      }
     });
     newChat?.addEventListener("click", showLanding);
     document.addEventListener("click", event => {
