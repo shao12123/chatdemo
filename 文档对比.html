@@ -2261,7 +2261,7 @@
       "h-end": "结论按研究问题给出明确答案。"
     };
     const PAPER_SCENES = [
-      { id: "paper", scenario: "normal", title: "课程论文" }
+      { id: "paper", scenario: "normal", title: "word对比" }
     ];
     function paperSession(id) {
       const scene = PAPER_SCENES.find(item => item.id === id) || PAPER_SCENES[0];
@@ -2276,7 +2276,7 @@
       const title = "生成式 AI 与代码评审";
       const winId = "w-seed-" + session.id;
       const now = Date.now();
-      session.title = session.title || "课程论文";
+      session.title = session.title || "word对比";
       session.demo = "paper";
       session.card = { step: QUESTIONS.length, answers, locked: true };
       session.jobs = [{ phase: 1, open: false, phases: ["生成"] }];
