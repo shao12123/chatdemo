@@ -3365,15 +3365,8 @@
     }
     function paintDocNav() {
       ensureOutlines();
-      const session = current();
-      const docEl = document.getElementById("doc");
-      const isDoc = !!session && stage.classList.contains("with-doc") && !["is-empty", "show-task", "show-compare"].some(name => docEl.classList.contains(name));
-      const byKey = new Map((isDoc ? viewedBlocks(session) : []).map(block => [block.key, block.text]));
-      const items = isDoc ? [...docArticle.querySelectorAll("h3,h4")].map((node, i) => ({ key: i, title: (byKey.get(node.dataset.key) || headingLabel(node)).trim() })) : [];
-      const win = session?.windows?.[session.activeWin];
-      docOutline.paint(items, isDoc && items.length >= OUTLINE_MIN, (session?.id || "") + ":" + (win?.id || ""));
-      placeDocNav();
-      requestAnimationFrame(placeDocNav);
+      // 本期右侧不出文档目录（改云文档承接）；提问目录仍保留
+      docOutline.paint([], false, "");
     }
     function placeDocNav() {
       const dock = document.getElementById("markDock");
@@ -6802,9 +6795,9 @@
         body: "【用途】一次对话产生多份文档时（原稿、修订、开题报告、对比结果），用页签切换。\n【交互】点页签切换；× 关闭页签：文档卡片仍在对话里，可以再打开，也仍可参与对比。右侧工具：标注修改、展开、收起。\n【规范】页签关闭按钮悬停时不显示气泡。\n【验收】关闭页签不删除文档；各页签的版本互不影响。\n【实现情况】已实现。"
       },
       {
-        id: "f-outline", cat: "feature", status: "已实现", anchor: "#docNav.show .qnav-rail",
+        id: "f-outline", cat: "feature", status: "本期不出", anchor: "#doc .doc-body",
         title: "文档目录（在正文右侧）",
-        body: "【用途】长文档快速跳转章节。和「提问目录」是同一个控件，放在展示区当目录用。\n【展示条件】右侧展示区展开、显示的是文档（课程论文、修订稿、开题报告、打开的 Word / Markdown 等），且至少有 2 个章节标题时出现；对比结果、任务视图不显示。\n【收起状态】展示区右边缘一列短横线，一个章节标题一条，不分层级，长度和对齐都一样；固定高度和居中滚动规则同「提问目录」。\n【展开】悬停展开成章节列表：标题带序号的照原样显示（如「一、题目与摘要」），没有序号就不加；标题显示完整，过长时换行，悬停某一行不再展开。\n【交互】点击跳到对应章节并轻微高亮，当前章节加粗；滚动正文时当前章节跟着变。\n【验收】目录项和正文的章节标题一致；写入过程中，目录随章节增加。"
+        body: "【本期】右侧文档区不展示章节目录；目录能力改由云文档承接。提问目录（对话列右边缘）不受影响。"
       },
       {
         id: "f-tooltip", cat: "feature", status: "已实现",

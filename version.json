@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.10-1",
-  "updatedAt": "2026-12-10 15:20",
-  "note": "新增文档对比 Demo：复制 conversations.html 并挂到入口"
+  "version": "2026.12.10-2",
+  "updatedAt": "2026-12-10 15:25",
+  "note": "文档对比：去掉右侧文档目录"
 }
