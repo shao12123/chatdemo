@@ -17,6 +17,14 @@
       "kind": "demo"
     },
     {
+      "id": "file-compare-prd",
+      "title": "文件对比",
+      "file": "文件对比-PRD.html",
+      "owner": "共同维护",
+      "summary": "PRD：Word/PDF/PPT/HTML 同类型对比、四种模式、跨类型拦住、右侧差异报告；可打开 Demo（文档对比.html）",
+      "kind": "demo"
+    },
+    {
       "id": "chat-outline",
       "title": "对话目录",
       "file": "对话目录-PRD.html",
