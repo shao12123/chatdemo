@@ -9,6 +9,14 @@
       "kind": "demo"
     },
     {
+      "id": "doc-compare",
+      "title": "文档对比",
+      "file": "文档对比.html",
+      "owner": "共同维护",
+      "summary": "从 conversations.html 复制：文档对比选择、右侧方案对比台、版本差异整理",
+      "kind": "demo"
+    },
+    {
       "id": "chat-outline",
       "title": "对话目录",
       "file": "对话目录-PRD.html",
