@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.10-7",
-  "updatedAt": "2026-12-10 19:10",
-  "note": "入口新增文件对比 PRD（Word/PDF/PPT/HTML）"
+  "version": "2026.12.10-8",
+  "updatedAt": "2026-12-10 19:20",
+  "note": "入口去掉文档对比卡片，保留文件对比 PRD"
 }
