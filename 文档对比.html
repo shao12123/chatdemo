@@ -2407,13 +2407,11 @@
         ]
       },
       {
-        id: "cmp-same", title: "两版完全相同", kind: "report", report: "word对比",
+        id: "cmp-same", title: "两版完全相同", kind: "block",
         user: "对比这两份，看有没有改过",
         files: ["通知-发出稿.docx", "通知-归档稿.docx"],
-        cols: [{ name: "通知-发出稿.docx", tag: "上传" }, { name: "通知-归档稿.docx", tag: "上传" }],
         think: [["读取两份文档", "读取「通知-发出稿.docx」「通知-归档稿.docx」。"], ["逐段对照", "正文、日期和收件人一致。"], ["整理差异", "没有需要留下的行。"]],
-        answer: ["两份正文一样，没有需要单列的差异。", "报告在右侧，变动是 0。"],
-        rows: []
+        answer: ["两份正文一样，没有需要单列的差异。"]
       },
       {
         id: "cmp-weak", title: "对齐偏弱", kind: "report", report: "word对比",
@@ -5286,6 +5284,14 @@
       if (!await paperRow(session, item, { key: "align", title: "对齐章节", note: "按章节逐段对照，相同的段落不再列出。", wait: 800 })) return;
       const diff = await paperRow(session, item, { key: "diff", title: "整理差异", note: "只保留写得不一样的部分。", wait: 300, keep: true });
       if (!diff) return;
+      const pack = compareBrief(session, ids);
+      if (pack.structured && !pack.rows.some(row => row.state === "diff")) {
+        syncJob(session, 2);
+        const lead = recs.length > 2 ? "这几份正文一样" : "两份正文一样";
+        if (!await paperAnswer(session, item, null, [`<p>${lead}，没有需要单列的差异。</p>`])) return;
+        paperDone(session, item);
+        return;
+      }
       const doc = paperDoc(session, "方案对比", "compare");
       doc.compareTab = "all";
       doc.pair = { left: ids[0], right: ids[1], leftName: recs[0].name, rightName: recs[1].name, ids, names: data.names };
@@ -7149,15 +7155,15 @@
       },
       {
         id: "s-prd-report", cat: "scene", status: "已实现",
-        scenes: ["cmp-pdf", "cmp-ppt", "cmp-html", "cmp-html-ai", "cmp-three", "cmp-same", "cmp-weak"],
+        scenes: ["cmp-pdf", "cmp-ppt", "cmp-html", "cmp-html-ai", "cmp-three", "cmp-weak"],
         title: "同类型对比报告（对话历史）",
-        body: "实现状态：已实现\n【入口】左侧对话历史。点开即为该场景的结果，不从空白对话重走。\n【覆盖】PDF 按页、PPT 按页、HTML 可见正文、HTML 两版、三份报价、两版完全相同、对齐偏弱。\n【结果】右侧只列有差异的行；完全相同时报告仍打开，变动为 0。列名用章节、页、幻灯片或字段，不写「内容 1」。文件名旁标「上传」或「AI」。\n【聊天】短结论加右侧入口。不出现对比模式名称，也不提供改参照的控件。\n【验收】金额、日期、专名的差异出现在报告里。PPT 不列主题色和动画。HTML 不列样式和脚本。对齐偏弱时，聊天说明只列较有把握的差异。"
+        body: "实现状态：已实现\n【入口】左侧对话历史。点开即为该场景的结果，不从空白对话重走。\n【覆盖】PDF 按页、PPT 按页、HTML 可见正文、HTML 两版、三份报价、对齐偏弱。\n【结果】右侧只列有差异的行。列名用章节、页、幻灯片或字段，不写「内容 1」。文件名旁标「上传」或「AI」。\n【聊天】短结论加右侧入口。不出现对比模式名称，也不提供改参照的控件。\n【验收】金额、日期、专名的差异出现在报告里。PPT 不列主题色和动画。HTML 不列样式和脚本。对齐偏弱时，聊天说明只列较有把握的差异。"
       },
       {
         id: "s-prd-block", cat: "scene", status: "已实现",
-        scenes: ["cmp-over", "cmp-one", "cmp-type", "cmp-mix", "cmp-lock", "cmp-scan", "cmp-empty", "cmp-topic"],
+        scenes: ["cmp-over", "cmp-one", "cmp-type", "cmp-mix", "cmp-lock", "cmp-scan", "cmp-empty", "cmp-topic", "cmp-same"],
         title: "拦住、不出对比表（对话历史）",
-        body: "实现状态：已实现\n【入口】左侧对话历史。\n【覆盖】超过 3 个、只有 1 个、格式不支持、Word 与 PDF 混比、加密打不开、扫描件认不出字、HTML 空壳、主题无关。\n【结果】右侧不打开对比报告。聊天说明比不了的原因，并给出下一步：减到 3 个、补一份同类型文件、改成同一类型，或换一份能读的文件。\n【验收】这些会话里没有「已经比完」，也没有空的对比表。"
+        body: "实现状态：已实现\n【入口】左侧对话历史。\n【覆盖】超过 3 个、只有 1 个、格式不支持、Word 与 PDF 混比、加密打不开、扫描件认不出字、HTML 空壳、主题无关、两版完全相同。\n【结果】右侧不打开对比报告，对话里也不放对比卡片。两版完全相同时，聊天只说明没有差异。其余情况说明比不了的原因，并给出下一步：减到 3 个、补一份同类型文件、改成同一类型，或换一份能读的文件。\n【验收】这些会话里没有「已经比完」，也没有空的对比表。"
       },
       {
         id: "s-prd-pick", cat: "scene", status: "已实现",
