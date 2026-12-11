@@ -769,6 +769,7 @@
     .cmp-colhead.item { top: 0; z-index: 4; padding-left: 0; font-size: 12px; line-height: 18px; font-weight: 600; color: #8b93a6; }
     .cmp-colhead.alt { background: transparent; }
     .cmp-colhead b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; line-height: 20px; font-weight: 650; color: #1c2330; }
+    .cmp-src { flex: none; font-style: normal; font-size: 12px; line-height: 18px; font-weight: 400; color: #8b93a6; }
     .cmp-dot { width: 8px; height: 8px; border-radius: 50%; background: #98a2b3; flex: none; }
     .cmp-dot.alt { background: #3b6dff; }
     .cmp-item, .cmp-cell { min-width: 0; }
@@ -1796,6 +1797,7 @@
     html.theme-dark .cmp-doc-meta { color: var(--text-color-secondary); }
     html.theme-dark .cmp-colhead.item,
     html.theme-dark .cmp-item { background: var(--bg-color-container); box-shadow: 10px 0 0 var(--bg-color-container); color: var(--text-color-primary); }
+    html.theme-dark .cmp-src { color: var(--text-color-secondary); }
     html.theme-dark .cmp-colhead b,
     html.theme-dark .cmp-lead,
     html.theme-dark .cmp-points li,
@@ -2338,7 +2340,301 @@
         { type: "artifact", job: 0, winId, title, name: title, state: "ready", group: "g1", run: 1, at: now }
       ];
     }
-    const sessions = PAPER_SCENES.map(scene => paperSession(scene.id));
+    const MISS = "这一份没有这项。";
+    const COMPARE_HISTORY = [
+      {
+        id: "cmp-contract", title: "合同改稿对比", kind: "report", report: "word对比",
+        user: "以采购合同-旧版为准，对比这两份改了什么",
+        files: ["采购合同-旧版.docx", "采购合同-新版.docx"],
+        cols: [{ name: "采购合同-旧版.docx", tag: "上传" }, { name: "采购合同-新版.docx", tag: "上传" }],
+        think: [["读取两份文档", "读取「采购合同-旧版.docx」「采购合同-新版.docx」。"], ["对齐章节", "按章节对照，相同的段落不列出。"], ["整理差异", "措辞和数字有变化的都留下。"]],
+        answer: ["按你的要求，以「采购合同-旧版」为准。新版有 4 处不一样：金额、付款节点、违约金、保密期限。", "差异在右侧的对比报告里。"],
+        rows: [
+          ["合同金额", "总价 128 万。", "总价 96 万。"],
+          ["付款节点", "签约付 50%，验收付 50%。", "签约付 30%，上线付 40%，验收付 30%。"],
+          ["违约金", "逾期按日万分之五计。", "逾期按日万分之三计。"],
+          ["保密期限", "保密义务三年。", "保密义务五年。"]
+        ]
+      },
+      {
+        id: "cmp-plan", title: "两家方案对比", kind: "report", report: "word对比",
+        user: "对比这两家供应商方案，差在哪",
+        files: ["甲供应商方案.docx", "乙供应商方案.docx"],
+        cols: [{ name: "甲供应商方案.docx", tag: "上传" }, { name: "乙供应商方案.docx", tag: "上传" }],
+        think: [["读取两份文档", "读取「甲供应商方案.docx」「乙供应商方案.docx」。"], ["对齐章节", "按报价、工期、质保和培训对照。"], ["整理差异", "意思相同的句子合并，数字和只在一边出现的内容留下。"]],
+        answer: ["两份方案有 4 处不一样：报价、工期、质保对不上，培训只写在甲方案里。", "差异在右侧的对比报告里。"],
+        rows: [
+          ["报价", "总价 86 万。", "总价 92 万。"],
+          ["工期", "8 周交付。", "12 周交付。"],
+          ["质保", "质保 1 年。", "质保 2 年。"],
+          ["培训", "上线前两天线下培训。", MISS]
+        ]
+      },
+      {
+        id: "cmp-accept", title: "按标准验收", kind: "report", report: "word对比",
+        user: "用客户标准稿验我方交付稿",
+        files: ["客户验收标准.docx", "我方交付说明.docx"],
+        cols: [{ name: "客户验收标准.docx", tag: "上传" }, { name: "我方交付说明.docx", tag: "上传" }],
+        think: [["读取两份文档", "读取「客户验收标准.docx」「我方交付说明.docx」。"], ["对齐章节", "按标准里的条目核对交付稿。"], ["整理差异", "漏写、多写和数字冲突留下。"]],
+        answer: ["对照「客户验收标准」看「我方交付说明」，有 3 处对不上：验收清单没写、交付日期晚了 8 天、接口少了 3 个。", "差异在右侧的对比报告里。"],
+        rows: [
+          ["验收清单", "须附回归清单，共 12 条。", MISS],
+          ["交付日期", "2026 年 12 月 20 日。", "2026 年 12 月 28 日。"],
+          ["接口数量", "12 个接口。", "9 个接口。"]
+        ]
+      },
+      {
+        id: "cmp-ai-doc", title: "大纲验 AI 稿", kind: "report", report: "word对比",
+        user: "对照我上传的大纲，看 AI 这篇写漏了什么",
+        files: ["需求大纲.docx", "AI 课程说明.docx"],
+        cols: [{ name: "需求大纲.docx", tag: "上传" }, { name: "AI 课程说明.docx", tag: "AI" }],
+        think: [["读取两份文档", "读取上传的「需求大纲.docx」和已生成的「AI 课程说明.docx」。"], ["对齐章节", "按大纲条目核对成稿。"], ["整理差异", "漏写和数字冲突留下。"]],
+        answer: ["对照上传的大纲看这篇 AI 稿，有 3 处对不上：验收标准没写、学时少了 4 小时、对象写成了全部员工。", "差异在右侧的对比报告里。"],
+        rows: [
+          ["验收标准", "结业须完成一次实操作业。", MISS],
+          ["学时", "共 16 学时。", "共 12 学时。"],
+          ["培训对象", "初级程序员。", "全体员工。"]
+        ]
+      },
+      {
+        id: "cmp-pdf", title: "PDF 对比", kind: "report", report: "pdf对比",
+        user: "对比这两份 PDF",
+        files: ["服务合同-v1.pdf", "服务合同-v2.pdf"],
+        cols: [{ name: "服务合同-v1.pdf", tag: "上传" }, { name: "服务合同-v2.pdf", tag: "上传" }],
+        think: [["读取两份 PDF", "按页抽出文字。两份都有文字层，没有改走图片识别。"], ["按页对齐", "相同页不列出。"], ["整理差异", "只留标题和关键数字不同的页。"]],
+        answer: ["两份 PDF 有 3 页不一样，都在金额和期限上。", "差异在右侧的对比报告里。"],
+        rows: [
+          ["第 1 页 · 封面", "服务费 128 万。", "服务费 96 万。"],
+          ["第 3 页 · 付款", "签约 50%，验收 50%。", "签约 30%，上线 40%，验收 30%。"],
+          ["第 5 页 · 期限", "服务期 12 个月。", "服务期 18 个月。"]
+        ]
+      },
+      {
+        id: "cmp-ppt", title: "PPT 对比", kind: "report", report: "ppt对比",
+        user: "对比这两份汇报，看哪几页改了",
+        files: ["立项汇报-v1.pptx", "立项汇报-v2.pptx"],
+        cols: [{ name: "立项汇报-v1.pptx", tag: "上传" }, { name: "立项汇报-v2.pptx", tag: "上传" }],
+        think: [["读取两份 PPT", "按幻灯片读取标题和要点。"], ["按页标题对齐", "第 3 页是新增页，单独标出。"], ["整理差异", "主题色、字体和动画不列入。"]],
+        answer: ["两份汇报有 3 处不一样：报价页数字变了，实施计划改了周期，风险页是新加的。", "差异在右侧的对比报告里。"],
+        rows: [
+          ["第 2 页 · 报价", "预算 86 万。", "预算 92 万。"],
+          ["第 4 页 · 实施计划", "8 周，分两期。", "12 周，分三期。"],
+          ["第 6 页 · 风险", MISS, "新增一页：依赖客户环境，延期风险高。"]
+        ]
+      },
+      {
+        id: "cmp-html", title: "HTML 对比", kind: "report", report: "html对比",
+        user: "对比这两个页面",
+        files: ["报价页-甲.html", "报价页-乙.html"],
+        cols: [{ name: "报价页-甲.html", tag: "上传" }, { name: "报价页-乙.html", tag: "上传" }],
+        think: [["读取两个页面", "只读可见标题、正文和按钮文案。"], ["按标题对齐", "样式和脚本不参与对比。"], ["整理差异", "只留看得见的文字差异。"]],
+        answer: ["两个页面有 3 处看得见的差别：标题、价格、主按钮文案。", "差异在右侧的对比报告里。"],
+        rows: [
+          ["页面标题", "标准版报价。", "企业版报价。"],
+          ["价格", "86 万 / 年。", "120 万 / 年。"],
+          ["主按钮", "预约演示。", "联系销售。"]
+        ]
+      },
+      {
+        id: "cmp-html-ai", title: "HTML 两版迭代", kind: "report", report: "html对比",
+        user: "看 HTML 第 2 稿比第 1 稿有没有实质变化",
+        files: ["报价页-第1稿.html", "报价页-第2稿.html"],
+        cols: [{ name: "报价页-第1稿.html", tag: "AI" }, { name: "报价页-第2稿.html", tag: "AI" }],
+        think: [["读取两个页面", "两份都是已生成完的页面。"], ["按标题对齐", "只读可见正文和按钮。"], ["整理差异", "换了说法但意思相同的句子不单列。"]],
+        answer: ["第 2 稿有 2 处实质变化：补上了价格说明，主按钮从「了解更多」改成「预约演示」。", "差异在右侧的对比报告里。"],
+        rows: [
+          ["价格说明", MISS, "含首年实施，不含税。"],
+          ["主按钮", "了解更多。", "预约演示。"]
+        ]
+      },
+      {
+        id: "cmp-three", title: "三份报价对比", kind: "report", report: "word对比",
+        user: "对比这三份报价",
+        files: ["甲报价.docx", "乙报价.docx", "丙报价.docx"],
+        cols: [{ name: "甲报价.docx", tag: "上传" }, { name: "乙报价.docx", tag: "上传" }, { name: "丙报价.docx", tag: "上传" }],
+        think: [["读取三份文档", "读取「甲报价.docx」「乙报价.docx」「丙报价.docx」。"], ["对齐条目", "按总价、工期、质保对照。"], ["整理差异", "三份放在同一张报告里。"]],
+        answer: ["三份报价有 3 处不一样。丙的总价最低，但没有写质保。", "差异在右侧的对比报告里。"],
+        rows: [
+          ["总价", "86 万。", "92 万。", "79 万。"],
+          ["工期", "8 周。", "12 周。", "10 周。"],
+          ["质保", "1 年。", "2 年。", MISS]
+        ]
+      },
+      {
+        id: "cmp-same", title: "两版完全相同", kind: "report", report: "word对比",
+        user: "对比这两份，看有没有改过",
+        files: ["通知-发出稿.docx", "通知-归档稿.docx"],
+        cols: [{ name: "通知-发出稿.docx", tag: "上传" }, { name: "通知-归档稿.docx", tag: "上传" }],
+        think: [["读取两份文档", "读取「通知-发出稿.docx」「通知-归档稿.docx」。"], ["逐段对照", "正文、日期和收件人一致。"], ["整理差异", "没有需要留下的行。"]],
+        answer: ["两份正文一样，没有需要单列的差异。", "报告在右侧，变动是 0。"],
+        rows: []
+      },
+      {
+        id: "cmp-weak", title: "对齐偏弱", kind: "report", report: "word对比",
+        user: "就比这两份",
+        files: ["会议纪要.docx", "项目备忘.docx"],
+        cols: [{ name: "会议纪要.docx", tag: "上传" }, { name: "项目备忘.docx", tag: "上传" }],
+        think: [["读取两份文档", "两份都在讲同一笔采购，结构对不齐。"], ["对齐章节", "只保留能对上的金额和日期。"], ["整理差异", "对不上的段落不编成空行。"]],
+        answer: ["这两份像是同一件事，但对不齐。只列了比较有把握的 2 处：金额和交付日期。", "差异在右侧的对比报告里。"],
+        rows: [
+          ["金额", "预算 128 万。", "申请 96 万。"],
+          ["交付日期", "12 月 20 日。", "12 月 28 日。"]
+        ]
+      },
+      {
+        id: "cmp-over", title: "超过三份", kind: "block",
+        user: "把这四份一起对比",
+        files: ["方案甲.docx", "方案乙.docx", "方案丙.docx", "方案丁.docx"],
+        think: [["核对数量", "一次拿到 4 份文件。"]],
+        answer: ["一次最多对比 3 个文件。这 4 份请先减到 3 个，或分成两批再比。"]
+      },
+      {
+        id: "cmp-one", title: "只有一份", kind: "block",
+        user: "对比一下",
+        files: ["采购合同-v2.docx"],
+        think: [["查看文件", "这段话里只有 1 份可对比的文件。"]],
+        answer: ["现在只有「采购合同-v2.docx」一份。再加一份 Word，就能对比。"]
+      },
+      {
+        id: "cmp-type", title: "格式不支持", kind: "block",
+        user: "对比这两个表",
+        files: ["报价甲.xlsx", "报价乙.xlsx"],
+        think: [["查看文件", "两份都是表格文件。"]],
+        answer: ["「报价甲.xlsx」和「报价乙.xlsx」这次还不能对比。目前只支持 Word、PDF、PPT 和 HTML，而且要同一类型。"]
+      },
+      {
+        id: "cmp-mix", title: "跨类型对比", kind: "block",
+        user: "对比 Word 和 PDF 这两份",
+        files: ["服务说明.docx", "服务说明.pdf"],
+        think: [["查看文件", "一份是 Word，一份是 PDF。"]],
+        answer: ["「服务说明.docx」和「服务说明.pdf」类型不一样。这次只支持同类型互比。请改成两份 Word，或两份 PDF，再发一次。"]
+      },
+      {
+        id: "cmp-lock", title: "文件打不开", kind: "block",
+        user: "对比这两份合同",
+        files: ["采购合同-旧版.docx", "采购合同-终稿.docx"],
+        think: [["读取两份文档", "「采购合同-终稿.docx」打不开。", "fail"]],
+        answer: ["「采购合同-终稿.docx」有密码，读不到正文。去掉密码后再对比。"]
+      },
+      {
+        id: "cmp-scan", title: "扫描件无文字", kind: "block",
+        user: "对比这两份 PDF",
+        files: ["合同-文字版.pdf", "合同扫描件.pdf"],
+        think: [["读取两份 PDF", "「合同扫描件.pdf」抽不出文字，图片也认不出字。", "fail"]],
+        answer: ["「合同扫描件.pdf」里认不出文字，没法逐项对比。换一份有文字的 PDF 再比。"]
+      },
+      {
+        id: "cmp-empty", title: "HTML 空壳", kind: "block",
+        user: "对比这两个页面",
+        files: ["报价页.html", "首页.html"],
+        think: [["读取两个页面", "「首页.html」没有可见标题和正文。", "fail"]],
+        answer: ["「首页.html」几乎没有可见正文，没法对比。换一份有标题和正文的页面。"]
+      },
+      {
+        id: "cmp-topic", title: "主题无关", kind: "block",
+        user: "对比这两份",
+        files: ["报销制度.docx", "课程论文.docx"],
+        think: [["读取两份文档", "一份讲差旅报销，一份讲代码评审。"], ["判断能否对比", "不是同一件事，不出对比表。"]],
+        answer: ["这两份没法比。「报销制度.docx」讲差旅报销，「课程论文.docx」讲代码评审。换一份讲同一件事的文件再比。"]
+      },
+      {
+        id: "cmp-pick", title: "文件还没齐", kind: "pick",
+        user: "对比一下", attach: false,
+        library: ["采购合同-旧版.docx"],
+        slots: [0, -1],
+        think: [["查看已有文件", "这段对话里只有 1 份可以拿来对比的文档。"]],
+        answer: ["对比哪些文件？现在只看到「采购合同-旧版.docx」。再选一份，或上传一份。"]
+      },
+      {
+        id: "cmp-named", title: "点名缺一份", kind: "named",
+        user: "对比「采购合同-旧版」和「采购合同-终稿」", attach: false,
+        library: ["采购合同-旧版.docx"],
+        slots: [0, -1],
+        think: [["查找点名的文件", "找到「采购合同-旧版」，没有「采购合同-终稿」。"]],
+        answer: ["「采购合同-终稿」不在这段对话里。已帮你选上「采购合同-旧版」，再选一份已有文件，或上传一份来对比。"]
+      }
+    ];
+    function compareHistorySpec(id) {
+      return COMPARE_HISTORY.find(item => item.id === id);
+    }
+    function seedCompareHistory(session) {
+      const spec = compareHistorySpec(session.id);
+      if (!spec) return false;
+      const now = Date.now() - (COMPARE_HISTORY.indexOf(spec) + 1) * 180000;
+      session.title = spec.title;
+      session.demo = "compare";
+      session.scenario = spec.id;
+      session.docOpen = false;
+      session.thinking = false;
+      session.running = false;
+      session.progress = false;
+      session.windows = [];
+      session.uploads = [];
+      session.activeWin = 0;
+      session.jobs = [];
+      session.card = null;
+      session.compare = null;
+      const attached = spec.attach === false ? [] : (spec.files || []).map((name, i) => ({ name, size: 42000 + i * 8000 }));
+      const thinkRows = (spec.think || []).map((row, i) => ({ key: "s" + i, title: row[0], note: row[1] || "", state: row[2] || "done" }));
+      const messages = [{ type: "user", text: spec.user, files: attached.length ? attached : undefined, typed: true, at: now - 50000 }];
+      if (thinkRows.length) {
+        messages.push({
+          type: "think", purpose: "paper", mode: "compare", stage: "已完成",
+          rows: thinkRows, open: false, done: true, started: now - 40000, elapsed: 8000, celebrated: true, at: now - 40000
+        });
+      }
+      const answer = { type: "assistant", html: spec.answer.map(text => `<p>${esc(text)}</p>`).join(""), at: now - 20000 };
+      if (spec.kind === "report") {
+        answer.actions = true;
+        const winId = "w-" + spec.id;
+        const cols = spec.cols;
+        const ids = cols.map((_, i) => spec.id + "-" + i);
+        session.windows = [{
+          id: winId,
+          title: spec.report,
+          closed: false,
+          versions: [{ name: "版本1", time: clock(new Date(now)), summary: "对比完成", author: "MoreAI", blocks: [] }],
+          view: 0,
+          live: null,
+          caretKey: null,
+          draftHtml: null,
+          showChanges: false,
+          running: false,
+          undo: [],
+          redo: [],
+          stage: "ppt",
+          mode: "compare",
+          pair: { ids, names: cols.map(col => col.name), left: ids[0], right: ids[1], leftName: cols[0].name, rightName: cols[1] ? cols[1].name : "" },
+          brief: {
+            structured: true,
+            recs: cols.map(col => ({ name: col.name, tag: col.tag || "" })),
+            rows: (spec.rows || []).map(row => ({ label: row[0], state: "diff", cells: row.slice(1) }))
+          }
+        }];
+        session.activeWin = 0;
+        session.docOpen = true;
+        applyWindow(session);
+        messages.push(answer);
+        messages.push({ type: "artifact", winId, title: spec.report, name: spec.report, state: "ready", at: now - 10000 });
+      } else if (spec.kind === "pick" || spec.kind === "named") {
+        const ups = (spec.library || []).map((name, i) => ({ id: spec.id + "-f" + i, name, text: name, time: clock(new Date(now - 120000)) }));
+        session.uploads = ups;
+        const slots = (spec.slots || []).map(index => index < 0 ? "" : (ups[index]?.id || ""));
+        while (slots.length < 2) slots.push("");
+        const data = { slots, left: slots[0], right: slots[1], locked: false, leftName: "", rightName: "" };
+        session.compare = data;
+        messages.push({ ...answer, role: "compare", compare: data });
+      } else {
+        answer.actions = true;
+        messages.push(answer);
+      }
+      session.messages = messages;
+      return true;
+    }
+    const sessions = [
+      ...PAPER_SCENES.map(scene => paperSession(scene.id)),
+      ...COMPARE_HISTORY.map(spec => ({ id: spec.id, title: spec.title, demo: "compare", scenario: spec.id, messages: [] }))
+    ];
 
     let activeId = null;
     let hunkIndex = -1;
@@ -4881,14 +5177,17 @@
         host.innerHTML = `<p class="cmp-verdict">正在提炼两份文档的差异。</p>`;
         return;
       }
-      const pack = compareBrief(session, (win.pair && win.pair.ids) || [win.pair?.left, win.pair?.right].filter(Boolean));
+      const pack = win.brief || compareBrief(session, (win.pair && win.pair.ids) || [win.pair?.left, win.pair?.right].filter(Boolean));
       const diffs = pack.rows.filter(row => row.state === "diff");
       const labels = diffs.map(row => row.label);
       let verdict = "这些文档没有不同。";
       if (!pack.structured) verdict = "有一份文件没有按文档里的项拆开，只能摘录正文。";
       else if (labels.length) verdict = "";
-      const countPill = pack.structured ? `<span class="cmp-pill${labels.length ? "" : " zero"}">${labels.length} 项有改动</span>` : "";
-      const heads = pack.recs.map((rec, i) => `<div class="cmp-colhead${i % 2 ? " alt" : ""}"><i class="cmp-dot${i % 2 ? " alt" : ""}"></i><b>${esc(rec.name)}</b></div>`).join("");
+      const countPill = pack.structured ? `<span class="cmp-pill${labels.length ? "" : " zero"}">${labels.length} 项变动</span>` : "";
+      const heads = pack.recs.map((rec, i) => {
+        const tag = rec.tag ? `<em class="cmp-src">${esc(rec.tag)}</em>` : "";
+        return `<div class="cmp-colhead${i % 2 ? " alt" : ""}"><i class="cmp-dot${i % 2 ? " alt" : ""}"></i><b>${esc(rec.name)}</b>${tag}</div>`;
+      }).join("");
       const rowHtml = (row, index) => `<div class="cmp-item"><i>${index + 1}</i><span>${esc(row.label || row.name)}</span></div>${row.cells.map((text, i) => `<div class="cmp-cell${i % 2 ? " alt" : ""}">${compareRich(text)}</div>`).join("")}`;
       const body = diffs.map(rowHtml).join("");
       const verdictHtml = verdict ? `<p class="cmp-verdict">${esc(verdict)}</p>` : "";
@@ -6477,12 +6776,15 @@
           const item = sessions.find(s => s.id === id);
           const action = ev.target.closest("button")?.dataset.do;
           if (action === "replay" && item) {
-            const fresh = paperSession(item.id);
-            fresh.title = item.title;
-            seedFinishedPaper(fresh);
+            const spec = compareHistorySpec(item.id);
+            const fresh = spec
+              ? { id: spec.id, title: item.title, demo: "compare", scenario: spec.id, messages: [] }
+              : paperSession(item.id);
+            if (spec) seedCompareHistory(fresh);
+            else { fresh.title = item.title; seedFinishedPaper(fresh); }
             sessions.splice(sessions.indexOf(item), 1, fresh);
             openSession(id);
-            setChatsOpen(false);
+            if (!spec) setChatsOpen(false);
           }
           if (action === "rename" && item) {
             const next = prompt("重命名", item.title);
@@ -6500,10 +6802,11 @@
       }
       openSession(sessionEl.dataset.id);
       const opened = current();
-      if (opened?.demo === "paper" && !opened.messages.length) {
-        seedFinishedPaper(opened);
+      if (opened && !opened.messages.length) {
+        if (opened.demo === "compare") seedCompareHistory(opened);
+        else if (opened.demo === "paper") seedFinishedPaper(opened);
         openSession(opened.id);
-        setChatsOpen(false);
+        if (opened.demo === "paper") setChatsOpen(false);
       }
     });
     newChat?.addEventListener("click", showLanding);
@@ -6897,6 +7200,24 @@
         id: "s-upload", cat: "scene", status: "已实现（部分路径）",
         title: "上传文件：成功、OCR 与失败（与线上代码有差异）",
         body: "实现状态：已实现（部分路径）\n【前置】用户在输入框上传文件后发送。\n【流程】逐个读取 → 有文字层直接读取；PDF 读不到文字改用 OCR → 成功的进入对比下拉；失败的逐条在对话里提醒。\n【状态】\n· 全部成功：结论「已读取「a」、「b」，共约 N 字。」\n· 部分成功：成功的照常可用，失败的逐条提醒。\n· 全部失败：只有失败提醒，没有结论。\n· 消息里带「对比」：读取完直接弹出对比卡片并预选。\n【验收】四类失败文案准确；失败的文件不出现在对比下拉里；格式不支持、超过 20 MB 的文件不进入读取。\n【当前 / 缺口】OCR 为模拟（字数是估算的，不展示识别原文）；中文 PDF 的文字层读不到。"
+      },
+      {
+        id: "s-prd-report", cat: "scene", status: "已实现",
+        scenes: ["cmp-contract", "cmp-plan", "cmp-accept", "cmp-ai-doc", "cmp-pdf", "cmp-ppt", "cmp-html", "cmp-html-ai", "cmp-three", "cmp-same", "cmp-weak"],
+        title: "同类型对比报告（对话历史）",
+        body: "实现状态：已实现\n【入口】左侧对话历史。点开即为该场景的结果，不从空白对话重走。\n【覆盖】合同改稿（提示词写明以旧版为准）、两家方案、按标准验收、大纲验 AI 稿、PDF 按页、PPT 按页、HTML 可见正文、HTML 两版、三份报价、两版完全相同、对齐偏弱。\n【结果】右侧只列有差异的行；完全相同时报告仍打开，变动为 0。列名用章节、页、幻灯片或字段，不写「内容 1」。文件名旁标「上传」或「AI」。\n【聊天】短结论加右侧入口。不出现对比模式名称，也不提供改参照的控件。\n【验收】金额、日期、专名的差异出现在报告里。PPT 不列主题色和动画。HTML 不列样式和脚本。对齐偏弱时，聊天说明只列较有把握的差异。"
+      },
+      {
+        id: "s-prd-block", cat: "scene", status: "已实现",
+        scenes: ["cmp-over", "cmp-one", "cmp-type", "cmp-mix", "cmp-lock", "cmp-scan", "cmp-empty", "cmp-topic"],
+        title: "拦住、不出对比表（对话历史）",
+        body: "实现状态：已实现\n【入口】左侧对话历史。\n【覆盖】超过 3 个、只有 1 个、格式不支持、Word 与 PDF 混比、加密打不开、扫描件认不出字、HTML 空壳、主题无关。\n【结果】右侧不打开对比报告。聊天说明比不了的原因，并给出下一步：减到 3 个、补一份同类型文件、改成同一类型，或换一份能读的文件。\n【验收】这些会话里没有「已经比完」，也没有空的对比表。"
+      },
+      {
+        id: "s-prd-pick", cat: "scene", status: "已实现",
+        scenes: ["cmp-pick", "cmp-named"],
+        title: "文件未齐时的选择卡（对话历史）",
+        body: "实现状态：已实现\n【入口】左侧对话历史里的「文件还没齐」「点名缺一份」。\n【文件还没齐】只说了对比，对话里凑不齐 2 份。出选择卡，已有的一份可继续选，或再上传。\n【点名缺一份】点了两份名字，只找到一份。选择卡预选已找到的，并说明缺哪份。\n【验收】文件已经带齐的历史会话不出这张卡，直接是报告或拦住说明。"
       },
       {
         id: "s-gaps", cat: "scene", status: "待补充",
