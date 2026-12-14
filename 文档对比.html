@@ -207,11 +207,6 @@
     #restoreOk:hover { background: var(--brand-hover); }
 
     .pick-card { align-self: flex-start; width: min(520px, 100%); border: 1px solid #f0f0f0; border-radius: 12px; background: #fff; box-shadow: none; padding: 14px; }
-    .upload-card { padding: 8px; }
-    .upload-card button { width: 100%; display: flex; align-items: center; gap: 10px; border: 1px dashed #d7dbe3; border-radius: 10px; background: #f7f8fa; padding: 10px 12px; text-align: left; color: inherit; }
-    .upload-card button:hover { background: #eef0f3; }
-    .upload-card b { display: block; font-size: 14px; line-height: 22px; font-weight: 600; color: #1c2330; }
-    .upload-card small { display: block; font-size: 12px; line-height: 18px; font-weight: 400; color: #8b93a6; }
     .steps { display: flex; align-items: center; gap: 6px; margin-bottom: 12px; }
     .steps i { width: 8px; height: 8px; border-radius: 50%; background: #e3e5e8; }
     .steps i.on { background: var(--brand); }
@@ -1682,10 +1677,6 @@
     html.theme-dark .revise-chips b { background: var(--bg-color-container); color: var(--brand-color); }
 
     html.theme-dark .pick-card { background: var(--bg-color-secondarycontainer); border-color: var(--component-border); box-shadow: none; }
-    html.theme-dark .upload-card button { background: var(--bg-color-container); border-color: var(--component-border); }
-    html.theme-dark .upload-card button:hover { background: rgba(255, 255, 255, .06); }
-    html.theme-dark .upload-card b { color: var(--text-color-primary); }
-    html.theme-dark .upload-card small { color: var(--text-color-secondary); }
     html.theme-dark .steps i { background: #363940; }
     html.theme-dark .steps i.got { background: var(--brand-color-hover-line); }
     html.theme-dark .choice { background: var(--bg-color-container); border-color: var(--component-border); color: var(--text-color-primary); }
@@ -2442,9 +2433,11 @@
         answer: ["一次最多对比 3 个文件。这 4 份请先减到 3 个，或分成两批再比。"]
       },
       {
-        id: "cmp-one", title: "只有一份", kind: "upload",
+        id: "cmp-one", title: "只有一份", kind: "pick",
         user: "对比一下",
         files: ["采购合同-v2.docx"],
+        library: ["采购合同-v2.docx"],
+        slots: [0, -1],
         think: [["查看文件", "这段话里只有 1 份可对比的文件。"]],
         answer: ["现在只有「采购合同-v2.docx」一份。再加一份 Word，就能对比。"]
       },
@@ -2570,9 +2563,6 @@
         applyWindow(session);
         messages.push(answer);
         messages.push({ type: "artifact", winId, title: spec.report, name: spec.report, state: "ready", at: now - 10000 });
-      } else if (spec.kind === "upload") {
-        answer.actions = true;
-        messages.push({ ...answer, role: "upload" });
       } else if (spec.kind === "pick" || spec.kind === "named") {
         const ups = (spec.library || []).map((name, i) => ({ id: spec.id + "-f" + i, name, text: name, time: clock(new Date(now - 120000)) }));
         session.uploads = ups;
@@ -3417,7 +3407,6 @@
         if (m.role === "ask") parts.push(renderCard(session));
         if (m.role === "revise") parts.push(renderRevise(session, m.revise));
         if (m.role === "compare") parts.push(renderCompare(session, m.compare));
-        if (m.role === "upload") parts.push(`<div class="pick-card upload-card"><button type="button" data-upload-open>${fileTypeIcon.docx}<span><b>上传文档</b><small>再加一份 Word</small></span></button><input id="needFile" type="file" accept=".docx,.doc" hidden></div>`);
       });
       const keptFaces = [...messages.querySelectorAll(".ai-face")];
       const keptShine = messages.querySelector(".think-shine");
@@ -5465,11 +5454,6 @@
       if (hunkIndex === 0) focusHunk(0);
     });
     messages.addEventListener("click", event => {
-      const needUpload = event.target.closest("[data-upload-open]");
-      if (needUpload) {
-        needUpload.parentElement.querySelector("#needFile")?.click();
-        return;
-      }
       const opener = event.target.closest("[data-cmp-open]");
       if (opener) {
         const host = opener.closest(".cmp-drop");
@@ -5500,14 +5484,6 @@
       renderThread(false);
     });
     messages.addEventListener("change", event => {
-      const needInput = event.target.closest("#needFile");
-      if (needInput) {
-        const session = current();
-        const file = needInput.files?.[0];
-        needInput.value = "";
-        if (session && file) readUploads(session, [file], "对比");
-        return;
-      }
       const input = event.target.closest("#cmpFile");
       const session = current();
       const file = input?.files?.[0];
@@ -7127,7 +7103,7 @@
       {
         id: "f-compare", cat: "feature", status: "已实现", anchor: ".artifact.cmp",
         title: "对比结果",
-        body: "【有差异】读取文档 → 对齐 → 整理差异。右侧打开对比报告，只列不一样的地方，角标为「N 项变动」。历史会话的页签是 word对比、pdf对比、ppt对比或 html对比；在「word对比」里现场发起的对比，页签仍是「方案对比」。聊天给短结论，并放一张对比卡片作为入口。\n【两版完全相同】聊天说明没有需要单列的差异。不出对比卡片，不打开右侧。\n【对不齐但仍可比】仍出报告，聊天说明只列比较有把握的差异。\n【超过 3 个】聊天说明一次最多 3 个。说明下面放和成功对比相同的对比卡片（双页缩略图，标题 word对比）。右侧默认不打开；点卡片后只重复这条限制，不出对比表。\n【不出报告】只有 1 个、格式不支持、跨类型、打不开、认不出字、HTML 空壳、主题无关。聊天说明原因和下一步，不放对比卡片。只有 1 个时，说明下面另有「上传文档」卡片。\n【内容不相关 · 现场路径】两份主题不同时不生成对比表，回复没有可比性，并建议换一份主题相近的文件。3 份时点名不相关的那两份。相关性按关键词重合度粗略判断。"
+        body: "【有差异】读取文档 → 对齐 → 整理差异。右侧打开对比报告，只列不一样的地方，角标为「N 项变动」。历史会话的页签是 word对比、pdf对比、ppt对比或 html对比；在「word对比」里现场发起的对比，页签仍是「方案对比」。聊天给短结论，并放一张对比卡片作为入口。\n【两版完全相同】聊天说明没有需要单列的差异。不出对比卡片，不打开右侧。\n【对不齐但仍可比】仍出报告，聊天说明只列比较有把握的差异。\n【超过 3 个】聊天说明一次最多 3 个。说明下面放和成功对比相同的对比卡片（双页缩略图，标题 word对比）。右侧默认不打开；点卡片后只重复这条限制，不出对比表。\n【不出报告】只有 1 个、格式不支持、跨类型、打不开、认不出字、HTML 空壳、主题无关。聊天说明原因和下一步，不放对比卡片。只有 1 个时，说明下面是「对比哪些文件」卡片，已有的一份预选，另一份留空。\n【内容不相关 · 现场路径】两份主题不同时不生成对比表，回复没有可比性，并建议换一份主题相近的文件。3 份时点名不相关的那两份。相关性按关键词重合度粗略判断。"
       },
       {
         id: "f-tabs", cat: "feature", status: "已实现", anchor: "#docTabs",
@@ -7222,7 +7198,7 @@
       {
         id: "s-one", cat: "scene", status: "已实现", scenes: ["cmp-one"],
         title: "只有一份",
-        body: "实现状态：已实现\n【入口】左侧历史「只有一份」。只带了采购合同-v2.docx。\n【结果】不出对比报告，不打开右侧。聊天说明再加一份 Word 才能对比。说明文字下面有一张「上传文档」卡片，点开可选一份 Word。"
+        body: "实现状态：已实现\n【入口】左侧历史「只有一份」。只带了采购合同-v2.docx。\n【结果】不出对比报告，不打开右侧。聊天说明再加一份才能对比。说明文字下面是「对比哪些文件」卡片：文件一已选上采购合同-v2.docx，文件二留空，可再选或上传。"
       },
       {
         id: "s-type", cat: "scene", status: "已实现", scenes: ["cmp-type"],
