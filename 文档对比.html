@@ -774,7 +774,6 @@
     .cmp-colhead.item { top: 0; z-index: 4; padding-left: 0; font-size: 12px; line-height: 18px; font-weight: 600; color: #8b93a6; }
     .cmp-colhead.alt { background: transparent; }
     .cmp-colhead b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; line-height: 20px; font-weight: 650; color: #1c2330; }
-    .cmp-src { flex: none; font-style: normal; font-size: 12px; line-height: 18px; font-weight: 400; color: #8b93a6; }
     .cmp-dot { width: 8px; height: 8px; border-radius: 50%; background: #98a2b3; flex: none; }
     .cmp-dot.alt { background: #3b6dff; }
     .cmp-item, .cmp-cell { min-width: 0; }
@@ -1806,7 +1805,6 @@
     html.theme-dark .cmp-doc-meta { color: var(--text-color-secondary); }
     html.theme-dark .cmp-colhead.item,
     html.theme-dark .cmp-item { background: var(--bg-color-container); box-shadow: 10px 0 0 var(--bg-color-container); color: var(--text-color-primary); }
-    html.theme-dark .cmp-src { color: var(--text-color-secondary); }
     html.theme-dark .cmp-colhead b,
     html.theme-dark .cmp-lead,
     html.theme-dark .cmp-points li,
@@ -2355,7 +2353,7 @@
         id: "cmp-pdf", title: "PDF 对比", kind: "report", report: "pdf对比",
         user: "对比这两份 PDF",
         files: ["服务合同-v1.pdf", "服务合同-v2.pdf"],
-        cols: [{ name: "服务合同-v1.pdf", tag: "上传" }, { name: "服务合同-v2.pdf", tag: "上传" }],
+        cols: [{ name: "服务合同-v1.pdf" }, { name: "服务合同-v2.pdf" }],
         think: [["读取两份 PDF", "按页抽出文字。两份都有文字层，没有改走图片识别。"], ["按页对齐", "相同页不列出。"], ["整理差异", "只留标题和关键数字不同的页。"]],
         answer: ["两份 PDF 有 3 页不一样，都在金额和期限上。", "差异在右侧的对比报告里。"],
         rows: [
@@ -2368,7 +2366,7 @@
         id: "cmp-ppt", title: "PPT 对比", kind: "report", report: "ppt对比",
         user: "对比这两份汇报，看哪几页改了",
         files: ["立项汇报-v1.pptx", "立项汇报-v2.pptx"],
-        cols: [{ name: "立项汇报-v1.pptx", tag: "上传" }, { name: "立项汇报-v2.pptx", tag: "上传" }],
+        cols: [{ name: "立项汇报-v1.pptx" }, { name: "立项汇报-v2.pptx" }],
         think: [["读取两份 PPT", "按幻灯片读取标题和要点。"], ["按页标题对齐", "第 3 页是新增页，单独标出。"], ["整理差异", "主题色、字体和动画不列入。"]],
         answer: ["两份汇报有 3 处不一样：报价页数字变了，实施计划改了周期，风险页是新加的。", "差异在右侧的对比报告里。"],
         rows: [
@@ -2381,7 +2379,7 @@
         id: "cmp-html", title: "HTML 对比", kind: "report", report: "html对比",
         user: "对比这两个页面",
         files: ["报价页-甲.html", "报价页-乙.html"],
-        cols: [{ name: "报价页-甲.html", tag: "上传" }, { name: "报价页-乙.html", tag: "上传" }],
+        cols: [{ name: "报价页-甲.html" }, { name: "报价页-乙.html" }],
         think: [["读取两个页面", "只读可见标题、正文和按钮文案。"], ["按标题对齐", "样式和脚本不参与对比。"], ["整理差异", "只留看得见的文字差异。"]],
         answer: ["两个页面有 3 处看得见的差别：标题、价格、主按钮文案。", "差异在右侧的对比报告里。"],
         rows: [
@@ -2394,7 +2392,7 @@
         id: "cmp-html-ai", title: "HTML 两版迭代", kind: "report", report: "html对比",
         user: "看 HTML 第 2 稿比第 1 稿有没有实质变化",
         files: ["报价页-第1稿.html", "报价页-第2稿.html"],
-        cols: [{ name: "报价页-第1稿.html", tag: "AI" }, { name: "报价页-第2稿.html", tag: "AI" }],
+        cols: [{ name: "报价页-第1稿.html" }, { name: "报价页-第2稿.html" }],
         think: [["读取两个页面", "两份都是已生成完的页面。"], ["按标题对齐", "只读可见正文和按钮。"], ["整理差异", "换了说法但意思相同的句子不单列。"]],
         answer: ["第 2 稿有 2 处实质变化：补上了价格说明，主按钮从「了解更多」改成「预约演示」。", "差异在右侧的对比报告里。"],
         rows: [
@@ -2406,7 +2404,7 @@
         id: "cmp-three", title: "三份报价对比", kind: "report", report: "word对比",
         user: "对比这三份报价",
         files: ["甲报价.docx", "乙报价.docx", "丙报价.docx"],
-        cols: [{ name: "甲报价.docx", tag: "上传" }, { name: "乙报价.docx", tag: "上传" }, { name: "丙报价.docx", tag: "上传" }],
+        cols: [{ name: "甲报价.docx" }, { name: "乙报价.docx" }, { name: "丙报价.docx" }],
         think: [["读取三份文档", "读取「甲报价.docx」「乙报价.docx」「丙报价.docx」。"], ["对齐条目", "按总价、工期、质保对照。"], ["整理差异", "三份放在同一张报告里。"]],
         answer: ["三份报价有 3 处不一样。丙的总价最低，但没有写质保。", "差异在右侧的对比报告里。"],
         rows: [
@@ -2426,7 +2424,7 @@
         id: "cmp-weak", title: "对齐偏弱", kind: "report", report: "word对比",
         user: "就比这两份",
         files: ["会议纪要.docx", "项目备忘.docx"],
-        cols: [{ name: "会议纪要.docx", tag: "上传" }, { name: "项目备忘.docx", tag: "上传" }],
+        cols: [{ name: "会议纪要.docx" }, { name: "项目备忘.docx" }],
         think: [["读取两份文档", "两份都在讲同一笔采购，结构对不齐。"], ["对齐章节", "只保留能对上的金额和日期。"], ["整理差异", "对不上的段落不编成空行。"]],
         answer: ["这两份像是同一件事，但对不齐。只列了比较有把握的 2 处：金额和交付日期。", "差异在右侧的对比报告里。"],
         rows: [
@@ -5141,10 +5139,7 @@
       if (!pack.structured) verdict = "有一份文件没有按文档里的项拆开，只能摘录正文。";
       else if (labels.length) verdict = "";
       const countPill = pack.structured ? `<span class="cmp-pill${labels.length ? "" : " zero"}">${labels.length} 项变动</span>` : "";
-      const heads = pack.recs.map((rec, i) => {
-        const tag = rec.tag ? `<em class="cmp-src">${esc(rec.tag)}</em>` : "";
-        return `<div class="cmp-colhead${i % 2 ? " alt" : ""}"><i class="cmp-dot${i % 2 ? " alt" : ""}"></i><b>${esc(rec.name)}</b>${tag}</div>`;
-      }).join("");
+      const heads = pack.recs.map((rec, i) => `<div class="cmp-colhead${i % 2 ? " alt" : ""}"><i class="cmp-dot${i % 2 ? " alt" : ""}"></i><b>${esc(rec.name)}</b></div>`).join("");
       const rowHtml = (row, index) => `<div class="cmp-item"><i>${index + 1}</i><span>${esc(row.label || row.name)}</span></div>${row.cells.map((text, i) => `<div class="cmp-cell${i % 2 ? " alt" : ""}">${compareRich(text)}</div>`).join("")}`;
       const body = diffs.map(rowHtml).join("");
       const verdictHtml = verdict ? `<p class="cmp-verdict">${esc(verdict)}</p>` : "";
@@ -7127,7 +7122,7 @@
       {
         id: "f-compare", cat: "feature", status: "已实现", anchor: ".artifact.cmp",
         title: "对比结果",
-        body: "【有差异】读取文档 → 对齐 → 整理差异。右侧打开对比报告，只列不一样的地方，角标为「N 项变动」。历史会话的页签是 word对比、pdf对比、ppt对比或 html对比；在「word对比」里现场发起的对比，页签仍是「方案对比」。文件名旁可标「上传」或「AI」。聊天给短结论，并放一张对比卡片作为入口。\n【两版完全相同】聊天说明没有需要单列的差异。不出对比卡片，不打开右侧。\n【对不齐但仍可比】仍出报告，聊天说明只列比较有把握的差异。\n【不出报告】超过 3 个、只有 1 个、格式不支持、跨类型、打不开、认不出字、HTML 空壳、主题无关。聊天说明原因和下一步，不放对比卡片。\n【内容不相关 · 现场路径】两份主题不同时不生成对比表，回复没有可比性，并建议换一份主题相近的文件。3 份时点名不相关的那两份。相关性按关键词重合度粗略判断。"
+        body: "【有差异】读取文档 → 对齐 → 整理差异。右侧打开对比报告，只列不一样的地方，角标为「N 项变动」。历史会话的页签是 word对比、pdf对比、ppt对比或 html对比；在「word对比」里现场发起的对比，页签仍是「方案对比」。聊天给短结论，并放一张对比卡片作为入口。\n【两版完全相同】聊天说明没有需要单列的差异。不出对比卡片，不打开右侧。\n【对不齐但仍可比】仍出报告，聊天说明只列比较有把握的差异。\n【不出报告】超过 3 个、只有 1 个、格式不支持、跨类型、打不开、认不出字、HTML 空壳、主题无关。聊天说明原因和下一步，不放对比卡片。\n【内容不相关 · 现场路径】两份主题不同时不生成对比表，回复没有可比性，并建议换一份主题相近的文件。3 份时点名不相关的那两份。相关性按关键词重合度粗略判断。"
       },
       {
         id: "f-tabs", cat: "feature", status: "已实现", anchor: "#docTabs",
@@ -7182,7 +7177,7 @@
       {
         id: "s-pdf", cat: "scene", status: "已实现", scenes: ["cmp-pdf"],
         title: "PDF 对比",
-        body: "实现状态：已实现\n【入口】左侧历史「PDF 对比」。点开即结果。\n【文件】服务合同-v1.pdf、服务合同-v2.pdf，均标「上传」。\n【结果】右侧页签「pdf对比」，3 项变动：第 1 页封面服务费、第 3 页付款、第 5 页期限。聊天有短结论和对比卡片。"
+        body: "实现状态：已实现\n【入口】左侧历史「PDF 对比」。点开即结果。\n【文件】服务合同-v1.pdf、服务合同-v2.pdf。\n【结果】右侧页签「pdf对比」，3 项变动：第 1 页封面服务费、第 3 页付款、第 5 页期限。聊天有短结论和对比卡片。"
       },
       {
         id: "s-ppt", cat: "scene", status: "已实现", scenes: ["cmp-ppt"],
@@ -7197,7 +7192,7 @@
       {
         id: "s-html-ai", cat: "scene", status: "已实现", scenes: ["cmp-html-ai"],
         title: "HTML 两版迭代",
-        body: "实现状态：已实现\n【入口】左侧历史「HTML 两版迭代」。\n【文件】报价页第 1 稿、第 2 稿，均标「AI」。\n【结果】右侧页签「html对比」。只留实质变化：补上价格说明，主按钮从「了解更多」改为「预约演示」。换了说法但意思相同的句子不单列。"
+        body: "实现状态：已实现\n【入口】左侧历史「HTML 两版迭代」。\n【文件】报价页第 1 稿、第 2 稿，两份都是 AI 生成稿。\n【结果】右侧页签「html对比」。只留实质变化：补上价格说明，主按钮从「了解更多」改为「预约演示」。换了说法但意思相同的句子不单列。"
       },
       {
         id: "s-three", cat: "scene", status: "已实现", scenes: ["cmp-three"],
