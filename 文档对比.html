@@ -2433,11 +2433,11 @@
         ]
       },
       {
-        id: "cmp-over", title: "超过三份", kind: "pick",
+        id: "cmp-over", title: "超过三份", kind: "report", report: "word对比", cardOnly: true,
         user: "把这四份一起对比",
         files: ["方案甲.docx", "方案乙.docx", "方案丙.docx", "方案丁.docx"],
-        library: ["方案甲.docx", "方案乙.docx", "方案丙.docx", "方案丁.docx"],
-        slots: [0, 1, 2],
+        cols: [{ name: "方案甲.docx" }, { name: "方案乙.docx" }, { name: "方案丙.docx" }, { name: "方案丁.docx" }],
+        note: "一次最多对比 3 个文件。请先减到 3 个，或分成两批再比。",
         think: [["核对数量", "一次拿到 4 份文件。"]],
         answer: ["一次最多对比 3 个文件。这 4 份请先减到 3 个，或分成两批再比。"]
       },
@@ -2560,12 +2560,13 @@
           pair: { ids, names: cols.map(col => col.name), left: ids[0], right: ids[1], leftName: cols[0].name, rightName: cols[1] ? cols[1].name : "" },
           brief: {
             structured: true,
+            note: spec.note || "",
             recs: cols.map(col => ({ name: col.name, tag: col.tag || "" })),
             rows: (spec.rows || []).map(row => ({ label: row[0], state: "diff", cells: row.slice(1) }))
           }
         }];
         session.activeWin = 0;
-        session.docOpen = true;
+        session.docOpen = !spec.cardOnly;
         applyWindow(session);
         messages.push(answer);
         messages.push({ type: "artifact", winId, title: spec.report, name: spec.report, state: "ready", at: now - 10000 });
@@ -5138,14 +5139,16 @@
       const diffs = pack.rows.filter(row => row.state === "diff");
       const labels = diffs.map(row => row.label);
       let verdict = "这些文档没有不同。";
-      if (!pack.structured) verdict = "有一份文件没有按文档里的项拆开，只能摘录正文。";
+      if (pack.note) verdict = pack.note;
+      else if (!pack.structured) verdict = "有一份文件没有按文档里的项拆开，只能摘录正文。";
       else if (labels.length) verdict = "";
-      const countPill = pack.structured ? `<span class="cmp-pill${labels.length ? "" : " zero"}">${labels.length} 项变动</span>` : "";
+      const countPill = pack.structured && !pack.note ? `<span class="cmp-pill${labels.length ? "" : " zero"}">${labels.length} 项变动</span>` : "";
       const heads = pack.recs.map((rec, i) => `<div class="cmp-colhead${i % 2 ? " alt" : ""}"><i class="cmp-dot${i % 2 ? " alt" : ""}"></i><b>${esc(rec.name)}</b></div>`).join("");
       const rowHtml = (row, index) => `<div class="cmp-item"><i>${index + 1}</i><span>${esc(row.label || row.name)}</span></div>${row.cells.map((text, i) => `<div class="cmp-cell${i % 2 ? " alt" : ""}">${compareRich(text)}</div>`).join("")}`;
       const body = diffs.map(rowHtml).join("");
       const verdictHtml = verdict ? `<p class="cmp-verdict">${esc(verdict)}</p>` : "";
-      host.innerHTML = `<div class="cmp-summary"><div class="cmp-summary-row">${countPill}</div>${verdictHtml}</div><div class="cmp-board" style="--cmp-n:${pack.recs.length}"><div class="cmp-colhead item">对比项</div>${heads}${body}</div>`;
+      const board = pack.note ? "" : `<div class="cmp-board" style="--cmp-n:${pack.recs.length}"><div class="cmp-colhead item">对比项</div>${heads}${body}</div>`;
+      host.innerHTML = `<div class="cmp-summary"><div class="cmp-summary-row">${countPill}</div>${verdictHtml}</div>${board}`;
     }
     function isFollowText(text) {
       return text.includes("再生成一版");
@@ -7124,7 +7127,7 @@
       {
         id: "f-compare", cat: "feature", status: "已实现", anchor: ".artifact.cmp",
         title: "对比结果",
-        body: "【有差异】读取文档 → 对齐 → 整理差异。右侧打开对比报告，只列不一样的地方，角标为「N 项变动」。历史会话的页签是 word对比、pdf对比、ppt对比或 html对比；在「word对比」里现场发起的对比，页签仍是「方案对比」。聊天给短结论，并放一张对比卡片作为入口。\n【两版完全相同】聊天说明没有需要单列的差异。不出对比卡片，不打开右侧。\n【对不齐但仍可比】仍出报告，聊天说明只列比较有把握的差异。\n【超过 3 个】不出右侧报告。聊天说明一次最多 3 个，说明下面放「对比哪些文件」卡片，已预选前 3 份，多出来的留在下拉里替换。\n【不出报告】只有 1 个、格式不支持、跨类型、打不开、认不出字、HTML 空壳、主题无关。聊天说明原因和下一步，不放对比卡片。只有 1 个时，说明下面另有「上传文档」卡片。\n【内容不相关 · 现场路径】两份主题不同时不生成对比表，回复没有可比性，并建议换一份主题相近的文件。3 份时点名不相关的那两份。相关性按关键词重合度粗略判断。"
+        body: "【有差异】读取文档 → 对齐 → 整理差异。右侧打开对比报告，只列不一样的地方，角标为「N 项变动」。历史会话的页签是 word对比、pdf对比、ppt对比或 html对比；在「word对比」里现场发起的对比，页签仍是「方案对比」。聊天给短结论，并放一张对比卡片作为入口。\n【两版完全相同】聊天说明没有需要单列的差异。不出对比卡片，不打开右侧。\n【对不齐但仍可比】仍出报告，聊天说明只列比较有把握的差异。\n【超过 3 个】聊天说明一次最多 3 个。说明下面放和成功对比相同的对比卡片（双页缩略图，标题 word对比）。右侧默认不打开；点卡片后只重复这条限制，不出对比表。\n【不出报告】只有 1 个、格式不支持、跨类型、打不开、认不出字、HTML 空壳、主题无关。聊天说明原因和下一步，不放对比卡片。只有 1 个时，说明下面另有「上传文档」卡片。\n【内容不相关 · 现场路径】两份主题不同时不生成对比表，回复没有可比性，并建议换一份主题相近的文件。3 份时点名不相关的那两份。相关性按关键词重合度粗略判断。"
       },
       {
         id: "f-tabs", cat: "feature", status: "已实现", anchor: "#docTabs",
@@ -7214,7 +7217,7 @@
       {
         id: "s-over", cat: "scene", status: "已实现", scenes: ["cmp-over"],
         title: "超过三份",
-        body: "实现状态：已实现\n【入口】左侧历史「超过三份」。一次带上 4 份方案。\n【结果】不打开右侧。聊天说明一次最多 3 个。说明文字下面是「对比哪些文件」卡片，已选上方案甲、乙、丙，方案丁可在下拉里替换。最多 3 份。"
+        body: "实现状态：已实现\n【入口】左侧历史「超过三份」。一次带上 4 份方案。\n【结果】聊天说明一次最多 3 个。说明文字下面是和成功对比相同的对比卡片，标题「word对比」，副标题是四份文件名。右侧默认不打开。点卡片后只重复这条限制，不出对比表。"
       },
       {
         id: "s-one", cat: "scene", status: "已实现", scenes: ["cmp-one"],
