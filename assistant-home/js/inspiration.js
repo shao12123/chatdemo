@@ -1,0 +1,92 @@
+(() => {
+  const home = document.querySelector('.home');
+  const stage = home.querySelector('.home-stage');
+  const dock = stage.querySelector('.home-composer-mount');
+  const shell = dock.querySelector('.home-composer');
+  const wall = stage.querySelector('.wall');
+  const back = stage.querySelector('.home-return');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const templates = window.KreaWall.initWall(stage, window.inspirationTemplates);
+
+  let previousRange = 0;
+  let progress = 0;
+  function position() {
+    const h = stage.clientHeight;
+    const range = home.scrollHeight - home.clientHeight;
+    if (previousRange && range !== previousRange) home.scrollTop = progress * range;
+    previousRange = range;
+    const atEnd = range > 0 && home.scrollTop >= range - 1;
+    const t = atEnd ? 1 : Math.max(0, home.scrollTop / Math.max(1, range));
+    progress = t;
+    const p = t * t * (3 - 2 * t);
+    // Measure the compact editor before anchoring the glass and bottom shade.
+    stage.style.setProperty('--progress', p);
+    const shellHeight = shell.offsetHeight;
+    const bottom = Math.max(0, h - shellHeight - 18);
+    const start = Math.min(stage.clientWidth < 720 ? 176 : 264, Math.max(80, h - dock.offsetHeight - 173));
+    const wallStart = Math.min(h, Math.max(h - 132, start + dock.offsetHeight + 85));
+    stage.classList.toggle('over-templates', p > 0);
+    home.parentElement.style.setProperty('--scene-opacity', Math.max(0, 1 - p * 1.35));
+    stage.style.setProperty('--shell-height', shellHeight + 'px');
+    stage.style.setProperty('--suggest-opacity', Math.max(0, 1 - p * 4));
+    stage.classList.toggle('hide-suggestions', p >= .25);
+    stage.style.setProperty('--preview', Math.max(0, 1 - 5 * p));
+    stage.style.setProperty('--heading-y', (start - 70) + 'px');
+    stage.style.setProperty('--dock-y', (start + (bottom - start) * p) + 'px');
+    // Match the wall's ending speed to one pixel per pixel of scroll.
+    // Keep the original easing for the composer and background.
+    const wallY = wallStart * (1 - p) + range * t * t * (1 - t);
+    stage.style.setProperty('--wall-y', wallY + 'px');
+    // The 36px heading sits 12px above the wall. Fade only inside the top shade.
+    const headingY = wallY - 48;
+    stage.style.setProperty('--section-opacity', Math.min(1, Math.max(0, headingY / 64)));
+    const topShade = Math.max(0, 1 - wallY / 112);
+    stage.style.setProperty('--top-shade', topShade);
+    stage.style.setProperty('--shade-height', Math.max(0, shellHeight - 6) + 'px');
+    // Native page scrolling owns the gesture until the wall fills the viewport.
+    templates?.sync(topShade);
+    wall.classList.toggle('expanded', atEnd);
+    back.hidden = !atEnd;
+  }
+  // Listen on the scroller so a gesture starting above the cards keeps
+  // its target even after the wall has moved underneath the pointer.
+  home.addEventListener('wheel', e => {
+    if (!templates || e.defaultPrevented || e.ctrlKey || e.metaKey) return;
+    // Respect a scrollable editor, but allow an empty composer to pass
+    // the same gesture through when it moves underneath the pointer.
+    if (e.composedPath().some(node =>
+      node.matches?.('textarea, [contenteditable]') &&
+      node.scrollHeight > node.clientHeight && node.scrollTop + node.clientHeight < node.scrollHeight
+    )) return;
+    const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? home.clientHeight : 1;
+    const horizontal = e.shiftKey && !e.deltaX;
+    const dx = (horizontal ? e.deltaY : e.deltaX) * unit;
+    const dy = horizontal ? 0 : e.deltaY * unit;
+    if (-dy > Math.abs(dx)) return;
+    const range = home.scrollHeight - home.clientHeight;
+    const remaining = Math.max(0, range - home.scrollTop);
+    if (remaining > 0 && dy <= remaining) return;
+    if (!range) return;
+    e.preventDefault();
+    if (remaining > 0 || !wall.classList.contains('expanded')) {
+      home.scrollTop = range;
+      position();
+    }
+    templates.pan(dx, dy - remaining);
+  }, {passive: false});
+
+  function goHome() {
+    home.scrollTo({top: 0, behavior: reduce.matches ? 'instant' : 'smooth'});
+  }
+  back.addEventListener('click', goHome);
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !back.hidden && !e.defaultPrevented &&
+        !document.querySelector('.home-dialog:not([hidden])') &&
+        !e.target.closest('textarea, input, [contenteditable]')) goHome();
+  });
+  home.addEventListener('scroll', position, {passive: true});
+  const observer = new ResizeObserver(position);
+  observer.observe(stage);
+  observer.observe(dock);
+  position();
+})();

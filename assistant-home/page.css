@@ -1,0 +1,922 @@
+/* 对照 moreai-electron assistant-ppt-landing.tsx。只服务这一页。 */
+
+.app {
+  height: 100dvh;
+  min-height: 0;
+}
+
+.main {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  background: var(--mono-paper);
+}
+
+html:is(.dark, .theme-dark) .main {
+  --home-night: color-mix(in srgb, var(--color-black) 94%, var(--color-white-1));
+  background: var(--home-night);
+}
+
+.home-shader {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: .43;
+}
+
+html:is(.dark, .theme-dark) .home-shader {
+  opacity: .49;
+}
+
+.home {
+  --home-card-shadow: 0 1.4px 2.7px var(--market-expert-detail-icon-border);
+  --home-hover-shadow: 0 6px 16px rgb(from var(--composer-home-shell-border) r g b / 12%);
+  flex: 1;
+  position: relative;
+  min-height: 0;
+  overflow: hidden auto;
+  scrollbar-width: none;
+  overflow-anchor: none;
+  overscroll-behavior: contain;
+  background: none;
+  font-family: "PingFang SC", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC", "Source Han Sans SC", sans-serif;
+}
+
+.home-pro {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 32px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--composer-home-upgrade);
+  color: var(--color-white-1);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 22px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.home-pro:hover {
+  filter: brightness(1.05);
+}
+
+.home-pro img {
+  width: 15px;
+  height: 15px;
+}
+
+/* The sticky viewport and its trailing spacer give the page one scroll range. */
+.home::after { content: ""; display: block; height: 85%; }
+.home-stage {
+  position: sticky;
+  top: 0;
+  height: 100%;
+  overflow: clip;
+  isolation: isolate;
+  --progress: 0;
+  --compact: clamp(0, 4 * var(--progress) - 3, 1);
+  --wall-y: calc(100% - 132px);
+}
+/* Anchor the fade to the sticky viewport, independently of the moving wall. */
+.home-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 112px;
+  pointer-events: none;
+  z-index: 1;
+  opacity: var(--top-shade, 0);
+  background: linear-gradient(to bottom,
+    rgb(var(--shade-tone) / .94),
+    rgb(var(--shade-tone) / .68) 30%,
+    rgb(var(--shade-tone) / .22) 70%,
+    rgb(var(--shade-tone) / 0));
+}
+.home-intro {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.home-intro .home-title {
+  position: absolute;
+  inset: var(--heading-y, 194px) 0 auto;
+  opacity: clamp(0, 1 - var(--progress) * 3, 1);
+  transform: translateY(calc(-90px * var(--progress)));
+}
+.home-intro .home-composer-mount {
+  position: absolute;
+  isolation: isolate;
+  inset: var(--dock-y, 264px) 0 auto;
+  width: min(740px, 100% - 48px);
+  pointer-events: auto;
+}
+.main[data-scheme="5"] .home-intro .home-composer-mount {
+  margin-top: calc(40px * (1 - var(--progress, 0)));
+}
+.home-intro .home-composer { width: 100%; }
+.home-inspiration {
+  position: absolute;
+  inset: 0;
+  transform: translateY(var(--wall-y));
+}
+.home-inspiration .home-section {
+  position: absolute;
+  bottom: 100%;
+  left: var(--template-gutter, 2%);
+  margin: 0 0 12px;
+  opacity: var(--section-opacity, 1);
+}
+.home-inspiration .wall:not(.expanded) { touch-action: pan-y; cursor: auto; }
+.home-inspiration .wall.expanded { touch-action: pan-up pinch-zoom; }
+.home-inspiration .wall {
+  clip-path: inset(0 calc(max(0px, var(--template-gutter) - 1px) * var(--preview)) max(0px, (100% - var(--row-height)) * var(--preview)));
+}
+.home-inspiration .lens { top: calc(var(--row-height) / 2); }
+.home-stage { --shade-tone: 255 255 255; }
+html:is(.dark,.theme-dark) .home-stage { --shade-tone: 0 0 0; }
+.home-inspiration .shade {
+  --tone: var(--shade-tone);
+  --inset: var(--shade-height, 129px);
+  opacity: var(--progress);
+}
+.home-return:not([hidden]) {
+  position: absolute;
+  z-index: 3;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 14px;
+  height: 38px;
+  border-radius: 99px;
+  border: 1px solid rgb(from var(--mono-ink) r g b / 14%);
+  background: rgb(from var(--mono-panel) r g b / 75%);
+  backdrop-filter: blur(16px);
+  color: var(--mono-ink);
+  cursor: pointer;
+}
+/* Keep the optical rim visible while lifting the button face on hover. */
+.home-return::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: rgb(from var(--mono-ink) r g b / 15%);
+  box-shadow: inset 0 0 0 1px rgb(from var(--mono-ink) r g b / 32%);
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+.home-return:is(:hover, :focus-visible)::after { opacity: 1; }
+.home-return:active::after { opacity: .55; }
+@media (prefers-reduced-motion: no-preference) {
+  .home-return > svg { transition: transform 150ms ease; }
+  .home-return:is(:hover, :focus-visible) > svg { transform: translateY(-2px); }
+}
+.home-return > canvas {
+  position: absolute;
+  inset: -1px;
+  width: calc(100% + 2px);
+  height: calc(100% + 2px);
+  pointer-events: none;
+  z-index: -1;
+  display: none;
+}
+.home-return.has-glass:not([hidden]) {
+  background: transparent;
+  border-color: transparent;
+  backdrop-filter: blur(15px) saturate(125%);
+  box-shadow: 0 3px 12px rgb(0 0 0 / 12%);
+}
+.home-return.has-glass > canvas { display: block; }
+
+
+.home-title {
+  margin: 0 0 30px;
+  color: var(--mono-ink);
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 40px;
+  text-align: center;
+}
+
+html.dark .home-title,
+html.theme-dark .home-title {
+  color: var(--color-white-1);
+}
+
+/* 输入框样式见 css/composer.css + mai-composer；本页只留挂载与模板 chip */
+.home-composer-mount {
+  width: min(740px, 100%);
+  margin: 0 auto;
+  position: relative;
+}
+
+.home-composer-mount .home-chip {
+  position: absolute;
+  z-index: 2;
+  top: 46px;
+  left: 18px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  height: 34px;
+  padding: 0 8px 0 5px;
+  border-radius: var(--radius-md);
+  background: var(--composer-home-credits-border);
+  color: var(--chat-file-ppt-foreground);
+  font-size: 14px;
+  line-height: 22px;
+}
+
+.home-composer-mount .home-chip[hidden] {
+  display: none;
+}
+
+.home-composer-mount .home-chip img {
+  width: 16px;
+  height: 16px;
+}
+
+.home-composer-mount .home-chip button {
+  display: grid;
+  width: 14px;
+  height: 14px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+:where(.main[data-scheme]) .home .home-panel {
+  /* At the wall: 22px text, 6px gap, 28px tools and 24px padding. */
+  height: calc(120px - 40px * var(--compact, 0));
+  row-gap: calc(6px * var(--compact, 0));
+}
+
+.home-stage .home-panel .home-field {
+  height: calc(88px - 66px * var(--compact));
+  min-height: 22px;
+}
+
+html:not(.dark, .theme-dark) :where(.main[data-scheme]) .home .home-panel {
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 8%);
+  transition: background-color 220ms ease, box-shadow 180ms ease;
+}
+
+html:not(.dark, .theme-dark) :where(.main[data-scheme]) .home .home-panel:focus-within {
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 18%);
+}
+
+:where(.main[data-scheme]) .home .home-panel.has-slot-top,
+:where(.main[data-scheme]) .home-composer-mount.has-chip mai-composer .home-panel {
+  height: auto;
+  min-height: calc(120px - 40px * var(--compact, 0));
+}
+
+.home-composer-mount.has-chip mai-composer .home-panel {
+  padding-top: 48px;
+}
+
+.home-icon-btn {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--chat-composer-plus-foreground);
+}
+
+.home-section {
+  margin: 0 0 24px;
+  color: var(--composer-home-mode-fg-hover);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 36px;
+}
+
+html.dark .home-section,
+html.theme-dark .home-section {
+  color: var(--mono-ink);
+}
+
+.home-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  padding-bottom: 24px;
+}
+
+.home-card {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.home-card img {
+  width: 100%;
+  aspect-ratio: 350 / 197;
+  object-fit: cover;
+  border: 0.67px solid var(--color-gray-3);
+  border-radius: var(--radius-md);
+  box-shadow: var(--home-card-shadow);
+}
+
+.home-card:hover img {
+  box-shadow: var(--home-hover-shadow);
+  filter: brightness(1.03);
+  transform: translateY(-1px);
+}
+
+.home-dialog {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  --home-backdrop: rgb(from var(--color-black) r g b / 40%);
+  background: var(--home-backdrop);
+}
+
+.home-dialog[hidden] {
+  display: none;
+}
+
+.home-dialog-card {
+  width: min(720px, calc(100% - 48px));
+  padding: 16px;
+  border-radius: var(--radius-xl);
+  background: var(--color-white-1);
+  box-shadow: var(--shadow-3);
+}
+
+.home-dialog-card header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.home-dialog-card h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.home-dialog-card img {
+  width: 100%;
+  max-height: 360px;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+}
+
+.home-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.home-use {
+  height: 32px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--brand-color);
+  color: var(--color-white-1);
+}
+
+@media (max-width: 900px) {
+  .home-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+
+}
+
+/* 首页专用中性色。升级入口继续使用组件库的渐变。 */
+body {
+  --mono-ink: color-mix(in srgb, var(--color-gray-12) 65%, var(--color-brand-dark-9));
+  --mono-paper: color-mix(in srgb, var(--color-white-1) 48%, var(--color-brand-12));
+  --mono-panel: color-mix(in srgb, var(--color-white-1) 75%, var(--color-brand-12));
+  --mono-side: color-mix(in srgb, var(--mono-ink) 3%, var(--mono-paper));
+  --mono-raised: color-mix(in srgb, var(--mono-ink) 5%, var(--mono-panel));
+  --mono-line: color-mix(in srgb, var(--mono-ink) 13%, var(--mono-panel));
+  --mono-muted: color-mix(in srgb, var(--mono-ink) 68%, var(--mono-panel));
+  --mono-shadow: 0 2px 10px rgb(from var(--color-black) r g b / 6%);
+  --mono-depth: 0 1px 2px rgb(from var(--color-black) r g b / 10%);
+  --brand-color: var(--mono-ink);
+  --popover: var(--mono-panel);
+  --popover-foreground: var(--mono-ink);
+  --sidebar-canvas: var(--mono-side);
+  --sidebar-gradient: none;
+  --sidebar-foreground: var(--mono-ink);
+  --sidebar-nav-fg: color-mix(in srgb, var(--mono-ink) 84%, var(--mono-side));
+  --sidebar-muted-label: var(--mono-muted);
+  --sidebar-accent-active: color-mix(in srgb, var(--mono-ink) 9%, var(--mono-side));
+  --sidebar-border: var(--mono-line);
+  --avatar-fallback: var(--sidebar-accent-active);
+  --composer-home-shell-bg: var(--mono-raised);
+  --composer-home-shell-border: var(--mono-line);
+  --composer-home-shell-shadow: var(--mono-shadow);
+  --composer-home-panel-bg: var(--mono-panel);
+  --composer-home-mode-on-bg: var(--mono-panel);
+  --composer-home-mode-on-shadow: var(--mono-depth);
+  --composer-home-mode-fg: var(--mono-muted);
+  --composer-home-mode-fg-hover: var(--mono-ink);
+  --composer-home-placeholder: var(--mono-muted);
+  --composer-home-suggest-fg: var(--mono-muted);
+  --composer-home-suggest-hover: var(--mono-ink);
+  --composer-home-credits-bg: var(--mono-raised);
+  --composer-home-credits-border: var(--mono-line);
+  --composer-send-fill: var(--mono-ink);
+  --chat-composer-plus-foreground: var(--mono-ink);
+  --chat-file-ppt-foreground: var(--mono-ink);
+  --chat-surface: var(--mono-panel);
+  --chat-composer-border: var(--mono-line);
+  accent-color: var(--mono-ink);
+}
+
+html:not(.dark, .theme-dark) body {
+  --mono-muted: color-mix(in srgb, var(--mono-ink) 68%, color-mix(in srgb, var(--color-brand-3) 16%, var(--mono-panel)));
+  --mono-line: color-mix(in srgb, var(--mono-ink) 12%, color-mix(in srgb, var(--color-brand-11) 24%, var(--mono-panel)));
+  --sidebar-accent-active: color-mix(in srgb, var(--mono-ink) 8%, color-mix(in srgb, var(--color-brand-11) 28%, var(--mono-side)));
+  --mono-shadow: 0 2px 10px rgb(from var(--mono-ink) r g b / 6%);
+  --mono-depth: 0 1px 2px rgb(from var(--mono-ink) r g b / 10%);
+  --foreground: var(--mono-ink);
+  --background: var(--mono-paper);
+  --card: var(--mono-panel);
+  --border: var(--mono-line);
+  --muted-foreground: var(--mono-muted);
+}
+
+html:is(.dark, .theme-dark) body {
+  --mono-ink: color-mix(in srgb, var(--color-white-1) 94%, var(--color-black));
+  --mono-paper: color-mix(in srgb, var(--color-black) 94%, var(--color-white-1));
+  --mono-panel: color-mix(in srgb, var(--color-black) 87%, var(--color-white-1));
+  --mono-side: color-mix(in srgb, var(--color-black) 91%, var(--color-white-1));
+}
+
+.app, .home-dialog { color: var(--mono-ink); }
+.sidebar-mark, .home-send, .home-use { color: var(--mono-paper); }
+.home-dialog-card { background: var(--mono-panel); }
+.home-card img { border-color: var(--mono-line); }
+.home-chip img, .sidebar-user-avatar,
+.home-credits > mai-icon, .home-plus, .home-speed, .home-suggest mai-icon,
+.sidebar-flyout, .composer-plus-menu, [role="tooltip"] {
+  filter: grayscale(1);
+}
+
+.user-menu, .user-menu-sub { box-shadow: var(--shadow-2); }
+:focus-visible { outline-color: var(--mono-ink); }
+
+/* 玻璃外壳通过底色分层，选中模式只改变背景。 */
+:where(.main[data-scheme]) .home .home-composer {
+  --glass-clear: rgb(from var(--color-white-1) r g b / 0%);
+  --glass-surface: color-mix(in srgb, var(--mono-raised) 70%, var(--mono-line));
+  --glass-base: rgb(from var(--glass-surface) r g b / 84%);
+  --glass-sheen: rgb(from var(--color-white-1) r g b / 14%);
+  --glass-soft-shadow: transparent;
+  --composer-home-shell-border: var(--glass-clear);
+  --composer-home-shell-shadow: 0 8px 24px -8px var(--glass-soft-shadow);
+  --composer-home-mode-on-bg: rgb(from var(--mono-ink) r g b / 7%);
+  --composer-home-mode-on-shadow: none;
+}
+
+html:is(.dark, .theme-dark) :where(.main[data-scheme]) .home .home-composer {
+  --glass-base: rgb(from var(--mono-raised) r g b / 56%);
+  --glass-sheen: rgb(from var(--color-white-1) r g b / 7%);
+  --glass-soft-shadow: rgb(from var(--color-black) r g b / 24%);
+  --composer-home-panel-bg: color-mix(in srgb, var(--mono-paper) 82%, var(--mono-panel));
+  --composer-home-mode-on-bg: rgb(255 255 255 / 10%);
+}
+
+:where(.main[data-scheme]) .home .home-mode.is-on {
+  color: var(--mono-ink);
+  font-weight: 500;
+}
+
+html:is(.dark, .theme-dark) :where(.main[data-scheme]) .home .home-mode.is-on {
+  color: #fff;
+}
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :where(.main[data-scheme]) .home .home-composer {
+    position: relative;
+    isolation: isolate;
+    --composer-home-shell-bg: transparent;
+    --shine-x: 12%;
+    --shine-y: 0%;
+    --composer-home-shell-shadow: 0 10px 30px -10px var(--glass-soft-shadow);
+  }
+
+  html:not(.dark, .theme-dark) :where(.main[data-scheme]) .home .home-composer {
+    --glass-base: rgb(from var(--glass-surface) r g b / 68%);
+    --glass-sheen: rgb(255 255 255 / 48%);
+    --composer-home-shell-shadow: 0 0 0 1px rgb(20 24 38 / 4%);
+  }
+
+  /* 只让输入面板的底色透光，保留文字、控件和外层标签栏的对比度。 */
+  :where(.main[data-scheme]) .home .home-panel {
+    transition: background-color 220ms ease;
+    --panel-glass: rgb(from var(--composer-home-panel-bg) r g b / 52%);
+    background-color: var(--panel-glass);
+    -webkit-backdrop-filter: blur(7px);
+    backdrop-filter: blur(7px);
+  }
+
+  html:is(.dark, .theme-dark) :where(.main[data-scheme]) .home .home-panel {
+    --panel-glass: rgb(from var(--composer-home-panel-bg) r g b / 40%);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 7%);
+  }
+
+  html:is(.dark, .theme-dark) :where(.main[data-scheme]) .home .home-panel:focus-within {
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 16%);
+  }
+
+  html:is(.dark, .theme-dark) :where(.main[data-scheme]) .home .home-panel:hover,
+  html:is(.dark, .theme-dark) :where(.main[data-scheme]) .home-composer-mount:has(.home-chip:hover) .home-panel {
+    background-color: var(--composer-home-panel-bg);
+  }
+
+  :where(.main[data-scheme]) .home .home-composer::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    z-index: -1;
+    border-radius: var(--chat-composer-radius);
+    background: #fafafa;
+    pointer-events: none;
+  }
+
+  html:is(.dark, .theme-dark) :where(.main[data-scheme]) .home .home-composer::before {
+    background: #131313;
+  }
+  html:is(.dark, .theme-dark) :where(.main[data-scheme]) .home .home-composer::after { content: none; }
+
+  :where(.main[data-scheme]) .home .home-composer::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: var(--chat-composer-radius);
+    padding: 1px;
+    opacity: .42;
+    background:
+      radial-gradient(165px 140px at var(--shine-x) var(--shine-y), rgb(255 255 255 / 78%), transparent),
+      linear-gradient(153deg, #fff9, #fff2 22%, #fff1 58%, #fff7 89%, #fff2);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+}
+
+/* Libraries.dev BorderBeam md / colorful. MIT, assets/border-beam-LICENSE.txt.
+   复用输入面板的伪元素，菜单无需跟随光效裁切。 */
+@property --beam-turn {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: true;
+}
+@keyframes home-beam-spin { to { --beam-turn: 360deg; } }
+@keyframes home-beam-hue {
+  0%, 100% { filter: hue-rotate(-30deg) brightness(var(--beam-brightness, 1.3)) saturate(var(--beam-saturation)); }
+  50% { filter: hue-rotate(30deg) brightness(var(--beam-brightness, 1.3)) saturate(var(--beam-saturation)); }
+}
+
+@media (any-hover: hover) {
+  .home .home-panel {
+    position: relative;
+    isolation: isolate;
+    --beam-clear: rgb(from var(--color-white-1) r g b / 0%);
+    --beam-hot: var(--color-black);
+    --beam-pink: color-mix(in oklch shorter hue, var(--color-red-1) 68%, var(--color-purple-1));
+    --beam-magenta: color-mix(in oklch shorter hue, var(--color-red-1) 38%, var(--color-purple-1));
+    --beam-blue: var(--color-brand-3);
+    --beam-purple: var(--color-purple-1);
+    --beam-inner: .26;
+    --beam-stroke: .12;
+    --beam-bloom: .34;
+    --beam-saturation: 1.5;
+    --beam-reflection: inset 0 0 9px 1px rgb(from var(--beam-hot) r g b / 14%);
+    --beam-alpha: 0;
+    --beam-play: paused;
+    --beam-fade: .5s;
+    animation: home-beam-spin 1.96s linear infinite;
+    animation-play-state: var(--beam-play);
+  }
+  html:is(.dark,.theme-dark) .home .home-panel {
+    --beam-hot: var(--color-white-1);
+    --beam-inner: .42;
+    --beam-stroke: .26;
+    --beam-bloom: .24;
+    --beam-saturation: 1.2;
+    --beam-reflection: inset 0 0 9px 1px rgb(from var(--beam-hot) r g b / 27%);
+  }
+  .home .home-panel:hover:not(:has(textarea:focus)),
+  .home-composer-mount:has(.home-chip:hover) .home-panel:not(:has(textarea:focus)) {
+    --beam-alpha: 1;
+    --beam-play: running;
+    --beam-fade: .6s;
+  }
+
+  .home .home-panel::before,
+  .home .home-panel::after,
+  .home .home-panel > .home-field::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-radius: var(--radius-composer);
+    clip-path: inset(0 round var(--radius-composer));
+    transition: opacity var(--beam-fade) ease;
+    --beam-mask: linear-gradient(var(--color-white-1), var(--color-white-1));
+    --beam-sweep: conic-gradient(from var(--beam-turn),
+      var(--beam-clear) 30%, rgb(from var(--color-white-1) r g b / 10%) 36%,
+      rgb(from var(--color-white-1) r g b / 35%) 44%, var(--color-white-1) 52% 80%,
+      rgb(from var(--color-white-1) r g b / 35%) 86%,
+      rgb(from var(--color-white-1) r g b / 10%) 92%, var(--beam-clear) 95%);
+  }
+
+  .home .home-panel::before, .home .home-panel::after {
+    animation: home-beam-hue 12s ease-in-out infinite;
+    animation-play-state: var(--beam-play);
+  }
+
+  .home .home-panel::before {
+    --spots:
+      radial-gradient(ellipse 63px 36px at 33% -7.4%, rgb(from var(--beam-pink) r g b / 45%), var(--beam-clear)),
+      radial-gradient(ellipse 54px 32px at 12% -5%, rgb(from var(--beam-blue) r g b / 45%), var(--beam-clear)),
+      radial-gradient(ellipse 36px 63px at 2.1% 68.3%, rgb(from var(--color-green-1) r g b / 45%), var(--beam-clear)),
+      radial-gradient(ellipse 18px 32px at 2.1% 68.3%, rgb(from var(--color-cyan-3) r g b / 45%), var(--beam-clear)),
+      radial-gradient(ellipse 162px 29px at 74.4% 100%, rgb(from var(--beam-purple) r g b / 45%), var(--beam-clear)),
+      radial-gradient(ellipse 77px 23px at 55% 100%, rgb(from var(--beam-blue) r g b / 45%), var(--beam-clear)),
+      radial-gradient(ellipse 67px 29px at 93.9% 0%, rgb(from var(--color-orange-3) r g b / 45%), var(--beam-clear)),
+      radial-gradient(ellipse 23px 38px at 100% 27.1%, rgb(from var(--beam-magenta) r g b / 45%), var(--beam-clear)),
+      radial-gradient(ellipse 47px 43px at 100% 27.1%, rgb(from var(--beam-purple) r g b / 45%), var(--beam-clear));
+    --beam-edge: var(--color-white-1), var(--beam-clear) 28px,
+      var(--beam-clear) calc(100% - 28px), var(--color-white-1);
+    background: var(--spots);
+    box-shadow: var(--beam-reflection);
+    mask: var(--beam-sweep), linear-gradient(var(--beam-edge)), linear-gradient(to right, var(--beam-edge));
+    mask-composite: intersect, add;
+    opacity: calc(var(--beam-alpha) * var(--beam-inner));
+    z-index: -1;
+  }
+
+  .home .home-panel::after {
+    --spots:
+      radial-gradient(ellipse 70px 40px at 33% -7.4%, var(--beam-pink), var(--beam-clear)),
+      radial-gradient(ellipse 60px 35px at 12% -5%, var(--beam-blue), var(--beam-clear)),
+      radial-gradient(ellipse 40px 70px at 2.1% 68.3%, var(--color-green-1), var(--beam-clear)),
+      radial-gradient(ellipse 20px 35px at 2.1% 68.3%, var(--color-cyan-3), var(--beam-clear)),
+      radial-gradient(ellipse 180px 32px at 74.4% 100%, var(--beam-purple), var(--beam-clear)),
+      radial-gradient(ellipse 85px 26px at 55% 100%, var(--beam-blue), var(--beam-clear)),
+      radial-gradient(ellipse 74px 32px at 93.9% 0%, var(--color-orange-3), var(--beam-clear)),
+      radial-gradient(ellipse 26px 42px at 100% 27.1%, var(--beam-magenta), var(--beam-clear)),
+      radial-gradient(ellipse 52px 48px at 100% 27.1%, var(--beam-purple), var(--beam-clear));
+    --beam-line: conic-gradient(from var(--beam-turn), var(--beam-clear) 54%,
+      rgb(from var(--beam-hot) r g b / 10%) 57%, rgb(from var(--beam-hot) r g b / 30%) 60%,
+      rgb(from var(--beam-hot) r g b / 60%) 63%, rgb(from var(--beam-hot) r g b / 75%) 66%,
+      rgb(from var(--beam-hot) r g b / 60%) 69%, rgb(from var(--beam-hot) r g b / 30%) 72%,
+      rgb(from var(--beam-hot) r g b / 10%) 75%, var(--beam-clear) 78%);
+    background: var(--beam-line), var(--spots);
+    padding: 1px;
+    mask: var(--beam-sweep), var(--beam-mask) content-box, var(--beam-mask);
+    mask-composite: intersect, exclude;
+    opacity: calc(var(--beam-alpha) * var(--beam-stroke));
+  }
+
+  .home .home-panel > .home-field::before {
+    --beam-flare: conic-gradient(from var(--beam-turn), var(--beam-clear) 58%,
+      rgb(from var(--beam-hot) r g b / 8%) 65%, rgb(from var(--beam-hot) r g b / 20%) 67%,
+      rgb(from var(--beam-hot) r g b / 45%) 69%, rgb(from var(--beam-hot) r g b / 85%) 70% 70.5%,
+      rgb(from var(--beam-hot) r g b / 45%) 71.5%, rgb(from var(--beam-hot) r g b / 20%) 73%,
+      rgb(from var(--beam-hot) r g b / 8%) 75%, var(--beam-clear) 82%);
+    background: var(--beam-flare);
+    padding: 1px;
+    mask: var(--beam-mask) content-box, var(--beam-mask);
+    mask-composite: exclude;
+    filter: blur(8px) brightness(var(--beam-brightness, 1.3)) saturate(var(--beam-saturation));
+    opacity: calc(var(--beam-alpha) * var(--beam-bloom));
+  }
+}
+/* 白底以彩色反射光补足长边，避免黑色高光变成灰线。 */
+@media (any-hover: hover) {
+  html:not(.dark, .theme-dark) :where(.main[data-scheme]) .home .home-panel {
+    --beam-hot: color-mix(in srgb, var(--color-brand-1) 65%, var(--color-purple-1));
+    --beam-brightness: .96;
+    --beam-saturation: 1.14;
+    --beam-inner: .54;
+    --beam-stroke: .24;
+    --beam-bloom: .22;
+    --beam-reflection: inset 0 0 15px 1px rgb(from var(--beam-hot) r g b / 18%);
+    --beam-wash:
+      radial-gradient(ellipse 24% 42px at 6% 100%, rgb(from var(--beam-purple) r g b / 43%), var(--beam-clear)),
+      radial-gradient(ellipse 23% 38px at 33% 102%, rgb(from var(--beam-pink) r g b / 41%), var(--beam-clear)),
+      radial-gradient(ellipse 22% 42px at 55% -2%, rgb(from var(--beam-blue) r g b / 44%), var(--beam-clear)),
+      radial-gradient(ellipse 18% 36px at 75% 0%, rgb(from var(--color-cyan-1) r g b / 42%), var(--beam-clear)),
+      radial-gradient(ellipse 55px 66% at 100% 92%, rgb(from var(--beam-magenta) r g b / 38%), var(--beam-clear));
+  }
+  html:not(.dark, .theme-dark) :where(.main[data-scheme]) .home .home-panel::before {
+    --beam-edge: var(--color-white-1), var(--beam-clear) 38px,
+      var(--beam-clear) calc(100% - 38px), var(--color-white-1);
+    background: var(--spots), var(--beam-wash);
+  }
+  html:not(.dark, .theme-dark) :where(.main[data-scheme]) .home .home-panel::after {
+    background: var(--beam-line), var(--spots), var(--beam-wash);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home .home-panel, .home .home-panel::before, .home .home-panel::after {
+    animation: none;
+    --beam-turn: 120deg;
+  }
+}
+
+.home-galaxy {
+  opacity: var(--scene-opacity, 1);
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.home-flow { top: -120px; }
+.home-galaxy { --galaxy-fade: rgb(from var(--color-black) r g b / 0%); }
+html.dark .home-galaxy { --galaxy-fade: rgb(from var(--color-white-1) r g b / 0%); }
+
+/* 浅色动画背景上的文字衬底。 */
+html:not(.dark, .theme-dark) .main {
+  --galaxy-text-shadow: 0 0 2px var(--mono-paper), 0 0 5px var(--mono-paper), 0 0 8px var(--mono-paper);
+}
+.main[data-scheme] :is(.home-title, .home-section) {
+  text-shadow: var(--galaxy-text-shadow, none);
+}
+
+/* 深色侧栏的 Pro 卡片沿用升级图标与彩色光晕。 */
+html:is(.dark, .theme-dark) .sidebar .home-upgrade-wrap {
+  --pro-tint: color-mix(in oklch shorter hue, var(--color-red-1) 55%, var(--color-purple-1));
+  --pro-end: color-mix(in srgb, var(--mono-raised) 89%, var(--pro-tint));
+  --sidebar-upgrade-card: linear-gradient(107deg, var(--mono-panel), var(--pro-end));
+  --sidebar-upgrade-ink: var(--mono-ink);
+  --pro-shadow: inset 0 0 0 1px rgb(from var(--color-white-1) r g b / 8%),
+                0 2px 6px rgb(from var(--color-black) r g b / 20%);
+}
+
+html:is(.dark, .theme-dark) .sidebar .home-upgrade {
+  box-shadow: var(--pro-shadow);
+}
+
+html:is(.dark, .theme-dark) .sidebar .home-upgrade-glow {
+  opacity: .35;
+}
+
+/* 每条建议独立采样背后的动画，保留按钮间的透明间隔。 */
+:where(.main[data-scheme]) .home .home-suggest {
+  --suggest-glass: rgb(from var(--mono-raised) r g b / 74%);
+  --suggest-hover: rgb(from var(--mono-line) r g b / 86%);
+  --suggest-edge: rgb(from var(--mono-ink) r g b / 6%);
+  --suggest-text: color-mix(in srgb, var(--mono-ink) 82%, var(--mono-panel));
+  gap: 8px 10px;
+  margin-top: 12px;
+  padding: 0;
+}
+
+html:is(.dark, .theme-dark) :where(.main[data-scheme]) .home .home-suggest {
+  --suggest-glass: rgb(from var(--mono-raised) r g b / 72%);
+  --suggest-edge: rgb(from var(--mono-ink) r g b / 9%);
+}
+
+:where(.main[data-scheme]) .home .home-suggest button {
+  min-height: 30px;
+  padding: 5px 12px;
+  border: 1px solid var(--suggest-edge);
+  border-radius: var(--radius-pill);
+  background-color: var(--mono-raised);
+  color: var(--suggest-text);
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :where(.main[data-scheme]) .home .home-suggest button {
+    background-color: var(--suggest-glass);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
+}
+
+:where(.main[data-scheme]) .home .home-suggest button:is(:hover, :focus-visible) {
+  background-color: var(--suggest-hover);
+  color: var(--mono-ink);
+}
+
+/* ASCII 双手的深色背景。 */
+html:is(.dark, .theme-dark) .main[data-scheme]:not([data-scheme="2"]) {
+  background: #050505;
+}
+
+.home .composer-lens {
+  position: absolute;
+  inset: -1px;
+  width: calc(100% + 2px);
+  height: calc(100% + 2px);
+  border-radius: var(--chat-composer-radius);
+  pointer-events: none;
+  z-index: -1;
+  display: none;
+}
+/* The glass canvas includes the suggestion lenses below the input. */
+.home-stage .home-suggest { opacity: var(--suggest-opacity, 1); }
+.home-stage.hide-suggestions .home-suggest { visibility: hidden; pointer-events: none; }
+.home-stage .composer-lens {
+  mask-image: linear-gradient(black 0 var(--shell-height), rgb(0 0 0 / var(--suggest-opacity, 1)) var(--shell-height));
+}
+.home .home-composer.has-lens { position: relative; isolation: isolate; }
+/* Sample the live template wall behind the canvas as the scene fades. */
+.home-stage.over-templates .home-composer {
+  -webkit-backdrop-filter: blur(min(15px, 45px * var(--progress))) saturate(125%);
+  backdrop-filter: blur(min(15px, 45px * var(--progress))) saturate(125%);
+}
+.home .has-lens > .composer-lens { display: block; }
+.home .home-composer.has-lens::before,
+.home .home-composer.has-lens::after { content: none; }
+
+/* The shared lens canvas draws each capsule beneath the clickable text. */
+.home .has-lens > .composer-lens { border-radius: 0; bottom: auto; }
+.home .home-composer-mount:has(.has-lens) .home-suggest button {
+  position: relative;
+  background-color: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border-color: rgb(from var(--mono-ink) r g b / 5%);
+}
+html:is(.dark, .theme-dark) .home .home-composer-mount:has(.has-lens) .home-suggest button {
+  box-shadow: 0 2px 5px rgb(0 0 0 / 6%);
+}
+html:not(.dark, .theme-dark) .home-inspiration .card {
+  box-shadow: none;
+}
+.home .home-composer-mount:has(.has-lens) .home-suggest button:is(:hover, :focus-visible) {
+  background-color: rgb(from var(--mono-ink) r g b / 9%);
+  color: var(--mono-ink);
+}
+
+[data-background-menu] .user-menu-sub {
+  top: auto;
+  bottom: -6px;
+  width: 212px;
+  max-height: 68vh;
+  overflow-y: auto;
+}
+
+/* Let the ASCII animations show through the empty input without obscuring text. */
+.main:is([data-scheme="4"], [data-scheme="5"]) .home-stage .home-panel:has(textarea:placeholder-shown):not(:focus-within) {
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+}
+
+/* Keep the animation viewport usable when the sidebar moves above the page. */
+@media (max-width: 800px) {
+  .app:has(.home-stage) .sidebar nav {
+    flex: none;
+    align-items: center;
+    overflow: auto hidden;
+  }
+  .app:has(.home-stage) .sidebar .nav-group {
+    display: flex;
+    align-items: center;
+  }
+  .app:has(.home-stage) .sidebar :is(.sidebar-nav-primary, .sidebar-nav-secondary, .nav-group-body) {
+    flex-direction: row;
+    align-items: center;
+    width: max-content;
+    flex: none;
+    margin-top: 0;
+  }
+  .home-stage .home-modes {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .home-stage .home-mode { flex: none; white-space: nowrap; }
+}

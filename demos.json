@@ -146,6 +146,14 @@
       "kind": "demo"
     },
     {
+      "id": "assistant-home",
+      "title": "助手首页与灵感发现",
+      "file": "assistant-home/index.html",
+      "owner": "张宏尧",
+      "summary": "体验四种动态背景与深浅模式，试用玻璃输入框，向下滚动浏览灵感模板。",
+      "kind": "demo"
+    },
+    {
       "id": "card-option-compare-wall",
       "title": "option_compare 形态墙",
       "file": "chat-cards/option_compare/morph-wall.html",
