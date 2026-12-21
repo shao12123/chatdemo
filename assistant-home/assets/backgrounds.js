@@ -46,13 +46,14 @@
   const field=document.createElement('canvas');
   const sample=field.getContext('2d',{willReadFrequently:true});
   const atlas=document.createElement('canvas');
-  let grid=[],dy,atlasDark,previousLight;
+  let grid=[],columns=[],dy,atlasDark,previousLight;
   function buildGrid(){
     dy=AsciiLight.rowHeight(w,h);
     const dx=dy*.7;
     field.width=Math.ceil(w/dx);field.height=Math.ceil(h/dy);
     sample.setTransform(1/dx,0,0,1/dy,0,0);
     grid=[];atlasDark=undefined;
+    columns=Array.from({length:field.width},(_,i)=>({x:(i+.5)*dx}));
     previousLight=new Float32Array(field.width*field.height);
     const heading=main.querySelector(".home-title");
     const titleY=parseFloat(getComputedStyle(heading).top)+heading.offsetHeight/2;
@@ -61,7 +62,7 @@
     for(let row=0;row<field.height;row++)for(let col=0;col<field.width;col++){
       const x=(col+.5)*dx,y=(row+.5)*dy;
       const guard=.5+.5*smooth(Math.max((Math.abs(x-cx)-132)/32,(Math.abs(y-titleY)-10)/22));
-      grid.push({x,y,guard,q:noise(),letter:AsciiLight.ramp.length+Math.floor(noise()*AsciiLight.letters.length),feather:0});
+      grid.push({x,y,column:columns[col],guard,q:noise(),letter:AsciiLight.ramp.length+Math.floor(noise()*AsciiLight.letters.length),feather:0});
     }
   }
   function drawCharacters(dark,dt){
@@ -76,17 +77,21 @@
     // Integrate brightness on the same grid throughout the camera move.
     const response=reduce.matches?1:1-Math.exp(-dt*18);
     const gathered=smooth(progress);
+    asciiBurst.project(columns,w,h,cloudX,cloudY,scale,gathered,bandY);
     // Compensate for the lower particle density across the wider band.
     const brightness=(1.15-.48*gathered)*(1+(dark ? .08 : .12)*(1-gathered));
     for(let i=0;i<grid.length;i++){
-      const value=previousLight[i]+response*(pixels[i*4+3]/255-previousLight[i]);
+      const c=grid[i];
+      const signal=asciiBurst.intensity(c.column,c.y);
+      const target=signal+(1-signal)*pixels[i*4+3]/255;
+      const value=previousLight[i]+response*(target-previousLight[i]);
       previousLight[i]=value;
       if(value<.008)continue;
       // Keep single stars quieter than the dense arms of the galaxy.
-      const c=grid[i],k=i*4+3,stride=field.width*4;
+      const k=i*4+3,stride=field.width*4;
       const neighbors=(pixels[k-stride]||0)+(pixels[k+stride]||0)
         +(i%field.width ? pixels[k-4] : 0)+((i+1)%field.width ? pixels[k+4] : 0);
-      const light=clamp(value*brightness*c.guard*(1.32+.78*smooth(neighbors/105))*(.68+.52*c.q));
+      const light=clamp(value*brightness*c.guard*(1.32+.78*smooth(neighbors/105+signal*4))*(.68+.52*c.q));
       const glyph=AsciiLight.glyphAt(c,light,phase);
       output.globalAlpha=clamp(light*1.17)*(dark?1:.88);
       output.drawImage(atlas,glyph*size,0,size,size,c.x-span/2,c.y-span/2,span,span);
@@ -221,6 +226,7 @@
     const dy=cloudY+(scheme===1?p.burstY:p.v)*parallax-y;
     p.px=x+t*dx-arc*dy+driftX*p.z*t;
     p.py=y+t*dy+arc*dx+driftY*p.z*t;
+    if(scheme===1)p.py+=Math.sin((p.flowX-.5)*6.28)*h*.06*4*t*(1-t);
     p.t=t;
     return zoom;
   }
@@ -255,7 +261,8 @@
       const {px:x,py:y,t}=g;
       if(g.cloud){
         const radius=g.size*unit*zoom*(1-t)+(9+g.size*.68)*scale*t;
-        ctx.globalAlpha=g.outer ? (dark ? .016 : .009)*t*t : g.alpha*(dark?1.72:1.96-.55*t)*(1+t*(g.power-.32));
+        const outerOpacity=scheme===1 ? t : t*t;
+        ctx.globalAlpha=g.outer ? (dark ? .016 : .009)*outerOpacity : g.alpha*(dark?1.72:1.96-.55*t)*(1+t*(g.power-.32));
         ctx.drawImage(mist,x-radius,y-radius,2*radius,2*radius);
       }else{
         const r=g.size*(zoom*(1-t)+1.06*t);
@@ -346,13 +353,14 @@
     frame=0;
     if(!isGalaxy() || document.hidden || !w || !h) return;
     const dt=Math.min(.15,(now-last)/1000);
-    if(!reduce.matches && dt<.023){request();return;}
+    if(!reduce.matches && dt<(scheme===1 ? .015 : .023)){request();return;}
     last=now;
     if(!reduce.matches) clock+=dt;
     const previous=progress;
+    if(scheme===1 && !progress && goal>0)asciiBurst.pair(stars,dust,bandY);
     if(scheme===1 && !reduce.matches){
       // Two damped stages ease both acceleration and braking, even on reversal.
-      const gain=1-Math.exp(-dt*4.6);
+      const gain=1-Math.exp(-dt*3.85);
       camera+=(goal-camera)*gain;
       progress+=(camera-progress)*gain;
       if(Math.abs(goal-progress)+Math.abs(camera-goal)<.001)camera=progress=goal;
@@ -363,7 +371,6 @@
     }
 
     if(!reduce.matches && progress===0)advanceGalaxy(dt);
-    else if(!reduce.matches && scheme===1 && progress<.28)advanceGalaxy(dt*(1-smooth(progress/.28)));
     driftX=reduce.matches?0:34*Math.sin(clock*.32);
     driftY=reduce.matches?0:21*Math.cos(clock*.41);
     const push=scheme===1 ? smooth(progress) : progress;
@@ -446,10 +453,7 @@
       ctx.restore();
     }
     ctx.globalAlpha=1;
-    if(scheme===1){
-      asciiBurst.paint(sample,cloudX,cloudY,scale,smooth(progress));
-      drawCharacters(dark,dt);
-    }
+    if(scheme===1)drawCharacters(dark,dt);
     window.renderComposerLens?.(canvas);
     if(!reduce.matches) request();
   }
