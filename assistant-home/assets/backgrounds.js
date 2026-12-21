@@ -164,10 +164,15 @@
     }
     const size=atlas.height,span=size/ratio;
     output.clearRect(0,0,w,h);
+    // Both ASCII scenes use ribbonInk. Match the spectrum's stroke contrast
+    // as the galaxy spreads across more cells during the transition.
+    const lightBurst=scheme===1 && !dark;
+    const contrast=lightBurst ? 1.11+.21*smooth(progress)+.56*progress*(1-progress) : 1;
     function stamp(c,x,y,light,letter,opacity=1){
       if(light<=.012)return;
       const glyph=letter??AsciiLight.glyphAt(c,light,phase);
-      output.globalAlpha=clamp(light*1.17)*(dark?1:.88)*opacity;
+      const alpha=clamp(light*1.17)*(dark?1:.88)*opacity;
+      output.globalAlpha=lightBurst ? Math.min(.88,alpha*contrast*(1+.22*smooth((light-.28)/.33))) : alpha;
       output.drawImage(atlas,glyph*size,0,size,size,x-span/2,y-span/2,span,span);
     }
     // Keep the boost confined to settled ridges, away from crossing glyphs.
