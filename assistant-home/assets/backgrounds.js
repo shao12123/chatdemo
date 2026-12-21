@@ -37,6 +37,7 @@
   window.MoreAIPartialSources.toolbar = source.innerHTML;
 
   const main = document.querySelector('.main');
+  const stage = main.querySelector('.home-stage');
   const canvas = main.querySelector('.home-galaxy');
   const isAsciiGalaxy=()=>scheme===1||scheme===3;
   const isGalaxy=()=>isAsciiGalaxy()||scheme===2;
@@ -510,7 +511,8 @@
     const composer=main.querySelector('.home-composer')?.getBoundingClientRect();
     cloudX=composer ? composer.left-bounds.left+composer.width/2 : cx;
     if(scheme===1){
-      cloudY=(composer ? composer.top-bounds.top+composer.height/2 : cy)+32;
+      const restingCenter=parseFloat(stage.style.getPropertyValue('--scene-center-y'));
+      cloudY=(Number.isFinite(restingCenter) ? restingCenter : cy)+32;
       // Include the outer feather above the uppermost tip.
       finalScale=1.12*Math.min(w/545,h/500,Math.max(1,cloudY)/243,1.9);
       return;
@@ -677,7 +679,7 @@
   // The stage sets the editor's offset after its own resize observer runs.
   new MutationObserver(()=>{
     if(scheme===1)align();
-  }).observe(main.querySelector('.home-stage'),{attributes:true,attributeFilter:['style']});
+  }).observe(stage,{attributes:true,attributeFilter:['style']});
   const home=main.querySelector('.home');
   home.addEventListener('scroll',align,{passive:true});
   new ResizeObserver(align).observe(home.querySelector('.home-composer-mount'));

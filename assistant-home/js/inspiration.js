@@ -31,6 +31,10 @@
     stage.style.setProperty('--suggest-opacity', Math.max(0, 1 - p * 4));
     stage.classList.toggle('hide-suggestions', p >= .25);
     stage.style.setProperty('--preview', Math.max(0, 1 - 5 * p));
+    // Only the editor moves down. Keep its resting center for the background.
+    if (t === 0 || !stage.style.getPropertyValue('--scene-center-y')) {
+      stage.style.setProperty('--scene-center-y', (start + shellHeight / 2) + 'px');
+    }
     stage.style.setProperty('--heading-y', (start - 70) + 'px');
     stage.style.setProperty('--dock-y', (start + (bottom - start) * p) + 'px');
     // Match the wall's ending speed to one pixel per pixel of scroll.
