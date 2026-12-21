@@ -512,7 +512,7 @@
     const previous=progress;
     if(isAsciiGalaxy() && !reduce.matches){
       // Critically damped follow with continuous velocity on pointer reversal.
-      const rate=restGoal===null ? 4.2 : 7,decay=Math.exp(-rate*dt);
+      const rate=4.2,decay=Math.exp(-rate*dt);
       progress=goal+((progress-goal)+(camera-goal)*rate*dt)*decay;
       camera=goal+(camera-goal)*decay;
       if(Math.abs(goal-progress)+Math.abs(camera-goal)<.001)camera=progress=goal;
@@ -609,20 +609,6 @@
     ctx.globalAlpha=1;
 
   }
-  // Latch the nearest complete scene until both hover and editing have ended.
-  const composerMount=main.querySelector('.home-composer-mount');
-  let pointerGoal=0,restGoal=null;
-  function syncComposer(){
-    if(scheme!==1)return;
-    const busy=composerMount.querySelector('.home-composer:hover, .home-panel textarea:focus');
-    if(busy)restGoal??=progress<.5 ? 0 : 1;
-    else restGoal=null;
-    goal=restGoal??pointerGoal;
-    request();
-  }
-  for(const event of ['pointerover','pointerout','focusin','focusout']){
-    composerMount.addEventListener(event,()=>queueMicrotask(syncComposer));
-  }
   function activate(){
     main.dataset.scheme=scheme;
     window.homeHands.setActive(false); // Its breakup helper is still used by scheme 4.
@@ -632,9 +618,7 @@
     cancelAnimationFrame(frame); frame=0;
     if(isGalaxy()){
       if(!stars.length) populate();
-      goal=camera=progress=pointerGoal=0;
-      restGoal=null;
-      syncComposer();
+      goal=camera=progress=0;
       resize();
     }
   }
@@ -659,8 +643,7 @@
     const box=main.getBoundingClientRect();
     const position=(e.clientX-box.left)/box.width;
     const travel=isAsciiGalaxy() ? .80 : .90;
-    pointerGoal=clamp((position-.05)/travel);
-    goal=restGoal??pointerGoal;
+    goal=clamp((position-.05)/travel);
     request();
   },{passive:true});
   new ResizeObserver(resize).observe(main);
