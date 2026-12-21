@@ -132,7 +132,7 @@
       c.flowGain=gain*c.texture*c.guard;
     }
   }
-  function drawCharacters(dark,dt){
+  function drawCharacters(dark,dt,galaxyWeight){
     const phase=clock*2*Math.PI*10/7.5;
     if(atlasDark!==dark){
       const glyphs=scheme===1 ? AsciiLight.chars : AsciiLight.chars+cloudLetters;
@@ -143,17 +143,14 @@
       atlasDark=dark;
       paths=null;
     }
+    // Keep the paths fixed, but start sampling the flowing galaxy before landing.
+    if(galaxyWeight>0 || (!paths && !grid.some(c=>c.start>.012))){
+      renderScene(dark,0,0);
+      sampleField(dark,galaxyWeight>0 ? dt : 0);
+    }
     if(progress===0){
       paths=null;
-      renderScene(dark,0,0);
-      sampleField(dark,dt);
     }else if(!paths || scheme===1){
-      // Freeze the actual departure frame. Moving the pointer back and forth
-      // reuses this exact pairing until the galaxy is fully restored.
-      if(!paths && !grid.some(c=>c.start>.012)){
-        renderScene(dark,0,0);
-        sampleField(dark,0);
-      }
       renderScene(dark,0,1);
       if(scheme===1){
         // Keep the original burst live while retaining the current flight paths.
@@ -243,7 +240,8 @@
         const radius=dy*.16*motion;
         for(let i=0;i<grid.length;i++){
           const c=grid[i],value=flightLight[i];
-          const light=value/(1+.44*overlap*value);
+          const flight=value/(1+.44*overlap*value);
+          const light=flight+(c.start-flight)*galaxyWeight;
           if(light<=.012)continue;
           const wave=c.x*.021+c.y*.015+c.q*.8;
           const x=c.x+radius*.8*Math.sin(clock*1.23+wave);
@@ -541,7 +539,8 @@
       camera=progress;
     }
 
-    if(!reduce.matches && progress===0)advanceGalaxy(dt);
+    const galaxyWeight=scheme===1 ? 1-smooth(progress/.34) : Number(progress===0);
+    if(!reduce.matches && galaxyWeight>0)advanceGalaxy(dt*galaxyWeight);
     driftX=reduce.matches?0:34*Math.sin(clock*.32);
     driftY=reduce.matches?0:21*Math.cos(clock*.41);
     const dark=document.documentElement.classList.contains('dark');
@@ -555,7 +554,7 @@
       paintGrains(cachedInk);
       paintGlow(cachedInk);
     }
-    if(isAsciiGalaxy())drawCharacters(dark,dt);
+    if(isAsciiGalaxy())drawCharacters(dark,dt,galaxyWeight);
     else renderScene(dark,reduce.matches?0:progress-previous,progress);
     window.renderComposerLens?.(canvas);
     if(!reduce.matches)request();
@@ -660,13 +659,15 @@
     try {localStorage.setItem(key,String(scheme));}catch{}
     activate();
   },true);
-  // Start at 5% of the main area. Finish at 78%, 85% or 95% by scene.
+  // Give the full galaxy room to flow before the pointer reaches the sidebar.
   document.addEventListener('pointermove',e=>{
     if(!isGalaxy()) return;
     const box=main.getBoundingClientRect();
     const position=(e.clientX-box.left)/box.width;
-    const travel=scheme===1 ? .73 : scheme===3 ? .80 : .90;
-    goal=clamp((position-.05)/travel);
+    if(scheme===1 && !main.contains(e.target))return;
+    const start=scheme===1 ? .18 : .05;
+    const finish=scheme===1 ? .78 : scheme===3 ? .85 : .95;
+    goal=clamp((position-start)/(finish-start));
     request();
   },{passive:true});
   new ResizeObserver(resize).observe(main);
