@@ -438,7 +438,16 @@
       // Advance past the two former decoration samples to preserve the ribbon pattern.
       if(q<.008){rand();rand();}
       const u=(x-starX)/orbitScale,v=(y-starY)/orbitScale;
-      const col=Math.floor(u+field.width/2),row=Math.floor(v+origin);
+      // Widen the diagonal ends around their existing ridges. Sample the
+      // same profile for brightness and motion, leaving the glyph grid fixed.
+      const along=abs(u)/coreScale;
+      let sampleY=v;
+      if(u*v>0 && along>100){
+        const ridge=Math.sign(v)*(117+.32*(along-160)-.0011*(along-160)**2)*min(coreScale,1.015);
+        const width=1+.16*smooth((along-100)/65)*smooth((abs(v)-70)/22);
+        sampleY=ridge+(v-ridge)/width;
+      }
+      const col=Math.floor(u+field.width/2),row=Math.floor(sampleY+origin);
       if(col<0||col>=field.width||row<0||row>=field.height)continue;
       const index=row*field.width+col;
       const center=powerMap[index];
