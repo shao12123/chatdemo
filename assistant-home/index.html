@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="packages/components/dist/ui.css">
   <link rel="stylesheet" href="css/inspiration-wall.css?v=2026.12.21-41">
   <link rel="stylesheet" href="css/appearance.css?v=2026.12.21-37">
-  <link rel="stylesheet" href="page.css?v=2026.12.21-44">
+  <link rel="stylesheet" href="page.css?v=2026.12.21-45">
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0" style="position:absolute">
@@ -34,8 +34,8 @@
 
   <div class="app">
     <div data-partial="toolbar" data-partial-state="expanded"></div>
-    <main class="main">
-      <canvas class="home-galaxy" aria-hidden="true" hidden></canvas>
+    <main class="main" data-scheme="4">
+      <canvas class="home-galaxy home-spectrum" aria-hidden="true"></canvas>
       <div class="home">
       <a class="home-pro" href="#pro"><img src="assets/icon-spark.svg" width="15" height="15" alt="">升级 Pro 解锁更多</a>
       <div class="home-stage">
@@ -89,16 +89,8 @@
   </div>
   <script src="js/partial-sources.js?v=2026.12.21-36"></script>
   <script src="assets/ascii-light.js?v=2026.12.21-15"></script>
-  <script src="assets/hand-data.js"></script>
-  <script src="assets/hands.js"></script>
-  <script src="assets/flow-data.js"></script>
-  <script src="assets/flow.js"></script>
   <script src="assets/spectrum-light.js"></script>
-  <script src="assets/spectrum.js?v=2026.12.21-4"></script>
-  <script src="assets/burst-data.js?v=2026.12.21-35"></script>
-  <script src="assets/burst.js?v=2026.12.21-33"></script>
-  <script src="assets/nebula-points.js"></script>
-  <script src="assets/backgrounds.js?v=2026.12.21-42"></script>
+  <script src="assets/spectrum.js?v=2026.12.21-45"></script>
   <script src="js/partials.js"></script>
   <script src="inspire/data.js"></script>
   <script src="packages/components/dist/mai.iife.js"></script>
@@ -193,13 +185,6 @@
         url.searchParams.delete("template");
         history.replaceState(history.state, "", url);
       }
-      document.addEventListener("click", event => {
-        const link = event.target.closest('.home-community, [data-nav-id="inspire"]');
-        if (!link) return;
-        const url = new URL(link.href);
-        url.searchParams.set("scheme", document.querySelector(".main").dataset.scheme);
-        link.href = url.href;
-      }, true);
     })();
   </script>
   <script src="js/inspiration-data.js"></script>

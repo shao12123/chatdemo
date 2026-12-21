@@ -159,21 +159,33 @@
       }
     }
 
+    const categoryIcons = [
+      'M5 3h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM16 3h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM5 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2ZM16 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2Z',
+      'M3 4h18v13H3zM12 17v4m-4 0h8M7 13l4-4 3 2 3-4',
+      'M21 13a9 9 0 1 1-10-10v10zM15 2.8V9h6.2A8.5 8.5 0 0 0 15 2.8Z',
+      'M15 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM3 20c0-7 16-7 16 0M18 5a3.5 3.5 0 0 1 0 6.6M19 15q3 1 3 4',
+      'M9 4q1.2 7.8 8 9-6.8 1.2-8 9-1.2-7.8-8-9Q7.8 11.8 9 4ZM18 2q.6 3.4 4 4-3.4.6-4 4-.6-3.4-4-4 3.4-.6 4-4Z',
+      'M3 10v5h5l11 4V5L8 10zM8 10v5m-3 0 2 6h3l-2-6m14-5v4'
+    ];
     function renderChips() {
-      if (!chips) return;
       chips.hidden = state.favoritesOnly;
-      if (state.favoritesOnly) return;
-      chips.innerHTML = CATEGORIES.map(function (c) {
-        return (
-          "<mai-chip data-cat=\"" +
-          c.id +
-          "\"" +
-          (state.category === c.id ? " selected" : "") +
-          ">" +
-          c.label +
-          "</mai-chip>"
-        );
-      }).join("");
+      if (chips.hidden) return;
+      if (!chips.childElementCount) {
+        CATEGORIES.forEach(function (category, index) {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.dataset.cat = category.id;
+          button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + categoryIcons[index] + '"/></svg>';
+          button.append(category.label);
+          chips.append(button);
+        });
+        chips.style.setProperty("--count", CATEGORIES.length);
+      }
+      Array.from(chips.children).forEach(function (button, index) {
+        const selected = button.dataset.cat === state.category;
+        button.setAttribute("aria-pressed", String(selected));
+        if (selected) chips.style.setProperty("--index", index);
+      });
     }
 
     function renderGrid() {
@@ -337,6 +349,7 @@
       if (chip && root.contains(chip)) {
         state.favoritesOnly = false;
         state.category = chip.getAttribute("data-cat") || "";
+        root.scrollTop = 0;
         render();
         return;
       }

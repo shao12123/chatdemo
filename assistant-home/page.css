@@ -504,27 +504,12 @@ html:is(.dark, .theme-dark) :where(.main[data-scheme]) .home .home-mode.is-on {
     --composer-home-shell-shadow: 0 0 0 1px rgb(20 24 38 / 4%);
   }
 
-  /* 只让输入面板的底色透光，保留文字、控件和外层标签栏的对比度。 */
-  :where(.main[data-scheme]) .home .home-panel {
-    transition: background-color 220ms ease;
-    --panel-glass: rgb(from var(--composer-home-panel-bg) r g b / 52%);
-    background-color: var(--panel-glass);
-    -webkit-backdrop-filter: blur(7px);
-    backdrop-filter: blur(7px);
-  }
-
   html:is(.dark, .theme-dark) :where(.main[data-scheme]) .home .home-panel {
-    --panel-glass: rgb(from var(--composer-home-panel-bg) r g b / 40%);
     box-shadow: inset 0 0 0 1px rgb(255 255 255 / 7%);
   }
 
   html:is(.dark, .theme-dark) :where(.main[data-scheme]) .home .home-panel:focus-within {
     box-shadow: inset 0 0 0 1px rgb(255 255 255 / 16%);
-  }
-
-  :where(.main[data-scheme]) .home .home-panel:is(:hover, :focus-within),
-  :where(.main[data-scheme]) .home-composer-mount:has(.home-chip:hover) .home-panel {
-    background-color: var(--composer-home-panel-bg);
   }
 
   :where(.main[data-scheme]) .home .home-composer::before {
@@ -559,167 +544,49 @@ html:is(.dark, .theme-dark) :where(.main[data-scheme]) .home .home-mode.is-on {
   }
 }
 
-/* Libraries.dev BorderBeam md / colorful. MIT, assets/border-beam-LICENSE.txt.
-   复用输入面板的伪元素，菜单无需跟随光效裁切。 */
-@property --beam-turn {
-  syntax: "<angle>";
-  initial-value: 0deg;
-  inherits: true;
+/* The ribbon reveals two fixed layers: a crisp rim and an inward glow. */
+.home .home-panel {
+  position: relative;
+  isolation: isolate;
+  background-color: var(--composer-home-panel-bg);
+  --edge-colors: linear-gradient(115deg, #45c8c3, #4885ff 20%, #9762fb 38%, #fa68b9 56%, #ff9253 74%, #ec5ca3 87%, #9367fc);
 }
-@keyframes home-beam-spin { to { --beam-turn: 360deg; } }
-@keyframes home-beam-hue {
-  0%, 100% { filter: hue-rotate(-30deg) brightness(var(--beam-brightness, 1.3)) saturate(var(--beam-saturation)); }
-  50% { filter: hue-rotate(30deg) brightness(var(--beam-brightness, 1.3)) saturate(var(--beam-saturation)); }
+.home .edge-lit .home-panel:not(:focus-within)::before,
+.home .edge-lit .home-panel:not(:focus-within)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: var(--edge-colors);
+  --edge-strength: .91;
+  padding: 1.5px;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  animation: edge-arrive 1.15s cubic-bezier(.22,.61,.36,1) both,
+             edge-breathe 3.6s ease-in-out infinite;
 }
-
-@media (any-hover: hover) {
-  .home .home-panel {
-    position: relative;
-    isolation: isolate;
-    --beam-clear: rgb(from var(--color-white-1) r g b / 0%);
-    --beam-hot: var(--color-black);
-    --beam-pink: color-mix(in oklch shorter hue, var(--color-red-1) 68%, var(--color-purple-1));
-    --beam-magenta: color-mix(in oklch shorter hue, var(--color-red-1) 38%, var(--color-purple-1));
-    --beam-blue: var(--color-brand-3);
-    --beam-purple: var(--color-purple-1);
-    --beam-inner: .26;
-    --beam-stroke: .12;
-    --beam-bloom: .34;
-    --beam-saturation: 1.5;
-    --beam-reflection: inset 0 0 9px 1px rgb(from var(--beam-hot) r g b / 14%);
-    --beam-alpha: 0;
-    --beam-play: paused;
-    --beam-fade: .5s;
-    animation: home-beam-spin 1.96s linear infinite;
-    animation-play-state: var(--beam-play);
-  }
-  html:is(.dark,.theme-dark) .home .home-panel {
-    --beam-hot: var(--color-white-1);
-    --beam-inner: .42;
-    --beam-stroke: .26;
-    --beam-bloom: .24;
-    --beam-saturation: 1.2;
-    --beam-reflection: inset 0 0 9px 1px rgb(from var(--beam-hot) r g b / 27%);
-  }
-  .home .home-panel:hover:not(:has(textarea:focus)),
-  .home-composer-mount:has(.home-chip:hover) .home-panel:not(:has(textarea:focus)) {
-    --beam-alpha: 1;
-    --beam-play: running;
-    --beam-fade: .6s;
-  }
-
-  .home .home-panel::before,
-  .home .home-panel::after,
-  .home .home-panel > .home-field::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    border-radius: var(--radius-composer);
-    clip-path: inset(0 round var(--radius-composer));
-    transition: opacity var(--beam-fade) ease;
-    --beam-mask: linear-gradient(var(--color-white-1), var(--color-white-1));
-    --beam-sweep: conic-gradient(from var(--beam-turn),
-      var(--beam-clear) 30%, rgb(from var(--color-white-1) r g b / 10%) 36%,
-      rgb(from var(--color-white-1) r g b / 35%) 44%, var(--color-white-1) 52% 80%,
-      rgb(from var(--color-white-1) r g b / 35%) 86%,
-      rgb(from var(--color-white-1) r g b / 10%) 92%, var(--beam-clear) 95%);
-  }
-
-  .home .home-panel::before, .home .home-panel::after {
-    animation: home-beam-hue 12s ease-in-out infinite;
-    animation-play-state: var(--beam-play);
-  }
-
-  .home .home-panel::before {
-    --spots:
-      radial-gradient(ellipse 63px 36px at 33% -7.4%, rgb(from var(--beam-pink) r g b / 45%), var(--beam-clear)),
-      radial-gradient(ellipse 54px 32px at 12% -5%, rgb(from var(--beam-blue) r g b / 45%), var(--beam-clear)),
-      radial-gradient(ellipse 36px 63px at 2.1% 68.3%, rgb(from var(--color-green-1) r g b / 45%), var(--beam-clear)),
-      radial-gradient(ellipse 18px 32px at 2.1% 68.3%, rgb(from var(--color-cyan-3) r g b / 45%), var(--beam-clear)),
-      radial-gradient(ellipse 162px 29px at 74.4% 100%, rgb(from var(--beam-purple) r g b / 45%), var(--beam-clear)),
-      radial-gradient(ellipse 77px 23px at 55% 100%, rgb(from var(--beam-blue) r g b / 45%), var(--beam-clear)),
-      radial-gradient(ellipse 67px 29px at 93.9% 0%, rgb(from var(--color-orange-3) r g b / 45%), var(--beam-clear)),
-      radial-gradient(ellipse 23px 38px at 100% 27.1%, rgb(from var(--beam-magenta) r g b / 45%), var(--beam-clear)),
-      radial-gradient(ellipse 47px 43px at 100% 27.1%, rgb(from var(--beam-purple) r g b / 45%), var(--beam-clear));
-    --beam-edge: var(--color-white-1), var(--beam-clear) 28px,
-      var(--beam-clear) calc(100% - 28px), var(--color-white-1);
-    background: var(--spots);
-    box-shadow: var(--beam-reflection);
-    mask: var(--beam-sweep), linear-gradient(var(--beam-edge)), linear-gradient(to right, var(--beam-edge));
-    mask-composite: intersect, add;
-    opacity: calc(var(--beam-alpha) * var(--beam-inner));
-    z-index: -1;
-  }
-
-  .home .home-panel::after {
-    --spots:
-      radial-gradient(ellipse 70px 40px at 33% -7.4%, var(--beam-pink), var(--beam-clear)),
-      radial-gradient(ellipse 60px 35px at 12% -5%, var(--beam-blue), var(--beam-clear)),
-      radial-gradient(ellipse 40px 70px at 2.1% 68.3%, var(--color-green-1), var(--beam-clear)),
-      radial-gradient(ellipse 20px 35px at 2.1% 68.3%, var(--color-cyan-3), var(--beam-clear)),
-      radial-gradient(ellipse 180px 32px at 74.4% 100%, var(--beam-purple), var(--beam-clear)),
-      radial-gradient(ellipse 85px 26px at 55% 100%, var(--beam-blue), var(--beam-clear)),
-      radial-gradient(ellipse 74px 32px at 93.9% 0%, var(--color-orange-3), var(--beam-clear)),
-      radial-gradient(ellipse 26px 42px at 100% 27.1%, var(--beam-magenta), var(--beam-clear)),
-      radial-gradient(ellipse 52px 48px at 100% 27.1%, var(--beam-purple), var(--beam-clear));
-    --beam-line: conic-gradient(from var(--beam-turn), var(--beam-clear) 54%,
-      rgb(from var(--beam-hot) r g b / 10%) 57%, rgb(from var(--beam-hot) r g b / 30%) 60%,
-      rgb(from var(--beam-hot) r g b / 60%) 63%, rgb(from var(--beam-hot) r g b / 75%) 66%,
-      rgb(from var(--beam-hot) r g b / 60%) 69%, rgb(from var(--beam-hot) r g b / 30%) 72%,
-      rgb(from var(--beam-hot) r g b / 10%) 75%, var(--beam-clear) 78%);
-    background: var(--beam-line), var(--spots);
-    padding: 1px;
-    mask: var(--beam-sweep), var(--beam-mask) content-box, var(--beam-mask);
-    mask-composite: intersect, exclude;
-    opacity: calc(var(--beam-alpha) * var(--beam-stroke));
-  }
-
-  .home .home-panel > .home-field::before {
-    --beam-flare: conic-gradient(from var(--beam-turn), var(--beam-clear) 58%,
-      rgb(from var(--beam-hot) r g b / 8%) 65%, rgb(from var(--beam-hot) r g b / 20%) 67%,
-      rgb(from var(--beam-hot) r g b / 45%) 69%, rgb(from var(--beam-hot) r g b / 85%) 70% 70.5%,
-      rgb(from var(--beam-hot) r g b / 45%) 71.5%, rgb(from var(--beam-hot) r g b / 20%) 73%,
-      rgb(from var(--beam-hot) r g b / 8%) 75%, var(--beam-clear) 82%);
-    background: var(--beam-flare);
-    padding: 1px;
-    mask: var(--beam-mask) content-box, var(--beam-mask);
-    mask-composite: exclude;
-    filter: blur(8px) brightness(var(--beam-brightness, 1.3)) saturate(var(--beam-saturation));
-    opacity: calc(var(--beam-alpha) * var(--beam-bloom));
-  }
+.home .edge-lit .home-panel:not(:focus-within)::before {
+  --edge-strength: .28;
+  z-index: -1;
+  padding: 0;
+  --fade: #000, transparent 19px, transparent calc(100% - 19px), #000;
+  mask: linear-gradient(var(--fade)), linear-gradient(to right, var(--fade));
+  mask-composite: add;
 }
-/* 白底以彩色反射光补足长边，避免黑色高光变成灰线。 */
-@media (any-hover: hover) {
-  html:not(.dark, .theme-dark) :where(.main[data-scheme]) .home .home-panel {
-    --beam-hot: color-mix(in srgb, var(--color-brand-1) 65%, var(--color-purple-1));
-    --beam-brightness: .96;
-    --beam-saturation: 1.14;
-    --beam-inner: .54;
-    --beam-stroke: .24;
-    --beam-bloom: .22;
-    --beam-reflection: inset 0 0 15px 1px rgb(from var(--beam-hot) r g b / 18%);
-    --beam-wash:
-      radial-gradient(ellipse 24% 42px at 6% 100%, rgb(from var(--beam-purple) r g b / 43%), var(--beam-clear)),
-      radial-gradient(ellipse 23% 38px at 33% 102%, rgb(from var(--beam-pink) r g b / 41%), var(--beam-clear)),
-      radial-gradient(ellipse 22% 42px at 55% -2%, rgb(from var(--beam-blue) r g b / 44%), var(--beam-clear)),
-      radial-gradient(ellipse 18% 36px at 75% 0%, rgb(from var(--color-cyan-1) r g b / 42%), var(--beam-clear)),
-      radial-gradient(ellipse 55px 66% at 100% 92%, rgb(from var(--beam-magenta) r g b / 38%), var(--beam-clear));
-  }
-  html:not(.dark, .theme-dark) :where(.main[data-scheme]) .home .home-panel::before {
-    --beam-edge: var(--color-white-1), var(--beam-clear) 38px,
-      var(--beam-clear) calc(100% - 38px), var(--color-white-1);
-    background: var(--spots), var(--beam-wash);
-  }
-  html:not(.dark, .theme-dark) :where(.main[data-scheme]) .home .home-panel::after {
-    background: var(--beam-line), var(--spots), var(--beam-wash);
-  }
+@keyframes edge-arrive {
+  from { clip-path: circle(0 at var(--entry-x) var(--entry-y)); }
+  to { clip-path: circle(145% at var(--entry-x) var(--entry-y)); }
 }
-
+@keyframes edge-breathe {
+  0%, 100% { opacity: var(--edge-strength); }
+  50% { opacity: calc(var(--edge-strength) * .38); }
+}
 @media (prefers-reduced-motion: reduce) {
-  .home .home-panel, .home .home-panel::before, .home .home-panel::after {
+  .home .edge-lit .home-panel:not(:focus-within)::before,
+  .home .edge-lit .home-panel:not(:focus-within)::after {
     animation: none;
-    --beam-turn: 120deg;
+    opacity: var(--edge-strength);
   }
 }
 
@@ -838,12 +705,6 @@ html:not(.dark, .theme-dark) .home-inspiration .card {
   width: 212px;
   max-height: 68vh;
   overflow-y: auto;
-}
-
-/* Let the ASCII animations show through the empty input without obscuring text. */
-.main:is([data-scheme="1"], [data-scheme="3"], [data-scheme="4"], [data-scheme="5"]) .home-stage .home-panel:has(textarea:placeholder-shown):not(:focus-within) {
-  -webkit-backdrop-filter: blur(2px);
-  backdrop-filter: blur(2px);
 }
 
 /* Keep the animation viewport usable when the sidebar moves above the page. */

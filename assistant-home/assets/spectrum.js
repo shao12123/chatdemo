@@ -2,26 +2,16 @@
 (() => {
   const main=document.querySelector('.main');
   const layer=()=>document.createElement('canvas');
-  const canvas=layer(), atlas=layer();
-  // Sample the flow grid for glyph brightness only.
+  const canvas=main.querySelector('.home-spectrum'),atlas=layer();
   const field={width:664,height:374};
-  canvas.className='home-galaxy home-spectrum';
-  canvas.hidden=true;
-  canvas.setAttribute('aria-hidden','true');
-  main.insertBefore(canvas,main.querySelector('.home'));
   const ctx=canvas.getContext('2d');
   const reduce=matchMedia('(prefers-reduced-motion: reduce)');
   const {min,max,sin,cos,round,abs}=Math;
-  const {ramp,letters,chars,rowHeight,prepareAtlas,glyphAt}=AsciiLight;
-  const cycle=7.5, peak=3.05;
-  // Scale distance and time equally so the crests stay at the same speed.
+  const {ramp,letters,rowHeight,prepareAtlas,glyphAt}=AsciiLight;
+  const cycle=7.5;
   const waveDensity=.5,flowSpeed=.7;
-  let active=false,frame=0,last=0,time=0;
-  // Match the hands' breakup interval (7.94s to 10.5s) without their return.
-  const {scatterAt,duration:scatterDuration}=window.asciiBreakup;
-  let scatterColumns=null;
-  let scatterTime=null;
-  let w,h,dark,starX,starY,orbitScale,size,span,rowStep,cells=[];
+  let frame=0,last=0,time=0,finished=false,contact=false;
+  let w,h,dark,starX,starY,orbitScale,size,span,cells=[];
   const smooth=x=>(x=min(1,max(0,x)),x*x*(3-2*x));
   const origin=182,travel=2.65,hold=3.86,softness=.27;
   let powerMap,progress,trough,coreScale;
@@ -386,26 +376,23 @@
     return enter*(1-leave);
   }
   function build(){
-    if(!active||!main.querySelector('.home-composer'))return;
+    if(!main.querySelector('.home-composer'))return;
     w=main.clientWidth;h=main.clientHeight;
     if(!w||!h)return;
     dark=document.documentElement.matches('.dark,.theme-dark');
     const ratio=min(devicePixelRatio,2);
     canvas.width=round(w*ratio);canvas.height=round(h*ratio);
     ctx.scale(ratio,ratio);
-    if(scatterTime!==null && (reduce.matches || scatterTime>=scatterDuration)){
-      scatterTime=scatterDuration;
-      window.renderComposerLens?.(canvas);
+    if(finished || reduce.matches){
+      finish();
       return;
     }
     const dy=rowHeight(w,h),dx=dy*.7;
-    rowStep=dy;
     size=prepareAtlas(atlas,dy,ratio,dark);span=size/ratio;
 
     let seed=871;
     const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
     cells=[];
-    scatterColumns=null;
     const title=main.querySelector('.home-title');
     const heading=document.createRange();
     heading.selectNodeContents(title);
@@ -465,138 +452,115 @@
       const strength=power*(.68+.52*q+feather*(.26-.4*q))*(.36+.64*clear)*(.55+.45*controls);
       cells.push({x,y,letter,strength,q,feather,edge,...timing(center<.065 ? source : index)});
     }
-    paint(reduce.matches?peak:time%cycle);request();
+    paint(time);request();
   }
-  function stamp(c,light,phase,opacity=1){
+  function stamp(c,light,phase){
     const glyph=glyphAt(c,light,phase);
     const alpha=min(1,light*1.17);
     const softAlpha=(.045+.92*light)*smooth(light/.085);
-    ctx.globalAlpha=(alpha+c.feather*(softAlpha-alpha))*(dark?1:.88)*opacity;
+    ctx.globalAlpha=(alpha+c.feather*(softAlpha-alpha))*(dark?1:.88);
     ctx.drawImage(atlas,glyph*size,0,size,size,c.x-span/2,c.y-span/2,span,span);
   }
   function wave(c,clock){
     const crest=.5+.5*cos(c.phase-clock*16);
     return c.floor+(1-c.floor)*crest*crest;
   }
-  // Anchor each scatter column to the visible ribbon ridges at focus time.
-  // Only the breakup travels with the reference, never the hand silhouette.
-  function mapBreakup(head,tail,clock){
-    const first=scatterAt(0),columns=new Map();
-    for(const c of cells){
-      const light=min(1,coverage(head,tail,c)*c.strength*wave(c,clock));
-      if(light<.055)continue;
-      if(!columns.has(c.x))columns.set(c.x,[]);
-      columns.get(c.x).push({y:c.y,light});
-    }
-    const result=[];
-    for(const [x,points] of columns){
-      const right=x>w/2;
-      const col=right?5+79*(2*x/w-1):80*2*x/w;
-      let total=0,moment=0;
-      for(let row=0;row<55;row++){
-        const value=first.read(right,col,row);
-        total+=value;moment+=row*value;
-      }
-      if(!total)continue;
-      const anchor=round(moment/total);
-      const ridges=[];
-      for(const point of points.sort((a,b)=>b.light-a.light)){
-        if(ridges.every(r=>abs(point.y-r.y)>rowStep*20))ridges.push(point);
-      }
-      result.push({x,right,col,anchor,ridges});
-    }
-    return result;
+  const mount=main.querySelector('.home-composer-mount');
+  const editor='.home-panel textarea';
+
+  function illuminate(x,y){
+    mount.style.setProperty('--entry-x',x+'%');
+    mount.style.setProperty('--entry-y',y+'%');
+    mount.classList.add('edge-lit');
   }
-  function paintBreakup(frame){
-    for(const {x,right,col,anchor,ridges} of scatterColumns){
-      for(let row=0;row<55;row++){
-        const sample=frame.read(right,col,row);
-        if(!sample)continue;
-        for(const ridge of ridges){
-          const y=ridge.y+(row-anchor)*rowStep;
-          if(y<0||y>=h)continue;
-          let value=sample*ridge.light;
-          if(value<.055)continue;
-          if(!dark)value=value**.86;
-          const level=min(14,max(1,round(1+value*13)));
-          const glyph=level===5||level===7?chars.length-1:level;
-          ctx.globalAlpha=(.045+.88*value)*frame.opacity*frame.blend*(dark?1:.96);
-          ctx.drawImage(atlas,glyph*size,0,size,size,x-span/2,y-span/2,span,span);
-        }
-      }
-    }
-  }
+
   function paint(t){
     ctx.clearRect(0,0,w,h);
-    if(scatterTime>=scatterDuration){
-      window.renderComposerLens?.(canvas);
-      return;
-    }
     const head=sweep(t),tail=sweep(t-hold);
     const clock=flowSpeed*waveDensity*t*2*Math.PI/cycle;
-    const breakup=scatterTime===null?null:scatterAt(scatterTime);
     const glyphPhase=t*2*Math.PI*10/cycle;
-    if(!breakup||breakup.blend<1){
-      for(const c of cells){
-        const envelope=coverage(head,tail,c);
-        if(!envelope)continue;
-        stamp(c,min(1,envelope*c.strength*wave(c,clock)),glyphPhase,breakup?1-breakup.blend:1);
-      }
+    // Find the leading bright glyph on the actual input boundary, including after resizing.
+    const panel=!contact && mount.querySelector('.home-panel');
+    const box=panel && panel.getBoundingClientRect();
+    const bounds=box && canvas.getBoundingClientRect();
+    let hit=null,strongest=.075;
+    for(const c of cells){
+      const envelope=coverage(head,tail,c);
+      if(!envelope)continue;
+      const light=min(1,envelope*c.strength*wave(c,clock));
+      stamp(c,light,glyphPhase);
+      if(!box || light<=strongest)continue;
+      const x=c.x+bounds.left-box.left,y=c.y+bounds.top-box.top;
+      const dx=min(x,box.width-x),dy=min(y,box.height-y);
+      if(min(dx,dy)<0 || min(dx,dy)>span*.75)continue;
+      if(dx<20 && dy<20 && Math.hypot(20-dx,20-dy)>20)continue;
+      strongest=light;
+      hit=[100*x/box.width,100*y/box.height];
     }
-    if(breakup){
-      if(!scatterColumns)scatterColumns=mapBreakup(head,tail,clock);
-      paintBreakup(breakup);
+    if(hit){
+      contact=true;
+      illuminate(...hit);
     }
-    ctx.globalAlpha=1;window.renderComposerLens?.(canvas);
+    ctx.globalAlpha=1;
+    window.renderComposerLens?.(canvas);
+  }
+
+  function finish(){
+    finished=true;
+    cancelAnimationFrame(frame);
+    frame=0;
+    cells=[];
+    ctx.clearRect(0,0,w,h);
+    window.renderComposerLens?.(canvas);
   }
   function request(){
-    if(active&&scatterTime!==scatterDuration&&!reduce.matches&&!document.hidden&&!frame)frame=requestAnimationFrame(draw);
+    if(!finished&&!document.hidden&&!frame)frame=requestAnimationFrame(draw);
   }
   function draw(now){
     frame=0;
-    if(scatterTime===scatterDuration || reduce.matches)return;
+    if(finished)return;
+    if(!last)last=now;
     if(now-last>=16){
-      const dt=(now-last)/1000;
-      if(scatterTime===null)time=(time+dt)%cycle;
-      else scatterTime=min(scatterDuration,scatterTime+dt);
-      last=now;paint(time%cycle);
+      time+=(now-last)/1000;
+      last=now;
+      if(time>=cycle){finish();return;}
+      paint(time);
     }
     request();
   }
-  const mount=main.querySelector('.home-composer-mount');
-  const editor='.home-panel textarea';
-  mount.addEventListener('focusin',e=>{
-    if(!active||!e.target.matches(editor)||scatterTime!==null)return;
-    scatterTime=reduce.matches?scatterDuration:0;
-    last=performance.now();
-    if(reduce.matches)paint(peak);
-    else request();
+  function stopForInput(){
+    if(finished && !mount.classList.contains('edge-lit'))return;
+    contact=false;
+    mount.classList.remove('edge-lit');
+    finish();
+  }
+  mount.addEventListener('focusin',event=>{
+    if(event.target.matches(editor))stopForInput();
   });
-  mount.addEventListener('focusout',e=>{
-    if(!active||!e.target.matches(editor)||scatterTime===null)return;
-    // Re-enter from the beginning even if focus left during the breakup.
-    scatterTime=null;
-    time=0;
-    last=performance.now();
-    build();
+  mount.addEventListener('pointerdown',event=>{
+    if(event.target.closest('.home-panel') && !event.target.closest('button, a'))stopForInput();
   });
+  // Hover uses the same breathing edge, without restarting the one-shot scene.
+  mount.addEventListener('pointerover',event=>{
+    const panel=event.target.closest('.home-panel, .home-chip');
+    if(!panel || panel.contains(event.relatedTarget) || event.pointerType==='touch' ||
+       mount.querySelector(editor+':focus') || mount.classList.contains('edge-lit'))return;
+    const box=mount.querySelector('.home-panel').getBoundingClientRect();
+    illuminate(100*(event.clientX-box.left)/box.width,100*(event.clientY-box.top)/box.height);
+  });
+  mount.addEventListener('pointerout',event=>{
+    const panel=event.target.closest('.home-panel, .home-chip');
+    if(panel && !panel.contains(event.relatedTarget) && !contact)mount.classList.remove('edge-lit');
+  });
+
   const resize=new ResizeObserver(build);
   resize.observe(main);
   customElements.whenDefined('mai-composer').then(()=>{
-    const shell=main.querySelector('.home-composer');
+    const shell=mount.querySelector('.home-composer');
     if(shell)resize.observe(shell);
-    resize.observe(main.querySelector('.home-composer-mount'));
+    resize.observe(mount);
   });
   new MutationObserver(build).observe(document.documentElement,{attributeFilter:['class']});
   reduce.addEventListener('change',build);
-  document.addEventListener('visibilitychange',()=>{last=performance.now();request();});
-  window.homeSpectrum={setActive(on){
-    active=on;canvas.hidden=!on;cancelAnimationFrame(frame);frame=0;
-    scatterColumns=null;
-    if(!on){cells=[];powerMap=progress=trough=null;canvas.width=canvas.height=0;return;}
-    scatterTime=mount.querySelector(editor+':focus') ? scatterDuration : null;
-    time=0;last=performance.now();
-    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',build,{once:true});
-    build();
-  }};
+  document.addEventListener('visibilitychange',()=>{last=0;request();});
 })();
