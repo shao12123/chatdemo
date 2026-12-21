@@ -86,6 +86,7 @@
       if(burst){
         // Separate thin ridges from broad luminous areas before compressing highlights.
         const local=neighbors/1020;
+        if(!dark)c.ridge=smooth((local-.14)/.34);
         const detail=Math.max(0,value+1.05*(value-local));
         const tone=detail*(dark ? .89 : 1.065)/(1+.70*detail);
         c.end=tone*c.guard*(.68+.52*c.q);
@@ -168,11 +169,14 @@
     // as the galaxy spreads across more cells during the transition.
     const lightBurst=scheme===1 && !dark;
     const contrast=lightBurst ? 1.11+.21*smooth(progress)+.56*progress*(1-progress) : 1;
+    // Use the heavier end of the spectrum ramp along the settled nebula's ridges.
+    const settled=lightBurst ? smooth((progress-.60)/.40) : 0;
     function stamp(c,x,y,light,letter,opacity=1){
       if(light<=.012)return;
-      const glyph=letter??AsciiLight.glyphAt(c,light,phase);
+      const ridge=settled ? settled*c.ridge*smooth((light-.10)/.28) : 0;
+      const glyph=letter??AsciiLight.glyphAt(c,light*(1+.89*ridge),phase);
       const alpha=clamp(light*1.17)*(dark?1:.88)*opacity;
-      output.globalAlpha=lightBurst ? Math.min(.88,alpha*contrast*(1+.22*smooth((light-.28)/.33))) : alpha;
+      output.globalAlpha=lightBurst ? Math.min(.88,alpha*contrast*(1+.22*smooth((light-.28)/.33)+.64*ridge)) : alpha;
       output.drawImage(atlas,glyph*size,0,size,size,x-span/2,y-span/2,span,span);
     }
     // Keep the boost confined to settled ridges, away from crossing glyphs.
