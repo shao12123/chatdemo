@@ -646,12 +646,12 @@
     try {localStorage.setItem(key,String(scheme));}catch{}
     activate();
   },true);
-  // Hold the completed ASCII nebula across the rightmost 15% of the main area.
+  // Start at 5% of the main area. Finish at 78%, 85% or 95% by scene.
   document.addEventListener('pointermove',e=>{
     if(!isGalaxy()) return;
     const box=main.getBoundingClientRect();
     const position=(e.clientX-box.left)/box.width;
-    const travel=isAsciiGalaxy() ? .80 : .90;
+    const travel=scheme===1 ? .73 : scheme===3 ? .80 : .90;
     goal=clamp((position-.05)/travel);
     request();
   },{passive:true});
