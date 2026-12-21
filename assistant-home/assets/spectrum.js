@@ -469,6 +469,8 @@
   const editor='.home-panel textarea';
 
   function illuminate(x,y){
+    // Keep a hover already in progress continuous when the ribbon arrives.
+    if(mount.classList.contains('edge-lit'))return;
     mount.style.setProperty('--entry-x',x+'%');
     mount.style.setProperty('--entry-y',y+'%');
     mount.classList.add('edge-lit');
@@ -546,7 +548,11 @@
     if(!panel || panel.contains(event.relatedTarget) || event.pointerType==='touch' ||
        mount.querySelector(editor+':focus') || mount.classList.contains('edge-lit'))return;
     const box=mount.querySelector('.home-panel').getBoundingClientRect();
-    illuminate(100*(event.clientX-box.left)/box.width,100*(event.clientY-box.top)/box.height);
+    let x=max(0,min(box.width,event.clientX-box.left));
+    let y=max(0,min(box.height,event.clientY-box.top));
+    if(min(x,box.width-x)<min(y,box.height-y))x=x<box.width/2 ? 0 : box.width;
+    else y=y<box.height/2 ? 0 : box.height;
+    illuminate(100*x/box.width,100*y/box.height);
   });
   mount.addEventListener('pointerout',event=>{
     const panel=event.target.closest('.home-panel, .home-chip');
