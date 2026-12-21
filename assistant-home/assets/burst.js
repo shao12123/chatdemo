@@ -1,7 +1,7 @@
 // Scheme 1: the reference steers the light field and character distribution.
 // The camera and particle trajectories are shared with the star field.
 window.asciiBurst=(()=>{
-  const cols=480,rows=480,step=2,width=cols*step,height=rows*step;
+  const cols=544,rows=544,step=2,width=cols*step,height=rows*step;
   // This is a brightness mask for the character grid, never a visible bitmap.
   const mask=document.createElement('canvas');
   let ready=false;
@@ -42,10 +42,12 @@ window.asciiBurst=(()=>{
     trace(-46,31,99);
     for(let i=0;i<mass.length;i++){
       const x=i%cols-cols/2,y=Math.floor(i/cols)-rows/2;
-      // A short inner taper leaves the cores hollow. The outer edge disperses slowly.
+      // Keep the cores clear while extending the outer fade beyond the dense rim.
       const d=edge[i];
-      const falloff=d/(d<0 ? 2.6 : 16);
-      const signal=Math.exp(-falloff*falloff)*(.60+.22*sample(x,y));
+      const falloff=d/(d<0 ? 6.5 : 21);
+      const rim=Math.exp(-falloff*falloff);
+      const profile=d<0 ? rim : .75*rim+.25*Math.exp(-(d*d)/(34*34));
+      const signal=profile*(.60+.22*sample(x,y));
       image.data[i*4+3]=255*signal;
       total+=signal**1.45;
       mass[i]=total;
