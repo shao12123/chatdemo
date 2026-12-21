@@ -3,9 +3,9 @@
 window.asciiBurst=(()=>{
   const cols=196,rows=105,width=1176,height=630;
   const light=new Float32Array(cols*rows);
-  const targets=[];
+  let ready=false;
   function prepare(stars,dust){
-    if(targets.length)return;
+    if(ready)return;
     const data=Uint8Array.from(atob(window.burstData),c=>c.charCodeAt(0));
     const mass=new Float64Array(cols*rows);
     let total=0,state=5075;
@@ -28,55 +28,41 @@ window.asciiBurst=(()=>{
         if(mass[mid]<=target)lo=mid+1;
         else hi=mid;
       }
-      targets.push({x:(lo%cols+random())*6-width/2,y:(Math.floor(lo/cols)+random())*6-height/2});
+      p.burstX=(lo%cols+random())*6-width/2;
+      p.burstY=(Math.floor(lo/cols)+random())*6-height/2;
     }
-    targets.sort((a,b)=>a.x-b.x);
+    ready=true;
   }
 
-  // Match nearby departures to nearby destinations once per journey.
-  // Keep some variation inside each group so the stars don't move in rows.
-  function pair(stars,dust,bandY){
-    const moving=[...stars,...dust].filter(p=>!p.foreground);
-    for(const p of moving){
-      p.rankX=p.flowX+.29*p.bend;
-      p.rankY=p.flowY-bandY(p.flowX)+.35*p.bend;
-    }
-    moving.sort((a,b)=>a.rankX-b.rankX);
-    for(let i=0;i<moving.length;i+=320){
-      const group=moving.slice(i,i+320).sort((a,b)=>a.rankY-b.rankY);
-      const ends=targets.slice(i,i+320).sort((a,b)=>a.y-b.y);
-      for(let j=0;j<group.length;j++){
-        group[j].burstX=ends[j].x;
-        group[j].burstY=ends[j].y;
-      }
-    }
-  }
-
-  // Inverse sampling keeps the fine character field continuous as it uncoils.
-  // Spread a compressed stream into rays, with a slightly later arrival at the tips.
-  function project(columns,w,h,x,y,scale,t,bandY){
-    const k=1-t;
-    const span=w*k+width*scale*t;
-
-    for(const column of columns){
-      const u=(column.x-x)/span+.5;
-      const phase=t-.48*t*k*Math.abs(u-.5);
-      const depth=h*.32*(1-phase)+height*scale*phase;
-      const arc=Math.sin((u-.5)*6.28)*h*.06*4*phase*(1-phase);
-      const axis=(1-phase)*bandY(u)*h+phase*y+arc;
-      column.u=u*cols-.5;
-      column.detail=.64*phase;
-      column.v=rows*.5-.5-axis*rows/depth;
-      column.step=rows/depth;
-    }
-  }
-  function intensity(column,y){
-    const x=column.u,v=column.v+y*column.step;
-    if(x<0||x>=cols-1||v<0||v>=rows-1)return 0;
-    const i=Math.floor(x),j=Math.floor(v),p=j*cols+i,a=x-i,b=v-j;
+  function intensity(x,y){
+    x=x/6+cols/2-.5;
+    y=y/6+rows/2-.5;
+    if(x<0||x>=cols-1||y<0||y>=rows-1)return 0;
+    const i=Math.floor(x),j=Math.floor(y),p=j*cols+i,a=x-i,b=y-j;
     const top=light[p]*(1-a)+light[p+1]*a;
     const bottom=light[p+cols]*(1-a)+light[p+cols+1]*a;
-    return column.detail*(top*(1-b)+bottom*b);
+    return .64*(top*(1-b)+bottom*b);
   }
-  return {prepare,pair,project,intensity,width,height};
+
+  // Match by brightness, not by column: each visible star gets a fixed
+  // destination. Unequal populations split or merge at shared endpoints.
+  function pair(grid){
+    const from=[],to=[];
+    for(const c of grid){
+      if(c.start>.012)from.push(c);
+      if(c.end>.012)to.push(c);
+    }
+    if(!from.length||!to.length)return [];
+    from.sort((a,b)=>b.start-a.start);
+    to.sort((a,b)=>b.end-a.end);
+    const paths=[],count=Math.max(from.length,to.length);
+    for(let i=0;i<count;i++){
+      const a=from[i%from.length],b=to[i%to.length];
+      const delay=.32*((a.q*57+b.q*13)%1);
+      const duration=Math.min(1-delay,.68+.16*((b.q*29+a.q*7)%1));
+      paths.push({a,b,delay,duration,source:i<from.length?a.start:0,target:i<to.length?b.end:0});
+    }
+    return paths;
+  }
+  return {prepare,pair,intensity,width,height};
 })();

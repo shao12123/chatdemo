@@ -46,14 +46,14 @@
   const field=document.createElement('canvas');
   const sample=field.getContext('2d',{willReadFrequently:true});
   const atlas=document.createElement('canvas');
-  let grid=[],columns=[],dy,atlasDark,previousLight;
+  let grid=[],paths=null,dy,atlasDark,previousLight;
   function buildGrid(){
     dy=AsciiLight.rowHeight(w,h);
     const dx=dy*.7;
     field.width=Math.ceil(w/dx);field.height=Math.ceil(h/dy);
     sample.setTransform(1/dx,0,0,1/dy,0,0);
     grid=[];atlasDark=undefined;
-    columns=Array.from({length:field.width},(_,i)=>({x:(i+.5)*dx}));
+    paths=null;
     previousLight=new Float32Array(field.width*field.height);
     const heading=main.querySelector(".home-title");
     const titleY=parseFloat(getComputedStyle(heading).top)+heading.offsetHeight/2;
@@ -62,39 +62,64 @@
     for(let row=0;row<field.height;row++)for(let col=0;col<field.width;col++){
       const x=(col+.5)*dx,y=(row+.5)*dy;
       const guard=.5+.5*smooth(Math.max((Math.abs(x-cx)-132)/32,(Math.abs(y-titleY)-10)/22));
-      grid.push({x,y,column:columns[col],guard,q:noise(),letter:AsciiLight.ramp.length+Math.floor(noise()*AsciiLight.letters.length),feather:0});
+      grid.push({x,y,start:0,end:0,guard,q:noise(),letter:AsciiLight.ramp.length+Math.floor(noise()*AsciiLight.letters.length),feather:0});
+    }
+  }
+  function sampleCharacters(dark,dt,end){
+    const pixels=sample.getImageData(0,0,field.width,field.height).data;
+    const response=reduce.matches||end||!dt?1:1-Math.exp(-dt*18);
+    const brightness=end ? .67 : 1.15*(dark ? 1.08 : 1.12);
+    for(let i=0;i<grid.length;i++){
+      const c=grid[i];
+      const signal=end?asciiBurst.intensity((c.x-cloudX)/scale,(c.y-cloudY)/scale):0;
+      const target=signal+(1-signal)*pixels[i*4+3]/255;
+      const value=end?target:previousLight[i]+response*(target-previousLight[i]);
+      if(!end)previousLight[i]=value;
+      const k=i*4+3,stride=field.width*4;
+      const neighbors=(pixels[k-stride]||0)+(pixels[k+stride]||0)
+        +(i%field.width ? pixels[k-4] : 0)+((i+1)%field.width ? pixels[k+4] : 0);
+      const light=clamp(value*brightness*c.guard*(1.32+.78*smooth(neighbors/105+signal*4))*(.68+.52*c.q));
+      if(end)c.end=light;
+      else c.start=light;
     }
   }
   function drawCharacters(dark,dt){
     if(atlasDark!==dark){
       AsciiLight.prepareAtlas(atlas,dy,ratio,dark);
       atlasDark=dark;
+      paths=null;
     }
-    const size=atlas.height,span=size/ratio;
-    const pixels=sample.getImageData(0,0,field.width,field.height).data;
-    const phase=clock*2*Math.PI*10/7.5;
+    if(progress===0){
+      paths=null;
+      renderScene(dark,0,0);
+      sampleCharacters(dark,dt,false);
+    }else if(!paths){
+      // Freeze the actual departure frame. Moving the pointer back and forth
+      // reuses this exact pairing until the galaxy is fully restored.
+      if(!grid.some(c=>c.start>.012)){
+        renderScene(dark,0,0);
+        sampleCharacters(dark,0,false);
+      }
+      renderScene(dark,0,1);
+      sampleCharacters(dark,0,true);
+      paths=asciiBurst.pair(grid);
+    }
+    const size=atlas.height,span=size/ratio,phase=clock*2*Math.PI*10/7.5;
     output.clearRect(0,0,w,h);
-    // Integrate brightness on the same grid throughout the camera move.
-    const response=reduce.matches?1:1-Math.exp(-dt*18);
-    const gathered=smooth(progress);
-    asciiBurst.project(columns,w,h,cloudX,cloudY,scale,gathered,bandY);
-    // Compensate for the lower particle density across the wider band.
-    const brightness=(1.15-.48*gathered)*(1+(dark ? .08 : .12)*(1-gathered));
-    for(let i=0;i<grid.length;i++){
-      const c=grid[i];
-      const signal=asciiBurst.intensity(c.column,c.y);
-      const target=signal+(1-signal)*pixels[i*4+3]/255;
-      const value=previousLight[i]+response*(target-previousLight[i]);
-      previousLight[i]=value;
-      if(value<.008)continue;
-      // Keep single stars quieter than the dense arms of the galaxy.
-      const k=i*4+3,stride=field.width*4;
-      const neighbors=(pixels[k-stride]||0)+(pixels[k+stride]||0)
-        +(i%field.width ? pixels[k-4] : 0)+((i+1)%field.width ? pixels[k+4] : 0);
-      const light=clamp(value*brightness*c.guard*(1.32+.78*smooth(neighbors/105+signal*4))*(.68+.52*c.q));
+    function stamp(c,x,y,light){
+      if(light<=.012)return;
       const glyph=AsciiLight.glyphAt(c,light,phase);
       output.globalAlpha=clamp(light*1.17)*(dark?1:.88);
-      output.drawImage(atlas,glyph*size,0,size,size,c.x-span/2,c.y-span/2,span,span);
+      output.drawImage(atlas,glyph*size,0,size,size,x-span/2,y-span/2,span,span);
+    }
+    if(!paths){
+      for(const c of grid)stamp(c,c.x,c.y,c.start);
+    }else{
+      for(const {a,b,delay,duration,source,target} of paths){
+        const t=smooth((progress-delay)/duration);
+        const x=a.x+(b.x-a.x)*t,y=a.y+(b.y-a.y)*t;
+        stamp(t<.5?a:b,x,y,source+(target-source)*t);
+      }
     }
     output.globalAlpha=1;
   }
@@ -202,11 +227,10 @@
   }
 
   let bandWidth=1;
-  function fly(p,depth){
+  function fly(p,depth,progress){
     // A short forward dolly followed by staggered curved paths into the cloud.
     const zoom=depth/Math.max(.025,depth-progress*(p.foreground?1:.62));
-    const delay=scheme===1 ? .6*p.delay : p.delay;
-    const t=p.foreground ? 0 : smooth((progress-delay)/(scheme===1 ? .81 : .68));
+    const t=p.foreground ? 0 : smooth((progress-p.delay)/.68);
     let startY=p.flowY;
     if(scheme===1 && (p.band || p.cloud!==undefined)){
       const axis=bandY(p.flowX);
@@ -220,13 +244,19 @@
     }
     const x=cx+(startX*w-cx)*zoom,y=cy+(startY*h-cy)*zoom;
     if(!t){p.px=x;p.py=y;p.t=0;return zoom;}
+    if(scheme===1){
+      p.px=cloudX+p.burstX*scale;
+      p.py=cloudY+p.burstY*scale;
+      p.t=1;
+      return zoom;
+    }
     const arc=4*t*(1-t)*p.bend;
     const parallax=scale/(1+p.z*(1-progress));
-    const dx=cloudX+(scheme===1?p.burstX:p.u)*parallax-x;
-    const dy=cloudY+(scheme===1?p.burstY:p.v)*parallax-y;
+    const dx=cloudX+p.u*parallax-x;
+    const dy=cloudY+p.v*parallax-y;
     p.px=x+t*dx-arc*dy+driftX*p.z*t;
     p.py=y+t*dy+arc*dx+driftY*p.z*t;
-    if(scheme===1)p.py+=Math.sin((p.flowX-.5)*6.28)*h*.06*4*t*(1-t);
+
     p.t=t;
     return zoom;
   }
@@ -249,7 +279,7 @@
     }
   }
 
-  function drawDust(dark){
+  function drawDust(dark,progress){
     if(scheme===2 && progress>.5){
       ctx.globalAlpha=smooth((progress-.5)/.5)*(dark ? .46 : .30);
       ctx.drawImage(grains,cloudX-centerU*scale,cloudY-centerV*scale,736*scale,1308*scale);
@@ -257,7 +287,7 @@
     const unit=Math.min(w/1280,h/840);
     for(const g of dust){
       if(g.outer && !progress)continue;
-      const zoom=fly(g,1.53+g.depth*2.6);
+      const zoom=fly(g,1.53+g.depth*2.6,progress);
       const {px:x,py:y,t}=g;
       if(g.cloud){
         const radius=g.size*unit*zoom*(1-t)+(9+g.size*.68)*scale*t;
@@ -357,7 +387,6 @@
     last=now;
     if(!reduce.matches) clock+=dt;
     const previous=progress;
-    if(scheme===1 && !progress && goal>0)asciiBurst.pair(stars,dust,bandY);
     if(scheme===1 && !reduce.matches){
       // Two damped stages ease both acceleration and braking, even on reversal.
       const gain=1-Math.exp(-dt*3.85);
@@ -373,26 +402,30 @@
     if(!reduce.matches && progress===0)advanceGalaxy(dt);
     driftX=reduce.matches?0:34*Math.sin(clock*.32);
     driftY=reduce.matches?0:21*Math.cos(clock*.41);
-    const push=scheme===1 ? smooth(progress) : progress;
     const dark=document.documentElement.classList.contains('dark');
     // Give the lighter ASCII strokes more room without scaling the glyphs.
     bandWidth=dark ? 1.40 : 1.49;
     const cloudScale=scheme===1 && !dark ? 1.08 : 1;
-    scale=finalScale*cloudScale/(1+.38*(1-push));
+    scale=scheme===1 ? finalScale*cloudScale : finalScale/(1+.38*(1-progress));
     const tokens=getComputedStyle(document.documentElement);
     ctx.fillStyle=tokens.getPropertyValue(dark?'--color-white-1':'--color-brand-dark-10').trim();
-    ctx.clearRect(0,0,w+8,h+8);
     if(cachedInk!==ctx.fillStyle){
       cachedInk=ctx.fillStyle;
       paintMist(cachedInk);
       paintGrains(cachedInk);
       paintGlow(cachedInk);
     }
-    const travel=reduce.matches?0:progress-previous;
-    drawDust(dark);
+    if(scheme===1)drawCharacters(dark,dt);
+    else renderScene(dark,reduce.matches?0:progress-previous,progress);
+    window.renderComposerLens?.(canvas);
+    if(!reduce.matches)request();
+  }
+  function renderScene(dark,travel,progress){
+    ctx.clearRect(0,0,w+8,h+8);
+    drawDust(dark,progress);
     for(const s of stars){
       if(s.foreground && s.depth<=progress)continue;
-      const zoom=fly(s,s.depth);
+      const zoom=fly(s,s.depth,progress);
       const {px:x,py:y,t}=s;
       if(x<0||y<0||x>w||y>h)continue;
       const phase=clock*s.rate+s.phase;
@@ -453,9 +486,7 @@
       ctx.restore();
     }
     ctx.globalAlpha=1;
-    if(scheme===1)drawCharacters(dark,dt);
-    window.renderComposerLens?.(canvas);
-    if(!reduce.matches) request();
+
   }
   function activate(){
     main.dataset.scheme=scheme;
@@ -485,12 +516,12 @@
     try {localStorage.setItem(key,String(scheme));}catch{}
     activate();
   },true);
-  // Hold the completed ASCII nebula across the rightmost 30% of the main area.
+  // Hold the completed ASCII nebula across the rightmost 15% of the main area.
   document.addEventListener('pointermove',e=>{
     if(!isGalaxy()) return;
     const box=main.getBoundingClientRect();
     const position=(e.clientX-box.left)/box.width;
-    const travel=scheme===1 ? .65 : .90;
+    const travel=scheme===1 ? .80 : .90;
     goal=clamp((position-.05)/travel);
     request();
   },{passive:true});
