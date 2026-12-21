@@ -71,7 +71,7 @@
   function sampleField(dark,dt,burst=false){
     const pixels=sample.getImageData(0,0,field.width,field.height).data;
     const response=reduce.matches||!dt?1:1-Math.exp(-dt*18);
-    const brightness=burst ? 1.15-.48 : 1.15*(dark ? 1.08 : 1.12);
+    const brightness=1.15*(dark ? 1.08 : 1.12);
     for(let i=0;i<grid.length;i++){
       const c=grid[i];
       const target=pixels[i*4+3]/255;
@@ -82,10 +82,27 @@
       const k=i*4+3,stride=field.width*4;
       const neighbors=(pixels[k-stride]||0)+(pixels[k+stride]||0)
         +(i%field.width ? pixels[k-4] : 0)+((i+1)%field.width ? pixels[k+4] : 0);
-      const light=clamp(value*brightness*c.guard*(1.32+.78*smooth(neighbors/105))*(.68+.52*c.q));
-      if(burst)c.end=value<.008 ? 0 : light;
-      else c.start=light;
+      if(burst){
+        // Separate thin ridges from broad luminous areas before compressing highlights.
+        const local=neighbors/1020;
+        const detail=Math.max(0,value+1.05*(value-local));
+        const tone=detail*(dark ? .89 : 1.065)/(1+.70*detail);
+        c.end=tone*c.guard*(.68+.52*c.q);
+      }else{
+        c.start=clamp(value*brightness*c.guard*(1.32+.78*smooth(neighbors/105))*(.68+.52*c.q));
+      }
     }
+  }
+  // Fix the exposure once per flight. A wide viewport can contain many more
+  // cloud glyphs than galaxy glyphs, even at the same per-cell brightness.
+  let burstGain=1;
+  function matchBurstExposure(phase){
+    let start=0,end=0;
+    for(const c of grid){
+      if(c.start>.012)start+=coverage[AsciiLight.glyphAt(c,c.start,phase)]*clamp(c.start*1.17);
+      if(c.end>.012)end+=coverage[AsciiLight.glyphAt(c,c.end,phase)]*clamp(c.end*1.17);
+    }
+    return end ? Math.min(1,start/end) : 1;
   }
   function samplePillars(phase){
     const pixels=sample.getImageData(0,0,field.width,field.height).data;
@@ -140,21 +157,22 @@
         // Keep the original burst live while retaining the current flight paths.
         asciiBurst.paint(sample,cloudX,cloudY,scale,1);
         sampleField(dark,paths ? dt : 0,true);
+        if(!paths)burstGain=matchBurstExposure(phase);
       }else samplePillars(phase);
-      if(!paths)paths=asciiBurst.pair(grid,w,h);
+      if(!paths)paths=asciiBurst.pair(grid,w,h,scheme===1);
     }
     const size=atlas.height,span=size/ratio;
     output.clearRect(0,0,w,h);
-    function stamp(c,x,y,light,letter){
-      if(!light || (light<=.012 && !(scheme===1 && progress===1)))return;
+    function stamp(c,x,y,light,letter,opacity=1){
+      if(light<=.012)return;
       const glyph=letter??AsciiLight.glyphAt(c,light,phase);
-      output.globalAlpha=clamp(light*1.17)*(dark?1:.88);
+      output.globalAlpha=clamp(light*1.17)*(dark?1:.88)*opacity;
       output.drawImage(atlas,glyph*size,0,size,size,x-span/2,y-span/2,span,span);
     }
     if(!paths){
       for(const c of grid)stamp(c,c.x,c.y,c.start);
     }else if(scheme===1 && progress===1){
-      for(const c of grid)stamp(c,c.x,c.y,c.end);
+      for(const c of grid)stamp(c,c.x,c.y,c.end,undefined,burstGain);
     }else{
       const moving={q:0,letter:0,feather:0};
       for(const p of paths){
@@ -183,7 +201,11 @@
           const level=AsciiLight.glyphAt(moving,light,phase);
           glyph=AsciiLight.chars.length+(b.cloudGlyph-AsciiLight.chars.length+level)%cloudLetters.length;
         }
-        stamp(moving,x,y,light,glyph);
+        // Moving glyphs overlap between grid positions. Ease off the ink in flight.
+        const opacity=scheme===1
+          ? (1+(burstGain-1)*t)*(1-.26*Math.sqrt(lift)*smooth((light-.22)/.52))
+          : 1;
+        stamp(moving,x,y,light,glyph,opacity);
       }
     }
     output.globalAlpha=1;

@@ -48,7 +48,7 @@ window.asciiBurst=(()=>{
 
   // Keep comparable stars in the same brightness group, then favour
   // nearby destinations without giving the whole galaxy one turning axis.
-  function pair(grid,w,h){
+  function pair(grid,w,h,burst){
     const from=[],to=[];
     for(const c of grid){
       if(c.start>.012)from.push(c);
@@ -59,11 +59,22 @@ window.asciiBurst=(()=>{
     to.sort((a,b)=>b.end-a.end);
     const paths=[],count=Math.max(from.length,to.length);
     const group=Math.ceil(Math.min(from.length,to.length)/12);
-    const rank=(a,b)=>a.x-b.x+w*.36*(a.q-b.q);
+    const rank=(a,b)=>a.x-b.x+w*(burst ? .095 : .36)*(a.q-b.q);
     for(let i=0;i<Math.min(from.length,to.length);i+=group){
       const limit=Math.min(i+group,from.length,to.length);
       const sources=from.slice(i,limit).sort(rank);
       const ends=to.slice(i,limit).sort(rank);
+      // Match vertical neighbours within each column so nearby stars travel together.
+      if(burst){
+        const byHeight=(a,b)=>a.y-b.y+h*.065*(a.q-b.q);
+        const size=Math.ceil(group/12);
+        for(let k=0;k<sources.length;k+=size){
+          for(const list of [sources,ends]){
+            const slice=list.slice(k,k+size).sort(byHeight);
+            for(let n=0;n<slice.length;n++)list[k+n]=slice[n];
+          }
+        }
+      }
       for(let j=i;j<limit;j++){
         from[j]=sources[j-i];
         to[j]=ends[j-i];
@@ -83,7 +94,7 @@ window.asciiBurst=(()=>{
       const bend=(local*.6+(seed-.5)*.8)*Math.min(42,distance*.12);
       const normal=bend/Math.max(1,distance);
       paths.push({a,b,dx,dy,delay,duration:finish-delay,
-        bendX:-dy*normal,bendY:dx*normal,skew:(b.q-.5)*.72,
+        bendX:-dy*normal,bendY:dx*normal,skew:(b.q-.5)*(burst ? .34 : .72),
         source:i<from.length?a.start:0,target:i<to.length?b.end:0});
     }
     return paths;
