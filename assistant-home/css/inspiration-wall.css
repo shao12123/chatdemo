@@ -80,7 +80,7 @@
 
 .home-inspiration .caption {
   z-index: 2;
-  font-size: max(16px, calc(var(--w) * 0.056));
+  font-size: max(14px, calc(var(--w) * 0.049));
   text-align: left;
   color: #fff;
   background: linear-gradient(

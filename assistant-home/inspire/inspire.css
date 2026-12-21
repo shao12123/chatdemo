@@ -217,7 +217,7 @@ mai-feeds.inspire-grid {
   margin-top: 20px;
 }
 
-/* Match the home wall's 12% short-side radius and persistent caption. */
+/* Match the home wall's 12% short-side radius and hover caption. */
 .inspire-grid mai-feed-item {
   container-type: inline-size;
 }
@@ -232,6 +232,7 @@ mai-feeds.inspire-grid {
 }
 
 .inspire-grid .mai-feed-title {
+  pointer-events: none;
   position: absolute;
   inset: auto 0 0;
   border-bottom-left-radius: inherit;
@@ -239,13 +240,23 @@ mai-feeds.inspire-grid {
   padding: 18% 6.5% 5.5%;
   background: linear-gradient(transparent, rgb(0 0 0 / 30%) 30%, rgb(0 0 0 / 64%) 65%, rgb(0 0 0 / 84%));
   color: #fff;
-  font-size: max(16px, 5.6cqw);
+  font-size: max(14px, 4.9cqw);
   line-height: 1.15;
   letter-spacing: -.01em;
   font-weight: 500;
   white-space: normal;
   overflow-wrap: anywhere;
   text-wrap: balance;
+}
+
+@media (hover: hover) {
+  .inspire-grid .mai-feed-card--cover:not(:hover, :has(:focus-visible)) .mai-feed-title {
+    opacity: 0;
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .inspire-grid .mai-feed-title { transition: opacity .2s; }
 }
 
 .inspire-card-fav {
