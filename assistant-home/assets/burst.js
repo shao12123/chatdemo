@@ -13,7 +13,7 @@ window.asciiBurst=(()=>{
     for(let i=0;i<mass.length;i++){
       const j=i*4;
       const luma=(.32*data[j]+.53*data[j+1]+.15*data[j+2])/255;
-      const signal=.76*luma+.24*data[j+3]/255;
+      const signal=.57*luma+.43*data[j+3]/255;
       const row=Math.floor(i/cols);
       light[i]=signal*Math.min(1,(row+.5)/6,(rows-row-.5)/6);
       total+=signal**1.45;

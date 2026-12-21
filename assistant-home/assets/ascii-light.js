@@ -133,14 +133,14 @@ window.AsciiLight = (() => {
   // Schemes 1 and 4 use the same fixed glyph grid and luminance ramp.
   const ramp=' .:;i S SXX88##',letters='MOREAI',chars=ramp+letters+'$';
   const rowHeight=(w,h)=>Math.max(4.8,Math.min(8,w/184,h/146));
-  function prepareAtlas(atlas,dy,ratio,dark){
+  function prepareAtlas(atlas,dy,ratio,dark,glyphs=chars){
     const size=Math.ceil(dy*ratio*1.5);
-    atlas.width=size*chars.length;atlas.height=size;
+    atlas.width=size*glyphs.length;atlas.height=size;
     const pen=atlas.getContext('2d');
     pen.font='500 '+dy*ratio+'px Menlo,monospace';
     pen.textAlign='center';pen.textBaseline='middle';
     pen.fillStyle=ribbonInk(dark).css;
-    for(let i=1;i<chars.length;i++)pen.fillText(chars[i],(i+.5)*size,size*.52);
+    for(let i=1;i<glyphs.length;i++)pen.fillText(glyphs[i],(i+.5)*size,size*.52);
     return size;
   }
   function glyphAt(c,light,phase){

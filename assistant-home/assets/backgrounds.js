@@ -46,6 +46,8 @@
   const field=document.createElement('canvas');
   const sample=field.getContext('2d',{willReadFrequently:true});
   const atlas=document.createElement('canvas');
+  const cloudLetters='eeeeeentrdoc';
+  let coverage;
   let grid=[],paths=null,dy,atlasDark,previousLight;
   function buildGrid(){
     dy=AsciiLight.rowHeight(w,h);
@@ -65,50 +67,70 @@
       grid.push({x,y,start:0,end:0,guard,q:noise(),letter:AsciiLight.ramp.length+Math.floor(noise()*AsciiLight.letters.length),feather:0});
     }
   }
-  function sampleCharacters(dark,dt,end){
+  function sampleGalaxy(dark,dt){
     const pixels=sample.getImageData(0,0,field.width,field.height).data;
-    const response=reduce.matches||end||!dt?1:1-Math.exp(-dt*18);
-    const brightness=end ? .67 : 1.15*(dark ? 1.08 : 1.12);
+    const response=reduce.matches||!dt?1:1-Math.exp(-dt*18);
+    const brightness=1.15*(dark ? 1.08 : 1.12);
     for(let i=0;i<grid.length;i++){
       const c=grid[i];
-      const signal=end?asciiBurst.intensity((c.x-cloudX)/scale,(c.y-cloudY)/scale):0;
-      const target=signal+(1-signal)*pixels[i*4+3]/255;
-      const value=end?target:previousLight[i]+response*(target-previousLight[i]);
-      if(!end)previousLight[i]=value;
+      const target=pixels[i*4+3]/255;
+      const value=previousLight[i]+response*(target-previousLight[i]);
+      previousLight[i]=value;
       const k=i*4+3,stride=field.width*4;
       const neighbors=(pixels[k-stride]||0)+(pixels[k+stride]||0)
         +(i%field.width ? pixels[k-4] : 0)+((i+1)%field.width ? pixels[k+4] : 0);
-      const light=clamp(value*brightness*c.guard*(1.32+.78*smooth(neighbors/105+signal*4))*(.68+.52*c.q));
-      if(end)c.end=light;
-      else c.start=light;
+      const light=clamp(value*brightness*c.guard*(1.32+.78*smooth(neighbors/105))*(.68+.52*c.q));
+      c.start=light;
     }
   }
+  function sampleCloud(phase){
+    const pixels=sample.getImageData(0,0,field.width,field.height).data;
+    let galaxyInk=0,cloudInk=0;
+    for(let i=0;i<grid.length;i++){
+      const c=grid[i];
+      if(c.start>.012)galaxyInk+=coverage[AsciiLight.glyphAt(c,c.start,phase)]*clamp(c.start*1.17);
+      // Keep the reference's dark gaps between rays. Let only a few stray stars through.
+      const signal=asciiBurst.intensity((c.x-cloudX)/scale,(c.y-cloudY)/scale);
+      const star=pixels[i*4+3]/255;
+      c.end=(Math.pow(signal,1.46)*(.55+.9*c.q)+.045*star*star)*c.guard;
+      c.cloudGlyph=AsciiLight.chars.length+Math.floor((c.q*37%1)*cloudLetters.length);
+      cloudInk+=coverage[c.cloudGlyph]*c.end*1.17;
+    }
+    // Match the departure frame even when the font rasterizer or viewport changes.
+    const gain=cloudInk ? 1.045*galaxyInk/cloudInk : 0;
+    for(const c of grid)c.end=clamp(c.end*gain);
+  }
   function drawCharacters(dark,dt){
+    const phase=clock*2*Math.PI*10/7.5;
     if(atlasDark!==dark){
-      AsciiLight.prepareAtlas(atlas,dy,ratio,dark);
+      const glyphs=AsciiLight.chars+cloudLetters;
+      const tile=AsciiLight.prepareAtlas(atlas,dy,ratio,dark,glyphs);
+      const rgba=atlas.getContext('2d').getImageData(0,0,atlas.width,tile).data;
+      coverage=new Float32Array(glyphs.length);
+      for(let i=3;i<rgba.length;i+=4)coverage[Math.floor(((i-3)/4%atlas.width)/tile)]+=rgba[i];
       atlasDark=dark;
       paths=null;
     }
     if(progress===0){
       paths=null;
       renderScene(dark,0,0);
-      sampleCharacters(dark,dt,false);
+      sampleGalaxy(dark,dt);
     }else if(!paths){
       // Freeze the actual departure frame. Moving the pointer back and forth
       // reuses this exact pairing until the galaxy is fully restored.
       if(!grid.some(c=>c.start>.012)){
         renderScene(dark,0,0);
-        sampleCharacters(dark,0,false);
+        sampleGalaxy(dark,0);
       }
       renderScene(dark,0,1);
-      sampleCharacters(dark,0,true);
+      sampleCloud(phase);
       paths=asciiBurst.pair(grid,w,h);
     }
-    const size=atlas.height,span=size/ratio,phase=clock*2*Math.PI*10/7.5;
+    const size=atlas.height,span=size/ratio;
     output.clearRect(0,0,w,h);
-    function stamp(c,x,y,light){
+    function stamp(c,x,y,light,letter){
       if(light<=.012)return;
-      const glyph=AsciiLight.glyphAt(c,light,phase);
+      const glyph=letter??AsciiLight.glyphAt(c,light,phase);
       output.globalAlpha=clamp(light*1.17)*(dark?1:.88);
       output.drawImage(atlas,glyph*size,0,size,size,x-span/2,y-span/2,span,span);
     }
@@ -125,7 +147,7 @@
         const y=a.y+p.dy*t+p.bendY*lift;
         moving.q=a.q+(b.q-a.q)*t;
         moving.letter=t<a.q?a.letter:b.letter;
-        stamp(moving,x,y,p.source+(p.target-p.source)*t);
+        stamp(moving,x,y,p.source+(p.target-p.source)*t,t>.25+.65*b.q?b.cloudGlyph:undefined);
       }
     }
     output.globalAlpha=1;
