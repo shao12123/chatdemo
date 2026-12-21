@@ -774,6 +774,10 @@ html:not(.dark, .theme-dark) .main {
   text-shadow: var(--galaxy-text-shadow, none);
 }
 
+.main[data-scheme="2"] .home-title {
+  text-shadow: 0 1px 3px rgb(from var(--mono-paper) r g b / 35%);
+}
+
 /* 深色侧栏的 Pro 卡片沿用升级图标与彩色光晕。 */
 html:is(.dark, .theme-dark) .sidebar .home-upgrade-wrap {
   --pro-tint: color-mix(in oklch shorter hue, var(--color-red-1) 55%, var(--color-purple-1));

@@ -245,16 +245,15 @@
     }
   }
 
-  let labels=[];
+  let sectionRect;
   let cx=0, cy=0, scale=1,finalScale=1,cloudX=0,cloudY=0,driftX=0,driftY=0;
   function measure(){
     const bounds=main.getBoundingClientRect();
-    labels=Array.from(main.querySelectorAll('.home-title,.home-section'),el=>{
-      const range=document.createRange();
-      range.selectNodeContents(el);
-      const r=range.getBoundingClientRect();
-      return [r.left-bounds.left-12,r.top-bounds.top-8,r.width+24,r.height+16];
-    });
+    // Keep the nebula intact behind the page title.
+    const range=document.createRange();
+    range.selectNodeContents(main.querySelector('.home-section'));
+    const r=range.getBoundingClientRect();
+    sectionRect=[r.left-bounds.left-12,r.top-bounds.top-8,r.width+24,r.height+16];
     cx=bounds.width/2;
     cy=h*.49;
     // Keep the cloud horizontally centred on the glass shell.
@@ -350,7 +349,7 @@
       ctx.globalCompositeOperation='destination-out';
       ctx.filter='blur(9px)';
       ctx.globalAlpha=.83*smooth(progress);
-      for(const rect of labels) ctx.fillRect(...rect);
+      ctx.fillRect(...sectionRect);
       ctx.restore();
     }
     ctx.globalAlpha=1;
