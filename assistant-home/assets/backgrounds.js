@@ -65,31 +65,29 @@
     for(let row=0;row<field.height;row++)for(let col=0;col<field.width;col++){
       const x=(col+.5)*dx,y=(row+.5)*dy;
       const guard=.5+.5*smooth(Math.max((Math.abs(x-cx)-132)/32,(Math.abs(y-titleY)-10)/22));
-      grid.push({x,y,start:0,end:0,guard,q:noise(),letter:AsciiLight.ramp.length+Math.floor(noise()*AsciiLight.letters.length),feather:0});
+      grid.push({x,y,burstLight:0,start:0,end:0,guard,q:noise(),letter:AsciiLight.ramp.length+Math.floor(noise()*AsciiLight.letters.length),feather:0});
     }
   }
-  function sampleGalaxy(dark,dt){
+  function sampleField(dark,dt,burst=false){
     const pixels=sample.getImageData(0,0,field.width,field.height).data;
     const response=reduce.matches||!dt?1:1-Math.exp(-dt*18);
-    const brightness=1.15*(dark ? 1.08 : 1.12);
+    const brightness=burst ? 1.15-.48 : 1.15*(dark ? 1.08 : 1.12);
     for(let i=0;i<grid.length;i++){
       const c=grid[i];
       const target=pixels[i*4+3]/255;
-      const value=previousLight[i]+response*(target-previousLight[i]);
-      previousLight[i]=value;
+      const previous=burst && dt ? c.burstLight : previousLight[i];
+      const value=previous+response*(target-previous);
+      if(burst)c.burstLight=value;
+      else previousLight[i]=value;
       const k=i*4+3,stride=field.width*4;
       const neighbors=(pixels[k-stride]||0)+(pixels[k+stride]||0)
         +(i%field.width ? pixels[k-4] : 0)+((i+1)%field.width ? pixels[k+4] : 0);
       const light=clamp(value*brightness*c.guard*(1.32+.78*smooth(neighbors/105))*(.68+.52*c.q));
-      c.start=light;
+      if(burst)c.end=value<.008 ? 0 : light;
+      else c.start=light;
     }
   }
-  function cloudLight(signal){
-    return Math.pow(signal,scheme===1 ? 1.26 : 1.46);
-  }
-  function sampleCloud(phase){
-    const shell=scheme===1 && main.querySelector('.home-composer');
-    const halfWidth=shell && shell.offsetWidth/2,halfHeight=shell && shell.offsetHeight/2;
+  function samplePillars(phase){
     const pixels=sample.getImageData(0,0,field.width,field.height).data;
     let galaxyInk=0,cloudInk=0;
     for(let i=0;i<grid.length;i++){
@@ -98,25 +96,13 @@
       // Keep the reference's dark gaps between rays. Let only a few stray stars through.
       c.rx=(c.x-cloudX)/scale;
       c.ry=(c.y-cloudY)/scale;
-      if(scheme===1){
-        // Expand the rays past the composer, tapering the zoom before the outer lobes.
-        const r=Math.hypot(c.rx,c.ry);
-        const zoom=1+.39*Math.exp(-((r/285)**2));
-        c.rx/=zoom;
-        c.ry/=zoom;
-      }
       const radius=Math.hypot(c.rx,c.ry);
       c.wave=.081*radius+2.4*Math.sin(7*Math.atan2(c.ry,c.rx));
       const signal=cloudIntensity(c.rx,c.ry);
       const star=pixels[i*4+3]/255;
-      c.base=cloudLight(signal);
+      c.base=Math.pow(signal,1.46);
       c.texture=.55+.9*c.q;
-      if(shell){
-        // Reserve more of the galaxy's light for the rays outside the glass.
-        const edge=Math.max(Math.abs(c.x-cloudX)-halfWidth,Math.abs(c.y-cloudY)-halfHeight);
-        c.texture=(.40+1.8*c.q*c.q)*(.33+.67*smooth((edge+40)/65));
-      }
-      c.end=(c.base*c.texture+(scheme===3 ? .78 : .045)*star*star)*c.guard;
+      c.end=(c.base*c.texture+.78*star*star)*c.guard;
       c.cloudGlyph=AsciiLight.chars.length+Math.floor((c.q*37%1)*cloudLetters.length);
       cloudInk+=coverage[c.cloudGlyph]*c.end*1.17;
     }
@@ -130,7 +116,7 @@
   function drawCharacters(dark,dt){
     const phase=clock*2*Math.PI*10/7.5;
     if(atlasDark!==dark){
-      const glyphs=AsciiLight.chars+cloudLetters;
+      const glyphs=scheme===1 ? AsciiLight.chars : AsciiLight.chars+cloudLetters;
       const tile=AsciiLight.prepareAtlas(atlas,dy,ratio,dark,glyphs);
       const rgba=atlas.getContext('2d').getImageData(0,0,atlas.width,tile).data;
       coverage=new Float32Array(glyphs.length);
@@ -141,28 +127,34 @@
     if(progress===0){
       paths=null;
       renderScene(dark,0,0);
-      sampleGalaxy(dark,dt);
-    }else if(!paths){
+      sampleField(dark,dt);
+    }else if(!paths || scheme===1){
       // Freeze the actual departure frame. Moving the pointer back and forth
       // reuses this exact pairing until the galaxy is fully restored.
-      if(!grid.some(c=>c.start>.012)){
+      if(!paths && !grid.some(c=>c.start>.012)){
         renderScene(dark,0,0);
-        sampleGalaxy(dark,0);
+        sampleField(dark,0);
       }
       renderScene(dark,0,1);
-      sampleCloud(phase);
-      paths=asciiBurst.pair(grid,w,h);
+      if(scheme===1){
+        // Keep the original burst live while retaining the current flight paths.
+        asciiBurst.paint(sample,cloudX,cloudY,scale,1);
+        sampleField(dark,paths ? dt : 0,true);
+      }else samplePillars(phase);
+      if(!paths)paths=asciiBurst.pair(grid,w,h);
     }
     const size=atlas.height,span=size/ratio;
     output.clearRect(0,0,w,h);
     function stamp(c,x,y,light,letter){
-      if(light<=.012)return;
+      if(!light || (light<=.012 && !(scheme===1 && progress===1)))return;
       const glyph=letter??AsciiLight.glyphAt(c,light,phase);
       output.globalAlpha=clamp(light*1.17)*(dark?1:.88);
       output.drawImage(atlas,glyph*size,0,size,size,x-span/2,y-span/2,span,span);
     }
     if(!paths){
       for(const c of grid)stamp(c,c.x,c.y,c.start);
+    }else if(scheme===1 && progress===1){
+      for(const c of grid)stamp(c,c.x,c.y,c.end);
     }else{
       const moving={q:0,letter:0,feather:0};
       for(const p of paths){
@@ -174,16 +166,17 @@
         const y=a.y+p.dy*t+p.bendY*lift;
         moving.q=a.q+(b.q-a.q)*t;
         moving.letter=t<a.q?a.letter:b.letter;
-        let light=p.source+(p.target-p.source)*t;
+        const target=scheme===1 && p.target ? b.end : p.target;
+        let light=p.source+(target-p.source)*t;
         if(light<=.012)continue;
         let glyph;
-        if(t>.25+.65*b.q){
+        if(scheme===3 && t>.25+.65*b.q){
           // Advect detail along the reference rays without moving their outlines.
           if(!reduce.matches && p.target){
             const wave=b.wave-clock*1.4;
             const factor=1+.015*Math.sin(.48*clock-b.wave*.24);
             const sample=cloudIntensity(b.rx*factor,b.ry*factor);
-            const drift=(cloudLight(sample)-b.base)*b.flowGain;
+            const drift=(Math.pow(sample,1.46)-b.base)*b.flowGain;
             light+=t*t*(.32*drift+.23*p.target*Math.sin(wave));
           }
           // Use the galaxy's phase and glyph selection with the reference alphabet.
@@ -302,11 +295,12 @@
   function fly(p,depth,progress){
     // A short forward dolly followed by staggered curved paths into the cloud.
     const zoom=depth/Math.max(.025,depth-progress*(p.foreground?1:.62));
-    const t=p.foreground ? 0 : smooth((progress-p.delay)/.68);
+    const burst=scheme===1 && progress===1;
+    const t=p.foreground ? 0 : burst ? smooth((progress-.6*p.delay)/.81) : smooth((progress-p.delay)/.68);
     let startY=p.flowY;
     if(isAsciiGalaxy() && (p.band || p.cloud!==undefined)){
       const axis=bandY(p.flowX);
-      startY=axis+(startY-axis)*bandWidth;
+      startY=axis+(startY-axis)*(burst ? 1.22 : bandWidth);
     }
     let startX=p.flowX;
     // Let a small group of peripheral stars drift in from the upper left.
@@ -316,16 +310,10 @@
     }
     const x=cx+(startX*w-cx)*zoom,y=cy+(startY*h-cy)*zoom;
     if(!t){p.px=x;p.py=y;p.t=0;return zoom;}
-    if(scheme===1){
-      p.px=cloudX+p.burstX*scale;
-      p.py=cloudY+p.burstY*scale;
-      p.t=1;
-      return zoom;
-    }
     const arc=4*t*(1-t)*p.bend;
     const parallax=scale/(1+p.z*(1-progress));
-    const dx=cloudX+p.u*parallax-x;
-    const dy=cloudY+p.v*parallax-y;
+    const dx=cloudX+(scheme===1?p.burstX:p.u)*parallax-x;
+    const dy=cloudY+(scheme===1?p.burstY:p.v)*parallax-y;
     p.px=x+t*dx-arc*dy+driftX*p.z*t;
     p.py=y+t*dy+arc*dx+driftY*p.z*t;
 
@@ -341,7 +329,6 @@
   }
   // Sample the same two-pixel grain map as scheme 2, before its random jitter.
   function cloudIntensity(x,y){
-    if(scheme===1)return asciiBurst.intensity(x,y);
     const u=(x+centerU)/2-.5,v=(y+centerV)/2-.5;
     if(u<0||u>=367||v<0||v>=653)return 0;
     const col=Math.floor(u),row=Math.floor(v),i=row*368+col;
@@ -377,7 +364,7 @@
       const {px:x,py:y,t}=g;
       if(g.cloud){
         const radius=g.size*unit*zoom*(1-t)+(9+g.size*.68)*scale*t;
-        const outerOpacity=isAsciiGalaxy() ? t : t*t;
+        const outerOpacity=scheme===3 ? t : t*t;
         ctx.globalAlpha=g.outer ? (dark ? .016 : .009)*outerOpacity : g.alpha*(dark?1.72:1.96-.55*t)*(1+t*(g.power-.32));
         ctx.drawImage(mist,x-radius,y-radius,2*radius,2*radius);
       }else{
@@ -458,7 +445,7 @@
     if(scheme===1){
       cloudY=composer ? composer.top-bounds.top+composer.height/2 : cy;
       // Cover both upper corners without changing the reference aspect ratio.
-      finalScale=1.025*Math.max(w/asciiBurst.width,(cloudY+32)*2/asciiBurst.height);
+      finalScale=Math.max(w/asciiBurst.width,(cloudY+32)*2/asciiBurst.height);
       return;
     }
     // The tallest pillar starts at row 225 of the reference, below scattered stars.
@@ -489,10 +476,8 @@
     driftX=reduce.matches?0:34*Math.sin(clock*.32);
     driftY=reduce.matches?0:21*Math.cos(clock*.41);
     const dark=document.documentElement.classList.contains('dark');
-    // Give the lighter ASCII strokes more room without scaling the glyphs.
     bandWidth=dark ? 1.40 : 1.49;
-    const cloudScale=scheme===1 && !dark ? 1.08 : 1;
-    scale=isAsciiGalaxy() ? finalScale*cloudScale : finalScale/(1+.38*(1-progress));
+    scale=isAsciiGalaxy() ? finalScale : finalScale/(1+.38*(1-progress));
     const tokens=getComputedStyle(document.documentElement);
     ctx.fillStyle=tokens.getPropertyValue(dark?'--color-white-1':'--color-brand-dark-10').trim();
     if(cachedInk!==ctx.fillStyle){
