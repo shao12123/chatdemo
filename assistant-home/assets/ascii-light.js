@@ -130,5 +130,23 @@ window.AsciiLight = (() => {
   }
   // A slightly bluer navy for the two ribbon scenes, at similar luminance.
   const ribbonInk=dark=>ink(dark,'#011d4b');
-  return {edges,phaseMap,ink,ribbonInk};
+  // Schemes 1 and 4 use the same fixed glyph grid and luminance ramp.
+  const ramp=' .:;i S SXX88##',letters='MOREAI',chars=ramp+letters+'$';
+  const rowHeight=(w,h)=>Math.max(4.8,Math.min(8,w/184,h/146));
+  function prepareAtlas(atlas,dy,ratio,dark){
+    const size=Math.ceil(dy*ratio*1.5);
+    atlas.width=size*chars.length;atlas.height=size;
+    const pen=atlas.getContext('2d');
+    pen.font='500 '+dy*ratio+'px Menlo,monospace';
+    pen.textAlign='center';pen.textBaseline='middle';
+    pen.fillStyle=ribbonInk(dark).css;
+    for(let i=1;i<chars.length;i++)pen.fillText(chars[i],(i+.5)*size,size*.52);
+    return size;
+  }
+  function glyphAt(c,light,phase){
+    const offset=(c.q-.5)*1.65+.82*Math.sin(phase+c.q*2*Math.PI)*(1-.75*c.feather);
+    const level=Math.min(ramp.length-1,Math.max(1,Math.round(1+light*13+offset)));
+    return level===5||level===7?c.letter:level;
+  }
+  return {edges,phaseMap,ink,ribbonInk,ramp,letters,chars,rowHeight,prepareAtlas,glyphAt};
 })();

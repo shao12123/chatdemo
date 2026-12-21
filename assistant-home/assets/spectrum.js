@@ -9,10 +9,10 @@
   canvas.hidden=true;
   canvas.setAttribute('aria-hidden','true');
   main.insertBefore(canvas,main.querySelector('.home'));
-  const ctx=canvas.getContext('2d'), pen=atlas.getContext('2d');
+  const ctx=canvas.getContext('2d');
   const reduce=matchMedia('(prefers-reduced-motion: reduce)');
   const {min,max,sin,cos,round,abs}=Math;
-  const ramp=' .:;i S SXX88##',letters='MOREAI',chars=ramp+letters+'$';
+  const {ramp,letters,chars,rowHeight,prepareAtlas,glyphAt}=AsciiLight;
   const cycle=7.5, peak=3.05;
   // Scale distance and time equally so the crests stay at the same speed.
   const waveDensity=.5,flowSpeed=.7;
@@ -398,16 +398,9 @@
       window.renderComposerLens?.(canvas);
       return;
     }
-    const dy=max(4.8,min(8,w/184,h/146)),dx=dy*.7;
+    const dy=rowHeight(w,h),dx=dy*.7;
     rowStep=dy;
-    size=Math.ceil(dy*ratio*1.5);span=size/ratio;
-    atlas.width=size*chars.length;atlas.height=size;
-    pen.font='500 '+dy*ratio+'px Menlo,monospace';
-    pen.textAlign='center';pen.textBaseline='middle';
-    const ink=AsciiLight.ribbonInk(dark);
-    pen.fillStyle=ink.css;
-    for(let i=1;i<chars.length;i++)pen.fillText(chars[i],(i+.5)*size,size*.52);
-
+    size=prepareAtlas(atlas,dy,ratio,dark);span=size/ratio;
 
     let seed=871;
     const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
@@ -473,13 +466,6 @@
       cells.push({x,y,letter,strength,q,feather,edge,...timing(center<.065 ? source : index)});
     }
     paint(reduce.matches?peak:time%cycle);request();
-  }
-  // Match scheme 5's live luminance ramp. Stagger the thresholds per cell
-  // without modulating the ribbon opacity or changing the highlight speed.
-  function glyphAt(c,light,phase){
-    const offset=(c.q-.5)*1.65+.82*sin(phase+c.q*2*Math.PI)*(1-.75*c.feather);
-    const level=min(ramp.length-1,max(1,round(1+light*13+offset)));
-    return level===5||level===7?c.letter:level;
   }
   function stamp(c,light,phase,opacity=1){
     const glyph=glyphAt(c,light,phase);

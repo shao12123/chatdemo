@@ -326,7 +326,7 @@
     gl.uniform1f(uniform.dark,dark?1:0);
     gl.uniform1f(uniform.wallMix,mix);
     gl.uniform1i(uniform.galaxy,main.dataset.scheme==='2');
-    gl.uniform1i(uniform.flow,main.dataset.scheme==='5'||main.dataset.scheme==='4');
+    gl.uniform1i(uniform.flow,['1','4','5'].includes(main.dataset.scheme));
     // Reuse the same shader and drawing buffer. The return button samples
     // its own patch of the wall and only needs a new frame when that changes.
     gl.uniform1f(uniform.panelRadius,0);

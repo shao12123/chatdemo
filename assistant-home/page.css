@@ -895,7 +895,7 @@ html:not(.dark, .theme-dark) .home-inspiration .card {
 }
 
 /* Let the ASCII animations show through the empty input without obscuring text. */
-.main:is([data-scheme="4"], [data-scheme="5"]) .home-stage .home-panel:has(textarea:placeholder-shown):not(:focus-within) {
+.main:is([data-scheme="1"], [data-scheme="4"], [data-scheme="5"]) .home-stage .home-panel:has(textarea:placeholder-shown):not(:focus-within) {
   -webkit-backdrop-filter: blur(2px);
   backdrop-filter: blur(2px);
 }

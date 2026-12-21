@@ -1,8 +1,8 @@
 (() => {
   const key = 'moreai.assistant.background';
-  const choices = [2, 4];
-  const schemeLabels = ['星河与创生之柱','ASCII 光谱'];
-  let scheme = choices[0];
+  const choices = [1, 2, 4];
+  const schemeLabels = ['ASCII 星河与创生之柱','星河与创生之柱','ASCII 光谱'];
+  let scheme = 2;
   try {
     const saved = Number(localStorage.getItem(key));
     if (choices.includes(saved)) scheme = saved;
@@ -38,7 +38,51 @@
 
   const main = document.querySelector('.main');
   const canvas = main.querySelector('.home-galaxy');
-  const ctx = canvas.getContext('2d');
+  const isGalaxy=()=>scheme===1||scheme===2;
+  const output=canvas.getContext('2d');
+  let ctx=output;
+  // Project the same particles into a low-resolution light buffer for scheme 1.
+  // Only the glyphs reach the visible canvas and the composer lens.
+  const field=document.createElement('canvas');
+  const sample=field.getContext('2d',{willReadFrequently:true});
+  const atlas=document.createElement('canvas');
+  let grid=[],dy,atlasDark;
+  function buildGrid(){
+    dy=AsciiLight.rowHeight(w,h);
+    const dx=dy*.7;
+    field.width=Math.ceil(w/dx);field.height=Math.ceil(h/dy);
+    sample.setTransform(1/dx,0,0,1/dy,0,0);
+    grid=[];atlasDark=undefined;
+    let state=871;
+    const noise=()=>((state=Math.imul(state,1664525)+1013904223>>>0)/4294967296);
+    for(let row=0;row<field.height;row++)for(let col=0;col<field.width;col++){
+      const x=(col+.5)*dx,y=(row+.5)*dy;
+      grid.push({x,y,q:noise(),letter:AsciiLight.ramp.length+Math.floor(noise()*AsciiLight.letters.length),feather:0});
+    }
+  }
+  function drawCharacters(dark){
+    if(atlasDark!==dark){
+      AsciiLight.prepareAtlas(atlas,dy,ratio,dark);
+      atlasDark=dark;
+    }
+    const size=atlas.height,span=size/ratio;
+    const pixels=sample.getImageData(0,0,field.width,field.height).data;
+    const phase=clock*2*Math.PI*10/7.5;
+    output.clearRect(0,0,w,h);
+    for(let i=0;i<grid.length;i++){
+      const value=pixels[i*4+3]/255;
+      if(!value)continue;
+      // Keep single stars quieter than the dense arms of the galaxy.
+      const c=grid[i],k=i*4+3,stride=field.width*4;
+      const neighbors=(pixels[k-stride]||0)+(pixels[k+stride]||0)
+        +(i%field.width ? pixels[k-4] : 0)+((i+1)%field.width ? pixels[k+4] : 0);
+      const light=clamp(value*(1.32+.78*smooth(neighbors/105))*(.68+.52*c.q));
+      const glyph=AsciiLight.glyphAt(c,light,phase);
+      output.globalAlpha=clamp(light*1.17)*(dark?1:.88);
+      output.drawImage(atlas,glyph*size,0,size,size,c.x-span/2,c.y-span/2,span,span);
+    }
+    output.globalAlpha=1;
+  }
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const clamp = v => Math.max(0, Math.min(1, v));
   const smooth = v => { v = clamp(v); return v * v * (3 - 2 * v); };
@@ -199,15 +243,17 @@
   }
   let w=0,h=0,ratio=1,goal=0,progress=0,frame=0,last=0,clock=0;
   function request() {
-    if (!frame && scheme===2 && !document.hidden) frame=requestAnimationFrame(draw);
+    if (!frame && isGalaxy() && !document.hidden) frame=requestAnimationFrame(draw);
   }
   function resize() {
-    if (scheme!==2) return;
+    if (!isGalaxy()) return;
     w=main.clientWidth; h=main.clientHeight;
     ratio=Math.min(2,window.devicePixelRatio||1);
     canvas.width=Math.round(w*ratio); canvas.height=Math.round(h*ratio);
     measure();
-    ctx.setTransform(ratio,0,0,ratio,0,0);
+    output.setTransform(ratio,0,0,ratio,0,0);
+    ctx=scheme===1?sample:output;
+    if(scheme===1)buildGrid();
     request();
   }
   // The halo is drawn once per theme and shared by all luminous stars.
@@ -265,7 +311,7 @@
   }
   function draw(now) {
     frame=0;
-    if(scheme!==2 || document.hidden || !w || !h) return;
+    if(!isGalaxy() || document.hidden || !w || !h) return;
     const dt=Math.min(.15,(now-last)/1000);
     if(!reduce.matches && dt<.023){request();return;}
     last=now;
@@ -281,7 +327,7 @@
     const dark=document.documentElement.classList.contains('dark');
     const tokens=getComputedStyle(document.documentElement);
     ctx.fillStyle=tokens.getPropertyValue(dark?'--color-white-1':'--color-brand-dark-10').trim();
-    ctx.clearRect(0,0,w,h);
+    ctx.clearRect(0,0,w+8,h+8);
     if(cachedInk!==ctx.fillStyle){
       cachedInk=ctx.fillStyle;
       paintMist(cachedInk);
@@ -353,17 +399,18 @@
       ctx.restore();
     }
     ctx.globalAlpha=1;
+    if(scheme===1)drawCharacters(dark);
     window.renderComposerLens?.(canvas);
     if(!reduce.matches) request();
   }
   function activate(){
     main.dataset.scheme=scheme;
     window.homeHands.setActive(scheme===3);
-    canvas.hidden=scheme!==2;
+    canvas.hidden=!isGalaxy();
     window.homeSpectrum.setActive(scheme===4);
     window.homeFlow.setActive(scheme===5);
     cancelAnimationFrame(frame); frame=0;
-    if(scheme===2){
+    if(isGalaxy()){
       if(!stars.length) populate();
       goal=progress=0;
       resize();
@@ -386,7 +433,7 @@
   },true);
   // Map both directions to the same progress, with a small rest zone at each edge.
   document.addEventListener('pointermove',e=>{
-    if(scheme!==2) return;
+    if(!isGalaxy()) return;
     const box=main.getBoundingClientRect();
     const position=(e.clientX-box.left)/box.width;
     goal=clamp((position-.05)/.9);
@@ -394,7 +441,7 @@
   },{passive:true});
   new ResizeObserver(resize).observe(main);
   function align(){
-    if(scheme===2){ measure(); request(); }
+    if(isGalaxy()){ measure(); request(); }
   }
   const home=main.querySelector('.home');
   home.addEventListener('scroll',align,{passive:true});
