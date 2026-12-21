@@ -217,38 +217,45 @@ html.theme-dark .inspire-chip.is-on:hover {
   margin-top: 20px;
 }
 
-.inspire-card {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-width: 0;
+/* Match the home wall's 12% short-side radius and persistent caption. */
+.inspire-grid mai-feed-item {
+  container-type: inline-size;
 }
 
-.inspire-card-cover {
+.inspire-grid .mai-feed-card--cover {
   position: relative;
-  aspect-ratio: 284 / 160;
-  width: 100%;
-  overflow: hidden;
-  border-radius: 12px;
-  border: 1px solid #e4e4e7;
-  background: #eee;
-  box-shadow: 0 2px 4px 0 rgba(0, 0, 0, 0.05);
-  cursor: pointer;
+  border-radius: calc(100cqw * 160 / 284 * .12);
 }
 
-html.dark .inspire-card-cover,
-html.theme-dark .inspire-card-cover {
-  border-color: color-mix(in srgb, #fff 10%, transparent);
-  background: color-mix(in srgb, #fff 5%, transparent);
-  box-shadow: none;
+.inspire-grid .mai-feed-cover {
+  border-radius: inherit;
 }
 
-.inspire-card-cover img {
+.inspire-grid .mai-feed-title {
+  position: absolute;
+  inset: auto 0 0;
+  border-bottom-left-radius: inherit;
+  border-bottom-right-radius: inherit;
+  padding: 18% 6.5% 5.5%;
+  background: linear-gradient(transparent, rgb(0 0 0 / 20%) 30%, rgb(0 0 0 / 50%) 65%, rgb(0 0 0 / 72%));
+  color: #fff;
+  font-size: max(16px, 5.6cqw);
+  line-height: 1.15;
+  letter-spacing: -.01em;
+  font-weight: 500;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.inspire-grid .mai-feed-title::before {
+  content: "PPT 模板";
   display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  pointer-events: none;
+  margin-bottom: .2em;
+  color: rgb(255 255 255 / 65%);
+  font-size: .7em;
+  letter-spacing: normal;
+  font-weight: 400;
 }
 
 .inspire-card-fav {
@@ -284,25 +291,6 @@ mai-feed-item:hover .inspire-card-fav,
   height: 14px;
   font-size: 14px;
   display: block;
-}
-
-.inspire-card-title {
-  display: block;
-  width: 100%;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  text-align: left;
-  font: inherit;
-  font-size: 14px;
-  line-height: 24px;
-  font-weight: var(--font-weight-medium);
-  color: var(--text-color-primary);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  cursor: pointer;
 }
 
 .inspire-miss {
