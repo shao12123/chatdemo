@@ -514,7 +514,7 @@
     if(scheme===1){
       cloudY=(composer ? composer.top-bounds.top+composer.height/2 : cy)+32;
       // Include the outer feather above the uppermost tip.
-      finalScale=Math.min(w/545,h/500,Math.max(1,cloudY)/243,1.9);
+      finalScale=1.12*Math.min(w/545,h/500,Math.max(1,cloudY)/243,1.9);
       return;
     }
     // The tallest pillar starts at row 225 of the reference, below scattered stars.
