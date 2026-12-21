@@ -492,8 +492,7 @@ html:is(.dark, .theme-dark) :where(.main[data-scheme]) .home .home-mode.is-on {
   :where(.main[data-scheme]) .home .home-composer {
     position: relative;
     isolation: isolate;
-  body {
-  --composer-home-shell-bg: transparent;
+    --composer-home-shell-bg: transparent;
     --shine-x: 12%;
     --shine-y: 0%;
     --composer-home-shell-shadow: 0 10px 30px -10px var(--glass-soft-shadow);
