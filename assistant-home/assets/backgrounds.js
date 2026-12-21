@@ -512,9 +512,9 @@
     const composer=main.querySelector('.home-composer')?.getBoundingClientRect();
     cloudX=composer ? composer.left-bounds.left+composer.width/2 : cx;
     if(scheme===1){
-      cloudY=composer ? composer.top-bounds.top+composer.height/2 : cy;
-      // Fit the dense part of the stars to the stage, leaving room for the tips.
-      finalScale=Math.min(w/640,h/650,1.65);
+      cloudY=(composer ? composer.top-bounds.top+composer.height/2 : cy)+32;
+      // Include the outer feather above the uppermost tip.
+      finalScale=Math.min(w/740,h/680,Math.max(1,cloudY)/346,1.65);
       return;
     }
     // The tallest pillar starts at row 225 of the reference, below scattered stars.

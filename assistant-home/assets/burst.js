@@ -21,16 +21,31 @@ window.asciiBurst=(()=>{
     const mass=new Float64Array(cols*rows);
     let total=0,state=5075;
     const random=()=>((state=Math.imul(state,1664525)+1013904223>>>0)/4294967296);
-    for(let i=0;i<mass.length;i++){
-      // Stretch the outer rays with overlapping samples, fading towards the tips.
-      const x=i%cols-cols/2,y=Math.floor(i/cols)-rows/2;
-      const core=sample(x,y);
-      let halo=0;
-      for(let k=1;k<=12;k++){
-        const factor=1/(1+.035*k);
-        halo+=sample(x*factor,y*factor)*(13-k)/78;
+    // Trace each of the reference's four-point stars in its rotated axes.
+    // A quadratic between tips gives a smooth, concave edge in every quadrant.
+    const cos=Math.cos(.50),sin=Math.sin(.50);
+    const edge=new Float32Array(cols*rows).fill(Infinity);
+    function trace(cx,cy,r){
+      for(let i=0;i<mass.length;i++){
+        const x=i%cols-cols/2-cx,y=Math.floor(i/cols)-rows/2-cy;
+        const u=Math.abs(x*cos-y*sin),v=Math.abs(x*sin+y*cos);
+        // Along the curve u-v = r*(1-2t). Project onto its local normal.
+        const t=Math.max(0,Math.min(1,.5*(1+(v-u)/r)));
+        const a=1-t;
+        const du=u-r*(a*a+.21*a*t),dv=v-r*(t*t+.21*a*t);
+        const nx=.105*a+.895*t,ny=.895*a+.105*t;
+        const distance=u>r||v>r ? Math.hypot(du,dv) : (du*nx+dv*ny)/Math.hypot(nx,ny);
+        edge[i]=Math.min(edge[i],distance);
       }
-      const signal=(.53*core+.47*halo)**.86;
+    }
+    trace(46,-31,139);
+    trace(-46,31,99);
+    for(let i=0;i<mass.length;i++){
+      const x=i%cols-cols/2,y=Math.floor(i/cols)-rows/2;
+      // A short inner taper leaves the cores hollow. The outer edge disperses slowly.
+      const d=edge[i];
+      const falloff=d/(d<0 ? 2.6 : 16);
+      const signal=Math.exp(-falloff*falloff)*(.60+.22*sample(x,y));
       image.data[i*4+3]=255*signal;
       total+=signal**1.45;
       mass[i]=total;
