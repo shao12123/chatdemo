@@ -512,15 +512,9 @@
     const composer=main.querySelector('.home-composer')?.getBoundingClientRect();
     cloudX=composer ? composer.left-bounds.left+composer.width/2 : cx;
     if(scheme===1){
-      // Keep both cores clear of the editor. Short screens have more room above the title.
-      if(main.querySelector('.home').scrollTop>0 && paths)return;
-      const top=main.querySelector('.home-composer-mount').getBoundingClientRect().bottom-bounds.top;
-      const bottom=Math.min(h,main.querySelector('.home-inspiration').getBoundingClientRect().top-bounds.top);
-      const above=main.querySelector('.home-title').getBoundingClientRect().top-bounds.top;
-      const below=bottom-top;
-      const gap=Math.max(90,above,below);
-      cloudY=(above>below ? 0 : top)+gap*.51;
-      finalScale=Math.min(w/asciiBurst.width,gap/420,1.26);
+      cloudY=composer ? composer.top-bounds.top+composer.height/2 : cy;
+      // Fit the dense part of the stars to the stage, leaving room for the tips.
+      finalScale=Math.min(w/640,h/650,1.65);
       return;
     }
     // The tallest pillar starts at row 225 of the reference, below scattered stars.
@@ -679,6 +673,10 @@
   function align(){
     if(isGalaxy()){ measure(); request(); }
   }
+  // The stage sets the editor's offset after its own resize observer runs.
+  new MutationObserver(()=>{
+    if(scheme===1)align();
+  }).observe(main.querySelector('.home-stage'),{attributes:true,attributeFilter:['style']});
   const home=main.querySelector('.home');
   home.addEventListener('scroll',align,{passive:true});
   new ResizeObserver(align).observe(home.querySelector('.home-composer-mount'));

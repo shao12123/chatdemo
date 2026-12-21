@@ -1,21 +1,37 @@
 // Scheme 1: the reference steers the light field and character distribution.
 // The camera and particle trajectories are shared with the star field.
 window.asciiBurst=(()=>{
-  const cols=336,rows=336,step=2,width=cols*step,height=rows*step;
+  const cols=480,rows=480,step=2,width=cols*step,height=rows*step;
   // This is a brightness mask for the character grid, never a visible bitmap.
   const mask=document.createElement('canvas');
   let ready=false;
   function prepare(stars,dust){
     if(ready)return;
     const data=Uint8Array.from(atob(window.burstData),c=>c.charCodeAt(0));
+    // The midpoint of the two cores in the cropped 336 x 336 reference.
+    function sample(x,y){
+      x+=158;y+=176;
+      if(x<0||x>=335||y<0||y>=335)return 0;
+      const col=Math.floor(x),row=Math.floor(y),i=row*336+col;
+      const a=x-col,b=y-row;
+      return ((1-b)*(data[i]*(1-a)+data[i+1]*a)+b*(data[i+336]*(1-a)+data[i+337]*a))/255;
+    }
     mask.width=cols;mask.height=rows;
     const ctx=mask.getContext('2d'),image=ctx.createImageData(cols,rows);
     const mass=new Float64Array(cols*rows);
     let total=0,state=5075;
     const random=()=>((state=Math.imul(state,1664525)+1013904223>>>0)/4294967296);
     for(let i=0;i<mass.length;i++){
-      const signal=data[i]/255;
-      image.data[i*4+3]=data[i];
+      // Stretch the outer rays with overlapping samples, fading towards the tips.
+      const x=i%cols-cols/2,y=Math.floor(i/cols)-rows/2;
+      const core=sample(x,y);
+      let halo=0;
+      for(let k=1;k<=12;k++){
+        const factor=1/(1+.035*k);
+        halo+=sample(x*factor,y*factor)*(13-k)/78;
+      }
+      const signal=(.53*core+.47*halo)**.86;
+      image.data[i*4+3]=255*signal;
       total+=signal**1.45;
       mass[i]=total;
     }
