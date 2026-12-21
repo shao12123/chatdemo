@@ -1,7 +1,7 @@
 // Scheme 1: the reference steers the light field and character distribution.
 // The camera and particle trajectories are shared with the star field.
 window.asciiBurst=(()=>{
-  const cols=196,rows=105,width=1176,height=630;
+  const cols=336,rows=336,step=2,width=cols*step,height=rows*step;
   // This is a brightness mask for the character grid, never a visible bitmap.
   const mask=document.createElement('canvas');
   let ready=false;
@@ -14,12 +14,8 @@ window.asciiBurst=(()=>{
     let total=0,state=5075;
     const random=()=>((state=Math.imul(state,1664525)+1013904223>>>0)/4294967296);
     for(let i=0;i<mass.length;i++){
-      const j=i*4;
-      const luma=(.32*data[j]+.53*data[j+1]+.15*data[j+2])/255;
-      const signal=.76*luma+.24*data[j+3]/255;
-      const row=Math.floor(i/cols);
-      const edge=Math.min(1,(row+.5)/6,(rows-row-.5)/6);
-      image.data[j+3]=255*signal*edge;
+      const signal=data[i]/255;
+      image.data[i*4+3]=data[i];
       total+=signal**1.45;
       mass[i]=total;
     }
@@ -33,8 +29,8 @@ window.asciiBurst=(()=>{
         if(mass[mid]<=target)lo=mid+1;
         else hi=mid;
       }
-      p.burstX=(lo%cols+random())*6-width/2;
-      p.burstY=(Math.floor(lo/cols)+random())*6-height/2;
+      p.burstX=(lo%cols+random())*step-width/2;
+      p.burstY=(Math.floor(lo/cols)+random())*step-height/2;
     }
     ready=true;
   }

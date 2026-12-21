@@ -1,7 +1,7 @@
 (() => {
   const key = 'moreai.assistant.background';
   const choices = [1, 2, 3, 4];
-  const schemeLabels = ['ASCII 星云光束','星河与创生之柱','ASCII 创生之柱','ASCII 光谱'];
+  const schemeLabels = ['ASCII 双星','星河与创生之柱','ASCII 创生之柱','ASCII 光谱'];
   let scheme = 2;
   try {
     const saved = Number(localStorage.getItem(key));
@@ -427,6 +427,8 @@
     const unit=Math.min(w/1280,h/840);
     for(const g of dust){
       if(g.outer && !progress)continue;
+      // Scale the number of grains with the projected area to preserve the narrow tips.
+      if(scheme===1 && progress && (g.cloud || g.along>scale*scale*.28))continue;
       const zoom=fly(g,1.53+g.depth*2.6,progress);
       const {px:x,py:y,t}=g;
       if(g.cloud){
@@ -510,9 +512,15 @@
     const composer=main.querySelector('.home-composer')?.getBoundingClientRect();
     cloudX=composer ? composer.left-bounds.left+composer.width/2 : cx;
     if(scheme===1){
-      cloudY=composer ? composer.top-bounds.top+composer.height/2 : cy;
-      // Cover both upper corners without changing the reference aspect ratio.
-      finalScale=Math.max(w/asciiBurst.width,(cloudY+32)*2/asciiBurst.height);
+      // Keep both cores clear of the editor. Short screens have more room above the title.
+      if(main.querySelector('.home').scrollTop>0 && paths)return;
+      const top=main.querySelector('.home-composer-mount').getBoundingClientRect().bottom-bounds.top;
+      const bottom=Math.min(h,main.querySelector('.home-inspiration').getBoundingClientRect().top-bounds.top);
+      const above=main.querySelector('.home-title').getBoundingClientRect().top-bounds.top;
+      const below=bottom-top;
+      const gap=Math.max(90,above,below);
+      cloudY=(above>below ? 0 : top)+gap*.51;
+      finalScale=Math.min(w/asciiBurst.width,gap/420,1.26);
       return;
     }
     // The tallest pillar starts at row 225 of the reference, below scattered stars.
@@ -563,6 +571,7 @@
     drawDust(dark,progress);
     for(const s of stars){
       if(s.foreground && s.depth<=progress)continue;
+      if(scheme===1 && progress && !s.foreground && s.delay>.32*scale*scale*.48)continue;
       const zoom=fly(s,s.depth,progress);
       const {px:x,py:y,t}=s;
       if(x<0||y<0||x>w||y>h)continue;
