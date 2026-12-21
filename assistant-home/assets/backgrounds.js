@@ -1,7 +1,7 @@
 (() => {
   const key = 'moreai.assistant.background';
   const choices = [1, 2, 4];
-  const schemeLabels = ['ASCII 星河与创生之柱','星河与创生之柱','ASCII 光谱'];
+  const schemeLabels = ['ASCII 星云光束','星河与创生之柱','ASCII 光谱'];
   let scheme = 2;
   try {
     const saved = Number(localStorage.getItem(key));
@@ -69,6 +69,8 @@
     const pixels=sample.getImageData(0,0,field.width,field.height).data;
     const phase=clock*2*Math.PI*10/7.5;
     output.clearRect(0,0,w,h);
+    const reveal=smooth((progress-.32)/.68);
+    asciiBurst.paint(output,dark,ratio,cloudX,cloudY,scale,reveal,clock);
     for(let i=0;i<grid.length;i++){
       const value=pixels[i*4+3]/255;
       if(!value)continue;
@@ -78,7 +80,7 @@
         +(i%field.width ? pixels[k-4] : 0)+((i+1)%field.width ? pixels[k+4] : 0);
       const light=clamp(value*(1.32+.78*smooth(neighbors/105))*(.68+.52*c.q));
       const glyph=AsciiLight.glyphAt(c,light,phase);
-      output.globalAlpha=clamp(light*1.17)*(dark?1:.88);
+      output.globalAlpha=clamp(light*1.17)*(dark?1:.88)*(1-reveal);
       output.drawImage(atlas,glyph*size,0,size,size,c.x-span/2,c.y-span/2,span,span);
     }
     output.globalAlpha=1;
@@ -194,8 +196,8 @@
     if(!t){p.px=x;p.py=y;p.t=0;return zoom;}
     const arc=4*t*(1-t)*p.bend;
     const parallax=scale/(1+p.z*(1-progress));
-    const dx=cloudX+p.u*parallax-x;
-    const dy=cloudY+p.v*parallax-y;
+    const dx=cloudX+(scheme===1?p.burstX:p.u)*parallax-x;
+    const dy=cloudY+(scheme===1?p.burstY:p.v)*parallax-y;
     p.px=x+t*dx-arc*dy+driftX*p.z*t;
     p.py=y+t*dy+arc*dx+driftY*p.z*t;
     p.t=t;
@@ -221,7 +223,7 @@
   }
 
   function drawDust(dark){
-    if(progress>.5){
+    if(scheme===2 && progress>.5){
       ctx.globalAlpha=smooth((progress-.5)/.5)*(dark ? .46 : .30);
       ctx.drawImage(grains,cloudX-centerU*scale,cloudY-centerV*scale,736*scale,1308*scale);
     }
@@ -253,7 +255,10 @@
     measure();
     output.setTransform(ratio,0,0,ratio,0,0);
     ctx=scheme===1?sample:output;
-    if(scheme===1)buildGrid();
+    if(scheme===1){
+      asciiBurst.prepare(stars,dust);
+      buildGrid();
+    }
     request();
   }
   // The halo is drawn once per theme and shared by all luminous stars.
@@ -305,6 +310,11 @@
     // Keep the cloud horizontally centred on the glass shell.
     const composer=main.querySelector('.home-composer')?.getBoundingClientRect();
     cloudX=composer ? composer.left-bounds.left+composer.width/2 : cx;
+    if(scheme===1){
+      finalScale=w/1176;
+      cloudY=h*.46;
+      return;
+    }
     // The tallest pillar starts at row 225 of the reference, below scattered stars.
     finalScale=Math.min(w/815,h/950);
     cloudY=60+(centerV-225)*finalScale;
@@ -325,6 +335,14 @@
     driftY=reduce.matches?0:21*Math.cos(clock*.41);
     scale=finalScale/(1+.38*(1-progress));
     const dark=document.documentElement.classList.contains('dark');
+    // At full convergence only the animated beam field remains visible.
+    if(scheme===1 && progress===1){
+      output.clearRect(0,0,w,h);
+      asciiBurst.paint(output,dark,ratio,cloudX,cloudY,scale,1,clock);
+      window.renderComposerLens?.(canvas);
+      if(!reduce.matches)request();
+      return;
+    }
     const tokens=getComputedStyle(document.documentElement);
     ctx.fillStyle=tokens.getPropertyValue(dark?'--color-white-1':'--color-brand-dark-10').trim();
     ctx.clearRect(0,0,w+8,h+8);
@@ -363,7 +381,7 @@
         ctx.lineTo(x-(x-cx)*shutter,y-(y-cy)*shutter);
         ctx.stroke();
       }
-      if(s.guide && t>0){
+      if(scheme===2 && s.guide && t>0){
         const extent=(6+5*s.size)*scale*t;
         ctx.globalAlpha=.56*t*twinkle;
         ctx.strokeStyle=cachedInk;
