@@ -76,7 +76,8 @@
     // Integrate brightness on the same grid throughout the camera move.
     const response=reduce.matches?1:1-Math.exp(-dt*18);
     const gathered=smooth(progress);
-    const brightness=1.15-.48*gathered;
+    // Compensate for the lower particle density across the wider band.
+    const brightness=(1.15-.48*gathered)*(1+(dark ? .08 : .12)*(1-gathered));
     for(let i=0;i<grid.length;i++){
       const value=previousLight[i]+response*(pixels[i*4+3]/255-previousLight[i]);
       previousLight[i]=value;
@@ -195,6 +196,7 @@
     }
   }
 
+  let bandWidth=1;
   function fly(p,depth){
     // A short forward dolly followed by staggered curved paths into the cloud.
     const zoom=depth/Math.max(.025,depth-progress*(p.foreground?1:.62));
@@ -203,7 +205,7 @@
     let startY=p.flowY;
     if(scheme===1 && (p.band || p.cloud!==undefined)){
       const axis=bandY(p.flowX);
-      startY=axis+(startY-axis)*1.22;
+      startY=axis+(startY-axis)*bandWidth;
     }
     let startX=p.flowX;
     // Let a small group of peripheral stars drift in from the upper left.
@@ -365,8 +367,11 @@
     driftX=reduce.matches?0:34*Math.sin(clock*.32);
     driftY=reduce.matches?0:21*Math.cos(clock*.41);
     const push=scheme===1 ? smooth(progress) : progress;
-    scale=finalScale/(1+.38*(1-push));
     const dark=document.documentElement.classList.contains('dark');
+    // Give the lighter ASCII strokes more room without scaling the glyphs.
+    bandWidth=dark ? 1.40 : 1.49;
+    const cloudScale=scheme===1 && !dark ? 1.08 : 1;
+    scale=finalScale*cloudScale/(1+.38*(1-push));
     const tokens=getComputedStyle(document.documentElement);
     ctx.fillStyle=tokens.getPropertyValue(dark?'--color-white-1':'--color-brand-dark-10').trim();
     ctx.clearRect(0,0,w+8,h+8);
