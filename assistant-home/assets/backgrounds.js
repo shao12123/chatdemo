@@ -238,10 +238,18 @@
         const settle=smooth((progress-.78)/.22);
         const overlap=4*progress*(1-progress);
         const gain=1+(burstGain-1)*smooth(progress);
+        // Let nearby glyphs drift together. Ease to zero at both ends of the flight.
+        const motion=reduce.matches ? 0 : overlap*overlap;
+        const radius=dy*.16*motion;
         for(let i=0;i<grid.length;i++){
           const c=grid[i],value=flightLight[i];
           const light=value/(1+.44*overlap*value);
-          stamp(c,c.x,c.y,light,undefined,gain*(1+settle*(peak(light)-1)));
+          if(light<=.012)continue;
+          const wave=c.x*.021+c.y*.015+c.q*.8;
+          const x=c.x+radius*.8*Math.sin(clock*1.23+wave);
+          const y=c.y+radius*Math.cos(clock*1.06+wave-c.y*.028);
+          const breath=1+.09*motion*Math.sin(clock*1.65+wave+c.q*1.7);
+          stamp(c,x,y,light,undefined,gain*(1+settle*(peak(light)-1))*breath);
         }
       }
     }
