@@ -302,7 +302,7 @@
     for(let i=0;i<5424;i++){
       const x=rand(),band=rand()<.56 && i<4574;
       const y=band ? bandY(x)+normal()*(.038+rand()*.12) : rand();
-      stars.push({x,y,band,flowX:x,flowY:y,phase:rand()*6.283,rate:.4+rand()*.9,
+      stars.push({x,y,band,alternate:i%2===0,flowX:x,flowY:y,phase:rand()*6.283,rate:.4+rand()*.9,
         size:.26+Math.pow(rand(),3.4)*1.23,alpha:.18+rand()*.82,delay:rand()*.32,
         bend:normal()*.09,beacon:rand()<.012});
     }
@@ -558,6 +558,9 @@
       const zoom=fly(s,s.depth,progress);
       const {px:x,py:y,t}=s;
       if(x<0||y<0||x>w||y>h)continue;
+      // Thin only stationary decorations outside the opening galaxy, consistently across frames.
+      if(scheme===1 && progress===0 && !s.band && s.alternate &&
+          Math.abs(y/h-bandY(x/w))>.18)continue;
       const phase=clock*s.rate+s.phase;
       const flash=Math.pow(.5+.5*Math.sin(phase*2.6),9);
       const twinkle=.74+.19*Math.sin(phase*1.7)+.25*flash;
