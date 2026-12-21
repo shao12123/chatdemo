@@ -46,7 +46,7 @@
   const field=document.createElement('canvas');
   const sample=field.getContext('2d',{willReadFrequently:true});
   const atlas=document.createElement('canvas');
-  const cloudLetters='eeeeeentrdoc';
+  const cloudLetters='ertencoeedne';
   let coverage;
   let grid=[],paths=null,dy,atlasDark,previousLight;
   function buildGrid(){
@@ -90,15 +90,23 @@
       const c=grid[i];
       if(c.start>.012)galaxyInk+=coverage[AsciiLight.glyphAt(c,c.start,phase)]*clamp(c.start*1.17);
       // Keep the reference's dark gaps between rays. Let only a few stray stars through.
-      const signal=asciiBurst.intensity((c.x-cloudX)/scale,(c.y-cloudY)/scale);
+      c.rx=(c.x-cloudX)/scale;
+      c.ry=(c.y-cloudY)/scale;
+      const radius=Math.hypot(c.rx,c.ry);
+      c.wave=.081*radius+2.4*Math.sin(7*Math.atan2(c.ry,c.rx));
+      const signal=asciiBurst.intensity(c.rx,c.ry);
       const star=pixels[i*4+3]/255;
-      c.end=(Math.pow(signal,1.46)*(.55+.9*c.q)+.045*star*star)*c.guard;
+      c.base=Math.pow(signal,1.46);
+      c.end=(c.base*(.55+.9*c.q)+.045*star*star)*c.guard;
       c.cloudGlyph=AsciiLight.chars.length+Math.floor((c.q*37%1)*cloudLetters.length);
       cloudInk+=coverage[c.cloudGlyph]*c.end*1.17;
     }
     // Match the departure frame even when the font rasterizer or viewport changes.
     const gain=cloudInk ? 1.045*galaxyInk/cloudInk : 0;
-    for(const c of grid)c.end=clamp(c.end*gain);
+    for(const c of grid){
+      c.end=clamp(c.end*gain);
+      c.flowGain=gain*(.55+.9*c.q)*c.guard;
+    }
   }
   function drawCharacters(dark,dt){
     const phase=clock*2*Math.PI*10/7.5;
@@ -147,7 +155,23 @@
         const y=a.y+p.dy*t+p.bendY*lift;
         moving.q=a.q+(b.q-a.q)*t;
         moving.letter=t<a.q?a.letter:b.letter;
-        stamp(moving,x,y,p.source+(p.target-p.source)*t,t>.25+.65*b.q?b.cloudGlyph:undefined);
+        let light=p.source+(p.target-p.source)*t;
+        if(light<=.012)continue;
+        let glyph;
+        if(t>.25+.65*b.q){
+          // Advect detail along the reference rays without moving their outlines.
+          if(!reduce.matches && p.target){
+            const wave=b.wave-clock*1.4;
+            const factor=1+.015*Math.sin(.48*clock-b.wave*.24);
+            const sample=asciiBurst.intensity(b.rx*factor,b.ry*factor);
+            const drift=(Math.pow(sample,1.46)-b.base)*b.flowGain;
+            light+=t*t*(.32*drift+.23*p.target*Math.sin(wave));
+          }
+          // Use the galaxy's phase and glyph selection with the reference alphabet.
+          const level=AsciiLight.glyphAt(moving,light,phase);
+          glyph=AsciiLight.chars.length+(b.cloudGlyph-AsciiLight.chars.length+level)%cloudLetters.length;
+        }
+        stamp(moving,x,y,light,glyph);
       }
     }
     output.globalAlpha=1;

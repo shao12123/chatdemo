@@ -1,7 +1,7 @@
 // Scheme 1 transports both the fine light and the moving stars from the
 // galaxy lanes to the reference rays. The same paths work in reverse.
 window.asciiBurst=(()=>{
-  const cols=196,rows=105,width=1176,height=630;
+  const cols=392,rows=210,step=3,width=cols*step,height=rows*step;
   const light=new Float32Array(cols*rows);
   let ready=false;
   function prepare(stars,dust){
@@ -11,11 +11,9 @@ window.asciiBurst=(()=>{
     let total=0,state=5075;
     const random=()=>((state=Math.imul(state,1664525)+1013904223>>>0)/4294967296);
     for(let i=0;i<mass.length;i++){
-      const j=i*4;
-      const luma=(.32*data[j]+.53*data[j+1]+.15*data[j+2])/255;
-      const signal=.57*luma+.43*data[j+3]/255;
+      const signal=data[i]/255;
       const row=Math.floor(i/cols);
-      light[i]=signal*Math.min(1,(row+.5)/6,(rows-row-.5)/6);
+      light[i]=signal*Math.min(1,(row+.5)/12,(rows-row-.5)/12);
       total+=signal**1.45;
       mass[i]=total;
     }
@@ -28,15 +26,15 @@ window.asciiBurst=(()=>{
         if(mass[mid]<=target)lo=mid+1;
         else hi=mid;
       }
-      p.burstX=(lo%cols+random())*6-width/2;
-      p.burstY=(Math.floor(lo/cols)+random())*6-height/2;
+      p.burstX=(lo%cols+random())*step-width/2;
+      p.burstY=(Math.floor(lo/cols)+random())*step-height/2;
     }
     ready=true;
   }
 
   function intensity(x,y){
-    x=x/6+cols/2-.5;
-    y=y/6+rows/2-.5;
+    x=x/step+cols/2-.5;
+    y=y/step+rows/2-.5;
     if(x<0||x>=cols-1||y<0||y>=rows-1)return 0;
     const i=Math.floor(x),j=Math.floor(y),p=j*cols+i,a=x-i,b=y-j;
     const top=light[p]*(1-a)+light[p+1]*a;
