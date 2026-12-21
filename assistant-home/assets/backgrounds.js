@@ -1,7 +1,7 @@
 (() => {
   const key = 'moreai.assistant.background';
   const choices = [1, 2, 3, 4];
-  const schemeLabels = ['ASCII 双星','星河与创生之柱','ASCII 创生之柱','ASCII 光谱'];
+  const schemeLabels = ['ASCII 四角星','星河与创生之柱','ASCII 创生之柱','ASCII 光谱'];
   let scheme = 2;
   try {
     const saved = Number(localStorage.getItem(key));
@@ -514,7 +514,7 @@
     if(scheme===1){
       cloudY=(composer ? composer.top-bounds.top+composer.height/2 : cy)+32;
       // Include the outer feather above the uppermost tip.
-      finalScale=Math.min(w/740,h/680,Math.max(1,cloudY)/346,1.65);
+      finalScale=Math.min(w/545,h/500,Math.max(1,cloudY)/243,1.9);
       return;
     }
     // The tallest pillar starts at row 225 of the reference, below scattered stars.

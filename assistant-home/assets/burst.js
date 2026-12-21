@@ -1,54 +1,22 @@
 // Scheme 1: the reference steers the light field and character distribution.
 // The camera and particle trajectories are shared with the star field.
 window.asciiBurst=(()=>{
-  const cols=544,rows=544,step=2,width=cols*step,height=rows*step;
+  const cols=440,rows=320,step=2,width=cols*step,height=rows*step;
   // This is a brightness mask for the character grid, never a visible bitmap.
   const mask=document.createElement('canvas');
   let ready=false;
   function prepare(stars,dust){
     if(ready)return;
     const data=Uint8Array.from(atob(window.burstData),c=>c.charCodeAt(0));
-    // The midpoint of the two cores in the cropped 336 x 336 reference.
-    function sample(x,y){
-      x+=158;y+=176;
-      if(x<0||x>=335||y<0||y>=335)return 0;
-      const col=Math.floor(x),row=Math.floor(y),i=row*336+col;
-      const a=x-col,b=y-row;
-      return ((1-b)*(data[i]*(1-a)+data[i+1]*a)+b*(data[i+336]*(1-a)+data[i+337]*a))/255;
-    }
     mask.width=cols;mask.height=rows;
     const ctx=mask.getContext('2d'),image=ctx.createImageData(cols,rows);
     const mass=new Float64Array(cols*rows);
     let total=0,state=5075;
     const random=()=>((state=Math.imul(state,1664525)+1013904223>>>0)/4294967296);
-    // Trace each of the reference's four-point stars in its rotated axes.
-    // A quadratic between tips gives a smooth, concave edge in every quadrant.
-    const cos=Math.cos(.50),sin=Math.sin(.50);
-    const edge=new Float32Array(cols*rows).fill(Infinity);
-    function trace(cx,cy,r){
-      for(let i=0;i<mass.length;i++){
-        const x=i%cols-cols/2-cx,y=Math.floor(i/cols)-rows/2-cy;
-        const u=Math.abs(x*cos-y*sin),v=Math.abs(x*sin+y*cos);
-        // Along the curve u-v = r*(1-2t). Project onto its local normal.
-        const t=Math.max(0,Math.min(1,.5*(1+(v-u)/r)));
-        const a=1-t;
-        const du=u-r*(a*a+.21*a*t),dv=v-r*(t*t+.21*a*t);
-        const nx=.105*a+.895*t,ny=.895*a+.105*t;
-        const distance=u>r||v>r ? Math.hypot(du,dv) : (du*nx+dv*ny)/Math.hypot(nx,ny);
-        edge[i]=Math.min(edge[i],distance);
-      }
-    }
-    trace(46,-31,139);
-    trace(-46,31,99);
+    // The reference supplies both the four-point silhouette and its scattered edge.
     for(let i=0;i<mass.length;i++){
-      const x=i%cols-cols/2,y=Math.floor(i/cols)-rows/2;
-      // Keep the cores clear while extending the outer fade beyond the dense rim.
-      const d=edge[i];
-      const falloff=d/(d<0 ? 6.5 : 24);
-      const rim=Math.exp(-falloff*falloff);
-      const profile=d<0 ? rim : .75*rim+.25*Math.exp(-(d*d)/(48*48));
-      const signal=profile*(.60+.22*sample(x,y));
-      image.data[i*4+3]=255*signal;
+      const signal=data[i]/255;
+      image.data[i*4+3]=data[i];
       total+=signal**1.45;
       mass[i]=total;
     }
