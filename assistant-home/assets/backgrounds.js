@@ -1,15 +1,15 @@
 (() => {
   const key = 'moreai.assistant.background';
-  const choices = [2, 3, 4, 5];
-  const schemeLabels = ['星河与创生之柱','ASCII 双手','ASCII 光谱','ASCII 引力流'];
-  let scheme = 3;
+  const choices = [2, 4];
+  const schemeLabels = ['星河与创生之柱','ASCII 光谱'];
+  let scheme = choices[0];
   try {
     const saved = Number(localStorage.getItem(key));
     if (choices.includes(saved)) scheme = saved;
   } catch {}
 
   const preview = Number(new URLSearchParams(location.search).get("scheme"));
-  if(preview) scheme=choices.includes(preview) ? preview : 3;
+  if (choices.includes(preview)) scheme = preview;
 
   // 在组件库挂载工具栏前复用外观子菜单，沿用原来的开合与按键处理。
   const source = document.createElement('template');
