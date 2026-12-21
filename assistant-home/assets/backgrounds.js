@@ -46,7 +46,7 @@
   const field=document.createElement('canvas');
   const sample=field.getContext('2d',{willReadFrequently:true});
   const atlas=document.createElement('canvas');
-  let grid=[],paths=null,dy,atlasDark,previousLight;
+  let grid=[],paths=null,dy,atlasDark,previousLight,nextLight;
   function buildGrid(){
     dy=AsciiLight.rowHeight(w,h);
     const dx=dy*.7;
@@ -55,6 +55,7 @@
     grid=[];atlasDark=undefined;
     paths=null;
     previousLight=new Float32Array(field.width*field.height);
+    nextLight=new Float32Array(previousLight.length);
     const heading=main.querySelector(".home-title");
     const titleY=parseFloat(getComputedStyle(heading).top)+heading.offsetHeight/2;
     let state=871;
@@ -62,25 +63,53 @@
     for(let row=0;row<field.height;row++)for(let col=0;col<field.width;col++){
       const x=(col+.5)*dx,y=(row+.5)*dy;
       const guard=.5+.5*smooth(Math.max((Math.abs(x-cx)-132)/32,(Math.abs(y-titleY)-10)/22));
-      grid.push({x,y,start:0,end:0,guard,q:noise(),letter:AsciiLight.ramp.length+Math.floor(noise()*AsciiLight.letters.length),feather:0});
+      const lane=y/h-bandY(x/w);
+      const band=1-smooth((Math.abs(lane)-.10)/.17);
+      grid.push({x,y,start:0,end:0,guard,band,stream:x/w+.2*lane,
+        q:noise(),letter:AsciiLight.ramp.length+Math.floor(noise()*AsciiLight.letters.length),feather:.82});
     }
   }
   function sampleCharacters(dark,dt,end){
     const pixels=sample.getImageData(0,0,field.width,field.height).data;
-    const response=reduce.matches||end||!dt?1:1-Math.exp(-dt*18);
-    const brightness=end ? .67 : 1.15*(dark ? 1.08 : 1.12);
+    const response=reduce.matches||end||!dt?1:1-Math.exp(-dt*9);
+    const brightness=end ? .55 : 1.15*(dark ? 1.08 : 1.12);
+    // Smooth the moving galaxy before computing contrast, so even a
+    // single passing star cannot make its neighbouring letters flash.
+    const levels=nextLight,stride=field.width;
+    const travel=.026*dt;
+    // Follow the band upstream when blending frames so the energy moves
+    // with the stars instead of pulsing on stationary grid cells.
+    for(let col=0;col<stride;col++){
+      const x=grid[col].x/w;
+      const u=Math.max(0,col-travel*w/(dy*.7)),left=Math.floor(u),a=u-left;
+      const rise=(bandY(x-travel)-bandY(x))*h/dy;
+      const right=left+1<stride ? 1 : 0;
+      for(let row=0;row<field.height;row++){
+        const i=row*stride+col;
+        const now=pixels[i*4+3]/255;
+        if(response===1){levels[i]=now;continue;}
+        const v=Math.min(field.height-1,row+rise),top=Math.floor(v),b=v-top;
+        const j=top*stride+left,k=top+1<field.height ? j+stride : j;
+        const upstream=(previousLight[j]*(1-a)+previousLight[j+right]*a)*(1-b)
+          +(previousLight[k]*(1-a)+previousLight[k+right]*a)*b;
+        const last=previousLight[i]+grid[i].band*(upstream-previousLight[i]);
+        levels[i]=last+response*(now-last);
+      }
+    }
+    if(!end){nextLight=previousLight;previousLight=levels;}
     for(let i=0;i<grid.length;i++){
       const c=grid[i];
       const signal=end?asciiBurst.intensity((c.x-cloudX)/scale,(c.y-cloudY)/scale):0;
-      const target=signal+(1-signal)*pixels[i*4+3]/255;
-      const value=end?target:previousLight[i]+response*(target-previousLight[i]);
-      if(!end)previousLight[i]=value;
-      const k=i*4+3,stride=field.width*4;
-      const neighbors=(pixels[k-stride]||0)+(pixels[k+stride]||0)
-        +(i%field.width ? pixels[k-4] : 0)+((i+1)%field.width ? pixels[k+4] : 0);
-      const light=clamp(value*brightness*c.guard*(1.32+.78*smooth(neighbors/105+signal*4))*(.68+.52*c.q));
-      if(end)c.end=light;
-      else c.start=light;
+      const value=signal+(1-signal)*levels[i];
+      const neighbors=(levels[i-stride]||0)+(levels[i+stride]||0)
+        +(i%stride ? levels[i-1] : 0)+((i+1)%stride ? levels[i+1] : 0);
+      const contrast=1.32+.78*smooth(neighbors*255/105+signal*4);
+      const light=value*brightness*c.guard*contrast*(end ? .68+.52*c.q : .86+.18*c.q);
+      if(end)c.end=clamp(light);
+      else{
+        const crest=Math.sin((c.stream-flowTime*.038)*18)+.5*Math.sin((c.stream-flowTime*.031)*36);
+        c.start=clamp(light*(.52+.48*c.band)*(1+.12*crest*c.band));
+      }
     }
   }
   function drawCharacters(dark,dt){
@@ -104,7 +133,7 @@
       sampleCharacters(dark,0,true);
       paths=asciiBurst.pair(grid,w,h);
     }
-    const size=atlas.height,span=size/ratio,phase=clock*2*Math.PI*10/7.5;
+    const size=atlas.height,span=size/ratio,phase=clock*2.1;
     output.clearRect(0,0,w,h);
     function stamp(c,x,y,light){
       if(light<=.012)return;
@@ -115,7 +144,7 @@
     if(!paths){
       for(const c of grid)stamp(c,c.x,c.y,c.start);
     }else{
-      const moving={q:0,letter:0,feather:0};
+      const moving={q:0,letter:0,feather:.82};
       for(const p of paths){
         const {a,b}=p;
         const u=clamp((progress-p.delay)/p.duration);
@@ -125,7 +154,11 @@
         const y=a.y+p.dy*t+p.bendY*lift;
         moving.q=a.q+(b.q-a.q)*t;
         moving.letter=t<a.q?a.letter:b.letter;
-        stamp(moving,x,y,p.source+(p.target-p.source)*t);
+        // Crossing glyphs overlap. Hold their departure tone during flight
+        // and ease into the brighter target only as the stars settle.
+        const tone=t*(.75+.25*t);
+        const light=p.source+(p.target-p.source)*tone;
+        stamp(moving,x,y,light*(1-(.11+.2*light)*Math.sqrt(lift)));
       }
     }
     output.globalAlpha=1;
@@ -149,10 +182,12 @@
   function advanceGalaxy(dt){
     flowTime+=dt;
     for(const s of stars){
-      if(s.band)moveGalaxy(s,.0016+.0024*s.rate);
+      if(s.band)moveGalaxy(s,scheme===1 ? .018+.009*s.rate : .0016+.0024*s.rate);
     }
     for(const g of dust){
-      if(g.cloud){
+      if(scheme===1){
+        moveGalaxy(g,g.cloud ? .019+.006*g.along : .023+.012*g.along);
+      }else if(g.cloud){
         // Keep broad mist patches near their original lanes, even at the screen edges.
         const wave=flowTime*.39-14*g.x+g.bend*3;
         g.flowX=g.x+.012*Math.sin(wave);
@@ -436,8 +471,9 @@
       const {px:x,py:y,t}=s;
       if(x<0||y<0||x>w||y>h)continue;
       const phase=clock*s.rate+s.phase;
-      const flash=Math.pow(.5+.5*Math.sin(phase*2.6),9);
-      const twinkle=.74+.19*Math.sin(phase*1.7)+.25*flash;
+      const flowing=scheme===1 && !progress;
+      const flash=flowing ? 0 : Math.pow(.5+.5*Math.sin(phase*2.6),9);
+      const twinkle=flowing ? .76+.035*Math.sin(phase*.65) : .74+.19*Math.sin(phase*1.7)+.25*flash;
       const magnitude=s.alpha*s.alpha;
       const intensity=s.beacon ? .47+.48*magnitude : .13+.64*magnitude;
       const luminance=s.power||0;
