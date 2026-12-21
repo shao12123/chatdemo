@@ -7,13 +7,8 @@
   height: 100%;
   overflow: auto;
   padding: 20px 20px 22px;
-  background: #fff;
+  background: transparent;
   font-family: "PingFang SC", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC", sans-serif;
-}
-
-html.dark .inspire,
-html.theme-dark .inspire {
-  background: var(--bg-color-page);
 }
 
 .inspire-top {
@@ -344,7 +339,7 @@ mai-feed-item:hover .inspire-card-fav,
 
 .inspire-empty-title {
   margin: 16px 0 0;
-  color: color-mix(in srgb, #000 60%, transparent);
+  color: var(--mono-ink);
   font-size: 20px;
   line-height: 28px;
   font-weight: var(--font-weight-semibold);
@@ -355,7 +350,7 @@ mai-feed-item:hover .inspire-card-fav,
   padding: 0;
   border: 0;
   background: transparent;
-  color: color-mix(in srgb, #000 40%, transparent);
+  color: var(--mono-muted);
   font: inherit;
   font-size: 14px;
   line-height: 22px;
@@ -364,22 +359,7 @@ mai-feed-item:hover .inspire-card-fav,
 }
 
 .inspire-empty-hint:hover {
-  color: color-mix(in srgb, #000 60%, transparent);
-}
-
-html.dark .inspire-empty-title,
-html.theme-dark .inspire-empty-title {
-  color: color-mix(in srgb, #fff 60%, transparent);
-}
-
-html.dark .inspire-empty-hint,
-html.theme-dark .inspire-empty-hint {
-  color: color-mix(in srgb, #fff 40%, transparent);
-}
-
-html.dark .inspire-empty-hint:hover,
-html.theme-dark .inspire-empty-hint:hover {
-  color: color-mix(in srgb, #fff 60%, transparent);
+  color: var(--mono-ink);
 }
 
 .inspire-toast {
@@ -461,7 +441,7 @@ html.theme-dark .inspire-empty-hint:hover {
   min-height: 0;
   overflow: hidden;
   border-radius: 11px;
-  background: #fcfcfc;
+  background: var(--mono-panel);
 }
 
 .inspire-stage-main img {
@@ -526,7 +506,7 @@ html.theme-dark .inspire-empty-hint:hover {
   overflow: hidden;
   border: 1px solid rgba(0, 0, 0, 0.12);
   border-radius: 7px;
-  background: #fcfcfc;
+  background: var(--mono-panel);
 }
 
 .inspire-thumb img {
@@ -547,17 +527,17 @@ html.theme-dark .inspire-empty-hint:hover {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid #e4e4e7;
+  border: 1px solid var(--mono-line);
   border-radius: 999px;
-  background: #fff;
-  color: #334155;
+  background: var(--mono-panel);
+  color: var(--mono-ink);
   box-shadow: 0 0 2px rgba(25, 33, 61, 0.08);
   transform: translateY(-50%);
   cursor: pointer;
 }
 
 .inspire-strip-nav:hover {
-  background: #f8fafc;
+  background: var(--mono-raised);
 }
 
 .inspire-strip-nav svg {
@@ -576,19 +556,6 @@ html.theme-dark .inspire-empty-hint:hover {
 
 .inspire-strip-nav.next {
   right: 2px;
-}
-
-html.dark .inspire-strip-nav,
-html.theme-dark .inspire-strip-nav {
-  border-color: color-mix(in srgb, #fff 15%, transparent);
-  background: #24262c;
-  color: #cbd5e1;
-  box-shadow: 0 0 2px rgba(0, 0, 0, 0.45);
-}
-
-html.dark .inspire-strip-nav:hover,
-html.theme-dark .inspire-strip-nav:hover {
-  background: color-mix(in srgb, #fff 10%, transparent);
 }
 
 .inspire-side {
@@ -617,12 +584,12 @@ html.theme-dark .inspire-strip-nav:hover {
   border: 0;
   border-radius: 8px;
   background: transparent;
-  color: #334155;
+  color: var(--mono-ink);
   cursor: pointer;
 }
 
 .inspire-side-close:hover {
-  background: rgba(15, 40, 90, 0.05);
+  background: var(--mono-raised);
 }
 
 .inspire-side-close svg {
@@ -642,7 +609,7 @@ html.theme-dark .inspire-strip-nav:hover {
 
 .inspire-side-desc {
   margin: 11px 0 0;
-  color: color-mix(in srgb, var(--text-color-primary) 40%, transparent);
+  color: var(--mono-muted);
   font-size: 12px;
   line-height: 20px;
   word-break: break-word;
@@ -662,27 +629,14 @@ mai-button.inspire-icon-btn {
 
 mai-button.inspire-icon-btn.is-on > .mai-btn,
 mai-button.inspire-icon-btn[aria-pressed="true"] > .mai-btn {
-  background: #e8f0fe;
-  border-color: #d5dde9;
-  color: #0a59f7;
+  background: var(--sidebar-accent-active);
+  border-color: var(--mono-line);
+  color: var(--mono-ink);
 }
 
 mai-button.inspire-icon-btn.is-on > .mai-btn:hover:not(:disabled),
 mai-button.inspire-icon-btn[aria-pressed="true"] > .mai-btn:hover:not(:disabled) {
-  background: #d9e7fd;
-}
-
-html.dark mai-button.inspire-icon-btn.is-on > .mai-btn,
-html.theme-dark mai-button.inspire-icon-btn.is-on > .mai-btn,
-html.dark mai-button.inspire-icon-btn[aria-pressed="true"] > .mai-btn,
-html.theme-dark mai-button.inspire-icon-btn[aria-pressed="true"] > .mai-btn {
-  background: rgba(10, 89, 247, 0.2);
-  color: #4a9bff;
-}
-
-html.dark mai-button.inspire-icon-btn.is-on > .mai-btn:hover:not(:disabled),
-html.theme-dark mai-button.inspire-icon-btn.is-on > .mai-btn:hover:not(:disabled) {
-  background: rgba(10, 89, 247, 0.28);
+  background: var(--mono-line);
 }
 
 mai-button.inspire-icon-btn.is-busy .mai-btn__content > mai-icon,

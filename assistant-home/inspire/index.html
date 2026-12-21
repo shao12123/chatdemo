@@ -9,8 +9,9 @@
   <link rel="stylesheet" href="base.css">
   <link rel="stylesheet" href="../css/shell.css">
   <link rel="stylesheet" href="ui.css">
-  <link rel="stylesheet" href="inspire.css">
-  <link rel="stylesheet" href="page.css">
+  <link rel="stylesheet" href="inspire.css?v=2026.12.21-37">
+  <link rel="stylesheet" href="../css/appearance.css?v=2026.12.21-37">
+  <link rel="stylesheet" href="page.css?v=2026.12.21-37">
 </head>
 <body data-demo-nav="inspire">
 <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0" style="position:absolute">
@@ -101,6 +102,9 @@
     const home = new URL("../index.html", location.href);
     const scheme = new URLSearchParams(location.search).get("scheme");
     if (["1","2","3","4"].includes(scheme)) home.searchParams.set("scheme", scheme);
+    let background = home.searchParams.get("scheme");
+    try { background ||= localStorage.getItem("moreai.assistant.background"); } catch {}
+    document.querySelector(".main").dataset.scheme = ["1","3","4"].includes(background) ? background : "2";
     document.addEventListener("moreai-partials-ready", () => {
       const chat = document.querySelector(".sidebar nav .nav-item.is-active");
       document.querySelectorAll(".sidebar nav .nav-item.is-active").forEach(item => item.classList.remove("is-active"));

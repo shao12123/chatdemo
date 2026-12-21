@@ -427,28 +427,7 @@ html.theme-dark .home-section {
 
 }
 
-/* 首页专用中性色。升级入口继续使用组件库的渐变。 */
 body {
-  --mono-ink: color-mix(in srgb, var(--color-gray-12) 65%, var(--color-brand-dark-9));
-  --mono-paper: color-mix(in srgb, var(--color-white-1) 48%, var(--color-brand-12));
-  --mono-panel: color-mix(in srgb, var(--color-white-1) 75%, var(--color-brand-12));
-  --mono-side: color-mix(in srgb, var(--mono-ink) 3%, var(--mono-paper));
-  --mono-raised: color-mix(in srgb, var(--mono-ink) 5%, var(--mono-panel));
-  --mono-line: color-mix(in srgb, var(--mono-ink) 13%, var(--mono-panel));
-  --mono-muted: color-mix(in srgb, var(--mono-ink) 68%, var(--mono-panel));
-  --mono-shadow: 0 2px 10px rgb(from var(--color-black) r g b / 6%);
-  --mono-depth: 0 1px 2px rgb(from var(--color-black) r g b / 10%);
-  --brand-color: var(--mono-ink);
-  --popover: var(--mono-panel);
-  --popover-foreground: var(--mono-ink);
-  --sidebar-canvas: var(--mono-side);
-  --sidebar-gradient: none;
-  --sidebar-foreground: var(--mono-ink);
-  --sidebar-nav-fg: color-mix(in srgb, var(--mono-ink) 84%, var(--mono-side));
-  --sidebar-muted-label: var(--mono-muted);
-  --sidebar-accent-active: color-mix(in srgb, var(--mono-ink) 9%, var(--mono-side));
-  --sidebar-border: var(--mono-line);
-  --avatar-fallback: var(--sidebar-accent-active);
   --composer-home-shell-bg: var(--mono-raised);
   --composer-home-shell-border: var(--mono-line);
   --composer-home-shell-shadow: var(--mono-shadow);
@@ -467,41 +446,17 @@ body {
   --chat-file-ppt-foreground: var(--mono-ink);
   --chat-surface: var(--mono-panel);
   --chat-composer-border: var(--mono-line);
-  accent-color: var(--mono-ink);
 }
 
-html:not(.dark, .theme-dark) body {
-  --mono-muted: color-mix(in srgb, var(--mono-ink) 68%, color-mix(in srgb, var(--color-brand-3) 16%, var(--mono-panel)));
-  --mono-line: color-mix(in srgb, var(--mono-ink) 12%, color-mix(in srgb, var(--color-brand-11) 24%, var(--mono-panel)));
-  --sidebar-accent-active: color-mix(in srgb, var(--mono-ink) 8%, color-mix(in srgb, var(--color-brand-11) 28%, var(--mono-side)));
-  --mono-shadow: 0 2px 10px rgb(from var(--mono-ink) r g b / 6%);
-  --mono-depth: 0 1px 2px rgb(from var(--mono-ink) r g b / 10%);
-  --foreground: var(--mono-ink);
-  --background: var(--mono-paper);
-  --card: var(--mono-panel);
-  --border: var(--mono-line);
-  --muted-foreground: var(--mono-muted);
-}
-
-html:is(.dark, .theme-dark) body {
-  --mono-ink: color-mix(in srgb, var(--color-white-1) 94%, var(--color-black));
-  --mono-paper: color-mix(in srgb, var(--color-black) 94%, var(--color-white-1));
-  --mono-panel: color-mix(in srgb, var(--color-black) 87%, var(--color-white-1));
-  --mono-side: color-mix(in srgb, var(--color-black) 91%, var(--color-white-1));
-}
-
-.app, .home-dialog { color: var(--mono-ink); }
-.sidebar-mark, .home-send, .home-use { color: var(--mono-paper); }
+.home-dialog { color: var(--mono-ink); }
+.home-send, .home-use { color: var(--mono-paper); }
 .home-dialog-card { background: var(--mono-panel); }
 .home-card img { border-color: var(--mono-line); }
-.home-chip img, .sidebar-user-avatar,
+.home-chip img,
 .home-credits > mai-icon, .home-plus, .home-speed, .home-suggest mai-icon,
-.sidebar-flyout, .composer-plus-menu, [role="tooltip"] {
+.composer-plus-menu {
   filter: grayscale(1);
 }
-
-.user-menu, .user-menu-sub { box-shadow: var(--shadow-2); }
-:focus-visible { outline-color: var(--mono-ink); }
 
 /* 玻璃外壳通过底色分层，选中模式只改变背景。 */
 :where(.main[data-scheme]) .home .home-composer {
@@ -537,7 +492,8 @@ html:is(.dark, .theme-dark) :where(.main[data-scheme]) .home .home-mode.is-on {
   :where(.main[data-scheme]) .home .home-composer {
     position: relative;
     isolation: isolate;
-    --composer-home-shell-bg: transparent;
+  body {
+  --composer-home-shell-bg: transparent;
     --shine-x: 12%;
     --shine-y: 0%;
     --composer-home-shell-shadow: 0 10px 30px -10px var(--glass-soft-shadow);
@@ -792,24 +748,6 @@ html:not(.dark, .theme-dark) .main {
   text-shadow: 0 1px 3px rgb(from var(--mono-paper) r g b / 35%);
 }
 
-/* 深色侧栏的 Pro 卡片沿用升级图标与彩色光晕。 */
-html:is(.dark, .theme-dark) .sidebar .home-upgrade-wrap {
-  --pro-tint: color-mix(in oklch shorter hue, var(--color-red-1) 55%, var(--color-purple-1));
-  --pro-end: color-mix(in srgb, var(--mono-raised) 89%, var(--pro-tint));
-  --sidebar-upgrade-card: linear-gradient(107deg, var(--mono-panel), var(--pro-end));
-  --sidebar-upgrade-ink: var(--mono-ink);
-  --pro-shadow: inset 0 0 0 1px rgb(from var(--color-white-1) r g b / 8%),
-                0 2px 6px rgb(from var(--color-black) r g b / 20%);
-}
-
-html:is(.dark, .theme-dark) .sidebar .home-upgrade {
-  box-shadow: var(--pro-shadow);
-}
-
-html:is(.dark, .theme-dark) .sidebar .home-upgrade-glow {
-  opacity: .35;
-}
-
 /* 每条建议独立采样背后的动画，保留按钮间的透明间隔。 */
 :where(.main[data-scheme]) .home .home-suggest {
   --suggest-glass: rgb(from var(--mono-raised) r g b / 74%);
@@ -847,11 +785,6 @@ html:is(.dark, .theme-dark) :where(.main[data-scheme]) .home .home-suggest {
 :where(.main[data-scheme]) .home .home-suggest button:is(:hover, :focus-visible) {
   background-color: var(--suggest-hover);
   color: var(--mono-ink);
-}
-
-/* ASCII 双手的深色背景。 */
-html:is(.dark, .theme-dark) .main[data-scheme]:not([data-scheme="2"]) {
-  background: #050505;
 }
 
 .home .composer-lens {
