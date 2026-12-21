@@ -137,6 +137,20 @@ html:is(.dark, .theme-dark) .home-shader {
   margin: 0 0 12px;
   opacity: var(--section-opacity, 1);
 }
+.home-community {
+  position: absolute;
+  right: var(--template-gutter, 2%);
+  bottom: calc(100% + 12px);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  line-height: 36px;
+  color: var(--mono-muted);
+  text-decoration: none;
+  font-size: 14px;
+  opacity: var(--section-opacity, 1);
+}
+.home-community:hover, .home-community:focus-visible { color: var(--mono-ink); }
 .home-inspiration .wall:not(.expanded) { touch-action: pan-y; cursor: auto; }
 .home-inspiration .wall.expanded { touch-action: pan-up pinch-zoom; }
 .home-inspiration .wall {

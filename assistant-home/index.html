@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="css/composer.css">
   <link rel="stylesheet" href="packages/components/dist/ui.css">
   <link rel="stylesheet" href="css/inspiration-wall.css">
-  <link rel="stylesheet" href="page.css?v=2026.12.21-17">
+  <link rel="stylesheet" href="page.css?v=2026.12.21-36">
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0" style="position:absolute">
@@ -57,6 +57,7 @@
         </div>
         <section class="home-inspiration" aria-label="灵感发现">
           <h2 class="home-section">灵感发现</h2>
+          <a class="home-community" href="inspire/index.html">灵感社区<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></a>
           <div class="wall"><div class="lens"></div></div>
           <div class="shade" aria-hidden="true"></div>
         </section>
@@ -85,7 +86,7 @@
           </div>
     </div>
   </div>
-  <script src="js/partial-sources.js"></script>
+  <script src="js/partial-sources.js?v=2026.12.21-36"></script>
   <script src="assets/ascii-light.js?v=2026.12.21-15"></script>
   <script src="assets/hand-data.js"></script>
   <script src="assets/hands.js"></script>
@@ -98,6 +99,7 @@
   <script src="assets/nebula-points.js"></script>
   <script src="assets/backgrounds.js?v=2026.12.21-35"></script>
   <script src="js/partials.js"></script>
+  <script src="inspire/data.js"></script>
   <script src="packages/components/dist/mai.iife.js"></script>
   <script>
     (function () {
@@ -182,6 +184,21 @@
         });
       });
       syncModeUi(composer.mode || "工作助手");
+      const templateId = new URLSearchParams(location.search).get("template");
+      const selected = window.INSPIRE_TEMPLATES.find(item => item.id === templateId);
+      if (selected) {
+        useTemplate(selected.name);
+        const url = new URL(location.href);
+        url.searchParams.delete("template");
+        history.replaceState(history.state, "", url);
+      }
+      document.addEventListener("click", event => {
+        const link = event.target.closest('.home-community, [data-nav-id="inspire"]');
+        if (!link) return;
+        const url = new URL(link.href);
+        url.searchParams.set("scheme", document.querySelector(".main").dataset.scheme);
+        link.href = url.href;
+      }, true);
     })();
   </script>
   <script src="js/inspiration-data.js"></script>

@@ -1,0 +1,33 @@
+/* 灵感社区页：仅场景壳，零件样式见 css/inspire.css */
+
+.main-fill {
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.main-fill > .inspire {
+  flex: 1;
+}
+
+.app { height: 100dvh; min-height: 0; }
+.inspire-side-close { color: var(--text-color-primary); }
+@media (max-width: 900px) {
+  .inspire-dialog-card { height: min(90dvh, 50vw + 310px); overflow-y: auto; }
+  .inspire-stage { min-height: 230px; }
+  .inspire-stage-main { background: transparent; }
+  .inspire-stage-main img { object-fit: contain; }
+}
+@media (max-width: 800px) {
+  .sidebar nav { flex: none; align-items: center; overflow: auto hidden; }
+  .sidebar .nav-group { display: flex; align-items: center; }
+  .sidebar :is(.sidebar-nav-primary, .sidebar-nav-secondary, .nav-group-body) {
+    flex-direction: row;
+    align-items: center;
+    width: max-content;
+    flex: none;
+    margin-top: 0;
+  }
+  .inspire-top { flex-wrap: wrap; }
+}
