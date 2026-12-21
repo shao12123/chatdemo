@@ -468,13 +468,7 @@
   const mount=main.querySelector('.home-composer-mount');
   const editor='.home-panel textarea';
 
-  function illuminate(x,y){
-    // Keep a hover already in progress continuous when the ribbon arrives.
-    if(mount.classList.contains('edge-lit'))return;
-    mount.style.setProperty('--entry-x',x+'%');
-    mount.style.setProperty('--entry-y',y+'%');
-    mount.classList.add('edge-lit');
-  }
+  const edgeLight=window.createEdgeLight(mount,reduce);
 
   function paint(t){
     ctx.clearRect(0,0,w,h);
@@ -501,7 +495,7 @@
     }
     if(hit){
       contact=true;
-      illuminate(...hit);
+      edgeLight.show(...hit);
     }
     ctx.globalAlpha=1;
     window.renderComposerLens?.(canvas);
@@ -533,7 +527,7 @@
   function stopForInput(){
     if(finished && !mount.classList.contains('edge-lit'))return;
     contact=false;
-    mount.classList.remove('edge-lit');
+    edgeLight.hide();
     finish();
   }
   mount.addEventListener('focusin',event=>{
@@ -542,21 +536,21 @@
   mount.addEventListener('pointerdown',event=>{
     if(event.target.closest('.home-panel') && !event.target.closest('button, a'))stopForInput();
   });
-  // Hover uses the same breathing edge, without restarting the one-shot scene.
+  // Hover uses the same pixel trail, without restarting the one-shot scene.
   mount.addEventListener('pointerover',event=>{
     const panel=event.target.closest('.home-panel, .home-chip');
     if(!panel || panel.contains(event.relatedTarget) || event.pointerType==='touch' ||
-       mount.querySelector(editor+':focus') || mount.classList.contains('edge-lit'))return;
+       mount.querySelector(editor+':focus'))return;
     const box=mount.querySelector('.home-panel').getBoundingClientRect();
     let x=max(0,min(box.width,event.clientX-box.left));
     let y=max(0,min(box.height,event.clientY-box.top));
     if(min(x,box.width-x)<min(y,box.height-y))x=x<box.width/2 ? 0 : box.width;
     else y=y<box.height/2 ? 0 : box.height;
-    illuminate(100*x/box.width,100*y/box.height);
+    edgeLight.show(100*x/box.width,100*y/box.height);
   });
   mount.addEventListener('pointerout',event=>{
     const panel=event.target.closest('.home-panel, .home-chip');
-    if(panel && !panel.contains(event.relatedTarget) && !contact)mount.classList.remove('edge-lit');
+    if(panel && !panel.contains(event.relatedTarget) && !contact)edgeLight.hide(false);
   });
 
   const resize=new ResizeObserver(build);

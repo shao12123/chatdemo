@@ -544,65 +544,20 @@ html:is(.dark, .theme-dark) :where(.main[data-scheme]) .home .home-mode.is-on {
   }
 }
 
-/* A feathered wave reaches the rim before the finer highlight catches up. */
-@property --edge-reach {
-  syntax: "<percentage>";
-  inherits: false;
-  initial-value: 128%;
-}
 .home .home-panel {
   position: relative;
   isolation: isolate;
   background-color: var(--composer-home-panel-bg);
-  --edge-colors: linear-gradient(112deg, #36ccca, #428aff 18%, #8e6bff 35%, #f66dbd 51%, #ff9960 70%, #f663a5 86%, #9271ff);
 }
-.home .edge-lit .home-panel:not(:focus-within)::before,
-.home .edge-lit .home-panel:not(:focus-within)::after {
-  content: "";
+.home .edge-light {
   position: absolute;
-  inset: 0;
-  border-radius: inherit;
+  inset: -12px;
+  width: calc(100% + 24px);
+  height: calc(100% + 24px);
   pointer-events: none;
-  --entry-wave: radial-gradient(ellipse farthest-corner at var(--entry-x) var(--entry-y),
-    #000 calc(var(--edge-reach) - 28%), transparent calc(var(--edge-reach) + 23%));
-  --edge-strength: .84;
-  --lag: 130ms;
-  background: var(--edge-colors);
-  padding: 1.5px;
-  mask: var(--entry-wave), linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  mask-composite: intersect, exclude;
-  animation: edge-arrive 1.65s cubic-bezier(.32,.03,.32,1) var(--lag) both,
-             edge-rise 1.65s cubic-bezier(.22,0,.34,1) var(--lag) both,
-             edge-breathe 4.2s ease-in-out calc(1.65s + var(--lag)) infinite;
+  z-index: 1;
 }
-.home .edge-lit .home-panel:not(:focus-within)::before {
-  --edge-strength: .30;
-  --lag: 0ms;
-  z-index: -1;
-  padding: 0;
-  --fade: #000, rgb(0 0 0 / .48) 7px, transparent 25px, transparent calc(100% - 25px), rgb(0 0 0 / .48) calc(100% - 7px), #000;
-  mask: var(--entry-wave), linear-gradient(var(--fade)), linear-gradient(to right, var(--fade));
-  mask-composite: intersect, add;
-}
-@keyframes edge-arrive {
-  from { --edge-reach: 0%; }
-  to { --edge-reach: 128%; }
-}
-@keyframes edge-rise {
-  from { opacity: 0; }
-  to { opacity: var(--edge-strength); }
-}
-@keyframes edge-breathe {
-  0%, 100% { opacity: var(--edge-strength); }
-  50% { opacity: calc(var(--edge-strength) * .42); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .home .edge-lit .home-panel:not(:focus-within)::before,
-  .home .edge-lit .home-panel:not(:focus-within)::after {
-    animation: none;
-    opacity: var(--edge-strength);
-  }
-}
+.home .home-panel:focus-within .edge-light { visibility: hidden; }
 
 .home-galaxy {
   opacity: var(--scene-opacity, 1);
