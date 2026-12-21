@@ -481,12 +481,13 @@
     try {localStorage.setItem(key,String(scheme));}catch{}
     activate();
   },true);
-  // Map both directions to the same progress, with a small rest zone at each edge.
+  // Hold the completed ASCII nebula across the rightmost 30% of the main area.
   document.addEventListener('pointermove',e=>{
     if(!isGalaxy()) return;
     const box=main.getBoundingClientRect();
     const position=(e.clientX-box.left)/box.width;
-    goal=clamp((position-.05)/.9);
+    const travel=scheme===1 ? .65 : .90;
+    goal=clamp((position-.05)/travel);
     request();
   },{passive:true});
   new ResizeObserver(resize).observe(main);
