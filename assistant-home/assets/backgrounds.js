@@ -48,7 +48,7 @@
   const sample=field.getContext('2d',{willReadFrequently:true});
   const atlas=document.createElement('canvas');
   const cloudLetters='ertencoeedne';
-  let coverage;
+  let coverage,flightLight;
   let grid=[],paths=null,dy,atlasDark,previousLight;
   function buildGrid(){
     dy=AsciiLight.rowHeight(w,h);
@@ -58,6 +58,7 @@
     grid=[];atlasDark=undefined;
     paths=null;
     previousLight=new Float32Array(field.width*field.height);
+    flightLight=scheme===1 ? new Float32Array(previousLight.length) : null;
     const heading=main.querySelector(".home-title");
     const titleY=parseFloat(getComputedStyle(heading).top)+heading.offsetHeight/2;
     let state=871;
@@ -169,12 +170,18 @@
       output.globalAlpha=clamp(light*1.17)*(dark?1:.88)*opacity;
       output.drawImage(atlas,glyph*size,0,size,size,x-span/2,y-span/2,span,span);
     }
+    // Keep the boost confined to settled ridges, away from crossing glyphs.
+    function peak(light){
+      return 1+.22*smooth((light-.28)/.26);
+    }
     if(!paths){
       for(const c of grid)stamp(c,c.x,c.y,c.start);
     }else if(scheme===1 && progress===1){
-      for(const c of grid)stamp(c,c.x,c.y,c.end,undefined,burstGain);
+      for(const c of grid)stamp(c,c.x,c.y,c.end,undefined,burstGain*peak(c.end));
     }else{
       const moving={q:0,letter:0,feather:0};
+      const cols=field.width,rows=field.height;
+      if(flightLight)flightLight.fill(0);
       for(const p of paths){
         const {a,b}=p;
         const u=clamp((progress-p.delay)/p.duration);
@@ -184,7 +191,7 @@
         const y=a.y+p.dy*t+p.bendY*lift;
         moving.q=a.q+(b.q-a.q)*t;
         moving.letter=t<a.q?a.letter:b.letter;
-        const target=scheme===1 && p.target ? b.end : p.target;
+        const target=flightLight && p.target ? b.end : p.target;
         let light=p.source+(target-p.source)*t;
         if(light<=.012)continue;
         let glyph;
@@ -201,11 +208,32 @@
           const level=AsciiLight.glyphAt(moving,light,phase);
           glyph=AsciiLight.chars.length+(b.cloudGlyph-AsciiLight.chars.length+level)%cloudLetters.length;
         }
-        // Moving glyphs overlap between grid positions. Ease off the ink in flight.
-        const opacity=scheme===1
-          ? (1+(burstGain-1)*t)*(1-.26*Math.sqrt(lift)*smooth((light-.22)/.52))
-          : 1;
-        stamp(moving,x,y,light,glyph,opacity);
+        if(!flightLight){
+          stamp(moving,x,y,light,glyph);
+          continue;
+        }
+        // Carry the light along each path, then draw one character per grid cell.
+        // This keeps neighbouring symbols legible even where paths intersect.
+        const gx=x/(dy*.7)-.5,gy=y/dy-.5;
+        const col=Math.floor(gx),row=Math.floor(gy);
+        const fx=gx-col,fy=gy-row;
+        for(let j=0;j<2;j++){
+          if(row+j<0||row+j>=rows)continue;
+          const k=(row+j)*cols+col;
+          const v=light*(j?fy:1-fy);
+          if(col>=0 && col<cols)flightLight[k]+=v*(1-fx);
+          if(col>=-1 && col+1<cols)flightLight[k+1]+=v*fx;
+        }
+      }
+      if(flightLight){
+        const settle=smooth((progress-.78)/.22);
+        const overlap=4*progress*(1-progress);
+        const gain=1+(burstGain-1)*smooth(progress);
+        for(let i=0;i<grid.length;i++){
+          const c=grid[i],value=flightLight[i];
+          const light=value/(1+.44*overlap*value);
+          stamp(c,c.x,c.y,light,undefined,gain*(1+settle*(peak(light)-1)));
+        }
       }
     }
     output.globalAlpha=1;
@@ -484,7 +512,7 @@
     const previous=progress;
     if(isAsciiGalaxy() && !reduce.matches){
       // Critically damped follow with continuous velocity on pointer reversal.
-      const rate=4.2,decay=Math.exp(-rate*dt);
+      const rate=restGoal===null ? 4.2 : 7,decay=Math.exp(-rate*dt);
       progress=goal+((progress-goal)+(camera-goal)*rate*dt)*decay;
       camera=goal+(camera-goal)*decay;
       if(Math.abs(goal-progress)+Math.abs(camera-goal)<.001)camera=progress=goal;
@@ -581,6 +609,20 @@
     ctx.globalAlpha=1;
 
   }
+  // Latch the nearest complete scene until both hover and editing have ended.
+  const composerMount=main.querySelector('.home-composer-mount');
+  let pointerGoal=0,restGoal=null;
+  function syncComposer(){
+    if(scheme!==1)return;
+    const busy=composerMount.querySelector('.home-composer:hover, .home-panel textarea:focus');
+    if(busy)restGoal??=progress<.5 ? 0 : 1;
+    else restGoal=null;
+    goal=restGoal??pointerGoal;
+    request();
+  }
+  for(const event of ['pointerover','pointerout','focusin','focusout']){
+    composerMount.addEventListener(event,()=>queueMicrotask(syncComposer));
+  }
   function activate(){
     main.dataset.scheme=scheme;
     window.homeHands.setActive(false); // Its breakup helper is still used by scheme 4.
@@ -590,7 +632,9 @@
     cancelAnimationFrame(frame); frame=0;
     if(isGalaxy()){
       if(!stars.length) populate();
-      goal=camera=progress=0;
+      goal=camera=progress=pointerGoal=0;
+      restGoal=null;
+      syncComposer();
       resize();
     }
   }
@@ -615,7 +659,8 @@
     const box=main.getBoundingClientRect();
     const position=(e.clientX-box.left)/box.width;
     const travel=isAsciiGalaxy() ? .80 : .90;
-    goal=clamp((position-.05)/travel);
+    pointerGoal=clamp((position-.05)/travel);
+    goal=restGoal??pointerGoal;
     request();
   },{passive:true});
   new ResizeObserver(resize).observe(main);
