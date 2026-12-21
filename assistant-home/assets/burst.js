@@ -44,9 +44,9 @@ window.asciiBurst=(()=>{
       const x=i%cols-cols/2,y=Math.floor(i/cols)-rows/2;
       // Keep the cores clear while extending the outer fade beyond the dense rim.
       const d=edge[i];
-      const falloff=d/(d<0 ? 6.5 : 21);
+      const falloff=d/(d<0 ? 6.5 : 24);
       const rim=Math.exp(-falloff*falloff);
-      const profile=d<0 ? rim : .75*rim+.25*Math.exp(-(d*d)/(34*34));
+      const profile=d<0 ? rim : .75*rim+.25*Math.exp(-(d*d)/(48*48));
       const signal=profile*(.60+.22*sample(x,y));
       image.data[i*4+3]=255*signal;
       total+=signal**1.45;
