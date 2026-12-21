@@ -522,8 +522,8 @@ html:is(.dark, .theme-dark) :where(.main[data-scheme]) .home .home-mode.is-on {
     box-shadow: inset 0 0 0 1px rgb(255 255 255 / 16%);
   }
 
-  html:is(.dark, .theme-dark) :where(.main[data-scheme]) .home .home-panel:hover,
-  html:is(.dark, .theme-dark) :where(.main[data-scheme]) .home-composer-mount:has(.home-chip:hover) .home-panel {
+  :where(.main[data-scheme]) .home .home-panel:is(:hover, :focus-within),
+  :where(.main[data-scheme]) .home-composer-mount:has(.home-chip:hover) .home-panel {
     background-color: var(--composer-home-panel-bg);
   }
 
