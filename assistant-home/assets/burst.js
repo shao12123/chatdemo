@@ -44,9 +44,9 @@ window.asciiBurst=(()=>{
     return .64*(top*(1-b)+bottom*b);
   }
 
-  // Match by brightness, not by column: each visible star gets a fixed
-  // destination. Unequal populations split or merge at shared endpoints.
-  function pair(grid){
+  // Keep comparable stars in the same brightness group, then favour
+  // nearby destinations without giving the whole galaxy one turning axis.
+  function pair(grid,w,h){
     const from=[],to=[];
     for(const c of grid){
       if(c.start>.012)from.push(c);
@@ -56,11 +56,33 @@ window.asciiBurst=(()=>{
     from.sort((a,b)=>b.start-a.start);
     to.sort((a,b)=>b.end-a.end);
     const paths=[],count=Math.max(from.length,to.length);
+    const group=Math.ceil(Math.min(from.length,to.length)/12);
+    const rank=(a,b)=>a.x-b.x+w*.36*(a.q-b.q);
+    for(let i=0;i<Math.min(from.length,to.length);i+=group){
+      const limit=Math.min(i+group,from.length,to.length);
+      const sources=from.slice(i,limit).sort(rank);
+      const ends=to.slice(i,limit).sort(rank);
+      for(let j=i;j<limit;j++){
+        from[j]=sources[j-i];
+        to[j]=ends[j-i];
+      }
+    }
     for(let i=0;i<count;i++){
       const a=from[i%from.length],b=to[i%to.length];
-      const delay=.32*((a.q*57+b.q*13)%1);
-      const duration=Math.min(1-delay,.68+.16*((b.q*29+a.q*7)%1));
-      paths.push({a,b,delay,duration,source:i<from.length?a.start:0,target:i<to.length?b.end:0});
+      const dx=b.x-a.x,dy=b.y-a.y;
+      const distance=Math.hypot(dx,dy);
+      const reach=Math.min(1,distance/Math.min(w,h));
+      const seed=(a.q*57+b.q*13)%1;
+      const local=Math.sin(a.x*.014+a.y*.009)*Math.cos(a.y*.022);
+      // Longer journeys start sooner. Stagger the landing independently,
+      // avoiding a single frame in which the last group locks into place.
+      const delay=(.14+.065*local+.15*(seed-.5))*(1-.70*reach);
+      const finish=1-(.015+.20*((b.q*29+a.q*7)%1))*(1-.8*reach);
+      const bend=(local*.6+(seed-.5)*.8)*Math.min(42,distance*.12);
+      const normal=bend/Math.max(1,distance);
+      paths.push({a,b,dx,dy,delay,duration:finish-delay,
+        bendX:-dy*normal,bendY:dx*normal,skew:(b.q-.5)*.72,
+        source:i<from.length?a.start:0,target:i<to.length?b.end:0});
     }
     return paths;
   }

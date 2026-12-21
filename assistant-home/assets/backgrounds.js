@@ -102,7 +102,7 @@
       }
       renderScene(dark,0,1);
       sampleCharacters(dark,0,true);
-      paths=asciiBurst.pair(grid);
+      paths=asciiBurst.pair(grid,w,h);
     }
     const size=atlas.height,span=size/ratio,phase=clock*2*Math.PI*10/7.5;
     output.clearRect(0,0,w,h);
@@ -115,10 +115,17 @@
     if(!paths){
       for(const c of grid)stamp(c,c.x,c.y,c.start);
     }else{
-      for(const {a,b,delay,duration,source,target} of paths){
-        const t=smooth((progress-delay)/duration);
-        const x=a.x+(b.x-a.x)*t,y=a.y+(b.y-a.y)*t;
-        stamp(t<.5?a:b,x,y,source+(target-source)*t);
+      const moving={q:0,letter:0,feather:0};
+      for(const p of paths){
+        const {a,b}=p;
+        const u=clamp((progress-p.delay)/p.duration);
+        const t=smooth(u+p.skew*u*(1-u));
+        const lift=4*t*(1-t);
+        const x=a.x+p.dx*t+p.bendX*lift;
+        const y=a.y+p.dy*t+p.bendY*lift;
+        moving.q=a.q+(b.q-a.q)*t;
+        moving.letter=t<a.q?a.letter:b.letter;
+        stamp(moving,x,y,p.source+(p.target-p.source)*t);
       }
     }
     output.globalAlpha=1;
@@ -388,10 +395,10 @@
     if(!reduce.matches) clock+=dt;
     const previous=progress;
     if(scheme===1 && !reduce.matches){
-      // Two damped stages ease both acceleration and braking, even on reversal.
-      const gain=1-Math.exp(-dt*3.85);
-      camera+=(goal-camera)*gain;
-      progress+=(camera-progress)*gain;
+      // Critically damped follow with continuous velocity on pointer reversal.
+      const rate=4.2,decay=Math.exp(-rate*dt);
+      progress=goal+((progress-goal)+(camera-goal)*rate*dt)*decay;
+      camera=goal+(camera-goal)*decay;
       if(Math.abs(goal-progress)+Math.abs(camera-goal)<.001)camera=progress=goal;
     }else{
       progress+=(goal-progress)*(reduce.matches?1:1-Math.exp(-dt*3.2));
