@@ -1,7 +1,7 @@
 (() => {
   const key = 'moreai.assistant.background';
-  const choices = [1, 2, 4];
-  const schemeLabels = ['ASCII 星云光束','星河与创生之柱','ASCII 光谱'];
+  const choices = [1, 2, 3, 4];
+  const schemeLabels = ['ASCII 星云光束','星河与创生之柱','ASCII 创生之柱','ASCII 光谱'];
   let scheme = 2;
   try {
     const saved = Number(localStorage.getItem(key));
@@ -38,10 +38,11 @@
 
   const main = document.querySelector('.main');
   const canvas = main.querySelector('.home-galaxy');
-  const isGalaxy=()=>scheme===1||scheme===2;
+  const isAsciiGalaxy=()=>scheme===1||scheme===3;
+  const isGalaxy=()=>isAsciiGalaxy()||scheme===2;
   const output=canvas.getContext('2d');
   let ctx=output;
-  // Project the same particles into a low-resolution light buffer for scheme 1.
+  // Project the same particles into a low-resolution light buffer for both ASCII galaxies.
   // Only the glyphs reach the visible canvas and the composer lens.
   const field=document.createElement('canvas');
   const sample=field.getContext('2d',{willReadFrequently:true});
@@ -94,10 +95,10 @@
       c.ry=(c.y-cloudY)/scale;
       const radius=Math.hypot(c.rx,c.ry);
       c.wave=.081*radius+2.4*Math.sin(7*Math.atan2(c.ry,c.rx));
-      const signal=asciiBurst.intensity(c.rx,c.ry);
+      const signal=cloudIntensity(c.rx,c.ry);
       const star=pixels[i*4+3]/255;
       c.base=Math.pow(signal,1.46);
-      c.end=(c.base*(.55+.9*c.q)+.045*star*star)*c.guard;
+      c.end=(c.base*(.55+.9*c.q)+(scheme===3 ? .78 : .045)*star*star)*c.guard;
       c.cloudGlyph=AsciiLight.chars.length+Math.floor((c.q*37%1)*cloudLetters.length);
       cloudInk+=coverage[c.cloudGlyph]*c.end*1.17;
     }
@@ -163,7 +164,7 @@
           if(!reduce.matches && p.target){
             const wave=b.wave-clock*1.4;
             const factor=1+.015*Math.sin(.48*clock-b.wave*.24);
-            const sample=asciiBurst.intensity(b.rx*factor,b.ry*factor);
+            const sample=cloudIntensity(b.rx*factor,b.ry*factor);
             const drift=(Math.pow(sample,1.46)-b.base)*b.flowGain;
             light+=t*t*(.32*drift+.23*p.target*Math.sin(wave));
           }
@@ -285,13 +286,13 @@
     const zoom=depth/Math.max(.025,depth-progress*(p.foreground?1:.62));
     const t=p.foreground ? 0 : smooth((progress-p.delay)/.68);
     let startY=p.flowY;
-    if(scheme===1 && (p.band || p.cloud!==undefined)){
+    if(isAsciiGalaxy() && (p.band || p.cloud!==undefined)){
       const axis=bandY(p.flowX);
       startY=axis+(startY-axis)*bandWidth;
     }
     let startX=p.flowX;
     // Let a small group of peripheral stars drift in from the upper left.
-    if(scheme===1 && !p.band && p.phase<1.45){
+    if(isAsciiGalaxy() && !p.band && p.phase<1.45){
       startX*=.35;
       startY=.39*startY-.22*startX;
     }
@@ -315,16 +316,30 @@
   }
   // Cache the faintest stars in reference space, using the galaxy palette.
   const grains=document.createElement('canvas');
+  const grainData=atob(window.nebulaGrain);
+  function grainAt(i){
+    const pair=grainData.charCodeAt(i>>1);
+    return (i%2?pair&15:pair>>4)/15;
+  }
+  // Sample the same two-pixel grain map as scheme 2, before its random jitter.
+  function cloudIntensity(x,y){
+    if(scheme===1)return asciiBurst.intensity(x,y);
+    const u=(x+centerU)/2-.5,v=(y+centerV)/2-.5;
+    if(u<0||u>=367||v<0||v>=653)return 0;
+    const col=Math.floor(u),row=Math.floor(v),i=row*368+col;
+    const a=u-col,b=v-row;
+    const top=grainAt(i)*(1-a)+grainAt(i+1)*a;
+    const bottom=grainAt(i+368)*(1-a)+grainAt(i+369)*a;
+    return .64*(top*(1-b)+bottom*b);
+  }
   function paintGrains(ink){
-    const data=atob(window.nebulaGrain);
     grains.width=736;grains.height=1308;
     const g=grains.getContext('2d');
     g.fillStyle=ink;
     let state=854;
     const noise=()=>((state=Math.imul(state,1664525)+1013904223>>>0)/4294967296);
-    for(let i=0;i<data.length*2;i++){
-      const pair=data.charCodeAt(i>>1);
-      const brightness=(i%2?pair&15:pair>>4)/15;
+    for(let i=0;i<grainData.length*2;i++){
+      const brightness=grainAt(i);
       if(!brightness)continue;
       const x=(i%368)*2,y=Math.floor(i/368)*2;
       g.globalAlpha=brightness*(.4+.6*noise());
@@ -333,7 +348,7 @@
   }
 
   function drawDust(dark,progress){
-    if(scheme===2 && progress>.5){
+    if(scheme!==1 && progress>.5){
       ctx.globalAlpha=smooth((progress-.5)/.5)*(dark ? .46 : .30);
       ctx.drawImage(grains,cloudX-centerU*scale,cloudY-centerV*scale,736*scale,1308*scale);
     }
@@ -344,7 +359,7 @@
       const {px:x,py:y,t}=g;
       if(g.cloud){
         const radius=g.size*unit*zoom*(1-t)+(9+g.size*.68)*scale*t;
-        const outerOpacity=scheme===1 ? t : t*t;
+        const outerOpacity=isAsciiGalaxy() ? t : t*t;
         ctx.globalAlpha=g.outer ? (dark ? .016 : .009)*outerOpacity : g.alpha*(dark?1.72:1.96-.55*t)*(1+t*(g.power-.32));
         ctx.drawImage(mist,x-radius,y-radius,2*radius,2*radius);
       }else{
@@ -366,9 +381,9 @@
     canvas.width=Math.round(w*ratio); canvas.height=Math.round(h*ratio);
     measure();
     output.setTransform(ratio,0,0,ratio,0,0);
-    ctx=scheme===1?sample:output;
-    if(scheme===1){
-      asciiBurst.prepare(stars,dust);
+    ctx=isAsciiGalaxy()?sample:output;
+    if(isAsciiGalaxy()){
+      if(scheme===1)asciiBurst.prepare(stars,dust);
       buildGrid();
     }
     request();
@@ -436,11 +451,11 @@
     frame=0;
     if(!isGalaxy() || document.hidden || !w || !h) return;
     const dt=Math.min(.15,(now-last)/1000);
-    if(!reduce.matches && dt<(scheme===1 ? .015 : .023)){request();return;}
+    if(!reduce.matches && dt<(isAsciiGalaxy() ? .015 : .023)){request();return;}
     last=now;
     if(!reduce.matches) clock+=dt;
     const previous=progress;
-    if(scheme===1 && !reduce.matches){
+    if(isAsciiGalaxy() && !reduce.matches){
       // Critically damped follow with continuous velocity on pointer reversal.
       const rate=4.2,decay=Math.exp(-rate*dt);
       progress=goal+((progress-goal)+(camera-goal)*rate*dt)*decay;
@@ -459,7 +474,7 @@
     // Give the lighter ASCII strokes more room without scaling the glyphs.
     bandWidth=dark ? 1.40 : 1.49;
     const cloudScale=scheme===1 && !dark ? 1.08 : 1;
-    scale=scheme===1 ? finalScale*cloudScale : finalScale/(1+.38*(1-progress));
+    scale=isAsciiGalaxy() ? finalScale*cloudScale : finalScale/(1+.38*(1-progress));
     const tokens=getComputedStyle(document.documentElement);
     ctx.fillStyle=tokens.getPropertyValue(dark?'--color-white-1':'--color-brand-dark-10').trim();
     if(cachedInk!==ctx.fillStyle){
@@ -468,7 +483,7 @@
       paintGrains(cachedInk);
       paintGlow(cachedInk);
     }
-    if(scheme===1)drawCharacters(dark,dt);
+    if(isAsciiGalaxy())drawCharacters(dark,dt);
     else renderScene(dark,reduce.matches?0:progress-previous,progress);
     window.renderComposerLens?.(canvas);
     if(!reduce.matches)request();
@@ -503,7 +518,7 @@
         ctx.lineTo(x-(x-cx)*shutter,y-(y-cy)*shutter);
         ctx.stroke();
       }
-      if(scheme===2 && s.guide && t>0){
+      if(scheme!==1 && s.guide && t>0){
         const extent=(6+5*s.size)*scale*t;
         ctx.globalAlpha=.56*t*twinkle;
         ctx.strokeStyle=cachedInk;
@@ -543,7 +558,7 @@
   }
   function activate(){
     main.dataset.scheme=scheme;
-    window.homeHands.setActive(scheme===3);
+    window.homeHands.setActive(false); // Its breakup helper is still used by scheme 4.
     canvas.hidden=!isGalaxy();
     window.homeSpectrum.setActive(scheme===4);
     window.homeFlow.setActive(scheme===5);
@@ -574,7 +589,7 @@
     if(!isGalaxy()) return;
     const box=main.getBoundingClientRect();
     const position=(e.clientX-box.left)/box.width;
-    const travel=scheme===1 ? .80 : .90;
+    const travel=isAsciiGalaxy() ? .80 : .90;
     goal=clamp((position-.05)/travel);
     request();
   },{passive:true});
