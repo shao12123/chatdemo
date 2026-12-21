@@ -84,7 +84,12 @@
       c.start=light;
     }
   }
+  function cloudLight(signal){
+    return Math.pow(signal,scheme===1 ? 1.26 : 1.46);
+  }
   function sampleCloud(phase){
+    const shell=scheme===1 && main.querySelector('.home-composer');
+    const halfWidth=shell && shell.offsetWidth/2,halfHeight=shell && shell.offsetHeight/2;
     const pixels=sample.getImageData(0,0,field.width,field.height).data;
     let galaxyInk=0,cloudInk=0;
     for(let i=0;i<grid.length;i++){
@@ -93,12 +98,25 @@
       // Keep the reference's dark gaps between rays. Let only a few stray stars through.
       c.rx=(c.x-cloudX)/scale;
       c.ry=(c.y-cloudY)/scale;
+      if(scheme===1){
+        // Expand the rays past the composer, tapering the zoom before the outer lobes.
+        const r=Math.hypot(c.rx,c.ry);
+        const zoom=1+.39*Math.exp(-((r/285)**2));
+        c.rx/=zoom;
+        c.ry/=zoom;
+      }
       const radius=Math.hypot(c.rx,c.ry);
       c.wave=.081*radius+2.4*Math.sin(7*Math.atan2(c.ry,c.rx));
       const signal=cloudIntensity(c.rx,c.ry);
       const star=pixels[i*4+3]/255;
-      c.base=Math.pow(signal,1.46);
-      c.end=(c.base*(.55+.9*c.q)+(scheme===3 ? .78 : .045)*star*star)*c.guard;
+      c.base=cloudLight(signal);
+      c.texture=.55+.9*c.q;
+      if(shell){
+        // Reserve more of the galaxy's light for the rays outside the glass.
+        const edge=Math.max(Math.abs(c.x-cloudX)-halfWidth,Math.abs(c.y-cloudY)-halfHeight);
+        c.texture=(.40+1.8*c.q*c.q)*(.33+.67*smooth((edge+40)/65));
+      }
+      c.end=(c.base*c.texture+(scheme===3 ? .78 : .045)*star*star)*c.guard;
       c.cloudGlyph=AsciiLight.chars.length+Math.floor((c.q*37%1)*cloudLetters.length);
       cloudInk+=coverage[c.cloudGlyph]*c.end*1.17;
     }
@@ -106,7 +124,7 @@
     const gain=cloudInk ? 1.045*galaxyInk/cloudInk : 0;
     for(const c of grid){
       c.end=clamp(c.end*gain);
-      c.flowGain=gain*(.55+.9*c.q)*c.guard;
+      c.flowGain=gain*c.texture*c.guard;
     }
   }
   function drawCharacters(dark,dt){
@@ -165,7 +183,7 @@
             const wave=b.wave-clock*1.4;
             const factor=1+.015*Math.sin(.48*clock-b.wave*.24);
             const sample=cloudIntensity(b.rx*factor,b.ry*factor);
-            const drift=(Math.pow(sample,1.46)-b.base)*b.flowGain;
+            const drift=(cloudLight(sample)-b.base)*b.flowGain;
             light+=t*t*(.32*drift+.23*p.target*Math.sin(wave));
           }
           // Use the galaxy's phase and glyph selection with the reference alphabet.
@@ -440,7 +458,7 @@
     if(scheme===1){
       cloudY=composer ? composer.top-bounds.top+composer.height/2 : cy;
       // Cover both upper corners without changing the reference aspect ratio.
-      finalScale=Math.max(w/asciiBurst.width,(cloudY+32)*2/asciiBurst.height);
+      finalScale=1.025*Math.max(w/asciiBurst.width,(cloudY+32)*2/asciiBurst.height);
       return;
     }
     // The tallest pillar starts at row 225 of the reference, below scattered stars.
