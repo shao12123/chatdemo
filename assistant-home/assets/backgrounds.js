@@ -46,21 +46,25 @@
   const field=document.createElement('canvas');
   const sample=field.getContext('2d',{willReadFrequently:true});
   const atlas=document.createElement('canvas');
-  let grid=[],dy,atlasDark;
+  let grid=[],dy,atlasDark,previousLight;
   function buildGrid(){
     dy=AsciiLight.rowHeight(w,h);
     const dx=dy*.7;
     field.width=Math.ceil(w/dx);field.height=Math.ceil(h/dy);
     sample.setTransform(1/dx,0,0,1/dy,0,0);
     grid=[];atlasDark=undefined;
+    previousLight=new Float32Array(field.width*field.height);
+    const heading=main.querySelector(".home-title");
+    const titleY=parseFloat(getComputedStyle(heading).top)+heading.offsetHeight/2;
     let state=871;
     const noise=()=>((state=Math.imul(state,1664525)+1013904223>>>0)/4294967296);
     for(let row=0;row<field.height;row++)for(let col=0;col<field.width;col++){
       const x=(col+.5)*dx,y=(row+.5)*dy;
-      grid.push({x,y,q:noise(),letter:AsciiLight.ramp.length+Math.floor(noise()*AsciiLight.letters.length),feather:0});
+      const guard=.5+.5*smooth(Math.max((Math.abs(x-cx)-132)/32,(Math.abs(y-titleY)-10)/22));
+      grid.push({x,y,guard,q:noise(),letter:AsciiLight.ramp.length+Math.floor(noise()*AsciiLight.letters.length),feather:0});
     }
   }
-  function drawCharacters(dark){
+  function drawCharacters(dark,dt){
     if(atlasDark!==dark){
       AsciiLight.prepareAtlas(atlas,dy,ratio,dark);
       atlasDark=dark;
@@ -69,18 +73,21 @@
     const pixels=sample.getImageData(0,0,field.width,field.height).data;
     const phase=clock*2*Math.PI*10/7.5;
     output.clearRect(0,0,w,h);
-    const reveal=smooth((progress-.32)/.68);
-    asciiBurst.paint(output,dark,ratio,cloudX,cloudY,scale,reveal,clock);
+    // Integrate brightness on the same grid throughout the camera move.
+    const response=reduce.matches?1:1-Math.exp(-dt*18);
+    const gathered=smooth(progress);
+    const brightness=1.15-.48*gathered;
     for(let i=0;i<grid.length;i++){
-      const value=pixels[i*4+3]/255;
-      if(!value)continue;
+      const value=previousLight[i]+response*(pixels[i*4+3]/255-previousLight[i]);
+      previousLight[i]=value;
+      if(value<.008)continue;
       // Keep single stars quieter than the dense arms of the galaxy.
       const c=grid[i],k=i*4+3,stride=field.width*4;
       const neighbors=(pixels[k-stride]||0)+(pixels[k+stride]||0)
         +(i%field.width ? pixels[k-4] : 0)+((i+1)%field.width ? pixels[k+4] : 0);
-      const light=clamp(value*(1.32+.78*smooth(neighbors/105))*(.68+.52*c.q));
+      const light=clamp(value*brightness*c.guard*(1.32+.78*smooth(neighbors/105))*(.68+.52*c.q));
       const glyph=AsciiLight.glyphAt(c,light,phase);
-      output.globalAlpha=clamp(light*1.17)*(dark?1:.88)*(1-reveal);
+      output.globalAlpha=clamp(light*1.17)*(dark?1:.88);
       output.drawImage(atlas,glyph*size,0,size,size,c.x-span/2,c.y-span/2,span,span);
     }
     output.globalAlpha=1;
@@ -191,8 +198,20 @@
   function fly(p,depth){
     // A short forward dolly followed by staggered curved paths into the cloud.
     const zoom=depth/Math.max(.025,depth-progress*(p.foreground?1:.62));
-    const t=p.foreground?0:smooth((progress-p.delay)/.68);
-    const x=cx+(p.flowX*w-cx)*zoom,y=cy+(p.flowY*h-cy)*zoom;
+    const delay=scheme===1 ? .6*p.delay : p.delay;
+    const t=p.foreground ? 0 : smooth((progress-delay)/(scheme===1 ? .81 : .68));
+    let startY=p.flowY;
+    if(scheme===1 && (p.band || p.cloud!==undefined)){
+      const axis=bandY(p.flowX);
+      startY=axis+(startY-axis)*1.22;
+    }
+    let startX=p.flowX;
+    // Let a small group of peripheral stars drift in from the upper left.
+    if(scheme===1 && !p.band && p.phase<1.45){
+      startX*=.35;
+      startY=.39*startY-.22*startX;
+    }
+    const x=cx+(startX*w-cx)*zoom,y=cy+(startY*h-cy)*zoom;
     if(!t){p.px=x;p.py=y;p.t=0;return zoom;}
     const arc=4*t*(1-t)*p.bend;
     const parallax=scale/(1+p.z*(1-progress));
@@ -244,6 +263,7 @@
     }
   }
   let w=0,h=0,ratio=1,goal=0,progress=0,frame=0,last=0,clock=0;
+  let camera=0;
   function request() {
     if (!frame && isGalaxy() && !document.hidden) frame=requestAnimationFrame(draw);
   }
@@ -311,8 +331,9 @@
     const composer=main.querySelector('.home-composer')?.getBoundingClientRect();
     cloudX=composer ? composer.left-bounds.left+composer.width/2 : cx;
     if(scheme===1){
-      finalScale=w/1176;
-      cloudY=h*.46;
+      cloudY=composer ? composer.top-bounds.top+composer.height/2 : cy;
+      // Cover both upper corners without changing the reference aspect ratio.
+      finalScale=Math.max(w/asciiBurst.width,(cloudY+32)*2/asciiBurst.height);
       return;
     }
     // The tallest pillar starts at row 225 of the reference, below scattered stars.
@@ -327,22 +348,25 @@
     last=now;
     if(!reduce.matches) clock+=dt;
     const previous=progress;
-    progress+=(goal-progress)*(reduce.matches?1:1-Math.exp(-dt*3.2));
-    if(Math.abs(progress-goal)<.002) progress=goal;
+    if(scheme===1 && !reduce.matches){
+      // Two damped stages ease both acceleration and braking, even on reversal.
+      const gain=1-Math.exp(-dt*4.6);
+      camera+=(goal-camera)*gain;
+      progress+=(camera-progress)*gain;
+      if(Math.abs(goal-progress)+Math.abs(camera-goal)<.001)camera=progress=goal;
+    }else{
+      progress+=(goal-progress)*(reduce.matches?1:1-Math.exp(-dt*3.2));
+      if(Math.abs(progress-goal)<.002)progress=goal;
+      camera=progress;
+    }
 
-    if(progress===0 && !reduce.matches)advanceGalaxy(dt);
+    if(!reduce.matches && progress===0)advanceGalaxy(dt);
+    else if(!reduce.matches && scheme===1 && progress<.28)advanceGalaxy(dt*(1-smooth(progress/.28)));
     driftX=reduce.matches?0:34*Math.sin(clock*.32);
     driftY=reduce.matches?0:21*Math.cos(clock*.41);
-    scale=finalScale/(1+.38*(1-progress));
+    const push=scheme===1 ? smooth(progress) : progress;
+    scale=finalScale/(1+.38*(1-push));
     const dark=document.documentElement.classList.contains('dark');
-    // At full convergence only the animated beam field remains visible.
-    if(scheme===1 && progress===1){
-      output.clearRect(0,0,w,h);
-      asciiBurst.paint(output,dark,ratio,cloudX,cloudY,scale,1,clock);
-      window.renderComposerLens?.(canvas);
-      if(!reduce.matches)request();
-      return;
-    }
     const tokens=getComputedStyle(document.documentElement);
     ctx.fillStyle=tokens.getPropertyValue(dark?'--color-white-1':'--color-brand-dark-10').trim();
     ctx.clearRect(0,0,w+8,h+8);
@@ -417,7 +441,10 @@
       ctx.restore();
     }
     ctx.globalAlpha=1;
-    if(scheme===1)drawCharacters(dark);
+    if(scheme===1){
+      asciiBurst.paint(sample,cloudX,cloudY,scale,smooth(progress));
+      drawCharacters(dark,dt);
+    }
     window.renderComposerLens?.(canvas);
     if(!reduce.matches) request();
   }
@@ -430,7 +457,7 @@
     cancelAnimationFrame(frame); frame=0;
     if(isGalaxy()){
       if(!stars.length) populate();
-      goal=progress=0;
+      goal=camera=progress=0;
       resize();
     }
   }
