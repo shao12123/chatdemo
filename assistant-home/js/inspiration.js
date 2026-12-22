@@ -11,6 +11,29 @@
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const templates = window.KreaWall.initWall(stage, window.inspirationTemplates);
 
+  function ease(value) {
+    const t = Math.min(1, Math.max(0, value));
+    return t * t * (3 - 2 * t);
+  }
+
+  // Project the whole grid as one plane. The lower edge reaches full width
+  // first. Both widths are functions of scroll position, including on return.
+  function projectWall(t, width, height, wallY, previewScale) {
+    const spread = ease(t / .48);
+    const catchUp = reduce.matches ? spread : ease((t - .17) / .83);
+    const top = previewScale + (1 - previewScale) * catchUp;
+    const bottom = previewScale + (1 - previewScale) * spread;
+    const visible = Math.max(1, height - wallY);
+    // For a source point y, screen y = top*y/(1-k*y). Solve for k so
+    // that the scale at the viewport bottom is exactly the requested width.
+    const k = Math.min((bottom - top) / visible, .88 / height);
+    wall.style.transform = top === 1 ? 'none' :
+      `matrix3d(${top},0,0,0, 0,${top},0,${-k}, 0,0,1,0, 0,0,0,1)`;
+    // Keep heading typography upright and aligned with the projected corners.
+    stage.style.setProperty('--preview-inset', (width * (1 - top) / 2) + 'px');
+    stage.style.setProperty('--preview-scale', top);
+  }
+
   let previousRange = 0;
   let progress = 0;
   function position() {
@@ -21,21 +44,24 @@
     const atEnd = range > 0 && home.scrollTop >= range - 1;
     const t = atEnd ? 1 : Math.max(0, home.scrollTop / Math.max(1, range));
     progress = t;
-    const p = t * t * (3 - 2 * t);
+    const p = ease(t);
+    const width = stage.clientWidth;
     // Measure the compact editor before anchoring the glass and bottom shade.
     stage.style.setProperty('--progress', p);
     const shellHeight = shell.offsetHeight;
     const inputBottom = panel.getBoundingClientRect().bottom - dock.getBoundingClientRect().top;
     const proBottom = pro.offsetTop + pro.offsetHeight;
     const bottom = Math.max(0, h - shellHeight - 18);
-    const start = Math.min(stage.clientWidth < 720 ? 176 : 264, Math.max(80, h - dock.offsetHeight - 173));
-    const wallStart = Math.min(h, Math.max(h - 132, start + dock.offsetHeight + 85));
+    const start = Math.min(width < 720 ? 176 : 264, Math.max(80, h - dock.offsetHeight - 173));
+    const previewScale = .92 - .28 * ease((width - 520) / 1060);
+    const clearance = 85 + 39 * ease((h - 680) / 210);
+    const previewHeight = Math.min(330, Math.max(156, width * previewScale * .31));
+    const wallStart = Math.min(h, Math.max(h - previewHeight, start + dock.offsetHeight + clearance));
     stage.classList.toggle('over-templates', p > 0);
     home.parentElement.style.setProperty('--scene-opacity', Math.max(0, 1 - p * 1.35));
     stage.style.setProperty('--shell-height', shellHeight + 'px');
     stage.style.setProperty('--suggest-opacity', Math.max(0, 1 - p * 4));
     stage.classList.toggle('hide-suggestions', p >= .25);
-    stage.style.setProperty('--preview', Math.max(0, 1 - 5 * p));
     // Only the editor moves down. Keep its resting center for the background.
     if (t === 0 || !stage.style.getPropertyValue('--scene-center-y')) {
       stage.style.setProperty('--scene-center-y', (start + shellHeight / 2) + 'px');
@@ -47,6 +73,7 @@
     // Keep the original easing for the composer and background.
     const wallY = wallStart * (1 - p) + range * t * t * (1 - t);
     stage.style.setProperty('--wall-y', wallY + 'px');
+    projectWall(t, width, h, wallY, previewScale);
     // The first card row is anchored to the wall's top edge.
     const meetsInput = wallY <= dockY + inputBottom;
     if (meetsInput !== overlapping) {
@@ -102,6 +129,7 @@
         !e.target.closest('textarea, input, [contenteditable]')) goHome();
   });
   home.addEventListener('scroll', position, {passive: true});
+  reduce.addEventListener('change', position);
   const observer = new ResizeObserver(position);
   observer.observe(stage);
   observer.observe(dock);

@@ -127,6 +127,7 @@ html:is(.dark, .theme-dark) .home-shader {
 }
 .home-intro .home-composer { width: 100%; }
 .home-inspiration {
+  --preview-gutter: calc(var(--preview-inset, 0px) + var(--template-gutter, 2%) * var(--preview-scale, 1));
   position: absolute;
   inset: 0;
   transform: translateY(var(--wall-y));
@@ -134,13 +135,13 @@ html:is(.dark, .theme-dark) .home-shader {
 .home-inspiration .home-section {
   position: absolute;
   bottom: 100%;
-  left: var(--template-gutter, 2%);
+  left: var(--preview-gutter);
   margin: 0 0 12px;
   opacity: var(--section-opacity, 1);
 }
 .home-community {
   position: absolute;
-  right: var(--template-gutter, 2%);
+  right: var(--preview-gutter);
   bottom: calc(100% + 12px);
   display: inline-flex;
   align-items: center;
@@ -155,7 +156,11 @@ html:is(.dark, .theme-dark) .home-shader {
 .home-inspiration .wall:not(.expanded) { touch-action: pan-y; cursor: auto; }
 .home-inspiration .wall.expanded { touch-action: pan-up pinch-zoom; }
 .home-inspiration .wall {
-  clip-path: inset(0 calc(max(0px, var(--template-gutter) - 1px) * var(--preview)) max(0px, (100% - var(--row-height)) * var(--preview)));
+  transform-origin: 50% 0;
+}
+/* Clip composited covers to the same curve while the wall is projected. */
+.home-inspiration .wall:not(.expanded) .card {
+  clip-path: inset(0 round var(--tile-radius));
 }
 .home-inspiration .lens { top: calc(var(--row-height) / 2); }
 .home-stage { --shade-tone: 255 255 255; }
