@@ -120,11 +120,13 @@ window.createEdgeLight = function (mount, reduced) {
     const influence=smooth(1-distance/reach);
     const force=98*influence*(.78+.44*dot.seed);
     let vx=force*dx/(distance||1),vy=force*dy/(distance||1);
-    // Redirect the outward component into the panel so even the bottom row can fall.
+    // Keep the lateral kick, but never launch the lower rim upwards.
     const inward=vx*dot.inwardX+vy*dot.inwardY;
     const kick=Math.max(0,(30+35*dot.seed)*influence-inward);
     vx+=dot.inwardX*kick;
     vy+=dot.inwardY*kick;
+    if(dot.inwardY<0)vy=0;
+    else if(scattering)vy=Math.max(0,vy);
     dot.drop={at:t,vx,vy,y,opacity,life:.28+.22*dot.seed+.16*influence};
   }
 
@@ -144,7 +146,8 @@ window.createEdgeLight = function (mount, reduced) {
     }
     const drag=(1-Math.exp(-2.4*age))/2.4;
     const py=drop.y+drop.vy*age+gravity*age*age/2;
-    const fadeOut=(1-smooth(age/drop.life))*smooth((height-py)/12+1-smooth(age/.15));
+    const room=Math.max(.01,height-inset-drop.y);
+    const fadeOut=(1-smooth(age/drop.life))*smooth((height-inset-py)/Math.min(12,room));
     const px=dot.x+drop.vx*drag;
     if(!nearControl(px,py,3))square(px,py,dot.ink,dot.size,drop.opacity*fadeOut);
     return true;
