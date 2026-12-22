@@ -450,7 +450,7 @@
       if(motion.outer<1)retreatLength=max(retreatLength,motion.along+retreatFeather);
       cells.push({x,y,letter,strength,visibility,q,feather,edge,...motion});
     }
-    buildPatches();
+    buildPatches(dx,dy,shell.offsetWidth,shellHeight);
     if(finished) {
       cells=[];
       if(canBreathe())paintPatches();
@@ -471,28 +471,44 @@
     const crest=.5+.5*cos(c.phase-clock*16);
     return c.floor+(1-c.floor)*crest*crest;
   }
-  // Select soft windows of the original glyph field, including on screens
-  // that crop the outer tips. Only these windows animate after the intro.
+  // Sample both shoulders of the original ribbon on the same glyph grid.
+  // Anchor the samples to the editor, independently of the opening sweep.
   let patches=[], breathTime=0;
-  function buildPatches(){
-    const groups=[[],[],[],[]];
-    for(const c of cells){
-      if(c.visibility*c.strength<.045)continue;
-      groups[(c.x>starX?1:0)+(c.y>starY?2:0)].push(c);
-    }
+  function buildPatches(dx,dy,shellWidth,shellHeight){
+    const gutter=(w-shellWidth)/2;
+    const narrow=gutter<135;
+    const reach=narrow ? min(w*.46,310) : gutter;
+    const scale=min(3.3,max(1.45,reach/160));
+    const lift=narrow ? shellHeight/2+70 : min(54,gutter*.12);
+    const stride=field.width;
     patches=[];
-    for(const [index,q] of [[0,.68],[3,.44],[1,.55],[0,.26],[3,.76],[2,.57]]){
-      const group=groups[index];
-      if(!group.length)continue;
-      const minX=group.reduce((n,c)=>min(n,c.x),w);
-      const maxX=group.reduce((n,c)=>max(n,c.x),0);
-      const x=minX+(maxX-minX)*q;
-      const radius=min(295,w*.25);
+    let seed=871;
+    const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+    for(const side of [-1,1]){
       const patch=[];
-      for(const c of group){
-        const weight=smooth(1-abs(c.x-x)/radius)*smooth((starY+255-c.y)/55);
-        const light=min(.86,c.strength*c.visibility*.85);
-        if(weight*light>.018)patch.push({c,weight,light});
+      const y0=starY+side*lift;
+      const start=Math.max(0,Math.floor((y0-65*scale)/dy));
+      const end=Math.min(h,y0+65*scale);
+      for(let i=0; i*dx<reach; i++){
+        const x=(i+.5)*dx;
+        const u=x/reach;
+        const col=Math.round(stride/2+side*(318-167*u));
+        const taper=smooth((1-u)/.24)*smooth(u/.15);
+        for(let line=start;(line+.5)*dy<end;line++){
+          const y=(line+.5)*dy;
+          const j=Math.round((y-y0)/scale);
+          if(abs(j)>=65)continue;
+          const row=origin+side*117+j;
+          const id=row*stride+col;
+          const power=max(powerMap[id],powerMap[id-stride]*.9,powerMap[id+stride]*.9);
+          if(power<.035)continue;
+          const q=random();
+          const weight=taper*smooth((65-abs(j))/22)*smooth((h-y)/55);
+          if(weight*power<.008)continue;
+          patch.push({x:side<0?x:w-x,y,q,feather:0,letter:ramp.length,
+            weight,light:min(.94,power**.78),phase:progress[id]*16+q*.65,
+            rate:1.5+random()*1.7});
+        }
       }
       if(patch.length)patches.push(patch);
     }
@@ -507,12 +523,16 @@
   }
   function paintPatches(){
     ctx.clearRect(0,0,w,h);
-    const beat=breathTime/3.6;
-    const current=Math.floor(beat);
-    for(let i=max(0,current-1); i<=current; i++){
-      const pulse=Math.sin(Math.PI*(beat-i)/2)**2;
-      for(const {c,weight,light} of patches[i%patches.length]){
-        stamp(c,light,breathTime*.9,1,pulse*weight*(dark ? .32 : .43));
+    const fadeIn=smooth(breathTime/1.6);
+    for(const [index,patch] of patches.entries()){
+      const beat=breathTime*2*Math.PI/7.2+index*2.5;
+      const pulse=.28+.72*(.5-.5*cos(beat));
+      for(const c of patch){
+        const wave=.5+.5*cos(c.phase-breathTime*2.3);
+        const level=c.light*(.35+.34*pulse+.31*wave);
+        const tick=Math.floor(breathTime*c.rate+c.q*letters.length);
+        c.letter=ramp.length+tick%letters.length;
+        stamp(c,level,breathTime*c.rate,1,fadeIn*pulse*c.weight*(dark ? .52 : .62));
       }
     }
     ctx.globalAlpha=1;
