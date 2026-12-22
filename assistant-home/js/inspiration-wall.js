@@ -158,10 +158,16 @@
   // corner to the curve at the point tangent to its circular fillet.
   function cardOutline(box, col, gap, centre) {
     const {y, height, rowStep} = box;
-    const radius = height * .12;
+    const baseRadius = height * .12;
     function side(index, sign) {
       const x = y => centre + index * rowStep(y) + sign * gap/2;
-      function tangent(cy) {
+      function tangent(edge, inward) {
+        // On acute corners a fixed radius cuts far along the edge. Shorten
+        // the radius by the half-angle tangent measured inside the card.
+        const slope = sign * (x(edge+inward*baseRadius) - x(edge)) / baseRadius;
+        const cut = Math.max(0, slope);
+        const radius = baseRadius / Math.sqrt(Math.hypot(1,cut) + cut);
+        const cy = edge + inward*radius;
         let lo = cy-radius, hi = cy+radius;
         for (let i=0; i<14; i++) {
           const t = (lo+hi)/2;
@@ -171,9 +177,9 @@
         }
         const t = (lo+hi)/2;
         const cx = x(t)+sign*Math.sqrt(Math.max(0,radius**2-(t-cy)**2));
-        return {y:t, cx, point:[x(t),t]};
+        return {y:t, cx, point:[x(t),t], arc:`A${radius} ${radius} 0 0 1 `};
       }
-      const top = tangent(y+radius), bottom = tangent(y+height-radius);
+      const top = tangent(y,1), bottom = tangent(y+height,-1);
       // Shorter sections near the cylinder edges keep the mask on the image.
       const stops = [top.y, ...rowStep.breaks.filter(t=>t>top.y && t<bottom.y), bottom.y];
       if (sign>0) stops.reverse();
@@ -186,8 +192,7 @@
       return {top,bottom,path};
     }
     const left=side(col-2,1), right=side(col-1,-1);
-    const arc=`A${radius} ${radius} 0 0 1 `;
-    return `M${left.top.cx} ${y} H${right.top.cx} ${arc}${right.top.point}${right.path} ${arc}${right.bottom.cx} ${y+height} H${left.bottom.cx} ${arc}${left.bottom.point}${left.path} ${arc}${left.top.cx} ${y}Z`;
+    return `M${left.top.cx} ${y} H${right.top.cx} ${right.top.arc}${right.top.point}${right.path} ${right.bottom.arc}${right.bottom.cx} ${y+height} H${left.bottom.cx} ${left.bottom.arc}${left.bottom.point}${left.path} ${left.top.arc}${left.top.cx} ${y}Z`;
   }
 
   function createRoller(wall, lens) {
@@ -200,6 +205,37 @@
     const src = source.getContext('2d');
     const ctx = glass ? null : view.getContext('2d');
     wall.prepend(view);
+    const overlay = document.createElement('div');
+    overlay.className = 'wall-hover';
+    overlay.hidden = true;
+    const label = document.createElement('span');
+    label.className = 'wall-label';
+    label.setAttribute('aria-hidden','true');
+    overlay.append(label);
+    wall.parentElement.append(overlay);
+
+    // Keep text in screen space, inside both projected edges of its line.
+    function positionLabel(tile, width, gap) {
+      overlay.hidden = !tile;
+      if (!tile) return;
+      const {col} = tile._layout;
+      const {y,height:h,rowStep} = tile._box;
+      overlay.style.transform = wall.style.transform;
+      overlay.style.clipPath = `path("${tile._box.path}")`;
+      overlay.style.background = `linear-gradient(transparent ${y+h*.34}px, rgba(0,0,0,.78) ${y+h}px)`;
+      const font = Math.max(11,Math.min(16,h*.105));
+      const bottom = y+h*.89;
+      const top = bottom-font*1.3;
+      const a = rowStep(top), b = rowStep(bottom);
+      const left = Math.max((col-2)*a,(col-2)*b) + gap/2;
+      const right = Math.min((col-1)*a,(col-1)*b) - gap/2;
+      const pad = Math.max(5,h*.11);
+      label.style.left = (width/2+left+pad)+'px';
+      label.style.top = top+'px';
+      label.style.width = Math.max(0,right-left-2*pad)+'px';
+      label.style.fontSize = font+'px';
+      label.textContent = tile.querySelector('.title').textContent;
+    }
     let dirty = true, active = false, boxes = [], projection, steps;
     let pointer = null, hovered = null, focused = null;
     function tileAt(x,y) {
@@ -222,9 +258,11 @@
     function hover(event) {
       pointer = event.type === 'pointerleave' || event.pointerType === 'touch'
         ? null : {x:event.clientX,y:event.clientY};
-      if (!active || hovered === pick()) return;
-      dirty = true;
-      project(...projection);
+      if (!active) return;
+      const target = pick();
+      if (target === hovered) return;
+      hovered = target;
+      positionLabel(hovered,projection[2],projection[7]);
     }
     wall.addEventListener('pointermove',hover);
     wall.addEventListener('pointerleave',hover);
@@ -255,17 +293,6 @@
         src.rect(x, y, w, h);
         src.clip();
         src.drawImage(img, x + (w-iw)/2, y + (h-ih)/2, iw, ih);
-        if (tile === hovered) {
-          const shade = src.createLinearGradient(0,y+h*.34,0,y+h);
-          shade.addColorStop(0,'transparent');
-          shade.addColorStop(1,'rgba(0,0,0,.78)');
-          src.fillStyle = shade;
-          src.fillRect(x,y,w,h);
-          const size = Math.min(h*.16,Math.max(14,w*.049));
-          src.fillStyle = 'white';
-          src.font = '500 '+size+'px system-ui';
-          src.fillText(tile.querySelector('.title').textContent,x+w*.065,y+h*.88,w*.87);
-        }
         src.restore();
       }
       src.restore();
@@ -275,6 +302,7 @@
     function project(scale, wallY, width, height, waist, engage, layout, gap) {
       if (waist < .001 || !src || (!glass && !ctx)) {
         if (active) {
+          overlay.hidden = true;
           wall.classList.remove('rolling');
           view.width = source.width = 0;
           dirty = true;
@@ -287,11 +315,11 @@
       const depth = clamp((height-wallY)/scale,0,height);
       if (dirty) {
         boxes = Array.from(lens.querySelectorAll('.tile:not([hidden])'));
-        // Apply one common vector clip after projection, including the
-        // hover masks and the non-WebGL fallback.
+        // Use the same projected outline for the cover, label and pointer.
         const outline = boxes.map(tile => {
           const b = tile._box;
           const path = cardOutline(b,tile._layout.col,gap,width/2);
+          b.path = path;
           b.outline = new Path2D(path);
           return path;
         }).join(' ');
@@ -308,10 +336,10 @@
           steps[i*4+tile._layout.col] = b.rowStep((i+.5)/ratio)/width;
         }
       }
-      const target = pick();
-      const upload = dirty || target !== hovered || source.width !== Math.round(width*ratio) || source.height !== Math.round(height*ratio);
+      hovered = pick();
+      positionLabel(hovered,width,gap);
+      const upload = dirty || source.width !== Math.round(width*ratio) || source.height !== Math.round(height*ratio);
       if (upload) {
-        hovered = target;
         cache(width,height,ratio);
       }
       if (glass) {
@@ -336,6 +364,7 @@
         e.preventDefault();
         glass = null;
         active = false;
+        overlay.hidden = true;
         wall.classList.remove('rolling');
       });
       view.addEventListener('webglcontextrestored', () => {

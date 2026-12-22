@@ -17,8 +17,9 @@
 
   // Ease out of the flat homepage preview as soon as scrolling starts.
   // Once engaged, the lens stays fixed while the wall moves through it.
-  function projectWall(t, width, height, wallY, previewScale) {
-    const engage = reduce.matches ? ease(t) : ease(1 - (1 - Math.min(1, t / .3)) ** 2);
+  function projectWall(rise, width, height, wallY, previewScale) {
+    const unfold = Math.min(1, rise / .48);
+    const engage = reduce.matches ? rise : unfold * (2 - unfold);
     const scale = previewScale + (1 - previewScale) * engage;
     // At the centre the projected scale is scale - waist. Keep this
     // equal to the resting card scale throughout the scroll.
@@ -64,9 +65,9 @@
     stage.style.setProperty('--heading-y', (start - 70) + 'px');
     const dockY = start + (bottom - start) * p;
     stage.style.setProperty('--dock-y', dockY + 'px');
-    // Match the wall's ending speed to one pixel per pixel of scroll.
-    // Keep the original easing for the composer and background.
-    const wallY = wallStart * (1 - p) + range * t * t * (1 - t);
+    // Give the wall immediate upward velocity and match native scrolling
+    // at the end. The lens follows the same displacement in both directions.
+    const wallY = wallStart*(1-p) + range*t*(1-t)*(t-.4*(1-t));
     stage.style.setProperty('--wall-y', wallY + 'px');
     // The first card row is anchored to the wall's top edge.
     const meetsInput = wallY <= dockY + inputBottom;
@@ -83,7 +84,7 @@
     // Native page scrolling owns the gesture until the wall fills the viewport.
     if (!atEnd && wall.classList.contains('expanded')) templates?.exit();
     wall.classList.toggle('expanded', atEnd);
-    projectWall(t, width, h, wallY, previewScale);
+    projectWall(1 - wallY / wallStart, width, h, wallY, previewScale);
     back.hidden = !atEnd;
   }
   // Listen on the scroller so a gesture starting above the cards keeps
