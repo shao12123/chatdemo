@@ -96,8 +96,8 @@
     lens=createLens(w,h);
 
     // Only distance from the moving front controls the wave, even at the viewport edge.
-    // Fade the background under text that has no opaque surface of its own.
-    const labels=Array.from(home.querySelectorAll('.home-title,.home-section,.home-community'), el=>{
+    // Only soften the wave behind the gallery labels. Keep the title area continuous.
+    const labels=Array.from(home.querySelectorAll('.home-section,.home-community'), el=>{
       const range=document.createRange();
       range.selectNodeContents(el);
       const rect=range.getBoundingClientRect();
