@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="css/inspiration-wall.css?v=2026.12.22-26">
   <link rel="stylesheet" href="css/appearance.css?v=2026.12.22-7">
   <link rel="stylesheet" href="page.css?v=2026.12.22-37">
+  <link rel="stylesheet" href="css/chat-view.css?v=2026.12.22-61">
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0" style="position:absolute">
@@ -67,6 +68,16 @@
         </button>
       </div>
       </div>
+      <section class="chat-view conversation" aria-label="对话" hidden inert>
+        <header class="chat-head">
+          <button class="chat-back" type="button" title="返回首页" aria-label="返回首页">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+          </button>
+          <h2></h2>
+        </header>
+        <div class="messages"><div class="messages-inner" role="log" aria-live="polite"></div></div>
+        <div class="composer-wrap"><mai-composer variant="chat" placeholder="继续提问"></mai-composer></div>
+      </section>
     </main>
   </div>
   <div class="home-dialog" id="picker" hidden>
@@ -95,8 +106,9 @@
   <script src="assets/hand-data.js"></script>
   <script src="assets/hands.js?v=2026.12.22-50" data-breakup-only></script>
   <script src="assets/wave-profile.js?v=2026.12.22-56"></script>
-  <script src="assets/spectrum.js?v=2026.12.22-60"></script>
-  <script src="assets/send-wave.js?v=2026.12.22-59"></script>
+  <script src="assets/spectrum.js?v=2026.12.22-61"></script>
+  <script src="js/chat-view.js?v=2026.12.22-61"></script>
+  <script src="assets/send-wave.js?v=2026.12.22-61"></script>
   <script src="js/partials.js"></script>
   <script src="inspire/data.js"></script>
   <script src="packages/components/dist/mai.iife.js"></script>

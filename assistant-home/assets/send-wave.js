@@ -8,7 +8,22 @@
   const {prepareAtlas, glyphAt, ramp, letters} = AsciiLight;
   const {min,max,sin,exp,hypot} = Math;
   const smooth = x => (x=min(1,max(0,x)), x*x*(3-2*x));
-  let frame, layer, lens;
+  const view=createChatView(main,home,composer);
+  const {chat}=view;
+  let frame, layer, lens, entering=false;
+
+  // Cut both live views along the same contour as the ASCII crest.
+  function reveal(x0,y0,w,h,radius,bend) {
+    let path='';
+    for(let i=0;i<192;i++){
+      const angle=i*Math.PI/96-Math.PI;
+      const r=radius-bend(angle);
+      path+=(i?'L':'M')+(x0+r*Math.cos(angle)).toFixed(1)+' '+(y0+r*sin(angle)).toFixed(1);
+    }
+    path+='Z';
+    chat.style.clipPath='path("'+path+'")';
+    home.style.clipPath='path(evenodd,"M0 0H'+w+'V'+h+'H0Z'+path+'")';
+  }
 
   // Solve the reference travel curve cubic-bezier(.22,1,.36,1).
   function advance(x) {
@@ -56,9 +71,9 @@
         }
         ctx.putImageData(field,0,0);
         image.setAttribute('href',map.toDataURL());
-        home.style.filter='url(#send-lens)';
+        home.style.filter=chat.style.filter='url(#send-lens)';
       },
-      remove() {home.style.filter=saved; svg.remove();}
+      remove() {chat.style.filter=''; home.style.filter=saved; svg.remove();}
     };
   }
 
@@ -68,15 +83,21 @@
     if(layer)main.dispatchEvent(new CustomEvent('send-front'));
     layer?.remove();
     layer=lens=null;
+    if(entering){
+      entering=false;
+      view.show(true);
+    }
   }
 
   composer.addEventListener('submit', event => {
     const button=composer.querySelector('.home-send');
-    if (!event.detail?.value?.trim() || !button || button.disabled || reduced.matches) return;
-    stop();
+    if (entering || !chat.hidden || !event.detail?.value?.trim() || !button || button.disabled) return;
     const box=button.getBoundingClientRect(), bounds=main.getBoundingClientRect();
     const x0=box.left-bounds.left+box.width/2, y0=box.top-bounds.top+box.height/2;
     const w=main.clientWidth, h=main.clientHeight;
+    entering=true;
+    view.prepare(event.detail);
+    if(reduced.matches || !CSS.supports('clip-path','path(evenodd,"M0 0H1V1Z")'))return stop();
     const crests=createWaveCrests();
     const {k,bandScale,bend,band,front}=createWaveProfile(w,h,x0,y0,box.width/2,crests);
     const ratio=min(devicePixelRatio,2);
@@ -129,6 +150,11 @@
       const energy=smooth(p/.05)*settle;
       lens.update(x0,y0,radius,pull,energy,k,bandScale,bend);
       if (age>0) {
+        if(entering)reveal(x0,y0,w,h,radius,bend);
+        if(entering && radius-swell>Math.hypot(max(x0,w-x0),max(y0,h-y0))){
+          entering=false;
+          view.show(true);
+        }
         main.dispatchEvent(new CustomEvent('send-front',{detail:{x0,y0,radius,k,bend,crests}}));
         ctx.clearRect(0,0,w,h);
         const glow=smooth(p/.07)*settle;
@@ -151,6 +177,13 @@
     frame=requestAnimationFrame(draw);
   });
 
+  window.addEventListener('popstate',()=>{
+    const open=location.hash==='#conversation' && history.state?.assistantChat && chat.querySelector('.user-msg');
+    if(!entering && chat.hidden && !open)return;
+    entering=false;
+    stop();
+    view.show(Boolean(open));
+  });
   reduced.addEventListener('change',stop);
   window.addEventListener('resize',stop);
   document.addEventListener('visibilitychange',stop);

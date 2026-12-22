@@ -503,7 +503,7 @@
     window.renderComposerLens?.(canvas);
   }
   function canBreathe(){
-    return cells.length && !reduce.matches && !away;
+    return cells.length && !reduce.matches && !away && !inChat;
   }
   function paintPatches(){
     ctx.clearRect(0,0,w,h);
@@ -555,12 +555,23 @@
   const composer=mount.querySelector('mai-composer');
   function canShowRim(){
     const field=mount.querySelector(editor);
-    return !away && field && !field.matches(':focus') && !field.value && !composer.value;
+    return !away && !inChat && field && !field.matches(':focus') && !field.value && !composer.value;
   }
 
   const edgeLight=window.createEdgeLight(mount,reduce);
   const home=main.querySelector('.home');
-  let away=false;
+  let away=false, inChat=false;
+  main.addEventListener('chat-view',event=>{
+    inChat=event.detail;
+    if(inChat){
+      edgeLight.hide();
+      impact=null;
+      finish();
+    }else{
+      build();
+      resumeIfIdle();
+    }
+  });
   home.addEventListener('cards-over-input',event=>{
     away=event.detail;
     if(away){

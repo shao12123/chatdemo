@@ -1,0 +1,65 @@
+.main[data-chat-open] > .home,
+.main[data-chat-open] > .home-spectrum { visibility: hidden; }
+.main > .chat-view {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  color: var(--mono-ink);
+  background: transparent;
+}
+.chat-view[hidden] { display: none; }
+.chat-view .chat-head {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 16px 20px;
+}
+.chat-head h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chat-head button {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  color: inherit;
+  background: var(--mono-raised);
+  border: 1px solid var(--component-border);
+  border-radius: 50%;
+}
+.chat-head button:hover {background: color-mix(in srgb,var(--mono-ink) 9%,transparent);}
+.chat-view .messages {min-height: 0; overscroll-behavior: contain;}
+.chat-view .messages-inner {gap: 24px; padding-bottom: 24px;}
+.chat-view .user-msg {
+  border-radius: 18px 18px 4px;
+  color: inherit;
+  background: color-mix(in srgb,var(--mono-ink) 7%,transparent);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: 12px 16px;
+  line-height: 1.65;
+}
+.chat-view .assistant-turn {gap: 10px; margin-bottom: 12px;}
+.chat-view .think-row {min-height: 32px; margin: 0; font-size: 16px; font-weight: 600;}
+.chat-view .assistant-turn p {margin: 0; line-height: 1.75; font-size: 15px;}
+.chat-view .composer-wrap {
+  width: min(var(--messages-max-width), calc(100% - 40px));
+  margin: 0 auto;
+  padding: 12px 0 max(20px,env(safe-area-inset-bottom));
+}
+.chat-view .composer.composer-figma {
+  width: 100%;
+  background: var(--mono-panel);
+  border: 1px solid var(--component-border);
+  border-radius: 20px;
+}
+.chat-view .composer textarea {background: transparent; color: inherit;}
+.chat-view .composer-plus-wrap {display: none;}
+.chat-view .composer.composer-figma .composer-tools {justify-content: flex-end;}
+.chat-view .composer.composer-figma .composer-send {background: var(--mono-ink); color: var(--mono-paper);}
