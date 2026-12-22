@@ -483,7 +483,7 @@
     window.renderComposerLens?.(canvas);
   }
   function canBreathe(){
-    return cells.length && !reduce.matches && !away && !mount.querySelector(editor+':focus');
+    return cells.length && !reduce.matches && !away;
   }
   function paintPatches(){
     ctx.clearRect(0,0,w,h);
@@ -584,6 +584,7 @@
     breathTime=0;
     clearScene();
     edgeLight.backgroundCleared();
+    request();
   }
   function request(){
     if(!document.hidden&&!frame&&(!finished||canBreathe()))frame=requestAnimationFrame(draw);
@@ -613,7 +614,8 @@
   function stopForInput(){
     if(finished && !mount.classList.contains('edge-lit'))return;
     edgeLight.disperse();
-    finish();
+    // Focus can interrupt the opening sweep, but never reset an active breath.
+    if(!finished)finish();
   }
   mount.addEventListener('focusin',event=>{
     if(event.target.matches(editor))stopForInput();
@@ -628,7 +630,6 @@
   function resumeIfIdle(){
     if(!away && !mount.querySelector(editor+':focus')){
       edgeLight.resume();
-      if(finished)request();
     }
   }
   // Leaving the editor brings the whole rim back without replaying the ribbon.
