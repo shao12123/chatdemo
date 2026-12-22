@@ -37,9 +37,9 @@ window.createEdgeLight = function (mount, reduced) {
   window.addEventListener('blur', () => {pointer=null;});
   const spread = 1.65, growTime = .22, pitch = 3.2;
   const origins = [];
-  const lapSeconds=5, brightLength=.13, tailLength=.30;
+  const lapSeconds=5, lead=.055, brightLength=.13, tailLength=.30;
   let clearedAt=Infinity;
-  let lap=0, launch=0, blend=0;
+  let lap=0, launch=0, blend=0, gathering=0;
   let revealDuration, scattering=false, scrollTime=0;
   const {columns,rows,fps,data}=window.edgePattern;
   const stride=columns*rows;
@@ -75,6 +75,8 @@ window.createEdgeLight = function (mount, reduced) {
     clip.roundRect(inset,inset,w-2*inset,h+fallSpace-inset,[corner,corner,0,0]);
     const dark = document.documentElement.matches('.dark, .theme-dark');
     const a = w-2*r, b = h-2*r, arc = Math.PI*r/2, length = 2*(a+b)+4*arc;
+    // The peak sits one lead length behind the first faint dots.
+    launch=(a+arc/2)/length+lead;
     const nx=Math.round((w-2*inset)/pitch),ny=Math.round((h-2*inset)/pitch);
     let seed=173;
     const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
@@ -140,10 +142,7 @@ window.createEdgeLight = function (mount, reduced) {
       }
       // Let the rim sprout first. Stagger individual seeds before growing inwards.
       dot.arrival+=dot.row*.145+dot.seed*.115;
-      if(dot.arrival+growTime>revealDuration){
-        revealDuration=dot.arrival+growTime;
-        if(!lap)launch=dot.p;
-      }
+      revealDuration=Math.max(revealDuration,dot.arrival+growTime);
     }
   }
 
@@ -222,7 +221,6 @@ window.createEdgeLight = function (mount, reduced) {
       // p measures clockwise arc length, including the four rounded corners.
       // Wrap the distance behind the head so the tail crosses p=0 seamlessly.
       const behind=(launch+lap-dot.p+1)%1;
-      const lead=.055;
       // Each row joins at a slightly different point. Keep a continuous
       // spine at the rim while the inner rows break into moving patches.
       const ripple=sin(.082*x+.072*y-12*phase+.6*row);
@@ -271,7 +269,8 @@ window.createEdgeLight = function (mount, reduced) {
     const elapsed=dt*settings.flow/100;
     // The ribbon clears once per page. Every new reveal must also finish.
     const orbitAge=Math.max(0,Math.min(t-revealDuration,(now-clearedAt)/1000));
-    blend=reduced.matches ? 0 : smooth(orbitAge/.65);
+    const ready=smooth((t-revealDuration)/.25);
+    blend=reduced.matches ? 0 : Math.max(gathering*ready,smooth(orbitAge/.65));
     lap=(lap+Math.min(dt,orbitAge)*settings.flow/(100*lapSeconds))%1;
     phase=(phase+cycle*elapsed/33.6)%cycle;
     cursor=(cursor+elapsed*fps)%frames;
@@ -327,7 +326,7 @@ window.createEdgeLight = function (mount, reduced) {
   function begin(){
     panel=mount.querySelector('.home-panel');
     panel.append(canvas);
-    lap=blend=cursor=phase=0;
+    gathering=lap=blend=cursor=phase=0;
     layout();
     resize.observe(panel);
     running=true;last=-Infinity;start=performance.now();
@@ -336,6 +335,9 @@ window.createEdgeLight = function (mount, reduced) {
   }
 
   return {
+    gather(progress){
+      if(running && !scattering)gathering=progress;
+    },
     backgroundCleared(){
       if(clearedAt===Infinity)clearedAt=performance.now();
     },

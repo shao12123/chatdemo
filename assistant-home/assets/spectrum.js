@@ -8,13 +8,13 @@
   const reduce=matchMedia('(prefers-reduced-motion: reduce)');
   const {min,max,sin,cos,round,abs}=Math;
   const {ramp,letters,rowHeight,prepareAtlas,glyphAt}=AsciiLight;
-  const cycle=7.5;
+  const cycle=4.5, gatherDuration=.6, glyphPeriod=7.5;
   const waveDensity=.5,flowSpeed=.7;
   let frame=0,last=0,time=0,finished=false;
   const contacts=new Set();
   let w,h,dark,starX,starY,orbitScale,size,span,cells=[];
   const smooth=x=>(x=min(1,max(0,x)),x*x*(3-2*x));
-  const origin=182,travel=2.65,hold=3.86,softness=.27;
+  const origin=182,travel=2.65,hold=1.2,softness=.27;
   let powerMap,progress,trough,coreScale;
   // The reference only supplies colour and silhouette. Motion remains
   // parameterized by the existing pair of elliptical trajectories.
@@ -287,43 +287,15 @@
       [-148,16,-92,61,-8,99]]);
     clearRearArc([[8,-99],[90,-60,146,-26,146,33],
       [142,63,132,89,115,95]]);
-    // Fit each elliptical turn to both source strands at u=30. Match
-    // their positions and slopes, retaining the horizontal tip position.
-    function fitTurn(tip,inY,inSlope){
-      const outY=36.25,outSlope=.5;
-      const tilt=(inSlope+outSlope)/2;
-      const half=(outY-inY)/2,span=tip-30;
-      // The squared half-width of an ellipse is a quadratic in u.
-      const rx=(span+1/(1/span+(outSlope-inSlope)/half))/2;
-      const cx=tip-rx,ry=half/Math.sqrt(1-((30-cx)/rx)**2);
-      return {cx,rx,ry,tilt,mid:(outY+inY)/2};
-    }
-    const left=fitTurn(123,-45.83,.608),right=fitTurn(113,-39.805,.683);
-    for(let j=-96;j<=96;j++)for(let i=-220;i<=220;i++){
-      const side=i<0?-1:1;
-      const u=abs(i)/coreScale,v=side*j/sy;
-      if(u<=12)continue;
-      const {cx,rx,ry,tilt,mid}=side<0?left:right;
-      const along=(u-cx)/rx,normal=(v-mid-tilt*(u-30))/ry;
-      const start=normal<0?24:12;
-      if(u<=start)continue;
-      const a=Math.atan2(normal,along);
-      const q=Math.hypot(along,normal);
-      const distance=(q-1)/Math.hypot((cos(a)/rx-tilt*sin(a)/ry)/coreScale,sin(a)/ry/sy);
-      const gap=40+.61*u-.00099*u*u-v;
-      const protect=smooth((gap-5)/9);
-      const edge=abs(distance);
-      const blend=protect*smooth((u-start)/20)*smooth((29-edge)/14);
-      if(!blend)continue;
-      const id=(origin+j)*width+r+i;
-      const gain=(side<0?.89:1.02)*(1-.48*(a+1.13)/2.56);
-      const band=gain*(.74*Math.exp(-(distance**2)/8)+.26*Math.exp(-(distance**2)/45));
-      const mix=blend*smooth((u-start)/32);
-      powerMap[id]+=(band-powerMap[id])*mix;
-      // Share a continuous clock across the full width of both joins.
-      const time=.62+.065*a;
-      progress[id]+=(time-progress[id])*blend;
-      trough[id]+=(.5-trough[id])*mix;
+    // The source texture still contains both returning strands. Remove the
+    // ring in tilted poster coordinates, protecting the diagonal main ridges.
+    for(let j=-105;j<=105;j++)for(let i=-210;i<=210;i++){
+      const u=abs(i)/coreScale, v=(i<0?-j:j)/sy;
+      const ridge=40+.61*u-.00099*u*u;
+      const radius=Math.hypot(u/120,(v-.49*u)/40);
+      const cut=smooth((radius-.49)/.21)*smooth((2.08-radius)/.37)*smooth((151-u)/20);
+      const gap=1-smooth(u/34)*smooth((v-ridge+17)/11);
+      powerMap[(origin+j)*width+r+i]*=1-cut*gap;
     }
     // Smooth small changes in projection at turns while respecting the
     // dark gaps between separate strands.
@@ -343,7 +315,10 @@
   function timing(id){
     const f=progress[id];
     const phase=waveDensity*(31*f+26*max(0,f-.55)**2)+2.7*min(1,f/.39);
-    return {phase,arrive:travel*f,floor:trough[id]};
+    // Skip the time previously spent travelling around the deleted bends.
+    // Retain the original withdrawal order all the way to the centre.
+    const arrive=travel*(min(f,.395)+.18*max(0,f-.395));
+    return {phase,arrive,leave:travel*f,floor:trough[id]};
   }
   function bezier(u,a,b){
     const v=1-u;
@@ -368,12 +343,12 @@
   function sweep(t){
     return sweepDuration*easeIn(t/sweepDuration);
   }
-  function coverage(head,tail,{arrive:at,feather,edge}){
+  function coverage(head,tail,{arrive:at,leave:exit,feather,edge}){
     const width=softness+.14*(1-smooth((at/travel-.22)/.14));
-    if(!feather)return smooth((head-at)/width)-smooth((tail-at)/width);
+    if(!feather)return smooth((head-at)/width)-smooth((tail-exit)/width);
     // As in scheme 5, the softer edges arrive later and withdraw first.
     const enter=smooth((head-at-.25*edge)/(width+(.52-width)*feather));
-    const leave=smooth((tail-at+.38*edge*min(1,at/.38))/(width+(.56-width)*feather));
+    const leave=smooth((tail-exit+.38*edge*min(1,at/.38))/(width+(.56-width)*feather));
     return enter*(1-leave);
   }
   function build(){
@@ -486,9 +461,12 @@
 
   function paint(t){
     ctx.clearRect(0,0,w,h);
-    const head=sweep(t),tail=sweep(t-hold);
-    const clock=flowSpeed*waveDensity*t*2*Math.PI/cycle;
-    const glyphPhase=t*2*Math.PI*10/cycle;
+    const head=sweep(t),tail=sweep((t-hold)*sweepDuration/(cycle-hold));
+    // Fade the last glyphs as the still rim gathers at the upper right.
+    const gather=smooth((t-cycle+gatherDuration)/gatherDuration);
+    edgeLight.gather(gather);
+    const clock=flowSpeed*waveDensity*t*2*Math.PI/glyphPeriod;
+    const glyphPhase=t*2*Math.PI*10/glyphPeriod;
     // Find the leading bright glyph on the actual input boundary, including after resizing.
     const panel=!away && contacts.size<2 && mount.querySelector('.home-panel');
     const box=panel && panel.getBoundingClientRect();
@@ -497,7 +475,7 @@
     for(const c of cells){
       const envelope=coverage(head,tail,c);
       if(!envelope)continue;
-      const light=min(1,envelope*c.strength*wave(c,clock));
+      const light=(1-gather)*min(1,envelope*c.strength*wave(c,clock));
       stamp(c,light,glyphPhase);
       if(!box || light<=.075)continue;
       const x=c.x+bounds.left-box.left,y=c.y+bounds.top-box.top;
