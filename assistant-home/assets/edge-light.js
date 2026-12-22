@@ -5,6 +5,26 @@ window.createEdgeLight = function (mount, reduced) {
   canvas.setAttribute('aria-hidden', 'true');
   const ctx = canvas.getContext('2d');
   const inset = 1.25, reach = 18, gravity = 460, fallSpace = 36;
+  const settings={intensity:75,width:60,range:96,flow:100,guard:55};
+  let phase=0, cursor=0, tuning=false;
+  // Only the local preview can load the controls. No UI on Pages.
+  if(['localhost','127.0.0.1','[::1]'].includes(location.hostname) &&
+     new URLSearchParams(location.search).has('edgeDebug')){
+    import('./edge-debug.js').then(({bindControls})=>bindControls(settings,active=>{
+      tuning=active;
+      if(running && reduced.matches)paint(performance.now());
+    }));
+  }
+
+  // Ordered thresholds keep the edges of moving patches stable across frames.
+  function bayer8(x,y){
+    let rank=0;
+    for(let bit=0;bit<3;bit++){
+      rank=4*rank+2*(((x^y)>>bit)&1)+((y>>bit)&1);
+    }
+    return (rank+.5)/64;
+  }
+
   let pointer = null, clip, height, controls;
   function trackPointer(event) {
     if (!running || reduced.matches || event.pointerType === 'touch') return;
@@ -84,7 +104,11 @@ window.createEdgeLight = function (mount, reduced) {
       const normalY=y-Math.max(r,Math.min(h-r,y));
       const norm=Math.hypot(normalX,normalY)||1;
       const ink=dark ? '#ffffff' : '#202020';
+      const depth=Math.max(0,-18*Math.log(Math.exp(-x/18)+Math.exp((x-w)/18)
+        +Math.exp(-y/18)+Math.exp((y-h)/18)));
+      const protection=nearControl(x,y,20) || (y<20 && x<240) ? row/3 : 0;
       dots.push({x,y,p,ink,sample,seed:random(),row,opacity:0,
+        depth,protection,threshold:bayer8(i,j),hover:0,
         inwardX:-normalX/norm,inwardY:-normalY/norm,drop:null,refill:0});
     }
     updateArrivals();
@@ -156,11 +180,38 @@ window.createEdgeLight = function (mount, reduced) {
     return true;
   }
 
+  // Evaluate the layers only at dot centres. The panel between them stays solid.
+  function shade(dot,recorded,dt){
+    const {x,y,depth,row}=dot;
+    const dx=pointer ? x-pointer.x : Infinity;
+    const dy=pointer ? y-pointer.y : Infinity;
+    const target=tuning ? 1 : Math.exp(-(dx*dx+dy*dy)/(settings.range**2));
+    const tau=target>dot.hover ? .16 : .32;
+    dot.hover+=(target-dot.hover)*(reduced.matches ? 1 : 1-Math.exp(-dt/tau));
+
+    const {sin,cos,exp,max,min}=Math;
+    const slow=sin(.009*x+3*phase)*cos(.007*y-2*phase+.6);
+    const front=6*sin(.017*x-7*phase+1.3)+4*sin(.021*y+9*phase);
+    const band=exp(-max(0,depth-2-front)/(settings.width*.16))*
+      (.6+.4*sin(.008*x+.005*y+5*phase));
+    const glints=.75*(.5+.5*sin(.012*x-.006*y-8*phase+.7))**2
+      +.5*(.5+.5*sin(.014*y+.004*x+6*phase+2))**2;
+    const shine=glints*exp(-max(0,depth-2-3*sin(.03*x+13*phase)
+      -2*sin(.034*y-11*phase))/(settings.width*.09));
+    const level=.55*band+.9*shine+.42*dot.hover-.16-.09*row;
+    const patch=smooth((level-dot.threshold+.12)/.24);
+    const guard=1-dot.protection*settings.guard/100;
+    const weight=recorded*(.62+.11*slow+.25*band+.26*shine+.32*dot.hover);
+    const extra=patch*(.28+.26*dot.hover)*(1-recorded);
+    return min(1,(weight+extra)*guard*settings.intensity/75);
+  }
+
   function paint(now) {
     frame=0;
     if(!running || document.hidden)return;
     if(!reduced.matches)frame=requestAnimationFrame(paint);
-    if(now-last<1000/40 && !reduced.matches)return;
+    if(now-last<1000/60-1 && !reduced.matches)return;
+    const dt=reduced.matches || !Number.isFinite(last) ? 0 : Math.min(.1,(now-last)/1000);
     last=now;
     ctx.clearRect(0,0,canvas.width,canvas.height);
     ctx.save();
@@ -175,17 +226,22 @@ window.createEdgeLight = function (mount, reduced) {
       if(!visible)hide();
       return;
     }
-    const cursor=(t*fps)%frames;
+    // Integrate velocity so changing flow never jumps to another frame.
+    const cycle=2*Math.PI;
+    const elapsed=dt*settings.flow/100;
+    phase=(phase+cycle*elapsed/33.6)%cycle;
+    cursor=(cursor+elapsed*fps)%frames;
     const current=Math.floor(cursor), next=(current+1)%frames;
-    const mix=cursor-current;
+    const mix=smooth(cursor-current);
     for(const dot of dots){
       const {x,y,seed,ink,sample}=dot;
       if(t<dot.arrival)continue;
       const growth=smooth((t-dot.arrival)/growTime);
-      const size=(1.42+.24*seed)*growth;
+
       const from=samples[current*stride+sample];
       const to=samples[next*stride+sample];
-      const opacity=(from+(to-from)*mix)*(.75+.2*seed);
+      const opacity=shade(dot,from+(to-from)*mix,dt);
+      const size=(1.14+.18*seed+.48*opacity)*growth;
       dot.size=size;
       const dx=pointer ? x-pointer.x : Infinity;
       const dy=pointer ? y-pointer.y : Infinity;
@@ -229,6 +285,7 @@ window.createEdgeLight = function (mount, reduced) {
     panel.append(canvas);
     layout();
     resize.observe(panel);
+    cursor=phase=0;
     running=true;last=-Infinity;start=performance.now();
     mount.classList.add('edge-lit');
     paint(start);
