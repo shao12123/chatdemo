@@ -42,11 +42,11 @@
     const ctx=map.getContext('2d'), field=ctx.createImageData(cols,rows);
     const saved=home.style.filter;
     return {
-      update(x0,y0,radius,pull,energy,k,bend) {
+      update(x0,y0,radius,pull,energy,k,bandScale,bend) {
         let i=0;
         for(let row=0;row<rows;row++) for(let col=0;col<cols;col++) {
           const x=(col+.5)*w/cols-x0, y=(row+.5)*h/rows-y0;
-          const r=max(1,hypot(x,y)), d=(r-radius+bend(Math.atan2(y,x)))/k;
+          const r=max(1,hypot(x,y)), d=(r-radius+bend(Math.atan2(y,x)))/bandScale;
           const lift=energy*exp(-((d/(d>0?76:135))**2));
           const shift=(pull*exp(-r/(900*k))-lift*18)*smooth(r/48)/r;
           field.data[i++]=127.5+255*x*shift/44;
@@ -78,7 +78,7 @@
     const x0=box.left-bounds.left+box.width/2, y0=box.top-bounds.top+box.height/2;
     const w=main.clientWidth, h=main.clientHeight;
     const crests=createWaveCrests();
-    const {k,reach,bend,band,update}=createWaveProfile(w,h,x0,y0,box.width/2,crests);
+    const {k,bandScale,reach,bend,band,update}=createWaveProfile(w,h,x0,y0,box.width/2,crests);
     const ratio=min(devicePixelRatio,2);
     const dark=document.documentElement.matches('.dark,.theme-dark');
     const atlas=document.createElement('canvas');
@@ -127,16 +127,16 @@
       const settle=1-smooth((p-.2)/.35);
       const energy=smooth(p/.05)*settle;
       const swell=update(travel);
-      lens.update(x0,y0,radius,pull,energy,k,bend);
+      lens.update(x0,y0,radius,pull,energy,k,bandScale,bend);
       if (age>0) {
         main.dispatchEvent(new CustomEvent('send-front',{detail:{x0,y0,radius,k,bend,crests}}));
         ctx.clearRect(0,0,w,h);
         const glow=smooth(p/.07)*settle;
         for (const c of grid) {
           const {x,y,r,angle,q}=c;
-          if (r<radius-230*k-swell || r>radius+100*k+swell) continue;
+          if (r<radius-230*bandScale-swell || r>radius+100*bandScale+swell) continue;
           const offset=bend(angle);
-          const d=(r-radius+offset)/k;
+          const d=(r-radius+offset)/bandScale;
           const front=glow*band(d,offset,swell)*.78;
           const spark=q>.997 && d>10 && d<100 ? sin((d-10)*Math.PI/90)*energy : 0;
           const light=min(1,(front+spark)*(.58+.54*q));

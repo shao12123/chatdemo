@@ -481,7 +481,7 @@
     const x0=starX+box.left+box.width/2-panel.left-panel.width/2;
     const y0=starY+box.top+box.height/2-panel.top-panel.height/2;
     const start=box.width/2;
-    const {k,limit,reach,band}=createWaveProfile(w,h,x0,y0,start,traceCrests);
+    const {k,bandScale,limit,reach,band}=createWaveProfile(w,h,x0,y0,start,traceCrests);
     const spacing=178*k;
     const rings=[];
     for(let radius=start+.8*spacing;radius<limit+150*k;radius+=spacing){
@@ -497,9 +497,9 @@
       const r=Math.hypot(x-x0,y-y0),angle=Math.atan2(y-y0,x-x0);
       let strength=0;
       for(const ring of rings){
-        if(r<ring.radius-230*k-ring.swell || r>ring.radius+78*k+ring.swell)continue;
+        if(r<ring.radius-230*bandScale-ring.swell || r>ring.radius+78*bandScale+ring.swell)continue;
         const offset=ring.bend(angle);
-        const d=(r-ring.radius+offset)/k;
+        const d=(r-ring.radius+offset)/bandScale;
         strength=max(strength,band(d,offset,ring.swell));
       }
       if(strength<.04)continue;

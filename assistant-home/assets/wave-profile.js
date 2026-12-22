@@ -18,6 +18,7 @@ window.createWaveProfile = function(w,h,x0,y0,startRadius,crests=createWaveCrest
   const {min,max,hypot,sin,cos}=Math;
   const smooth=x=>(x=min(1,max(0,x)),x*x*(3-2*x));
   const k=min(2.2,max(.6,Math.sqrt(w*h/(393*852))));
+  const bandScale=1.18*k;
   const limit=hypot(max(x0,w-x0),max(y0,h-y0));
   const reach=limit+173*k-startRadius;
   // Sample a closed contour once per frame for the lens, ribbons and ink.
@@ -66,5 +67,5 @@ window.createWaveProfile = function(w,h,x0,y0,startRadius,crests=createWaveCrest
     }
     return swell;
   }
-  return {k,limit,reach,bend,band,update};
+  return {k,bandScale,limit,reach,bend,band,update};
 };
