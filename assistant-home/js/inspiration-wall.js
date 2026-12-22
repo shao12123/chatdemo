@@ -413,6 +413,8 @@
     const offsets = Array(COLUMN_COUNT).fill(0);
     const snaps = new Map();
     let scrollRows = 0, drag = null, frame = 0, projection, pitch, tileHeight;
+    const returnRows = 3;
+    let returning = null;
     let wallHeight, gap, rowStep;
 
     function placeTiles() {
@@ -467,7 +469,7 @@
     function draw(now) {
       frame = 0;
       for (const [col, snap] of snaps) {
-        const t = clamp((now - snap.start) / 220, 0, 1);
+        const t = clamp((now - snap.start) / (snap.duration ?? 220), 0, 1);
         offsets[col] = snap.end + (snap.from - snap.end) * (1-t)**3;
         if (t === 1) snaps.delete(col);
       }
@@ -500,6 +502,7 @@
       const tile = roller.tileAt(e.clientX-box.left-box.width/2,e.clientY-box.top);
       if (!tile) return;
       const {col} = tile._layout;
+      returning = null;
       snaps.delete(col);
       drag = {col, id:e.pointerId, y:e.clientY, from:offsets[col]};
       wall.setPointerCapture(e.pointerId);
@@ -514,50 +517,69 @@
       wall.addEventListener(type, finishDrag);
     }
 
-    function scrollByPixels(dy) {
-      if (dy <= 0) return;
-      scrollRows = (scrollRows + dy / pitch) % ROW_COUNT;
-      schedule();
-    }
-
-    // Resolve the two rows that will land in the preview, even across the
-    // wrap boundary. Swap slots, keeping each cover, label and glass map together.
-    function uniquePreview() {
+    // Select the future first two rows while they are still above the viewport.
+    // Only trade slots with unused covers outside the entire incoming path.
+    function prepareReturn() {
+      const target = offsets.map((offset,col) =>
+        Math.round((snaps.get(col)?.end ?? offset) - scrollRows) + returnRows);
       const slots = Array(2*COLUMN_COUNT);
+      const spare = [];
+      const beyond = returnRows + Math.ceil(wallHeight/pitch) + 1;
       for (const tile of tiles) {
         const {row,col} = tile._layout;
-        const slot = ((row + Math.round(offsets[col])) % ROW_COUNT + ROW_COUNT) % ROW_COUNT;
+        const slot = ((row + target[col]) % ROW_COUNT + ROW_COUNT) % ROW_COUNT;
         if (slot < 2) slots[slot*COLUMN_COUNT+col] = tile;
+        else if (slot >= beyond && slot < ROW_COUNT-1 && tile.hidden) spare.push(tile);
       }
       const used = new Set();
       const duplicates = [];
       for (const tile of slots) {
         if (used.has(tile._cover)) duplicates.push(tile);
+        else tile.querySelector("img").loading = "eager";
         used.add(tile._cover);
       }
       for (const tile of duplicates) {
-        const replacement = tiles.find(t => t.hidden && !used.has(t._cover))
-          || tiles.find(t => !used.has(t._cover));
+        const replacement = spare.find(t => t._layout.col === tile._layout.col && !used.has(t._cover))
+          ?? spare.find(t => !used.has(t._cover));
         if (!replacement) break;
         used.add(replacement._cover);
+        replacement.querySelector("img").loading = "eager";
         [tile._layout,replacement._layout] = [replacement._layout,tile._layout];
       }
+      return {target, remaining:returnRows};
+    }
+
+    function scrollByPixels(dy) {
+      if (dy > 0) {
+        returning = null;
+        scrollRows = (scrollRows + dy / pitch) % ROW_COUNT;
+      } else if (dy < 0) {
+        if (drag) finishDrag();
+        returning ??= prepareReturn();
+        const rows = Math.min(-dy/pitch, returning.remaining);
+        returning.remaining -= rows;
+        scrollRows -= rows;
+        dy += rows*pitch;
+      }
+      schedule();
+      return Math.min(0,dy);
     }
 
     function exit() {
       if (drag) finishDrag();
-      // Keep the current covers on screen when returning from a long scroll.
-      // Only the fractional part of a row needs to settle into the preview.
+      // Button, Escape and scrollbar returns may bypass some or all three rows.
+      const {target, remaining} = returning ?? prepareReturn();
+      returning = null;
       const start = performance.now();
       snaps.clear();
       offsets.forEach((offset,col) => {
         const from = offset - scrollRows;
-        const end = Math.round(from);
+        const end = target[col];
         offsets[col] = reduced.matches ? end : from;
-        if (!reduced.matches) snaps.set(col, {from, end, start});
+        if (!reduced.matches && from !== end)
+          snaps.set(col, {from, end, start, duration:220 + 70*remaining});
       });
       scrollRows = 0;
-      uniquePreview();
       schedule();
     }
 

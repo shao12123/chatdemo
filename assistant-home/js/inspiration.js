@@ -98,9 +98,7 @@
       node.scrollHeight > node.clientHeight && node.scrollTop + node.clientHeight < node.scrollHeight
     )) return;
     const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? home.clientHeight : 1;
-    // Always let the page take the first upward wheel/trackpad delta,
-    // even if the template columns have scrolled through many rows.
-    if (e.shiftKey || e.deltaY <= 0) return;
+    if (e.shiftKey || !e.deltaY) return;
     const dy = e.deltaY * unit;
     const range = home.scrollHeight - home.clientHeight;
     if (!range) return;
@@ -111,7 +109,10 @@
       position();
     }
     e.preventDefault();
-    templates.scrollByPixels(Math.max(0, dy - remaining));
+    // Once the incoming rows have passed, pass the rest of this gesture
+    // through to the page, including the remainder of a fast trackpad fling.
+    const overflow = templates.scrollByPixels(dy < 0 ? dy : Math.max(0,dy-remaining));
+    if (overflow < 0) home.scrollTop += overflow;
   }, {passive: false});
 
   function goHome() {
