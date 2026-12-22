@@ -154,7 +154,6 @@ html.theme-dark .inspire-search-clear {
 .category-scroll[hidden] {display: none;}
 .inspire mai-chips[data-inspire-chips] {
   --pill-fill: #fff;
-  --pill-stroke: rgb(45 57 78 / 18%);
   position: relative;
   isolation: isolate;
   width: max-content;
@@ -170,7 +169,6 @@ html.theme-dark .inspire-search-clear {
 }
 html:is(.dark,.theme-dark) .inspire mai-chips[data-inspire-chips] {
   --pill-fill: #434343;
-  --pill-stroke: rgb(255 255 255 / 32%);
   background: rgb(255 255 255 / 11%);
 }
 [data-inspire-chips] > canvas {
@@ -201,9 +199,23 @@ html:is(.dark,.theme-dark) .inspire mai-chips[data-inspire-chips] {
   inset: 0;
   border-radius: inherit;
   background: var(--pill-fill);
-  border: 1px solid var(--pill-stroke);
-  box-shadow: 0 1px 3px rgb(0 0 0 / 12%);
   pointer-events: none;
+}
+/* Keep the original highlight on the actual lens while WebGL owns the pill. */
+[data-inspire-chips][data-glass-moving]::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  z-index: 31;
+  left: var(--lens-x);
+  top: var(--lens-y);
+  width: var(--lens-w);
+  height: var(--lens-h);
+  border-radius: 999px;
+}
+[data-inspire-chips][data-glass-moving]::after,
+[data-inspire-chips] [data-glass-highlight] {
+  box-shadow: 0 1px 3px rgb(0 0 0 / 12%), inset 0 1px 0 rgb(255 255 255 / 14%);
 }
 [data-inspire-chips][data-glass-moving] [data-glass-highlight] {opacity: 0;}
 @media (forced-colors: active) {
