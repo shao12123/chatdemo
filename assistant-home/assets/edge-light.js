@@ -103,7 +103,10 @@ window.createEdgeLight = function (mount, reduced) {
       const normalX=x-Math.max(r,Math.min(w-r,x));
       const normalY=y-Math.max(r,Math.min(h-r,y));
       const norm=Math.hypot(normalX,normalY)||1;
-      const ink=dark ? '#ffffff' : '#202020';
+      // A stable tone per cell prevents flicker as each patch passes.
+      const tone=(i*.754877666+j*.569840291)%1;
+      const gray=Math.round(dark ? 96+146*tone : 32+106*tone);
+      const ink=`rgb(${gray},${gray},${gray})`;
       const depth=Math.max(0,-18*Math.log(Math.exp(-x/18)+Math.exp((x-w)/18)
         +Math.exp(-y/18)+Math.exp((y-h)/18)));
       const protection=nearControl(x,y,20) || (y<20 && x<240) ? row/3 : 0;
@@ -201,9 +204,15 @@ window.createEdgeLight = function (mount, reduced) {
     const level=.55*band+.9*shine+.42*dot.hover-.16-.09*row;
     const patch=smooth((level-dot.threshold+.12)/.24);
     const guard=1-dot.protection*settings.guard/100;
-    const weight=recorded*(.62+.11*slow+.25*band+.26*shine+.32*dot.hover);
-    const extra=patch*(.28+.26*dot.hover)*(1-recorded);
-    return min(1,(weight+extra)*guard*settings.intensity/75);
+    // Let clusters open and close locally, independently of the brightness wave.
+    const cluster=.5+.31*sin(.031*x+.041*y-4*phase)
+      +.19*cos(.063*x-.048*y+7*phase);
+    const coverage=.5+.58*cluster-.075*row+.13*dot.hover;
+    const density=smooth((coverage-dot.seed+.13)/.26);
+    const weight=recorded*(.54+.12*slow+.24*band+.24*shine+.18*dot.hover);
+    const extra=patch*(.34+.22*dot.hover)*(1-recorded);
+    const value=(weight+extra)*density*guard*settings.intensity/75;
+    return min(value,.78)+.21*(1-exp(-max(0,value-.78)/.21));
   }
 
   function paint(now) {
