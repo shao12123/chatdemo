@@ -312,13 +312,18 @@
       if(weight)progress[id]=value/weight;
     }
   }
-  function timing(id){
+  function timing(id,u,v){
     const f=progress[id];
     const phase=waveDensity*(31*f+26*max(0,f-.55)**2)+2.7*min(1,f/.39);
     // Skip the time previously spent travelling around the deleted bends.
-    // Retain the original withdrawal order all the way to the centre.
     const arrive=travel*(min(f,.395)+.18*max(0,f-.395));
-    return {phase,arrive,leave:travel*f,floor:trough[id]};
+    // The old return arcs give nearly every point on the inner strands the
+    // same time. Project onto the two remaining diagonal runs instead.
+    const along=abs(.82*u+.57*v);
+    const inner=(1-smooth((along-105)/78))*(1-smooth((abs(.82*v-.57*u)-55)/40));
+    const path=1-max(0,along-12)/222;
+    const leave=travel*(f+(path-f)*inner);
+    return {phase,arrive,leave,floor:trough[id]};
   }
   function bezier(u,a,b){
     const v=1-u;
@@ -345,10 +350,12 @@
   }
   function coverage(head,tail,{arrive:at,leave:exit,feather,edge}){
     const width=softness+.14*(1-smooth((at/travel-.22)/.14));
-    if(!feather)return smooth((head-at)/width)-smooth((tail-exit)/width);
+
     // As in scheme 5, the softer edges arrive later and withdraw first.
     const enter=smooth((head-at-.25*edge)/(width+(.52-width)*feather));
-    const leave=smooth((tail-exit+.38*edge*min(1,at/.38))/(width+(.56-width)*feather));
+    const duration=width+(.56-width)*feather;
+    const end=min(sweepDuration,exit+duration-.38*edge*min(1,at/.38));
+    const leave=smooth((tail-end+duration)/duration);
     return enter*(1-leave);
   }
   function build(){
@@ -427,7 +434,7 @@
       const clear=smooth(Math.hypot(max(0,abs(x-starX)-titleHalf+3)/20,max(0,abs(y-titleY)-10)/13));
       const controls=smooth(max((abs(x-starX)-300)/50,(abs(y-rowY)-13)/20));
       const strength=power*(.68+.52*q+feather*(.26-.4*q))*(.36+.64*clear)*(.55+.45*controls);
-      cells.push({x,y,letter,strength,q,feather,edge,...timing(center<.065 ? source : index)});
+      cells.push({x,y,letter,strength,q,feather,edge,...timing(center<.065 ? source : index,u,v)});
     }
     paint(time);request();
   }
@@ -461,8 +468,11 @@
 
   function paint(t){
     ctx.clearRect(0,0,w,h);
-    const head=sweep(t),tail=sweep((t-hold)*sweepDuration/(cycle-hold));
-    // Fade the last glyphs as the still rim gathers at the upper right.
+    const head=sweep(t);
+    const elapsed=max(0,(t-hold)/(cycle-hold));
+    // Match the existing sweep, easing its final travel so the tail slows down.
+    const tail=sweepDuration*(easeIn(elapsed)+.35*elapsed**5*(1-elapsed));
+    // Only the rim gathers. Each background glyph leaves on its own path.
     const gather=smooth((t-cycle+gatherDuration)/gatherDuration);
     edgeLight.gather(gather);
     const clock=flowSpeed*waveDensity*t*2*Math.PI/glyphPeriod;
@@ -475,7 +485,7 @@
     for(const c of cells){
       const envelope=coverage(head,tail,c);
       if(!envelope)continue;
-      const light=(1-gather)*min(1,envelope*c.strength*wave(c,clock));
+      const light=min(1,envelope*c.strength*wave(c,clock));
       stamp(c,light,glyphPhase);
       if(!box || light<=.075)continue;
       const x=c.x+bounds.left-box.left,y=c.y+bounds.top-box.top;
