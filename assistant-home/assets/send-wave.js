@@ -122,25 +122,11 @@
     home.before(layer);
     lens=createLens(w,h);
 
-    // Only distance from the moving front controls the wave, even at the viewport edge.
-    // Only soften the wave behind the gallery labels. Keep the title area continuous.
-    const labels=Array.from(home.querySelectorAll('.home-section,.home-community'), el=>{
-      const range=document.createRange();
-      range.selectNodeContents(el);
-      const rect=range.getBoundingClientRect();
-      return {x:rect.left-bounds.left+rect.width/2, y:rect.top-bounds.top+rect.height/2,
-        halfW:rect.width/2, halfH:rect.height/2};
-    });
     const grid=[];
     for(let y=dy/2;y<h;y+=dy) for(let x=dx/2;x<w;x+=dx) {
       const r=hypot(x-x0,y-y0), angle=Math.atan2(y-y0,x-x0);
       const q=Math.random();
-      let opacity=1;
-      for (const label of labels) {
-        const gap=max(Math.abs(x-label.x)-label.halfW, Math.abs(y-label.y)-label.halfH);
-        opacity=min(opacity,.17+.83*smooth(gap/32));
-      }
-      const cell={x,y,r,angle,q,opacity,feather:0,letter:ramp.length+Math.floor(q*letters.length)};
+      const cell={x,y,r,angle,q,feather:0,letter:ramp.length+Math.floor(q*letters.length)};
       grid.push(cell);
     }
     const start=performance.now();
@@ -175,7 +161,7 @@
           const light=min(1,(intensity+spark)*(.58+.54*q));
           if (light<.045) continue;
           const mark=glyphAt(c,light,t*7);
-          ctx.globalAlpha=c.opacity*light*(dark ? .8 : .56);
+          ctx.globalAlpha=light*(dark ? .8 : .56);
           ctx.drawImage(atlas,mark*size,0,size,size,x-span/2,y-span/2,span,span);
         }
       }
