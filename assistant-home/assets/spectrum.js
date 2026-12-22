@@ -477,6 +477,8 @@
   function paint(t){
     ctx.clearRect(0,0,w,h);
     const head=sweep(t);
+    // Lift the pale opening shoulders only. Leave contacts and the exit untouched.
+    const opening=dark ? 0 : 1-smooth((t-.90)/.65);
     const elapsed=max(0,(t-hold)/(cycle-hold));
     const tail=sweepDuration*easeIn(elapsed);
     // Constant projected speed through the join, including the last visible pixels.
@@ -500,7 +502,10 @@
       if (!body) continue;
       const light=min(1,envelope*body*c.strength*wave(c,clock));
       if (light < .016) continue;
-      if(c.visibility>0)stamp(c,light*c.visibility,glyphPhase,body);
+      if(c.visibility>0){
+        const contrast=light+opening*c.feather*light*(1-light)*1.45;
+        stamp(c,min(1,contrast)*c.visibility,glyphPhase,body);
+      }
       if(!box || light<=.075)continue;
       const x=c.x+bounds.left-box.left,y=c.y+bounds.top-box.top;
       const side=y<box.height/2 ? 'top' : 'bottom';

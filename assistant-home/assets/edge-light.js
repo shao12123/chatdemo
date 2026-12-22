@@ -75,6 +75,7 @@ window.createEdgeLight = function (mount, reduced) {
     const corner=Math.max(0,r-inset);
     clip.roundRect(inset,inset,w-2*inset,h+fallSpace-inset,[corner,corner,0,0]);
     const dark = document.documentElement.matches('.dark, .theme-dark');
+    const ribbon=dark ? null : AsciiLight.ribbonInk(false).css;
     const a = w-2*r, b = h-2*r, arc = Math.PI*r/2, length = 2*(a+b)+4*arc;
     // The peak sits one lead length behind the first faint dots.
     launch=(a+arc/2)/length+lead;
@@ -111,12 +112,13 @@ window.createEdgeLight = function (mount, reduced) {
       const norm=Math.hypot(normalX,normalY)||1;
       // A stable tone per cell prevents flicker as each patch passes.
       const tone=(i*.754877666+j*.569840291)%1;
-      const gray=Math.round(dark ? 96+146*tone : 32+106*tone);
-      const ink=`rgb(${gray},${gray},${gray})`;
+      const gray=Math.round(96+146*tone);
+      const ink=dark ? `rgb(${gray},${gray},${gray})` : ribbon;
+      const inkAlpha=dark ? 1 : 1-.46*tone;
       const depth=Math.max(0,-18*Math.log(Math.exp(-x/18)+Math.exp((x-w)/18)
         +Math.exp(-y/18)+Math.exp((y-h)/18)));
       const protection=nearControl(x,y,20) || (y<20 && x<240) ? row/3 : 0;
-      dots.push({x,y,p,ink,sample,seed:random(),row,opacity:0,
+      dots.push({x,y,p,ink,inkAlpha,sample,seed:random(),row,opacity:0,
         depth,protection,threshold:bayer8(i,j),hover:0,
         inwardX:-normalX/norm,inwardY:-normalY/norm,drop:null,refill:0});
     }
@@ -287,8 +289,9 @@ window.createEdgeLight = function (mount, reduced) {
 
       const from=samples[current*stride+sample];
       const to=samples[next*stride+sample];
-      const opacity=shade(dot,from+(to-from)*mix,dt);
-      const size=(1.14+.18*seed+.48*opacity)*growth;
+      const level=shade(dot,from+(to-from)*mix,dt);
+      const opacity=level*dot.inkAlpha;
+      const size=(1.14+.18*seed+.48*level)*growth;
       dot.size=size;
       const dx=pointer ? x-pointer.x : Infinity;
       const dy=pointer ? y-pointer.y : Infinity;
