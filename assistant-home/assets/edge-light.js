@@ -1,4 +1,4 @@
-// Reveal a fixed dot matrix in both directions, then breathe in place.
+// Reveal a fixed dot matrix in both directions, then sample local changes in dot density.
 window.createEdgeLight = function (mount, reduced) {
   const canvas = document.createElement('canvas');
   canvas.className = 'edge-light';
@@ -15,16 +15,21 @@ window.createEdgeLight = function (mount, reduced) {
   mount.addEventListener('pointermove', trackPointer, {passive:true});
   mount.addEventListener('pointerleave', () => {pointer=null;});
   window.addEventListener('blur', () => {pointer=null;});
-  const spread = 1.65, growTime = .22, pitch = 2.75;
+  const spread = 1.65, growTime = .22, pitch = 3.2;
   const origins = [];
   let revealDuration, scattering=false, scrollTime=0;
-  const inhale=1.6, hold=.3, exhale=2.4, rest=.5;
-  const period=inhale+hold+exhale+rest;
-  let cycle, cycleStart, tempo, amplitude;
-  function nextCycle(){
-    cycle++;
-    tempo=.9+Math.random()*.2;
-    amplitude=.9+Math.random()*.2;
+  const {columns,rows,fps,data}=window.edgePattern;
+  const stride=columns*rows;
+  const packed=atob(data);
+  const samples=new Float32Array(packed.length*4);
+  for(let i=0;i<samples.length;i++){
+    samples[i]=((packed.charCodeAt(i>>2) >> (2*(i%4))) & 3)/3;
+  }
+  // Overlap the last half second with the opening frames for a seamless loop.
+  const overlap=Math.round(fps/2), frames=samples.length/stride-overlap;
+  for(let i=0;i<overlap*stride;i++){
+    const weight=Math.floor(i/stride)/overlap;
+    samples[i]=samples[i]*weight+samples[frames*stride+i]*(1-weight);
   }
   const smooth = n => (n = Math.max(0, Math.min(1, n)), n * n * (3 - 2 * n));
   let panel, dots, start, frame, last, running = false;
@@ -45,7 +50,6 @@ window.createEdgeLight = function (mount, reduced) {
     clip.roundRect(inset,inset,w-2*inset,h-2*inset,Math.max(0,r-inset));
     const dark = document.documentElement.matches('.dark, .theme-dark');
     const a = w-2*r, b = h-2*r, arc = Math.PI*r/2, length = 2*(a+b)+4*arc;
-    const palette = dark ? ['#ffffff','#b8b8b8','#626262'] : ['#202020','#626262','#b5b5b5'];
     const nx=Math.round((w-2*inset)/pitch),ny=Math.round((h-2*inset)/pitch);
     let seed=173;
     const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
@@ -65,27 +69,20 @@ window.createEdgeLight = function (mount, reduced) {
       }else{
         d=v;offset=y<h/2 ? x-r : a+b+2*arc+w-r-x;
       }
-      if(d<inset+.85 || d>11)continue;
+      if(d<inset+.85 || d>inset+rows*pitch)continue;
       const p=offset/length;
       const row=Math.round((d-inset)/pitch-.5);
-      const noise=random();
-      // Keep two rows beside controls and a clear gutter before their hit areas.
-      if(row>3 || (row>1 && nearControl(x,y,14)))continue;
-      const sparse=row===0 && noise<.23;
-      const angle=p*2*Math.PI;
-      const patch=.5+.28*Math.sin(7*angle)+.22*Math.cos(13*angle);
-      const threshold=sparse ? -.2 : row===0 ? .12+.34*noise
-        : row===1 ? .42+.55*noise-.08*patch
-        : row===2 ? .76+.37*noise-.11*patch : 1.01+.48*noise-.13*patch;
-      if(threshold>1.18)continue;
-      // Independent local offsets, without a travelling wave around the frame.
-      const lag=.25+.095*Math.sin(4*angle)+.055*Math.cos(9*angle);
+      if(row>=rows || (row>1 && nearControl(x,y,8)))continue;
+      // Resample alternate columns separately to retain the staggered gaps
+      // when fitting the recorded grid to a wider or narrower input.
+      const parity=(i+j)&1;
+      const col=2*Math.round((p*columns-parity)/2)+parity;
+      const sample=row*columns+(col+columns)%columns;
       const normalX=x-Math.max(r,Math.min(w-r,x));
       const normalY=y-Math.max(r,Math.min(h-r,y));
       const norm=Math.hypot(normalX,normalY)||1;
-      const tint=(i*.754877666+j*.56984029)%1;
-      const ink=palette[tint<.10 ? 0 : tint<.65 ? 1 : 2];
-      dots.push({x,y,p,ink,threshold,seed:random(),row,lag,opacity:0,
+      const ink=dark ? '#ffffff' : '#202020';
+      dots.push({x,y,p,ink,sample,seed:random(),row,opacity:0,
         inwardX:-normalX/norm,inwardY:-normalY/norm,drop:null,refill:0});
     }
     updateArrivals();
@@ -149,7 +146,7 @@ window.createEdgeLight = function (mount, reduced) {
     const py=drop.y+drop.vy*age+gravity*age*age/2;
     const fadeOut=(1-smooth(age/drop.life))*smooth((height-py)/12+1-smooth(age/.15));
     const px=dot.x+drop.vx*drag;
-    if(!nearControl(px,py,3))square(px,py,dot.ink,1.9,drop.opacity*fadeOut);
+    if(!nearControl(px,py,3))square(px,py,dot.ink,dot.size,drop.opacity*fadeOut);
     return true;
   }
 
@@ -172,35 +169,23 @@ window.createEdgeLight = function (mount, reduced) {
       if(!visible)hide();
       return;
     }
-    // First reveal the whole rim, then exhale, rest, and inhale again.
-    const elapsed=Math.max(0,t-revealDuration);
-    while(elapsed-cycleStart>=period*tempo){
-      cycleStart+=period*tempo;
-      nextCycle();
-    }
-    const clock=(elapsed-cycleStart)/tempo;
+    const cursor=(t*fps)%frames;
+    const current=Math.floor(cursor), next=(current+1)%frames;
+    const mix=cursor-current;
     for(const dot of dots){
-      const {x,y,seed,row,threshold,lag,ink}=dot;
+      const {x,y,seed,ink,sample}=dot;
       if(t<dot.arrival)continue;
       const growth=smooth((t-dot.arrival)/growTime);
-      const size=.6+(1.3+.3*seed)*growth;
-
-      // Hide the timing seam in the pause between inhaling and exhaling.
-      const local=clock+.4-lag;
-      const residue=(seed+cycle*.381966)%1;
-      const delay=row>0 && residue<.11 ? .20+residue*3 : 0;
-      const out=smooth((local-hold-delay-.08*seed)/exhale);
-      const rise=smooth((local-hold-exhale-rest)/inhale);
-      const breath=1-out+rise;
-      const level=breath*(1+(amplitude-1)*4*breath*(1-breath));
-      const opacity=(.67+.28*seed)*smooth((level-threshold+.115)/.23);
-      const slip=delay && !rise ? 2.8*smooth((threshold-level+.20)/.32)**2*smooth(out/.3) : 0;
-      const drift=reduced.matches || row===0 ? 0 : .38*breath*Math.sin(t*2.3+seed*6.28);
+      const size=(1.42+.24*seed)*growth;
+      const from=samples[current*stride+sample];
+      const to=samples[next*stride+sample];
+      const opacity=(from+(to-from)*mix)*(.75+.2*seed);
+      dot.size=size;
       const dx=pointer ? x-pointer.x : Infinity;
-      const dy=pointer ? y+slip-pointer.y : Infinity;
+      const dy=pointer ? y-pointer.y : Infinity;
       const near=pointer && !reduced.matches && dx*dx+dy*dy<reach*reach;
       if(near && !dot.drop && t>=dot.refill && opacity>.08){
-        repel(dot,dx,dy,Math.hypot(dx,dy),t,opacity,y+slip);
+        repel(dot,dx,dy,Math.hypot(dx,dy),t,opacity,y);
       }
       if(dot.drop){
         if(drawDrop(dot,t))continue;
@@ -210,8 +195,7 @@ window.createEdgeLight = function (mount, reduced) {
       if(near && dot.refill)dot.refill=t+.12;
       const refill=dot.refill ? smooth((t-dot.refill)/.48) : 1;
       dot.opacity=opacity*refill;
-      dot.currentY=y+slip+drift;
-      dot.size=size;
+      dot.currentY=y;
       square(x,dot.currentY,ink,size,dot.opacity);
     }
     ctx.restore();
@@ -239,7 +223,6 @@ window.createEdgeLight = function (mount, reduced) {
     panel.append(canvas);
     layout();
     resize.observe(panel);
-    cycle=-1;cycleStart=0;nextCycle();
     running=true;last=-Infinity;start=performance.now();
     mount.classList.add('edge-lit');
     paint(start);

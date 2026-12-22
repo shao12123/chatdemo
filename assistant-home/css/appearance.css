@@ -72,3 +72,17 @@ html:is(.dark, .theme-dark) .sidebar .home-upgrade-glow {
 html:is(.dark, .theme-dark) .main[data-scheme]:not([data-scheme="2"]) {
   background: #050505;
 }
+
+/* Shared glass for home suggestions and template filters. */
+:is(.home-suggest, [data-inspire-chips]) {
+  --suggest-filter: blur(8px);
+  --suggest-glass: rgb(from var(--mono-raised) r g b / 74%);
+  --suggest-hover: rgb(from var(--mono-line) r g b / 86%);
+  --suggest-edge: rgb(from var(--mono-ink) r g b / 6%);
+  --suggest-text: color-mix(in srgb, var(--mono-ink) 82%, var(--mono-panel));
+}
+
+html:is(.dark, .theme-dark) :is(.home-suggest, [data-inspire-chips]) {
+  --suggest-glass: rgb(from var(--mono-raised) r g b / 72%);
+  --suggest-edge: rgb(from var(--mono-ink) r g b / 9%);
+}
