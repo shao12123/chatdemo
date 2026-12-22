@@ -4,7 +4,8 @@
   const canvas = document.createElement('canvas');
   canvas.className = 'home-galaxy home-hands';
   canvas.setAttribute('aria-hidden','true');
-  main.insertBefore(canvas, home);
+  const breakupOnly=document.currentScript.hasAttribute("data-breakup-only");
+  if(!breakupOnly)main.insertBefore(canvas, home);
   const ctx = canvas.getContext('2d'), reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const clamp = x => Math.min(1,Math.max(0,x));
   const ease = x => (x=clamp(x), x*x*(3-2*x));
@@ -79,6 +80,7 @@
     return {read,blend:ease(elapsed/.22),opacity:1-ease((elapsed-1.66)/.9)};
   }
   window.asciiBreakup={scatterAt,duration:Math.round((vanish-approach)*1000)/1000};
+  if(breakupOnly)return;
   function paint(t,amount,opacity){
     ctx.clearRect(0,0,width,height);
     const hasLens=!!mount.querySelector(".has-lens");

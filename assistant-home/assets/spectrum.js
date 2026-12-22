@@ -7,7 +7,7 @@
   const ctx=canvas.getContext('2d');
   const reduce=matchMedia('(prefers-reduced-motion: reduce)');
   const {min,max,sin,cos,round,abs}=Math;
-  const {ramp,letters,rowHeight,prepareAtlas,glyphAt}=AsciiLight;
+  const {ramp,letters,chars,rowHeight,prepareAtlas,glyphAt}=AsciiLight;
   const cycle=3.9, gatherDuration=.6, glyphPeriod=7.5;
   const waveDensity=.5,flowSpeed=.7;
   let frame=0,last=0,time=0,finished=false;
@@ -377,6 +377,8 @@
       return;
     }
     const dy=rowHeight(w,h),dx=dy*.7;
+    rowStep=dy;
+    scatterColumns=null;
     size=prepareAtlas(atlas,dy,ratio,dark);span=size/ratio;
 
     let seed=871;
@@ -570,6 +572,49 @@
     }
   });
 
+  const {scatterAt,duration:scatterDuration}=window.asciiBreakup;
+  let rowStep, scatterTime=null, scatterColumns=null;
+  // Anchor the original breakup frames to the ridges visible at interruption.
+  function mapBreakup(columns){
+    const first=scatterAt(0);
+    const result=[];
+    for(const [x,points] of columns){
+      const right=x>w/2;
+      const col=right?5+79*(2*x/w-1):80*2*x/w;
+      let total=0,moment=0;
+      for(let row=0;row<55;row++){
+        const value=first.read(right,col,row);
+        total+=value;moment+=row*value;
+      }
+      if(!total)continue;
+      const anchor=round(moment/total);
+      const ridges=[];
+      for(const point of points.sort((a,b)=>b.light-a.light)){
+        if(ridges.every(r=>abs(point.y-r.y)>rowStep*20))ridges.push(point);
+      }
+      result.push({x,right,col,anchor,ridges});
+    }
+    return result;
+  }
+  function paintBreakup(frame){
+    for(const {x,right,col,anchor,ridges} of scatterColumns){
+      for(let row=0;row<55;row++){
+        const sample=frame.read(right,col,row);
+        if(!sample)continue;
+        for(const ridge of ridges){
+          const y=ridge.y+(row-anchor)*rowStep;
+          if(y<0||y>=h)continue;
+          let value=sample*ridge.light;
+          if(value<.055)continue;
+          if(!dark)value=value**.86;
+          const level=min(14,max(1,round(1+value*13)));
+          const glyph=level===5||level===7?chars.length-1:level;
+          ctx.globalAlpha=(.045+.88*value)*frame.opacity*frame.blend*(dark?1:.96);
+          ctx.drawImage(atlas,glyph*size,0,size,size,x-span/2,y-span/2,span,span);
+        }
+      }
+    }
+  }
   function paint(t){
     ctx.clearRect(0,0,w,h);
     const head=sweep(t);
@@ -585,11 +630,14 @@
     const clock=flowSpeed*waveDensity*t*2*Math.PI/glyphPeriod;
     const glyphPhase=t*2*Math.PI*10/glyphPeriod;
     // Find the leading bright glyph on the actual input boundary, including after resizing.
-    const panel=contacts.size<2 && canShowRim() && mount.querySelector('.home-panel');
+    const breakup=scatterTime===null ? null : scatterAt(scatterTime);
+    const columns=breakup && !scatterColumns ? new Map() : null;
+    const panel=!breakup && contacts.size<2 && canShowRim() && mount.querySelector('.home-panel');
     const box=panel && panel.getBoundingClientRect();
     const bounds=box && canvas.getBoundingClientRect();
     const hits={};
-    for(const c of cells){
+    const visible=breakup && !columns && breakup.blend===1 ? [] : cells;
+    for(const c of visible){
       const distance=(remaining-c.along)/retreatFeather;
       const envelope=coverage(head,tail,distance,c);
       if(!envelope)continue;
@@ -599,7 +647,11 @@
       const light=min(1,envelope*body*c.strength*wave(c,clock));
       if (light < .016) continue;
       const contrast=light+opening*c.feather*light*(1-light)*1.45;
-      stamp(c,min(1,contrast),glyphPhase,body);
+      if(columns && contrast>=.055){
+        if(!columns.has(c.x))columns.set(c.x,[]);
+        columns.get(c.x).push({y:c.y,light:min(1,contrast)});
+      }
+      stamp(c,min(1,contrast),glyphPhase,body,breakup ? 1-breakup.blend : 1);
       if(!box || light<=.075)continue;
       const x=c.x+bounds.left-box.left,y=c.y+bounds.top-box.top;
       const side=y<box.height/2 ? 'top' : 'bottom';
@@ -608,6 +660,10 @@
       if(dx<0 || dy<0 || dy>span*.75)continue;
       if(dx<20 && Math.hypot(20-dx,20-dy)>20)continue;
       hits[side]={light,x:x/box.width};
+    }
+    if(breakup){
+      if(columns)scatterColumns=mapBreakup(columns);
+      paintBreakup(breakup);
     }
     for(const side of Object.keys(hits)){
       contacts.add(side);
@@ -618,6 +674,7 @@
   }
 
   function finish(){
+    scatterTime=scatterColumns=null;
     finished=true;
     cancelAnimationFrame(frame);
     frame=0;
@@ -645,9 +702,17 @@
     }
     if(!last)last=now;
     if(now-last>=16){
-      time+=(now-last)/1000;
+      const dt=(now-last)/1000;
       last=now;
-      if(time>=cycle){finish();resumeIfIdle();return;}
+      if(scatterTime!==null){
+        scatterTime+=dt;
+        if(scatterTime>=scatterDuration || (scatterColumns?.length===0 && scatterTime>=.22)){
+          finish();resumeIfIdle();return;
+        }
+      }else{
+        time+=dt;
+        if(time>=cycle){finish();resumeIfIdle();return;}
+      }
       paint(time);
     }
     request();
@@ -656,7 +721,11 @@
     if(finished && !mount.classList.contains('edge-lit'))return;
     edgeLight.disperse();
     // Focus can interrupt the opening sweep, but never reset an active breath.
-    if(!finished)finish();
+    if(!finished && scatterTime===null){
+      scatterTime=0;
+      last=performance.now();
+      request();
+    }
   }
   mount.addEventListener('focusin',event=>{
     if(event.target.matches(editor))stopForInput();
