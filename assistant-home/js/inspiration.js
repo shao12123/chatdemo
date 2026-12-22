@@ -15,22 +15,6 @@
     return t * t * (3 - 2 * t);
   }
 
-  // Ease out of the flat homepage preview as soon as scrolling starts.
-  // Once engaged, the lens stays fixed while the wall moves through it.
-  function projectWall(rise, width, height, wallY, previewScale) {
-    const unfold = Math.min(1, rise / .48);
-    const engage = reduce.matches ? rise : unfold * (2 - unfold);
-    const scale = previewScale + (1 - previewScale) * engage;
-    // At the centre the projected scale is scale - waist. Keep this
-    // equal to the resting card scale throughout the scroll.
-    const waist = scale - previewScale;
-    wall.style.transform = scale === 1 ? 'none' : `scale(${scale})`;
-    const top = templates?.project(scale, wallY, width, height, waist, engage) ?? scale;
-    // Keep heading typography upright and aligned with the projected corners.
-    stage.style.setProperty('--preview-inset', (width * (1 - top) / 2) + 'px');
-    stage.style.setProperty('--preview-scale', top);
-  }
-
   let previousRange = 0;
   let progress = 0;
   function position() {
@@ -66,7 +50,7 @@
     const dockY = start + (bottom - start) * p;
     stage.style.setProperty('--dock-y', dockY + 'px');
     // Give the wall immediate upward velocity and match native scrolling
-    // at the end. The lens follows the same displacement in both directions.
+    // at the end. Scale follows the same displacement in both directions.
     const wallY = wallStart*(1-p) + range*t*(1-t)*(t-.4*(1-t));
     stage.style.setProperty('--wall-y', wallY + 'px');
     // The first card row is anchored to the wall's top edge.
@@ -82,9 +66,12 @@
     stage.style.setProperty('--top-shade', topShade);
     stage.style.setProperty('--shade-height', Math.max(0, shellHeight - 6) + 'px');
     // Native page scrolling owns the gesture until the wall fills the viewport.
-    if (!atEnd && wall.classList.contains('expanded')) templates?.exit();
+    const scale = previewScale + (1-previewScale) * (1-wallY/wallStart);
+    wall.style.transform = atEnd ? 'none' : `scale(${scale})`;
+    stage.style.setProperty('--preview-inset', (width * (1-scale)/2) + 'px');
+    stage.style.setProperty('--preview-scale', scale);
+    templates?.sync(topShade);
     wall.classList.toggle('expanded', atEnd);
-    projectWall(1 - wallY / wallStart, width, h, wallY, previewScale);
     back.hidden = !atEnd;
   }
   // Listen on the scroller so a gesture starting above the cards keeps
@@ -98,8 +85,9 @@
       node.scrollHeight > node.clientHeight && node.scrollTop + node.clientHeight < node.scrollHeight
     )) return;
     const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? home.clientHeight : 1;
-    if (e.shiftKey || !e.deltaY) return;
-    const dy = e.deltaY * unit;
+    const horizontal = e.shiftKey && !e.deltaX;
+    const dx = (horizontal ? e.deltaY : e.deltaX) * unit;
+    const dy = horizontal ? 0 : e.deltaY * unit;
     const range = home.scrollHeight - home.clientHeight;
     if (!range) return;
     const remaining = Math.max(0, range - home.scrollTop);
@@ -111,7 +99,7 @@
     e.preventDefault();
     // Once the incoming rows have passed, pass the rest of this gesture
     // through to the page, including the remainder of a fast trackpad fling.
-    const overflow = templates.scrollByPixels(dy < 0 ? dy : Math.max(0,dy-remaining));
+    const overflow = templates.pan(dx, dy < 0 ? dy : Math.max(0,dy-remaining));
     if (overflow < 0) home.scrollTop += overflow;
   }, {passive: false});
 

@@ -153,41 +153,12 @@ html:is(.dark, .theme-dark) .home-shader {
 }
 .home-community:hover, .home-community:focus-visible { color: var(--mono-ink); }
 .home-inspiration .wall:not(.expanded) { touch-action: pan-y; cursor: auto; }
-.home-inspiration .wall.expanded { touch-action: pinch-zoom; cursor: ns-resize; }
-.home-inspiration .wall {
-  transform-origin: 50% 0;
-}
-.wall-roll {
-  display: none;
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-.wall.rolling .wall-roll { display: block; }
-.wall-hover {
-  position: absolute;
-  inset: 0;
-  transform-origin: 50% 0;
-  z-index: 3;
-  pointer-events: none;
-}
-.wall-hover .wall-label {
-  position: absolute;
-  color: white;
-  font-weight: 500;
-  line-height: 1.3;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-/* The overlay shares the cover outline while the label stays upright. */
-.home-inspiration .wall.rolling .card { opacity: 0; }
-.home-inspiration .lens { top: 0; }
-.home-inspiration .wall .tile { height: var(--row-height); }
-.home-inspiration .wall.expanded .tile { cursor: ns-resize; }
+.home-inspiration .wall.expanded { touch-action: pinch-zoom; }
+.home-inspiration .wall { transform-origin: 50% 0; }
+.home-inspiration .lens { top: calc(var(--row-height) / 2); }
+.home-inspiration .wall.expanded .tile { cursor: grab; }
 .home-inspiration .wall.expanded.dragging { cursor: grabbing; }
+.home-inspiration .card { clip-path: inset(0 round var(--tile-radius)); }
 .home-stage { --shade-tone: 255 255 255; }
 html:is(.dark,.theme-dark) .home-stage { --shade-tone: 0 0 0; }
 /* The resting preview fades into the page without filtering its covers. */

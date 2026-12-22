@@ -362,6 +362,9 @@
     return enter*(ribbon*(1-outer)+(1-leave)*outer);
   }
   function build(){
+    // Compacting the editor can fire resize events every scroll frame.
+    // Rebuild once on return instead of re-sampling a hidden background.
+    if(finished && away && !reduce.matches)return;
     if(!main.querySelector('.home-composer'))return;
     w=main.clientWidth;h=main.clientHeight;
     if(!w||!h)return;
@@ -369,9 +372,9 @@
     const ratio=min(devicePixelRatio,2);
     canvas.width=round(w*ratio);canvas.height=round(h*ratio);
     ctx.scale(ratio,ratio);
-    if(finished || reduce.matches){
+    if(reduce.matches){
       finish();
-      if(reduce.matches)resumeIfIdle();
+      resumeIfIdle();
       return;
     }
     const dy=rowHeight(w,h),dx=dy*.7;
@@ -447,21 +450,75 @@
       if(motion.outer<1)retreatLength=max(retreatLength,motion.along+retreatFeather);
       cells.push({x,y,letter,strength,visibility,q,feather,edge,...motion});
     }
-    paint(time);request();
+    buildPatches();
+    if(finished) {
+      cells=[];
+      if(canBreathe())paintPatches();
+      else clearScene();
+    } else paint(time);
+    request();
   }
-  function stamp(c,light,phase,body){
+  function stamp(c,light,phase,body,opacity=1){
     // Fade to punctuation as well as lowering alpha. No heavy glyphs in the tail.
     const glyph=glyphAt(c,light,phase);
     const mark=body<.10+.16*c.q ? min(glyph,1+Math.floor(3*c.q)) : glyph;
     const alpha=min(1,light*1.17);
     const softAlpha=(.045+.92*light)*smooth(light/.085);
-    ctx.globalAlpha=(alpha+c.feather*(softAlpha-alpha))*(dark?1:.88);
+    ctx.globalAlpha=(alpha+c.feather*(softAlpha-alpha))*(dark?1:.88)*opacity;
     ctx.drawImage(atlas,mark*size,0,size,size,c.x-span/2,c.y-span/2,span,span);
   }
   function wave(c,clock){
     const crest=.5+.5*cos(c.phase-clock*16);
     return c.floor+(1-c.floor)*crest*crest;
   }
+  // Select soft windows of the original glyph field, including on screens
+  // that crop the outer tips. Only these windows animate after the intro.
+  let patches=[], breathTime=0;
+  function buildPatches(){
+    const groups=[[],[],[],[]];
+    for(const c of cells){
+      if(c.visibility*c.strength<.045)continue;
+      groups[(c.x>starX?1:0)+(c.y>starY?2:0)].push(c);
+    }
+    patches=[];
+    for(const [index,q] of [[0,.68],[3,.44],[1,.55],[0,.26],[3,.76],[2,.57]]){
+      const group=groups[index];
+      if(!group.length)continue;
+      const minX=group.reduce((n,c)=>min(n,c.x),w);
+      const maxX=group.reduce((n,c)=>max(n,c.x),0);
+      const x=minX+(maxX-minX)*q;
+      const radius=min(295,w*.25);
+      const patch=[];
+      for(const c of group){
+        const weight=smooth(1-abs(c.x-x)/radius)*smooth((starY+255-c.y)/55);
+        const light=min(.86,c.strength*c.visibility*.85);
+        if(weight*light>.018)patch.push({c,weight,light});
+      }
+      if(patch.length)patches.push(patch);
+    }
+  }
+
+  function clearScene(){
+    ctx.clearRect(0,0,w,h);
+    window.renderComposerLens?.(canvas);
+  }
+  function canBreathe(){
+    return patches.length && !reduce.matches && !away && !mount.querySelector(editor+':focus');
+  }
+  function paintPatches(){
+    ctx.clearRect(0,0,w,h);
+    const beat=breathTime/3.6;
+    const current=Math.floor(beat);
+    for(let i=max(0,current-1); i<=current; i++){
+      const pulse=Math.sin(Math.PI*(beat-i)/2)**2;
+      for(const {c,weight,light} of patches[i%patches.length]){
+        stamp(c,light,breathTime*.9,1,pulse*weight*(dark ? .32 : .43));
+      }
+    }
+    ctx.globalAlpha=1;
+    window.renderComposerLens?.(canvas);
+  }
+
   const mount=main.querySelector('.home-composer-mount');
   const editor='.home-panel textarea';
 
@@ -470,8 +527,13 @@
   let away=false;
   home.addEventListener('cards-over-input',event=>{
     away=event.detail;
-    if(away)edgeLight.disperse();
-    else resumeIfIdle();
+    if(away){
+      edgeLight.disperse();
+      if(finished)clearScene();
+    }else{
+      if(finished && !reduce.matches)build();
+      resumeIfIdle();
+    }
   });
 
   function paint(t){
@@ -527,17 +589,28 @@
     finished=true;
     cancelAnimationFrame(frame);
     frame=0;
+    last=0;
+    breathTime=0;
     cells=[];
-    ctx.clearRect(0,0,w,h);
-    window.renderComposerLens?.(canvas);
+    clearScene();
     edgeLight.backgroundCleared();
   }
   function request(){
-    if(!finished&&!document.hidden&&!frame)frame=requestAnimationFrame(draw);
+    if(!document.hidden&&!frame&&(!finished||canBreathe()))frame=requestAnimationFrame(draw);
   }
   function draw(now){
     frame=0;
-    if(finished)return;
+    if(finished){
+      if(!canBreathe()){last=0;return;}
+      if(!last)last=now;
+      if(now-last>=40){
+        breathTime+=min(.1,(now-last)/1000);
+        last=now;
+        paintPatches();
+      }
+      request();
+      return;
+    }
     if(!last)last=now;
     if(now-last>=16){
       time+=(now-last)/1000;
@@ -563,7 +636,10 @@
     }
   });
   function resumeIfIdle(){
-    if(!away && !mount.querySelector(editor+':focus'))edgeLight.resume();
+    if(!away && !mount.querySelector(editor+':focus')){
+      edgeLight.resume();
+      if(finished)request();
+    }
   }
   // Leaving the editor brings the whole rim back without replaying the ribbon.
   mount.addEventListener('focusout',event=>{
