@@ -154,33 +154,41 @@
     };
   }
 
-  // Each card has a single top and bottom pitch. Linear interpolation keeps
-  // its sides straight, including while a column is between snap positions.
-  function pitchAt(box, y) {
-    const t = clamp((y-box.y)/box.height,0,1);
-    return box.topStep + (box.bottomStep-box.topStep)*t;
-  }
-
-  // Round the projected trapezoid in screen coordinates. Offsetting the
-  // two straight sides by the radius gives each circular arc's centre.
+  // The mask and every pixel use the same screen-space curve. Join each
+  // corner to the curve at the point tangent to its circular fillet.
   function cardOutline(box, col, gap, centre) {
-    const {topStep, bottomStep, height, y} = box;
+    const {y, height, rowStep} = box;
     const radius = height * .12;
-    const slope = (bottomStep-topStep)/height;
-    const side = (index, sign) => {
-      const m = index*slope;
-      const normal = Math.hypot(1,m);
-      const dx = sign*radius/normal;
-      const top = centre + index*topStep + sign*gap/2;
-      const bottom = centre + index*bottomStep + sign*gap/2;
-      const dy = dx*m;
-      const x1 = top + radius*(m + sign*normal);
-      const x2 = bottom + radius*(-m + sign*normal);
-      return {x1, x2, a:[x1-dx,y+radius+dy], b:[x2-dx,y+height-radius+dy]};
-    };
-    const left = side(col-2,1), right = side(col-1,-1);
-    const arc = `A${radius} ${radius} 0 0 1 `;
-    return `M${left.x1} ${y} H${right.x1} ${arc}${right.a} L${right.b} ${arc}${right.x2} ${y+height} H${left.x2} ${arc}${left.b} L${left.a} ${arc}${left.x1} ${y}Z`;
+    function side(index, sign) {
+      const x = y => centre + index * rowStep(y) + sign * gap/2;
+      function tangent(cy) {
+        let lo = cy-radius, hi = cy+radius;
+        for (let i=0; i<14; i++) {
+          const t = (lo+hi)/2;
+          const slope = (x(t+.01)-x(t-.01))/.02;
+          if (t-sign*radius*slope/Math.hypot(1,slope) < cy) lo=t;
+          else hi=t;
+        }
+        const t = (lo+hi)/2;
+        const cx = x(t)+sign*Math.sqrt(Math.max(0,radius**2-(t-cy)**2));
+        return {y:t, cx, point:[x(t),t]};
+      }
+      const top = tangent(y+radius), bottom = tangent(y+height-radius);
+      // Each interval between the flat centre and the viewport limits is
+      // quadratic. Interpolate its midpoint to reproduce the exact bend.
+      const stops = [top.y, ...rowStep.breaks.filter(t=>t>top.y && t<bottom.y), bottom.y];
+      if (sign>0) stops.reverse();
+      let path = '';
+      for (let i=1; i<stops.length; i++) {
+        const a=stops[i-1], b=stops[i], mid=(a+b)/2;
+        const control=2*x(mid)-(x(a)+x(b))/2;
+        path += ` Q${control} ${mid} ${x(b)} ${b}`;
+      }
+      return {top,bottom,path};
+    }
+    const left=side(col-2,1), right=side(col-1,-1);
+    const arc=`A${radius} ${radius} 0 0 1 `;
+    return `M${left.top.cx} ${y} H${right.top.cx} ${arc}${right.top.point}${right.path} ${arc}${right.bottom.cx} ${y+height} H${left.bottom.cx} ${arc}${left.bottom.point}${left.path} ${arc}${left.top.cx} ${y}Z`;
   }
 
   function createRoller(wall, lens) {
@@ -298,7 +306,7 @@
         const first = Math.max(0,Math.ceil(b.y*ratio-.5));
         const end = Math.min(lines,Math.ceil((b.y+b.height)*ratio-.5));
         for (let i=first; i<end; i++) {
-          steps[i*4+tile._layout.col] = pitchAt(b,(i+.5)/ratio)/width;
+          steps[i*4+tile._layout.col] = b.rowStep((i+.5)/ratio)/width;
         }
       }
       const target = pick();
@@ -378,36 +386,9 @@
     let scrollRows = 0, drag = null, frame = 0, projection, pitch, tileHeight;
     let wallHeight, gap, rowStep;
 
-    // During independent dragging, a card can straddle two neighbouring
-    // rows. Constrain its straight edge at both ends of each shared span.
-    function separateColumns(visible) {
-      for (const tile of visible) {
-        const col = tile._layout.col;
-        if (drag?.col !== col && !snaps.has(col)) continue;
-        const outer = col === 0 || col === 3;
-        const box = tile._box;
-        for (const other of visible) {
-          if (other._layout.col !== (col ^ 1)) continue;
-          const b = other._box;
-          const start = Math.max(0,box.y,b.y);
-          const end = Math.min(wallHeight,box.y+tileHeight,b.y+tileHeight);
-          if (start >= end) continue;
-          for (const y of [start,end]) {
-            const delta = pitchAt(b,y)-pitchAt(box,y);
-            if (outer ? delta<=0 : delta>=0) continue;
-            const t = (y-box.y)/tileHeight;
-            const amount = delta/((1-t)**2+t**2);
-            box.topStep += amount*(1-t);
-            box.bottomStep += amount*t;
-          }
-        }
-      }
-    }
-
     function placeTiles() {
       const {tileW, step, previewWidth} = layout;
       const period = ROW_COUNT * pitch;
-      const visible = [];
       for (const tile of tiles) {
         const {row, col} = tile._layout;
         const y = wrapCentered((row + offsets[col] - scrollRows) * pitch - wallHeight/2, period) + wallHeight/2;
@@ -415,15 +396,8 @@
         if (tile.hidden !== hidden) tile.hidden = hidden;
         if (hidden) continue;
         const x = col * step - previewWidth/2;
-        const topStep = rowStep(y), bottomStep = rowStep(y+tileHeight);
-        tile._box = {x, y, width:tileW, height:tileHeight, topStep, bottomStep};
-        visible.push(tile);
-      }
-      if (drag || snaps.size) separateColumns(visible);
-      for (const tile of visible) {
-        const {col} = tile._layout;
-        const {topStep,bottomStep,y} = tile._box;
-        const middle = (topStep + bottomStep)/2;
+        tile._box = {x, y, width:tileW, height:tileHeight, rowStep};
+        const middle = rowStep(y+tileHeight/2);
         const left = (col-2)*middle + gap/2;
         tile.style.transform = `translate3d(${left}px,${y}px,0) scaleX(${(middle-gap)/tileW})`;
       }
@@ -448,6 +422,7 @@
         const arc = z*z;
         return layout.step*(centreScale + (1-centreScale)*arc);
       };
+      rowStep.breaks = [-1,-flat,flat,1].map(v => ((v+1)*height/2-wallY)/scale);
       wall.style.setProperty('--row-height',tileHeight+'px');
       wall.style.setProperty('--tile-radius',tileHeight*.12+'px');
       placeTiles();
