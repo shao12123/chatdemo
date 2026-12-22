@@ -393,6 +393,8 @@
     const top=min(w<720?176:264,max(80,h-dock.offsetHeight-173));
     starX=w/2;
     const shellHeight=shell.offsetHeight;
+    const shellHalf=shell.offsetWidth/2;
+    const quietWidth=min(starX*.58,shellHalf+16);
     starY=top+shellHeight/2;
     const rowY=top+shell.offsetHeight+27;
     // Freeze the original 1920 × 929 composition. The viewport only
@@ -455,7 +457,10 @@
       const motion=timing(id,u,v,progress[id]*(1-join)+join*(.39+.0022*(79-depth)),
         trough[id]*(1-join)+join*.62);
       if(motion.outer<1)retreatLength=max(retreatLength,motion.along+retreatFeather);
-      cells.push({x,y,letter,strength,q,feather,edge,...motion});
+      // Keep the narrow inner tails for the opening sweep only.
+      const gap=max(abs(x-starX)-shellHalf,abs(y-starY)-shellHeight/2);
+      const exposure=smooth((abs(x-starX)-quietWidth)/(starX*.24))*smooth((gap-12)/72);
+      cells.push({x,y,letter,strength,q,feather,edge,exposure,...motion});
     }
     if(finished) {
       if(canBreathe())paintPatches();
@@ -463,21 +468,34 @@
     } else paint(time);
     request();
   }
-  function stamp(c,light,phase,body,opacity=1){
+  function stamp(c,light,phase,body,opacity=1,x=c.x,y=c.y){
     // Fade to punctuation as well as lowering alpha. No heavy glyphs in the tail.
     const glyph=glyphAt(c,light,phase);
     const mark=body<.10+.16*c.q ? min(glyph,1+Math.floor(3*c.q)) : glyph;
     const alpha=min(1,light*1.17);
     const softAlpha=(.045+.92*light)*smooth(light/.085);
     ctx.globalAlpha=(alpha+c.feather*(softAlpha-alpha))*(dark?1:.88)*opacity;
-    ctx.drawImage(atlas,mark*size,0,size,size,c.x-span/2,c.y-span/2,span,span);
+    ctx.drawImage(atlas,mark*size,0,size,size,x-span/2,y-span/2,span,span);
   }
   function wave(c,clock){
     const crest=.5+.5*cos(c.phase-clock*16);
     return c.floor+(1-c.floor)*crest*crest;
   }
-  // Keep the opening grid after the sweep. Only its exposure changes.
-  let breathTime=0;
+  let breathTime=0, impact=null;
+  // The wave owns the render clock while it pushes the visible ribbons away.
+  main.addEventListener('send-front',event=>{
+    if(!finished)return;
+    if(event.detail){
+      if(!canBreathe())return;
+      impact=event.detail;
+      paintPatches();
+    }else if(impact){
+      impact=null;
+      last=breathTime=0;
+      clearScene();
+      request();
+    }
+  });
   function clearScene(){
     ctx.clearRect(0,0,w,h);
     window.renderComposerLens?.(canvas);
@@ -494,6 +512,7 @@
     const left=.62+.22*cos(.44*t),right=.62+.22*sin(.52*t);
     const lift=.62*cos(.39*t),drop=.62*sin(.46*t+.8);
     for(const c of cells){
+      if(!c.exposure)continue;
       const u=(c.x-starX)/starX,v=(c.y-starY)/(orbitScale*135);
       const bend=.05*sin(5*v+3*u+.9*t)+.045*cos(13*u-2*v-.64*t);
       const height=v-.12*sin(8*u+.76*t);
@@ -506,7 +525,24 @@
       const phase=breathTime*(1.5+1.7*c.q);
       const tick=Math.floor(phase+c.q*letters.length);
       c.letter=ramp.length+tick%letters.length;
-      stamp(c,level,phase,1,gain*mask);
+      let x=c.x,y=c.y,opacity=gain*mask*c.exposure;
+      if(impact){
+        const {x0,y0,radius,k,bend}=impact;
+        const dx=x-x0,dy=y-y0,r=Math.hypot(dx,dy);
+        const passed=radius-r-bend(Math.atan2(dy,dx));
+        // Ease into the crest, then carry characters with it until they disperse.
+        const lead=48*k;
+        if(passed > -lead){
+          const trail=passed/(k*(90+65*c.q));
+          if(trail>=1 || !r)continue;
+          const push=passed<lead ? (passed+lead)**2/(4*lead) : passed;
+          const shift=push*(1+.18*c.q)/r;
+          x+=dx*shift;
+          y+=dy*shift;
+          opacity*=1-smooth(trail);
+        }
+      }
+      stamp(c,level,phase,1,opacity,x,y);
     }
     ctx.globalAlpha=1;
     window.renderComposerLens?.(canvas);
@@ -592,12 +628,12 @@
     request();
   }
   function request(){
-    if(!document.hidden&&!frame&&(!finished||canBreathe()))frame=requestAnimationFrame(draw);
+    if(!document.hidden&&!frame&&!impact&&(!finished||canBreathe()))frame=requestAnimationFrame(draw);
   }
   function draw(now){
     frame=0;
     if(finished){
-      if(!canBreathe()){last=0;return;}
+      if(impact || !canBreathe()){last=0;return;}
       if(!last)last=now;
       if(now-last>=40){
         breathTime+=min(.1,(now-last)/1000);

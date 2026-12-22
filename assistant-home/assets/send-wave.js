@@ -65,6 +65,7 @@
   function stop() {
     cancelAnimationFrame(frame);
     lens?.remove();
+    if(layer)main.dispatchEvent(new CustomEvent('send-front'));
     layer?.remove();
     layer=lens=null;
   }
@@ -129,6 +130,7 @@
       const bend=a=>swell*(.62*sin(2*a+t*1.1)+.38*sin(3*a-t*1.5+1.7));
       lens.update(x0,y0,radius,pull,energy,k,bend);
       if (age>0) {
+        main.dispatchEvent(new CustomEvent('send-front',{detail:{x0,y0,radius,k,bend}}));
         ctx.clearRect(0,0,w,h);
         const glow=smooth(p/.07)*settle;
         for (const c of grid) {
