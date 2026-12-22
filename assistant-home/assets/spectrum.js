@@ -15,6 +15,8 @@
   let w,h,dark,starX,starY,orbitScale,size,span,cells=[];
   const smooth=x=>(x=min(1,max(0,x)),x*x*(3-2*x));
   const origin=182,travel=2.65,hold=1.2,softness=.27;
+  const retreatStart=2, retreatFeather=38;
+  let retreatLength=0;
   let powerMap,progress,trough,coreScale;
   // The reference only supplies colour and silhouette. Motion remains
   // parameterized by the existing pair of elliptical trajectories.
@@ -317,20 +319,17 @@
     const phase=waveDensity*(31*f+26*max(0,f-.55)**2)+2.7*min(1,f/.39);
     // Skip the time previously spent travelling around the deleted bends.
     const arrive=travel*(min(f,.395)+.18*max(0,f-.395));
-    // The old return arcs give nearly every point on the inner strands the
-    // same time. Project onto the two remaining diagonal runs instead.
-    const along=abs(.82*u+.57*v);
-    const inner=(1-smooth((along-105)/78))*(1-smooth((abs(.82*v-.57*u)-55)/40));
-    const path=1-max(0,along-12)/222;
-    const leave=travel*(f+(path-f)*inner);
-    return {phase,arrive,leave,floor:trough[id]};
+    // One distance axis for both ends of the main ribbon. The former
+    // turn coordinates are used only for the texture and the entrance.
+    const along=abs(.91*u+.415*v);
+    const outer=smooth((abs(.415*u-.91*v)-64)/50);
+    return {phase,arrive,along,outer,leave:travel*f,floor:trough[id]};
   }
   function bezier(u,a,b){
     const v=1-u;
     return 3*u*v*(a*v+b*u)+u*u*u;
   }
   // Cubic Bézier (.12, .015, .75, .60) keeps the initial slope with a gentler finish.
-  // Use the same acceleration for the leading and trailing edges.
   function easeIn(t){
     if(t<=0||t>=1)return min(1,max(0,t));
     // Solve x(u) for elapsed time before sampling y(u).
@@ -348,7 +347,7 @@
   function sweep(t){
     return sweepDuration*easeIn(t/sweepDuration);
   }
-  function coverage(head,tail,{arrive:at,leave:exit,feather,edge}){
+  function coverage(head,tail,remaining,{arrive:at,leave:exit,feather,edge,along,outer}){
     const width=softness+.14*(1-smooth((at/travel-.22)/.14));
 
     // As in scheme 5, the softer edges arrive later and withdraw first.
@@ -356,7 +355,8 @@
     const duration=width+(.56-width)*feather;
     const end=min(sweepDuration,exit+duration-.38*edge*min(1,at/.38));
     const leave=smooth((tail-end+duration)/duration);
-    return enter*(1-leave);
+    const ribbon=smooth((remaining-along)/retreatFeather);
+    return enter*(ribbon*(1-outer)+(1-leave)*outer);
   }
   function build(){
     if(!main.querySelector('.home-composer'))return;
@@ -396,6 +396,7 @@
     if(!powerMap)prepareFlow();
     // Light ink needs a slightly wider shoulder on the pale background.
     const radius=dark?1:2;
+    retreatLength=0;
     for(let j=0;j<h/dy;j++)for(let i=0;i<w/dx;i++){
       const x=(i+.5)*dx,y=(j+.5)*dy;
       const q=rand(),letter=ramp.length+Math.floor(rand()*letters.length);
@@ -434,7 +435,9 @@
       const clear=smooth(Math.hypot(max(0,abs(x-starX)-titleHalf+3)/20,max(0,abs(y-titleY)-10)/13));
       const controls=smooth(max((abs(x-starX)-300)/50,(abs(y-rowY)-13)/20));
       const strength=power*(.68+.52*q+feather*(.26-.4*q))*(.36+.64*clear)*(.55+.45*controls);
-      cells.push({x,y,letter,strength,q,feather,edge,...timing(center<.065 ? source : index,u,v)});
+      const motion=timing(center<.065 ? source : index,u,v);
+      if(motion.outer<1)retreatLength=max(retreatLength,motion.along+retreatFeather);
+      cells.push({x,y,letter,strength,q,feather,edge,...motion});
     }
     paint(time);request();
   }
@@ -466,6 +469,8 @@
     const head=sweep(t);
     const elapsed=max(0,(t-hold)/(cycle-hold));
     const tail=sweepDuration*easeIn(elapsed);
+    // Constant projected speed through the join, including the last visible pixels.
+    const remaining=retreatLength*min(1,max(0,(cycle-t)/(cycle-retreatStart)));
     // Only the rim gathers. Each background glyph leaves on its own path.
     const gather=smooth((t-cycle+gatherDuration)/gatherDuration);
     edgeLight.gather(gather);
@@ -477,7 +482,7 @@
     const bounds=box && canvas.getBoundingClientRect();
     const hits={};
     for(const c of cells){
-      const envelope=coverage(head,tail,c);
+      const envelope=coverage(head,tail,remaining,c);
       if(!envelope)continue;
       const light=min(1,envelope*c.strength*wave(c,clock));
       stamp(c,light,glyphPhase);
