@@ -61,6 +61,42 @@
       .replace(/"/g, "&quot;");
   }
 
+  // The rounded ends bend light most. Use a neutral displacement at the
+  // centre so the middle of the label stays sharp as the lens moves.
+  function installRefraction() {
+    if (document.getElementById("category-refraction")) return;
+    var map = document.createElement("canvas");
+    var w = map.width = 180, h = map.height = 64, radius = h/2;
+    var ctx = map.getContext("2d"), pixels = ctx.createImageData(w,h);
+    for (var y=0; y<h; y++) for (var x=0; x<w; x++) {
+      var nx = x+.5 - Math.max(radius, Math.min(w-radius, x+.5)), ny = y+.5-radius;
+      var distance = Math.hypot(nx,ny);
+      var bevel = Math.min(1, Math.max(0,(distance-radius*.38)/(radius*.62)));
+      var gain = 125*bevel*bevel/Math.max(1,distance);
+      var i = 4*(y*w+x);
+      pixels.data[i] = 128-nx*gain;
+      pixels.data[i+1] = 128-ny*gain;
+      pixels.data[i+3] = 255;
+    }
+    ctx.putImageData(pixels,0,0);
+    var svg = document.createElementNS("http://www.w3.org/2000/svg","svg");
+    svg.setAttribute("aria-hidden","true");
+    svg.style.cssText = "position:absolute;width:0;height:0;pointer-events:none";
+    svg.innerHTML = `<filter id="category-refraction" color-interpolation-filters="sRGB"
+        x="0" y="0" width="100%" height="100%">
+      <feImage href="${map.toDataURL()}" width="100%" height="100%" preserveAspectRatio="none" result="lens"/>
+      <feDisplacementMap in="SourceGraphic" in2="lens" scale="7" xChannelSelector="R" yChannelSelector="G"/>
+      <feColorMatrix values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="red"/>
+      <feDisplacementMap in="SourceGraphic" in2="lens" scale="5" xChannelSelector="R" yChannelSelector="G"/>
+      <feColorMatrix values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="green"/>
+      <feDisplacementMap in="SourceGraphic" in2="lens" scale="3" xChannelSelector="R" yChannelSelector="G"/>
+      <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0"/>
+      <feBlend in2="red" mode="screen"/>
+      <feBlend in2="green" mode="screen"/>
+    </filter>`;
+    document.body.appendChild(svg);
+  }
+
   function mount(root, templates, useTemplate) {
     if (!root || !templates || !templates.length) return null;
     var state = {
@@ -159,29 +195,52 @@
       }
     }
 
+    var lensX, lensWidth, lift = 0, slideFrame;
+    var reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+
+    function moveLens(x, width, animate) {
+      cancelAnimationFrame(slideFrame);
+      var from = lensX == null ? x : lensX, oldWidth = lensWidth || width;
+      var start = performance.now(), initialLift = lift;
+      var maxStretch = Math.min(16, Math.abs(x - from) * .14);
+      var rightEdge = chips.lastElementChild.offsetLeft + chips.lastElementChild.offsetWidth;
+      function draw(now) {
+        var t = !animate || reducedMotion.matches || lensX == null ? 1 :
+          Math.max(0, Math.min(1, (now - start) / 410));
+        var progress = 1 - Math.pow(1 - t, 3) * Math.cos(t * 2.4);
+        var pulse = t === 1 ? 0 : Math.sin(Math.PI * Math.pow(t, .76));
+        lift = Math.max(initialLift * (1 - t), pulse);
+        var stretch = pulse * maxStretch;
+        lensWidth = oldWidth + (width - oldWidth) * progress + stretch;
+        var next = from + (x - from) * progress - stretch / 2;
+        lensX = Math.max(2, Math.min(rightEdge + 2 - lensWidth, next));
+        chips.style.setProperty("--pill-x", lensX + "px");
+        chips.style.setProperty("--pill-width", lensWidth + "px");
+        chips.style.setProperty("--lift", lift);
+        chips.style.setProperty("--glint", (x > from ? 1-t : t) * 100 + "%");
+        slideFrame = t < 1 ? requestAnimationFrame(draw) : 0;
+      }
+      draw(start);
+    }
+
     function positionPill(animate) {
       if (chips.hidden) return;
       var selected = chips.querySelector("mai-chip[selected]");
       if (!selected || !selected.offsetWidth) return;
       var x = selected.offsetLeft, width = selected.offsetWidth;
-      chips.toggleAttribute("data-sliding", animate === true);
-      chips.style.setProperty("--pill-x", x + "px");
-      chips.style.setProperty("--pill-width", width + "px");
+      moveLens(x, width, animate);
       // Scroll the category row only, leaving the page and keyboard focus intact.
       var left = chips.scrollLeft;
       var target = Math.max(x + width + 4 - chips.clientWidth, Math.min(left, x - 4));
       if (left !== target) chips.scrollTo({
         left: target,
-        behavior: animate && !matchMedia("(prefers-reduced-motion: reduce)").matches ? "smooth" : "instant"
+        behavior: animate && !reducedMotion.matches ? "smooth" : "instant"
       });
     }
 
     if (chips) {
-      var observer = new ResizeObserver(function (entries) {
-        // A font-weight change can resize the labels during a slide.
-        var resized = entries.some(function (entry) { return entry.target === chips; });
-        positionPill(!resized && chips.hasAttribute("data-sliding"));
-      });
+      installRefraction();
+      var observer = new ResizeObserver(function () { positionPill(!!slideFrame); });
       CATEGORIES.forEach(function (category) {
         var item = document.createElement("mai-chip");
         item.dataset.cat = category.id;

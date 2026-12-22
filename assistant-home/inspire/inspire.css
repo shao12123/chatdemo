@@ -141,10 +141,11 @@ html.theme-dark .inspire-search-clear {
 }
 
 .inspire mai-chips[data-inspire-chips] {
-  --track-fill: rgb(74 92 118 / 4%);
-  --pill-fill: rgb(255 255 255 / 88%);
-  --pill-highlight: rgb(255 255 255 / 95%);
-  --pill-shadow: rgb(32 50 76 / 12%);
+  --track-fill: rgb(69 93 124 / 6%);
+  --pill-fill: rgb(255 255 255 / 65%);
+  --pill-highlight: rgb(255 255 255 / 96%);
+  --pill-shadow: rgb(31 53 81 / 20%);
+  --prism: .68;
   position: relative;
   isolation: isolate;
   align-self: flex-start;
@@ -154,29 +155,58 @@ html.theme-dark .inspire-search-clear {
   margin: 16px -4px -4px;
   padding: 4px;
   border-radius: 999px;
-  background: var(--track-fill);
-  box-shadow: inset 0 0 0 1px var(--suggest-edge);
+  background: linear-gradient(170deg, rgb(255 255 255 / 8%), transparent 60%), var(--track-fill);
+  box-shadow: inset 0 0 0 1px var(--suggest-edge), inset 0 1px 3px rgb(0 0 0 / 5%),
+    0 1px 0 rgb(255 255 255 / 16%);
   -webkit-backdrop-filter: var(--suggest-filter);
   backdrop-filter: var(--suggest-filter);
 }
 html:is(.dark,.theme-dark) .inspire mai-chips[data-inspire-chips] {
-  --track-fill: rgb(255 255 255 / 14%);
-  --pill-fill: rgb(255 255 255 / 20%);
-  --pill-highlight: rgb(255 255 255 / 30%);
-  --pill-shadow: rgb(0 0 0 / 18%);
+  --track-fill: rgb(255 255 255 / 12%);
+  --pill-fill: rgb(255 255 255 / 13%);
+  --pill-highlight: rgb(255 255 255 / 64%);
+  --pill-shadow: rgb(0 0 0 / 34%);
+  --prism: .86;
 }
 
-/* One lens stays in the row's content coordinates as it scrolls. */
-.inspire mai-chips[data-inspire-chips]::before {
+/* The body sits behind the labels. The moving optical layer samples them above. */
+.inspire mai-chips[data-inspire-chips]::before,
+.inspire mai-chips[data-inspire-chips]::after {
   content: "";
   position: absolute;
   pointer-events: none;
-  inset: 4px auto 4px 0;
+  inset: calc(4px - 2px * var(--lift,0)) auto calc(4px - 2px * var(--lift,0)) 0;
   width: var(--pill-width, 0px);
   transform: translateX(var(--pill-x, 0px));
   border-radius: inherit;
-  background: var(--pill-fill);
-  box-shadow: inset 0 1px 0 var(--pill-highlight), 0 1px 3px var(--pill-shadow);
+}
+.inspire mai-chips[data-inspire-chips]::before {
+  background:
+    radial-gradient(85% 60% at 40% 0%,rgb(255 255 255 / 27%),transparent),
+    linear-gradient(155deg,rgb(255 255 255 / 12%),transparent 47%,rgb(255 255 255 / 7%)),
+    var(--pill-fill);
+  box-shadow: inset 0 1px 1px var(--pill-highlight), inset 0 -1px 1px rgb(255 255 255 / 45%),
+    inset 1px 0 1px rgb(255 255 255 / 40%), inset -1px 0 1px rgb(255 255 255 / 24%),
+    inset 0 -3px 5px rgb(76 99 126 / 10%), 0 1px 4px var(--pill-shadow);
+}
+.inspire mai-chips[data-inspire-chips]::after {
+  z-index: 1;
+  opacity: calc(.82 * var(--lift,0));
+  /* Preserve the legibility of the central part of every label. */
+  mask-image: linear-gradient(to right, #000 1px, #0009 6px, transparent 14px,
+    transparent calc(100% - 14px), #0009 calc(100% - 6px), #000 calc(100% - 1px));
+  /* A split rim remains visible over the flat areas between labels. */
+  box-shadow: inset 2px 1px 2px rgb(80 205 255 / var(--prism)),
+    inset -2px -1px 2px rgb(255 145 94 / var(--prism)),
+    inset -1px 2px 3px rgb(170 124 255 / 55%), inset 1px -2px 3px rgb(66 240 185 / 40%);
+  background: linear-gradient(110deg,transparent 15%,rgb(255 255 255 / 24%),transparent 72%);
+  background-size: 180% 100%;
+  background-position: var(--glint,0%) 0;
+}
+@supports (mask-image: linear-gradient(black,transparent)) {
+  .inspire mai-chips[data-inspire-chips]::after {
+    backdrop-filter: url(#category-refraction);
+  }
 }
 .inspire mai-chips[data-inspire-chips] > mai-chip {
   position: relative;
@@ -190,12 +220,8 @@ html:is(.dark,.theme-dark) .inspire mai-chips[data-inspire-chips] {
 .inspire mai-chips[data-inspire-chips] :is(mai-chip[selected] .mai-chip-btn, .mai-chip-btn:hover) {
   color: var(--mono-ink);
 }
-@media (prefers-reduced-motion: no-preference) {
-  .inspire mai-chips[data-sliding]::before {
-    transition: transform 340ms cubic-bezier(.22,.8,.24,1), width 340ms cubic-bezier(.22,.8,.24,1);
-  }
-}
 @media (forced-colors: active) {
+  .inspire mai-chips[data-inspire-chips]::after {display: none;}
   .inspire mai-chip[selected] .mai-chip-btn {outline: 2px solid Highlight;}
 }
 
