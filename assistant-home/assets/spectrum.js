@@ -541,7 +541,7 @@
   }
   function stopForInput(){
     if(finished && !mount.classList.contains('edge-lit'))return;
-    edgeLight.hide();
+    edgeLight.disperse(0);
     finish();
   }
   mount.addEventListener('focusin',event=>{
