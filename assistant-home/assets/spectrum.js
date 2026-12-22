@@ -514,6 +514,11 @@
 
   const mount=main.querySelector('.home-composer-mount');
   const editor='.home-panel textarea';
+  const composer=mount.querySelector('mai-composer');
+  function canShowRim(){
+    const field=mount.querySelector(editor);
+    return !away && field && !field.matches(':focus') && !field.value && !composer.value;
+  }
 
   const edgeLight=window.createEdgeLight(mount,reduce);
   const home=main.querySelector('.home');
@@ -544,7 +549,7 @@
     const clock=flowSpeed*waveDensity*t*2*Math.PI/glyphPeriod;
     const glyphPhase=t*2*Math.PI*10/glyphPeriod;
     // Find the leading bright glyph on the actual input boundary, including after resizing.
-    const panel=!away && contacts.size<2 && mount.querySelector('.home-panel');
+    const panel=contacts.size<2 && canShowRim() && mount.querySelector('.home-panel');
     const box=panel && panel.getBoundingClientRect();
     const bounds=box && canvas.getBoundingClientRect();
     const hits={};
@@ -628,11 +633,15 @@
     }
   });
   function resumeIfIdle(){
-    if(!away && !mount.querySelector(editor+':focus')){
-      edgeLight.resume();
-    }
+    if(canShowRim())edgeLight.resume();
   }
-  // Leaving the editor brings the whole rim back without replaying the ribbon.
+  // Suggestions set the component value before the textarea renders.
+  composer.addEventListener('input',event=>{
+    if(event.target!==composer && !event.target.matches(editor))return;
+    if(composer.value || event.target.value)edgeLight.hide();
+    else queueMicrotask(resumeIfIdle);
+  });
+  // Only an empty editor gets the rim back on blur.
   mount.addEventListener('focusout',event=>{
     if(!event.target.matches(editor))return;
     queueMicrotask(resumeIfIdle);
