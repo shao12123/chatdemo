@@ -395,19 +395,14 @@
     const top=min(w<720?176:264,max(80,h-dock.offsetHeight-173));
     starX=w/2;
     const shellHeight=shell.offsetHeight;
+    const shellHalf=shell.offsetWidth/2;
+    const quietWidth=min(starX*.58,shellHalf+16);
     starY=top+shellHeight/2;
     const rowY=top+shell.offsetHeight+27;
     // Freeze the original 1920 × 929 composition. The viewport only
     // changes the uniform magnification, never the shape of the orbit.
     const wallTop=min(h,max(h-132,top+dock.offsetHeight+85));
     orbitScale=max(w/field.width,starY/135,(wallTop-starY)/175);
-    buildTraces(shell,dx,dy);
-    if(finished){
-      if(canBreathe())paintPatches();
-      else clearScene();
-      request();
-      return;
-    }
     if(!powerMap)prepareFlow();
     // Light ink needs a slightly wider shoulder on the pale background.
     const radius=dark?1:2;
@@ -464,51 +459,16 @@
       const motion=timing(id,u,v,progress[id]*(1-join)+join*(.39+.0022*(79-depth)),
         trough[id]*(1-join)+join*.62);
       if(motion.outer<1)retreatLength=max(retreatLength,motion.along+retreatFeather);
-      cells.push({x,y,letter,strength,q,feather,edge,...motion});
+      // Keep the narrow inner tails for the opening sweep only.
+      const gap=max(abs(x-starX)-shellHalf,abs(y-starY)-shellHeight/2);
+      const exposure=smooth((abs(x-starX)-quietWidth)/(starX*.24))*smooth((gap-12)/72);
+      cells.push({x,y,letter,strength,q,feather,edge,exposure,...motion});
     }
-    paint(time);
+    if(finished) {
+      if(canBreathe())paintPatches();
+      else clearScene();
+    } else paint(time);
     request();
-  }
-
-  // Freeze one section of a send wave per breath. Only the aperture moves.
-  let traces=[], traceCrests=createWaveCrests(), traceIndex=-1;
-  const breathDuration=11.1;
-  function buildTraces(shell,dx,dy){
-    traces=[];
-    const button=shell.querySelector('.home-send');
-    if(!button)return;
-    const box=button.getBoundingClientRect(), bounds=main.getBoundingClientRect();
-    const x0=box.left-bounds.left+box.width/2;
-    const y0=box.top-bounds.top+box.height/2;
-    const profile=createWaveProfile(w,h,x0,y0,box.width/2,traceCrests);
-    traceIndex=Math.floor(breathTime/breathDuration);
-    const narrow=w-shell.offsetWidth<240;
-    const locations=narrow ? [[.24,-.87],[.77,-.68],[.67,.83],[.32,-.63]]
-      : [[.16,-.27],[.84,-.43],[.22,.22],[.78,-.72]];
-    const [u,v]=locations[traceIndex%locations.length];
-    const cx=u*w,cy=starY+v*min(starY,h*.4);
-    const direction=Math.atan2(cy-y0,cx-x0);
-    const distance=Math.hypot(cx-x0,cy-y0);
-    // Find the frame whose irregular crest runs through the chosen spot.
-    let lo=0,hi=1;
-    for(let i=0;i<10;i++){
-      const mid=(lo+hi)/2;
-      if(profile.front(mid).radius-profile.bend(direction)<distance)lo=mid;
-      else hi=mid;
-    }
-    const {radius,swell}=profile.front((lo+hi)/2);
-    const width=min(w*.34,265*profile.k),height=min(h*.33,w*.41);
-    let seed=871;
-    for(let y=dy/2;y<h;y+=dy)for(let x=dx/2;x<w;x+=dx){
-      const a=(x-cx)/width,b=(y-cy)/height;
-      if(abs(a)>1.7 || abs(b)>1.7)continue;
-      const offset=profile.bend(Math.atan2(y-y0,x-x0));
-      const d=(Math.hypot(x-x0,y-y0)-radius+offset)/profile.bandScale;
-      const q=(seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296;
-      const level=profile.band(d,offset,swell)*.78*(.58+.54*q);
-      if(level<.045)continue;
-      traces.push({x,y,a,b,level,q,feather:0,letter:ramp.length});
-    }
   }
   function stamp(c,light,phase,body,opacity=1,x=c.x,y=c.y){
     // Fade to punctuation as well as lowering alpha. No heavy glyphs in the tail.
@@ -532,10 +492,8 @@
       impact=event.detail;
       paintPatches();
     }else if(impact){
-      traceCrests=impact.crests;
       impact=null;
       last=breathTime=0;
-      if(!away && !reduce.matches)buildTraces(main.querySelector('.home-composer'),rowStep*.7,rowStep);
       clearScene();
       request();
     }
@@ -545,29 +503,31 @@
     window.renderComposerLens?.(canvas);
   }
   function canBreathe(){
-    return traces.length && !reduce.matches && !away;
+    return cells.length && !reduce.matches && !away;
   }
   function paintPatches(){
     ctx.clearRect(0,0,w,h);
-    const cycle=breathTime/breathDuration;
-    if(traceIndex!==Math.floor(cycle)){
-      buildTraces(main.querySelector('.home-composer'),rowStep*.7,rowStep);
-    }
-    const progress=cycle-traceIndex;
-    const gain=smooth(progress/.29)*smooth((1-progress)/.36)*(dark ? .62 : .7);
-    const t=breathTime*.64;
-    const driftX=.23*sin(t*.82),driftY=.32*cos(t*.64);
-    for(const c of traces){
-      // Warp a feathered aperture in two dimensions, without moving the ridge.
-      const {a,b,level}=c;
-      const u=a-driftX+.17*sin(4*b+t)+.085*sin(7*b-3*a-t*.8);
-      const v=b-driftY+.21*cos(4*a-t*.72)+.09*sin(6*a+3*b+t);
-      const mask=smooth((1-u*u-v*v)/.87);
-      if(mask<.01)continue;
+    const t=breathTime*.65;
+    const gain=smooth(t/1.6)*(dark ? .62 : .7);
+    // Offset the two moving masks so the ribbons breathe in alternation.
+    const pulse=.5-.5*cos(.87*t);
+    const left=.62+.22*cos(.44*t),right=.62+.22*sin(.52*t);
+    const lift=.62*cos(.39*t),drop=.62*sin(.46*t+.8);
+    for(const c of cells){
+      if(!c.exposure)continue;
+      const u=(c.x-starX)/starX,v=(c.y-starY)/(orbitScale*135);
+      const bend=.05*sin(5*v+3*u+.9*t)+.045*cos(13*u-2*v-.64*t);
+      const height=v-.12*sin(8*u+.76*t);
+      const a=((u+left+bend)/(.51+.13*pulse))**2+((height-lift)/.94)**2;
+      const b=((u-right-bend)/(.64-.13*pulse))**2+((height+drop)/.94)**2;
+      const mask=max(smooth(1-a)*(.45+.55*pulse),smooth(1-b)*(1-.55*pulse));
+      if(mask<.012)continue;
+      const wave=.5+.5*cos(c.phase+c.q*.8-t*2.3);
+      const level=min(1,c.strength**.7*(.65+.35*wave));
       const phase=breathTime*(1.5+1.7*c.q);
       const tick=Math.floor(phase+c.q*letters.length);
       c.letter=ramp.length+tick%letters.length;
-      let x=c.x,y=c.y,opacity=gain*mask;
+      let x=c.x,y=c.y,opacity=gain*mask*c.exposure;
       if(impact){
         const {x0,y0,radius,k,bend}=impact;
         const dx=x-x0,dy=y-y0,r=Math.hypot(dx,dy);
@@ -716,7 +676,6 @@
   function finish(){
     scatterTime=scatterColumns=null;
     finished=true;
-    cells=[];
     cancelAnimationFrame(frame);
     frame=0;
     last=0;
