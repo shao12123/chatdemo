@@ -1,5 +1,20 @@
-// One polar profile for the travelling send wave and its stationary traces.
-window.createWaveProfile = function(w,h,x0,y0,startRadius) {
+// Sample once per send. All frames and the resulting rings share this layout.
+window.createWaveCrests = function() {
+  const random=Math.random, tau=2*Math.PI;
+  const count=5+Math.floor(random()*3);
+  const gaps=Array.from({length:count},()=>.55+random());
+  const scale=tau/gaps.reduce((sum,gap)=>sum+gap,0);
+  let angle=tau*random();
+  return gaps.map(gap=>{
+    const arc=gap*scale;
+    const crest={angle,arc,height:.53+.47*random(),depth:.26+.48*random(),
+      phase:tau*random(),rate:4+random()*4,skew:.32+.36*random()};
+    angle+=arc;
+    return crest;
+  });
+};
+
+window.createWaveProfile = function(w,h,x0,y0,startRadius,crests=createWaveCrests()) {
   const {min,max,hypot,sin,cos}=Math;
   const smooth=x=>(x=min(1,max(0,x)),x*x*(3-2*x));
   const k=min(2.2,max(.6,Math.sqrt(w*h/(393*852))));
@@ -15,16 +30,33 @@ window.createWaveProfile = function(w,h,x0,y0,startRadius) {
   }
   function update(travel){
     const radius=startRadius+reach*travel;
-    // A broad swell carries smaller, uneven crests. Drive their phase by
-    // distance so they slow with the front instead of spinning in place.
     const swell=min(66*k,radius*.19)*smooth(travel/.27);
-    const phase=travel*3.6;
-    for(let i=0;i<contour.length;i++){
-      const a=i*radians-Math.PI;
-      const current=a+.075*sin(4*a-phase)+.04*sin(7*a+phase);
-      const rolling=.30*sin(3*a+phase)+.30*sin(7*current-phase*1.2);
-      const ripple=.25*sin(13*current+phase*1.2)+.15*cos(22*a-phase*1.7);
-      contour[i]=swell*(rolling+ripple);
+    // Move neighbouring crests independently, with drift bounded by their
+    // spacing. Rounded slopes keep both ends of the polar seam continuous.
+    const peaks=crests.map((c,i)=>{
+      const phase=c.phase+travel*c.rate;
+      const prev=crests[(i+crests.length-1)%crests.length];
+      return {
+        angle:c.angle+.18*min(prev.arc,c.arc)*sin(phase),
+        height:c.height*(.67+.33*cos(phase)),
+        depth:c.depth*(.74+.26*sin(phase+1.2)),
+        skew:c.skew+.11*sin(phase*.85)
+      };
+    });
+    const turn=2*Math.PI;
+    for(let i=0;i<peaks.length;i++){
+      const a=peaks[i], b=peaks[(i+1)%peaks.length];
+      const end=b.angle+(i===peaks.length-1 ? turn : 0);
+      const trough=a.angle+(end-a.angle)*a.skew;
+      const first=Math.ceil((a.angle+Math.PI)/radians);
+      const last=Math.ceil((end+Math.PI)/radians);
+      for(let j=first;j<last;j++){
+        const angle=j*radians-Math.PI;
+        const falling=angle<trough;
+        const u=falling ? (trough-angle)/(trough-a.angle) : (angle-trough)/(end-trough);
+        const height=falling ? a.height : b.height;
+        contour[j%contour.length]=swell*(a.depth-(height+a.depth)*smooth(u));
+      }
     }
     return swell;
   }

@@ -472,7 +472,7 @@
 
   // Sample successive distances on the actual wave. The rings stay fixed
   // while the breathing masks reveal different sections of their crests.
-  let traces=[];
+  let traces=[], traceCrests=createWaveCrests();
   function buildTraces(shell,dx,dy){
     traces=[];
     const button=shell.querySelector('.home-send');
@@ -481,11 +481,11 @@
     const x0=starX+box.left+box.width/2-panel.left-panel.width/2;
     const y0=starY+box.top+box.height/2-panel.top-panel.height/2;
     const start=box.width/2;
-    const {k,limit,reach}=createWaveProfile(w,h,x0,y0,start);
+    const {k,limit,reach}=createWaveProfile(w,h,x0,y0,start,traceCrests);
     const spacing=max(8*dy,51*k);
     const rings=[];
     for(let radius=start+spacing;radius<limit+spacing;radius+=spacing){
-      const ring=createWaveProfile(w,h,x0,y0,start);
+      const ring=createWaveProfile(w,h,x0,y0,start,traceCrests);
       const swell=ring.update((radius-start)/reach);
       rings.push({radius,swell,bend:ring.bend});
     }
@@ -531,7 +531,9 @@
       impact=event.detail;
       paintPatches();
     }else if(impact){
+      traceCrests=impact.crests;
       impact=null;
+      if(!away && !reduce.matches)buildTraces(main.querySelector('.home-composer'),rowStep*.7,rowStep);
       last=breathTime=0;
       clearScene();
       request();

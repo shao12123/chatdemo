@@ -77,7 +77,8 @@
     const box=button.getBoundingClientRect(), bounds=main.getBoundingClientRect();
     const x0=box.left-bounds.left+box.width/2, y0=box.top-bounds.top+box.height/2;
     const w=main.clientWidth, h=main.clientHeight;
-    const {k,reach,bend,update}=createWaveProfile(w,h,x0,y0,box.width/2);
+    const crests=createWaveCrests();
+    const {k,reach,bend,update}=createWaveProfile(w,h,x0,y0,box.width/2,crests);
     const ratio=min(devicePixelRatio,2);
     const dark=document.documentElement.matches('.dark,.theme-dark');
     const atlas=document.createElement('canvas');
@@ -128,14 +129,15 @@
       const swell=update(travel);
       lens.update(x0,y0,radius,pull,energy,k,bend);
       if (age>0) {
-        main.dispatchEvent(new CustomEvent('send-front',{detail:{x0,y0,radius,k,bend}}));
+        main.dispatchEvent(new CustomEvent('send-front',{detail:{x0,y0,radius,k,bend,crests}}));
         ctx.clearRect(0,0,w,h);
         const glow=smooth(p/.07)*settle;
         for (const c of grid) {
           const {x,y,r,angle,q}=c;
           if (r<radius-230*k-swell || r>radius+100*k+swell) continue;
-          const d=(r-radius+bend(angle))/k;
-          const lobe=.95+.32*sin(4*angle+2*t);
+          const offset=bend(angle);
+          const d=(r-radius+offset)/k;
+          const lobe=.95-.32*offset/max(1,swell);
           const band=d>0 ? smooth(1-d/78) : max(0,1+d/(180*lobe))**2.3;
           const front=glow*band*.78;
           const spark=q>.997 && d>10 && d<100 ? sin((d-10)*Math.PI/90)*energy : 0;
