@@ -243,19 +243,26 @@ html.theme-dark .home-title {
 .home-composer-mount .home-chip {
   position: absolute;
   z-index: 2;
-  top: 46px;
-  left: 18px;
+  top: calc(57px - 4px * var(--compact, 0));
+  left: 23px;
+  max-width: calc(100% - 46px);
   display: inline-flex;
   align-items: center;
   gap: 8px;
   width: fit-content;
-  height: 34px;
-  padding: 0 8px 0 5px;
+  height: 32px;
+  padding: 0 8px;
   border-radius: var(--radius-md);
   background: var(--composer-home-credits-border);
   color: var(--chat-file-ppt-foreground);
   font-size: 14px;
   line-height: 22px;
+}
+
+.home-chip-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .home-composer-mount .home-chip[hidden] {
@@ -278,14 +285,38 @@ html.theme-dark .home-title {
 }
 
 :where(.main[data-scheme]) .home .home-panel {
-  /* At the wall: 22px text, 6px gap, 28px tools and 24px padding. */
+  /* Keep the original 120/80px heights. The field takes the remaining space. */
   height: calc(120px - 40px * var(--compact, 0));
-  row-gap: calc(6px * var(--compact, 0));
+  padding: calc(16px - 4px * var(--compact, 0)) 16px;
+  row-gap: 4px;
 }
 
 .home-stage .home-panel .home-field {
-  height: calc(88px - 66px * var(--compact));
-  min-height: 22px;
+  height: calc(56px - 32px * var(--compact));
+  min-height: 24px;
+  gap: 4px;
+}
+
+.home-stage .home-panel textarea {
+  line-height: 24px;
+}
+
+.home-stage .home-credits, .home-stage .home-speed-btn {
+  height: 28px;
+  white-space: nowrap;
+}
+.home-stage .home-credits { padding-left: 8px; }
+.home-stage .home-speed { display: flex; }
+
+@media (max-width: 375px) {
+  .home-stage .home-tools, .home-stage .home-meta { gap: 4px; }
+  .home-stage .home-credits > mai-icon[name="shandian"] { display: none; }
+  .home-stage .home-credits { padding: 0 4px; }
+}
+@media (max-width: 344px) {
+  .home-stage .home-credits, .home-stage .home-credits .home-linkish { font-size: 11px; }
+  .home-stage .home-credits { padding-right: 0; }
+  .home-stage .home-speed-btn { padding: 0; }
 }
 
 html:not(.dark, .theme-dark) :where(.main[data-scheme]) .home .home-panel {
@@ -304,7 +335,13 @@ html:not(.dark, .theme-dark) :where(.main[data-scheme]) .home .home-panel:focus-
 }
 
 .home-composer-mount.has-chip mai-composer .home-panel {
-  padding-top: 48px;
+  height: calc(176px - 60px * var(--compact, 0));
+  padding-top: calc(56px - 8px * var(--compact, 0));
+}
+
+.home-composer-mount.has-chip .home-panel .home-field {
+  height: auto;
+  flex: 1;
 }
 
 .home-icon-btn {
@@ -436,7 +473,7 @@ body {
   --composer-home-mode-on-shadow: var(--mono-depth);
   --composer-home-mode-fg: var(--mono-muted);
   --composer-home-mode-fg-hover: var(--mono-ink);
-  --composer-home-placeholder: var(--mono-muted);
+  --composer-home-placeholder: color-mix(in srgb, var(--mono-ink) 48%, var(--mono-panel));
   --composer-home-suggest-fg: var(--mono-muted);
   --composer-home-suggest-hover: var(--mono-ink);
   --composer-home-credits-bg: var(--mono-raised);
