@@ -4,8 +4,8 @@ window.createEdgeLight = function (mount, reduced) {
   canvas.className = 'edge-light';
   canvas.setAttribute('aria-hidden', 'true');
   const ctx = canvas.getContext('2d');
-  const inset = 1.25, reach = 42, gravity = 460;
-  let pointer = null, clip, height;
+  const inset = 1.25, reach = 18, gravity = 460;
+  let pointer = null, clip, height, controls;
   function trackPointer(event) {
     if (!running || reduced.matches || event.pointerType === 'touch') return;
     const rect = panel.getBoundingClientRect();
@@ -15,12 +15,23 @@ window.createEdgeLight = function (mount, reduced) {
   mount.addEventListener('pointermove', trackPointer, {passive:true});
   mount.addEventListener('pointerleave', () => {pointer=null;});
   window.addEventListener('blur', () => {pointer=null;});
-  const spread = 1.5, fadeIn = .52, period = 4.2;
+  const spread = 1.5, fadeIn = .52;
+  const inhale=1.6, hold=.3, exhale=2.4, rest=.5;
+  const period=inhale+hold+exhale+rest;
+  let cycle, cycleStart, tempo, amplitude;
+  function nextCycle(){
+    cycle++;
+    tempo=.9+Math.random()*.2;
+    amplitude=.9+Math.random()*.2;
+  }
   const smooth = n => (n = Math.max(0, Math.min(1, n)), n * n * (3 - 2 * n));
   let panel, dots, start, origin, frame, last, dark, fade, running = false;
 
   function layout() {
-    const {width:w, height:h} = panel.getBoundingClientRect();
+    const {width:w, height:h,left,top} = panel.getBoundingClientRect();
+    controls=Array.from(panel.querySelectorAll('.home-plus,.home-credits,.home-speed,.home-send'))
+      .map(el=>el.getBoundingClientRect()).filter(b=>b.width && b.height)
+      .map(b=>({x:b.left-left+b.width/2,y:b.top-top+b.height/2,w:b.width/2,h:b.height/2}));
     height=h;
     const r = Math.min(parseFloat(getComputedStyle(panel).borderTopLeftRadius) || 20, w/2, h/2);
     const ratio = Math.min(devicePixelRatio, 2);
@@ -62,32 +73,42 @@ window.createEdgeLight = function (mount, reduced) {
       }else{
         d=v;offset=y<h/2 ? x-r : a+b+2*arc+w-r-x;
       }
-      if(d<inset+.85 || d>17)continue;
+      if(d<inset+.85 || d>10.8)continue;
       const p=offset/length,index=Math.floor(p*255);
-      const row=Math.max(0,(d-inset)/3.4-.5);
+      const row=Math.round((d-inset)/3.4-.5);
       const noise=random();
-      // Fixed thresholds avoid flicker. Only scattered first-row dots survive the trough.
-      const thickness=3.6+.65*Math.sin(p*44)+.5*Math.sin(p*89);
-      const sparse=row<.5 && noise<.24;
-      const threshold=sparse ? -.22 : .12+(row+.9*noise)/thickness*.82;
-      if(threshold>1.06)continue;
+      // Only the outer row remains by the controls, including at maximum density.
+      if(row>0 && nearControl(x,y,14))continue;
+      const sparse=row===0 && noise<.23;
+      const angle=p*2*Math.PI;
+      const patch=.5+.28*Math.sin(7*angle)+.22*Math.cos(13*angle);
+      const threshold=sparse ? -.2 : row===0 ? .12+.34*noise
+        : row===1 ? .60+.58*noise-.10*patch : .99+.52*noise-.16*patch;
+      if(threshold>1.18)continue;
+      // Independent local offsets, without a travelling wave around the frame.
+      const lag=.25+.095*Math.sin(4*angle)+.055*Math.cos(9*angle);
       const normalX=x-Math.max(r,Math.min(w-r,x));
       const normalY=y-Math.max(r,Math.min(h-r,y));
       const norm=Math.hypot(normalX,normalY)||1;
-      dots.push({x,y,p,ink:ink[index],threshold,seed:random(),row,
+      dots.push({x,y,p,ink:ink[index],threshold,seed:random(),row,lag,
         inwardX:-normalX/norm,inwardY:-normalY/norm,drop:null,refill:0});
     }
   }
 
+  function nearControl(x,y,padding){
+    return controls.some(b=>Math.abs(x-b.x)<b.w+padding && Math.abs(y-b.y)<b.h+padding);
+  }
+
   function repel(dot,dx,dy,distance,t,opacity,y){
-    const force=(55+115*(1-distance/reach))*(.78+.44*dot.seed);
+    const influence=smooth(1-distance/reach);
+    const force=98*influence*(.78+.44*dot.seed);
     let vx=force*dx/(distance||1),vy=force*dy/(distance||1);
     // Redirect the outward component into the panel so even the bottom row can fall.
     const inward=vx*dot.inwardX+vy*dot.inwardY;
-    const kick=Math.max(0,45+48*dot.seed-inward);
+    const kick=Math.max(0,(30+35*dot.seed)*influence-inward);
     vx+=dot.inwardX*kick;
     vy+=dot.inwardY*kick;
-    dot.drop={at:t,vx,vy,y,opacity,life:.48+.36*dot.seed};
+    dot.drop={at:t,vx,vy,y,opacity,life:.28+.22*dot.seed+.16*influence};
   }
 
   function square(x,y,ink,size,alpha){
@@ -107,30 +128,31 @@ window.createEdgeLight = function (mount, reduced) {
     ctx.save();
     ctx.clip(clip);
     const t=reduced.matches ? spread+fadeIn : Math.max(0,(now-start)/1000);
-    // One shared clock for the entire frame. No advancing phase along the rim.
+    // First reveal the whole rim, then exhale, rest, and inhale again.
     const elapsed=Math.max(0,t-spread-fadeIn);
-    const cycle=Math.floor(elapsed/period);
-    const phase=elapsed/period-cycle;
-    const breath=.5+.5*Math.cos(2*Math.PI*phase);
+    while(elapsed-cycleStart>=period*tempo){
+      cycleStart+=period*tempo;
+      nextCycle();
+    }
+    const clock=(elapsed-cycleStart)/tempo;
     for(const dot of dots){
-      const {p,x,y,seed,row,threshold}=dot;
+      const {p,x,y,seed,row,threshold,lag}=dot;
       const delta=Math.abs(p-origin);
       const distance=2*Math.min(delta,1-delta);
       const reveal=smooth((t-distance*spread)/fadeIn);
       if(!reveal)continue;
 
-      // A few receding dots stay pinned at their original cells before slowly slipping.
+      // Hide the timing seam in the pause between inhaling and exhaling.
+      const local=clock+.4-lag;
       const residue=(seed+cycle*.381966)%1;
-      let level=breath,slip=0;
-      if(phase<.5 && row>.5 && residue<.21){
-        const delay=.24+residue*2.5;
-        const held=Math.max(0,phase*period-delay);
-        const delayed=.5+.5*Math.cos(2*Math.PI*held/period);
-        const release=smooth((phase-.36)/.14);
-        level+=(delayed-breath)*(1-release);
-        slip=5*smooth((threshold-breath)/.38)**2;
-      }
-      const opacity=reveal*(.66+.3*seed)*smooth((level-threshold+.09)/.18);
+      const delay=row>0 && residue<.11 ? .20+residue*3 : 0;
+      const out=smooth((local-hold-delay-.08*seed)/exhale);
+      const rise=smooth((local-hold-exhale-rest)/inhale);
+      const breath=1-out+rise;
+      const level=breath*(1+(amplitude-1)*4*breath*(1-breath));
+      const opacity=reveal*(.67+.28*seed)*smooth((level-threshold+.115)/.23);
+      const slip=delay && !rise ? 2.8*smooth((threshold-level+.20)/.32)**2*smooth(out/.3) : 0;
+      const drift=reduced.matches || row===0 ? 0 : .38*breath*Math.sin(t*2.3+seed*6.28);
       const dx=pointer ? x-pointer.x : Infinity;
       const dy=pointer ? y+slip-pointer.y : Infinity;
       const near=pointer && !reduced.matches && dx*dx+dy*dy<reach*reach;
@@ -143,16 +165,16 @@ window.createEdgeLight = function (mount, reduced) {
           const drag=(1-Math.exp(-2.4*age))/2.4;
           const py=drop.y+drop.vy*age+gravity*age*age/2;
           const fadeOut=(1-smooth(age/drop.life))*smooth((height-py)/12+1-smooth(age/.15));
-          square(x+drop.vx*drag,py,
-                 dot.ink,2.2,drop.opacity*fadeOut);
+          const px=x+drop.vx*drag;
+          if(!nearControl(px,py,3))square(px,py,dot.ink,1.9,drop.opacity*fadeOut);
           continue;
         }
         dot.drop=null;
         dot.refill=t+.12;
       }
       if(near && dot.refill)dot.refill=t+.12;
-      const refill=dot.refill ? smooth((t-dot.refill)/.32) : 1;
-      square(x,y+slip,dot.ink,2.05+.32*seed,opacity*refill);
+      const refill=dot.refill ? smooth((t-dot.refill)/.48) : 1;
+      square(x,y+slip+drift,dot.ink,1.9+.28*seed,opacity*refill);
     }
     ctx.restore();
   }
@@ -183,6 +205,7 @@ window.createEdgeLight = function (mount, reduced) {
         const distance=(dot.x-px)**2+(dot.y-py)**2;
         if(distance<nearest){nearest=distance;origin=dot.p;}
       }
+      cycle=-1;cycleStart=0;nextCycle();
       running=true;last=-Infinity;start=performance.now();
       mount.classList.add('edge-lit');
       paint(start);
