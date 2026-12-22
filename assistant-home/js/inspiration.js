@@ -5,7 +5,6 @@
   const shell = dock.querySelector('.home-composer');
   const wall = stage.querySelector('.wall');
   const panel = shell.querySelector('.home-panel');
-  const pro = stage.querySelector('.home-pro');
   let overlapping = false;
   const back = stage.querySelector('.home-return');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
@@ -29,7 +28,8 @@
     const k = Math.min((bottom - top) / visible, .88 / height);
     wall.style.transform = top === 1 ? 'none' :
       `matrix3d(${top},0,0,0, 0,${top},0,${-k}, 0,0,1,0, 0,0,0,1)`;
-    templates?.project(top, k, visible, width, height);
+    const waist = (.12 + .35 * ease((width - 460) / 1120)) * catchUp;
+    templates?.project(top, k, visible, width, height, waist);
     // Keep heading typography upright and aligned with the projected corners.
     stage.style.setProperty('--preview-inset', (width * (1 - top) / 2) + 'px');
     stage.style.setProperty('--preview-scale', top);
@@ -51,7 +51,6 @@
     stage.style.setProperty('--progress', p);
     const shellHeight = shell.offsetHeight;
     const inputBottom = panel.getBoundingClientRect().bottom - dock.getBoundingClientRect().top;
-    const proBottom = pro.offsetTop + pro.offsetHeight;
     const bottom = Math.max(0, h - shellHeight - 18);
     const start = Math.min(width < 720 ? 176 : 264, Math.max(80, h - dock.offsetHeight - 173));
     const previewScale = .92 - .28 * ease((width - 520) / 1060);
@@ -80,7 +79,6 @@
       overlapping = meetsInput;
       home.dispatchEvent(new CustomEvent('cards-over-input', {detail: overlapping}));
     }
-    pro.classList.toggle('covered', wallY <= proBottom);
     // The 36px heading sits 12px above the wall. Fade only inside the top shade.
     const headingY = wallY - 48;
     stage.style.setProperty('--section-opacity', Math.min(1, Math.max(0, headingY / 64)));
@@ -88,9 +86,9 @@
     stage.style.setProperty('--top-shade', topShade);
     stage.style.setProperty('--shade-height', Math.max(0, shellHeight - 6) + 'px');
     // Native page scrolling owns the gesture until the wall fills the viewport.
-    templates?.sync(topShade);
-    projectWall(t, width, h, wallY, previewScale);
+    if (!atEnd && wall.classList.contains('expanded')) templates?.exit();
     wall.classList.toggle('expanded', atEnd);
+    projectWall(t, width, h, wallY, previewScale);
     back.hidden = !atEnd;
   }
   // Listen on the scroller so a gesture starting above the cards keeps
@@ -104,20 +102,19 @@
       node.scrollHeight > node.clientHeight && node.scrollTop + node.clientHeight < node.scrollHeight
     )) return;
     const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? home.clientHeight : 1;
-    const horizontal = e.shiftKey && !e.deltaX;
-    const dx = (horizontal ? e.deltaY : e.deltaX) * unit;
-    const dy = horizontal ? 0 : e.deltaY * unit;
-    if (-dy > Math.abs(dx)) return;
+    if (e.shiftKey || !e.deltaY) return;
+    const dy = e.deltaY * unit;
     const range = home.scrollHeight - home.clientHeight;
-    const remaining = Math.max(0, range - home.scrollTop);
-    if (remaining > 0 && dy <= remaining) return;
     if (!range) return;
-    e.preventDefault();
-    if (remaining > 0 || !wall.classList.contains('expanded')) {
+    const remaining = Math.max(0, range - home.scrollTop);
+    if (!wall.classList.contains('expanded')) {
+      if (dy <= remaining) return;
       home.scrollTop = range;
       position();
     }
-    templates.pan(dx, dy - remaining);
+    e.preventDefault();
+    const overflow = templates.scrollByPixels(dy - (dy > 0 ? remaining : 0));
+    if (overflow < -.01) home.scrollTop += overflow;
   }, {passive: false});
 
   function goHome() {

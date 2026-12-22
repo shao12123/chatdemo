@@ -66,7 +66,6 @@ html:is(.dark, .theme-dark) .home-shader {
   white-space: nowrap;
 }
 
-.home-pro.covered { visibility: hidden; }
 .home-pro:hover {
   filter: brightness(1.05);
 }
@@ -154,7 +153,7 @@ html:is(.dark, .theme-dark) .home-shader {
 }
 .home-community:hover, .home-community:focus-visible { color: var(--mono-ink); }
 .home-inspiration .wall:not(.expanded) { touch-action: pan-y; cursor: auto; }
-.home-inspiration .wall.expanded { touch-action: pan-up pinch-zoom; }
+.home-inspiration .wall.expanded { touch-action: pinch-zoom; cursor: ns-resize; }
 .home-inspiration .wall {
   transform-origin: 50% 0;
 }
@@ -174,7 +173,11 @@ html:is(.dark, .theme-dark) .home-shader {
 .home-inspiration .wall:not(.expanded) .card {
   clip-path: inset(0 round var(--tile-radius));
 }
-.home-inspiration .lens { top: calc(var(--row-height) / 2); }
+.home-inspiration .lens { top: 0; }
+.home-inspiration .wall .tile { height: var(--row-height); }
+.home-inspiration .wall.expanded .tile { cursor: ns-resize; }
+.home-inspiration .wall.expanded.rolling .tile:not(:focus-visible) .caption { opacity: 0; }
+.home-inspiration .wall.expanded.dragging { cursor: grabbing; }
 .home-stage { --shade-tone: 255 255 255; }
 html:is(.dark,.theme-dark) .home-stage { --shade-tone: 0 0 0; }
 .home-inspiration .shade {
@@ -186,7 +189,7 @@ html:is(.dark,.theme-dark) .home-stage { --shade-tone: 0 0 0; }
   position: absolute;
   z-index: 3;
   top: 16px;
-  left: 50%;
+  left: clamp(72px, 100% - 255px, 50%);
   transform: translateX(-50%);
   display: flex;
   align-items: center;
