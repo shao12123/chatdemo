@@ -436,7 +436,8 @@
       // Continue the main diagonal through the title to the panel. Replace
       // the reflected strands here so contact detection sees the visible path.
       const depth=abs(v);
-      const join=smooth((79-depth)/20);
+      // Limit the bridge to the centre so it never cuts the outer ribbons.
+      const join=smooth((79-depth)/20)*smooth((175-abs(u))/60);
       if(join){
         const offset=(Math.sign(v)*u-2.31*(depth-36))/15;
         const bridge=.76*Math.exp(-.5*offset*offset)*smooth(depth/10);
@@ -456,9 +457,7 @@
       if(motion.outer<1)retreatLength=max(retreatLength,motion.along+retreatFeather);
       cells.push({x,y,letter,strength,q,feather,edge,...motion});
     }
-    buildPatches(dx,dy,shell.offsetWidth,shellHeight);
     if(finished) {
-      cells=[];
       if(canBreathe())paintPatches();
       else clearScene();
     } else paint(time);
@@ -477,75 +476,37 @@
     const crest=.5+.5*cos(c.phase-clock*16);
     return c.floor+(1-c.floor)*crest*crest;
   }
-  // A fixed halftone dome. Store the distance below its rim separately
-  // from the animated aperture so the surface never shifts with the mask.
-  let patches=[], breathTime=0;
-  function buildPatches(dx,dy,shellWidth,shellHeight){
-    const radius=w*.47;
-    // Keep the apex behind the editor but expose the bright crown below it.
-    const apex=starY+shellHeight/2-12;
-    const depth=max(1,min(h-apex,mount.offsetHeight-shellHeight+119));
-    patches=[];
-    let seed=871;
-    const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
-    for(let i=0;i*dx<w;i++){
-      const x=(i+.5)*dx, u=(x-starX)/radius;
-      const r=abs(u);
-      if(r>=1)continue;
-      // Project the rim and its inward falloff into one continuous field.
-      const rim=.18*r+1.02*r*r;
-      const taper=smooth((1-r)/.24);
-      const first=max(0,Math.floor((apex+(rim-.09)*depth)/dy));
-      for(let j=first;j*dy<apex+depth;j++){
-        const y=(j+.5)*dy, v=(y-apex)/depth;
-        if(abs(x-starX)<shellWidth/2-24 && abs(y-starY)<shellHeight/2-4)continue;
-        const q=random();
-        const distance=v-rim;
-        const crest=smooth((distance+.09)/.2);
-        const shoulder=.84*Math.exp(-3.7*max(0,distance-.14));
-        // A broad highlight narrows to a diffuse vertical tip. Its soft
-        // transverse profile keeps the centre attached to both shoulders.
-        const spread=.022+.054*(1-v)+.22*Math.exp(-6*max(0,v));
-        const core=Math.exp(-.5*(u/spread)**2);
-        const density=shoulder+core*(1.23-.72*v-.62*shoulder);
-        const scatter=.63+.49*q+smooth((distance-.18)/.56)*(q-.5)*.8;
-        const light=min(1,taper*crest*density*smooth((1-v)/.27)*scatter);
-        if(light<.045)continue;
-        patches.push({x,y,u,v,q,feather:0,light,letter:ramp.length,
-          phase:9*u+4*v+q*.8,rate:1.5+random()*1.7});
-      }
-    }
-  }
-
+  // Keep the opening grid after the sweep. Only its exposure changes.
+  let breathTime=0;
   function clearScene(){
     ctx.clearRect(0,0,w,h);
     window.renderComposerLens?.(canvas);
   }
   function canBreathe(){
-    return patches.length && !reduce.matches && !away && !mount.querySelector(editor+':focus');
+    return cells.length && !reduce.matches && !away && !mount.querySelector(editor+':focus');
   }
   function paintPatches(){
     ctx.clearRect(0,0,w,h);
     const t=breathTime*.65;
     const gain=smooth(t/1.6)*(dark ? .62 : .7);
-    // The same aperture travels across the shoulders and down the crown.
-    const sweep=.59*cos(.44*t);
+    // Offset the two moving masks so the ribbons breathe in alternation.
     const pulse=.5-.5*cos(.87*t);
-    const width=.43+.19*pulse;
-    const flank=.66*sin(.52*t+.7);
-    for(const c of patches){
-      const {u,v}=c;
+    const left=.62+.22*cos(.44*t),right=.62+.22*sin(.52*t);
+    const lift=.62*cos(.39*t),drop=.62*sin(.46*t+.8);
+    for(const c of cells){
+      const u=(c.x-starX)/starX,v=(c.y-starY)/(orbitScale*135);
       const bend=.05*sin(5*v+3*u+.9*t)+.045*cos(13*u-2*v-.64*t);
-      const height=v-.39-.12*sin(8*u+.76*t);
-      const a=((u-sweep+bend)/width)**2+(height/.96)**2;
-      const b=((u-flank-bend)/.38)**2+(height/.72)**2;
-      const mask=max(smooth(1-a)*(.78+.22*pulse),smooth(1-b)*(.68-.32*pulse));
+      const height=v-.12*sin(8*u+.76*t);
+      const a=((u+left+bend)/(.51+.13*pulse))**2+((height-lift)/.94)**2;
+      const b=((u-right-bend)/(.64-.13*pulse))**2+((height+drop)/.94)**2;
+      const mask=max(smooth(1-a)*(.45+.55*pulse),smooth(1-b)*(1-.55*pulse));
       if(mask<.012)continue;
-      const wave=.5+.5*cos(c.phase-t*2.3);
-      const level=c.light*(.61+.39*wave);
-      const tick=Math.floor(breathTime*c.rate+c.q*letters.length);
+      const wave=.5+.5*cos(c.phase+c.q*.8-t*2.3);
+      const level=min(1,c.strength**.7*(.65+.35*wave));
+      const phase=breathTime*(1.5+1.7*c.q);
+      const tick=Math.floor(phase+c.q*letters.length);
       c.letter=ramp.length+tick%letters.length;
-      stamp(c,level,breathTime*c.rate,1,gain*mask);
+      stamp(c,level,phase,1,gain*mask);
     }
     ctx.globalAlpha=1;
     window.renderComposerLens?.(canvas);
@@ -621,7 +582,6 @@
     frame=0;
     last=0;
     breathTime=0;
-    cells=[];
     clearScene();
     edgeLight.backgroundCleared();
   }
