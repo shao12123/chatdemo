@@ -481,15 +481,16 @@
   // from the animated aperture so the surface never shifts with the mask.
   let patches=[], breathTime=0;
   function buildPatches(dx,dy,shellWidth,shellHeight){
-    const radius=w*.54;
-    const rise=min(h*.54,w*.32);
-    const apex=starY-shellHeight/2-min(100,rise*.36);
+    const radius=w*.47;
+    const rise=min(h*.47,w*.28);
+    const apex=starY-shellHeight/2-min(64,rise*.32);
     const thickness=min(158,max(64,rise*.37));
     patches=[];
     let seed=871;
     const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
     for(let i=0;i*dx<w;i++){
       const x=(i+.5)*dx, u=(x-starX)/radius;
+      if(abs(u)>=.93)continue;
       const rim=apex+rise*(1-Math.sqrt(1-u*u));
       const taper=smooth((.93-abs(u))/.21);
       const first=max(0,Math.floor((rim-.16*thickness)/dy));
@@ -516,7 +517,7 @@
   }
   function paintPatches(){
     ctx.clearRect(0,0,w,h);
-    const t=breathTime;
+    const t=breathTime*.65;
     const gain=smooth(t/1.6)*(dark ? .62 : .7);
     // Two soft openings drift over the arc with independent, changing contours.
     const left=-.46-.29*cos(.48*t),right=.46+.29*sin(.42*t);
@@ -531,9 +532,9 @@
       if(mask<.012)continue;
       const wave=.5+.5*cos(c.phase-t*2.3);
       const level=c.light*(.61+.39*wave);
-      const tick=Math.floor(t*c.rate+c.q*letters.length);
+      const tick=Math.floor(breathTime*c.rate+c.q*letters.length);
       c.letter=ramp.length+tick%letters.length;
-      stamp(c,level,t*c.rate,1,gain*mask);
+      stamp(c,level,breathTime*c.rate,1,gain*mask);
     }
     ctx.globalAlpha=1;
     window.renderComposerLens?.(canvas);
