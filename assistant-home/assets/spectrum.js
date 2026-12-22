@@ -483,7 +483,12 @@
   function buildPatches(dx,dy,shellWidth,shellHeight){
     const radius=w*.47;
     const rise=min(h*.47,w*.28);
-    const apex=starY-shellHeight/2-min(64,rise*.32);
+    const inset=36;
+    const apex=starY+shellHeight/2-inset;
+    // The central point continues beyond the suggestion chips into the gap
+    // above the first gallery row, even when the chips wrap on mobile.
+    const pointLength=max(1,min(h-apex,inset+mount.offsetHeight-shellHeight+106));
+    const pointWidth=min(radius*.32,pointLength*1.25);
     const thickness=min(158,max(64,rise*.37));
     patches=[];
     let seed=871;
@@ -494,15 +499,20 @@
       const rim=apex+rise*(1-Math.sqrt(1-u*u));
       const taper=smooth((.93-abs(u))/.21);
       const first=max(0,Math.floor((rim-.16*thickness)/dy));
-      for(let j=first;j*dy<min(h,rim+1.65*thickness);j++){
+      const lateral=abs(x-starX)/pointWidth;
+      const end=max(rim+1.65*thickness,lateral<1 ? apex+pointLength : 0);
+      for(let j=first;j*dy<min(h,end);j++){
         const y=(j+.5)*dy, v=(y-rim)/thickness;
         if(abs(x-starX)<shellWidth/2-24 && abs(y-starY)<shellHeight/2-4)continue;
         const q=random();
         const crest=smooth((v+.16)/.28);
-        const body=Math.exp(-max(0,v-.12)*(2.3-1.3*Math.exp(-u*u*45)));
-        const light=taper*crest*body*smooth((1.65-v)/.55)*(.64+.36*q);
+        const body=Math.exp(-max(0,v-.12)*2.3)*smooth((1.65-v)/.55);
+        const depth=max(0,(y-apex)/pointLength);
+        const width=max(.025,1-depth)**1.45;
+        const point=smooth((width-lateral)/(.025+.47*width))*smooth((1-depth)/.18);
+        const light=taper*crest*max(body,point*(1-.42*depth))*(.64+.36*q);
         if(light<.045)continue;
-        patches.push({x,y,u,v,q,feather:0,light,letter:ramp.length,
+        patches.push({x,y,u,v,q,point,depth,feather:0,light,letter:ramp.length,
           phase:9*u+4*v+q*.8,rate:1.5+random()*1.7});
       }
     }
@@ -522,13 +532,16 @@
     // Two soft openings drift over the arc with independent, changing contours.
     const left=-.46-.29*cos(.48*t),right=.46+.29*sin(.42*t);
     const pulse=.5+.5*cos(.87*t);
+    const center=.5+.5*sin(.87*t);
     for(const c of patches){
       const {u,v}=c;
       const bend=.075*sin(5*v+3*u+.9*t)+.055*cos(13*u-2*v-.64*t);
       const height=v-.27-.21*sin(8*u+.76*t);
       const a=((u-left+bend)/(.26+.105*pulse))**2+(height/.85)**2;
       const b=((u-right+bend)/(.365-.105*pulse))**2+(height/.94)**2;
-      const mask=max(smooth(1-a)*(.42+.58*pulse),smooth(1-b)*(1-.58*pulse));
+      // Follow the point in its own coordinates, outside the shallow rim mask.
+      const reveal=c.point*smooth((center+.37-c.depth+.08*bend)/.44);
+      const mask=max(reveal,smooth(1-a)*(.42+.58*pulse),smooth(1-b)*(1-.58*pulse));
       if(mask<.012)continue;
       const wave=.5+.5*cos(c.phase-t*2.3);
       const level=c.light*(.61+.39*wave);
