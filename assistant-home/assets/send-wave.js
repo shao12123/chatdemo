@@ -116,6 +116,14 @@
       const cell={x,y,r,angle,q,opacity,feather:0,letter:ramp.length+Math.floor(q*letters.length)};
       grid.push(cell);
     }
+    // Sample a closed contour once per frame for the lens, ribbons and ink.
+    const contour=new Float32Array(512);
+    const radians=2*Math.PI/contour.length;
+    function bend(angle) {
+      const index=(angle+Math.PI)/radians;
+      const i=Math.floor(index), f=index-i;
+      return contour[i%contour.length]*(1-f)+contour[(i+1)%contour.length]*f;
+    }
     const start=performance.now();
     function draw(now) {
       const t=max(0,(now-start)/1000), age=t-.25;
@@ -126,8 +134,17 @@
       const pull=14.4*smooth(t/.25)*(1-smooth(age/.22));
       const settle=1-smooth((p-.2)/.35);
       const energy=smooth(p/.05)*settle;
-      const swell=13.2*k*smooth(travel/.3);
-      const bend=a=>swell*(.62*sin(2*a+t*1.1)+.38*sin(3*a-t*1.5+1.7));
+      // A broad swell carries smaller, uneven crests. Drive their phase by
+      // distance so they slow with the front instead of spinning in place.
+      const swell=min(66*k,radius*.19)*smooth(travel/.27);
+      const phase=travel*3.6;
+      for(let i=0;i<contour.length;i++){
+        const a=i*radians-Math.PI;
+        const current=a+.075*sin(4*a-phase)+.04*sin(7*a+phase);
+        const rolling=.30*sin(3*a+phase)+.30*sin(7*current-phase*1.2);
+        const ripple=.25*sin(13*current+phase*1.2)+.15*cos(22*a-phase*1.7);
+        contour[i]=swell*(rolling+ripple);
+      }
       lens.update(x0,y0,radius,pull,energy,k,bend);
       if (age>0) {
         main.dispatchEvent(new CustomEvent('send-front',{detail:{x0,y0,radius,k,bend}}));
@@ -135,7 +152,7 @@
         const glow=smooth(p/.07)*settle;
         for (const c of grid) {
           const {x,y,r,angle,q}=c;
-          if (r<radius-250*k || r>radius+114*k) continue;
+          if (r<radius-230*k-swell || r>radius+100*k+swell) continue;
           const d=(r-radius+bend(angle))/k;
           const lobe=.95+.32*sin(4*angle+2*t);
           const band=d>0 ? smooth(1-d/78) : max(0,1+d/(180*lobe))**2.3;
