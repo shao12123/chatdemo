@@ -523,6 +523,7 @@
     cells=[];
     ctx.clearRect(0,0,w,h);
     window.renderComposerLens?.(canvas);
+    edgeLight.backgroundCleared();
   }
   function request(){
     if(!finished&&!document.hidden&&!frame)frame=requestAnimationFrame(draw);

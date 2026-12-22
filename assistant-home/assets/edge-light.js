@@ -37,7 +37,8 @@ window.createEdgeLight = function (mount, reduced) {
   window.addEventListener('blur', () => {pointer=null;});
   const spread = 1.65, growTime = .22, pitch = 3.2;
   const origins = [];
-  const lapSeconds=3, brightLength=.25, tailLength=.20;
+  const lapSeconds=5, brightLength=.13, tailLength=.30;
+  let clearedAt=Infinity;
   let lap=0, launch=0, blend=0;
   let revealDuration, scattering=false, scrollTime=0;
   const {columns,rows,fps,data}=window.edgePattern;
@@ -221,14 +222,24 @@ window.createEdgeLight = function (mount, reduced) {
       // p measures clockwise arc length, including the four rounded corners.
       // Wrap the distance behind the head so the tail crosses p=0 seamlessly.
       const behind=(launch+lap-dot.p+1)%1;
-      const head=smooth(behind/.045);
-      const core=1-smooth((behind-.055)/(brightLength-.055));
-      const tail=1-smooth((behind-brightLength)/tailLength);
-      const sweep=head*(.62*core+.38*tail);
-      const base=(.15+.20*min(1,light))*(row===0 ? .55+.45*density : light);
-      const fill=smooth((.50+.62*sweep+.18*cluster-.23*row-dot.seed+.08)/.25);
-      const highlight=sweep*fill*(.74+.16*recorded+.10*shine);
-      const orbit=base+(1-base)*highlight+.18*dot.hover*light;
+      const lead=.055;
+      // Each row joins at a slightly different point. Keep a continuous
+      // spine at the rim while the inner rows break into moving patches.
+      const ripple=sin(.082*x+.072*y-12*phase+.6*row);
+      const width=brightLength+.018*slow;
+      const distance=behind-lead;
+      const core=smooth((distance+lead)/lead)*(1-smooth(distance/width));
+      const tail=1-smooth((distance-width)/tailLength);
+      const wake=smooth((distance+lead)/lead)*tail;
+      const activity=.55*cluster+.25*recorded+.20*(.5+.5*ripple);
+      const fill=smooth((.94*core+.33*wake+.48*activity-.24*row-dot.seed+.06)/.28);
+      const peak=core*(.68+.24*activity+.08*ripple);
+      const streak=wake*(.22+.27*activity);
+      const highlight=(peak+(1-peak)*streak)*fill;
+      // Sparse traces fade in place. Avoid a continuous outline between passes.
+      const trace=smooth((.11+.15*cluster-.055*row-dot.seed)/.07);
+      const base=trace*(.05+.10*min(1,light));
+      const orbit=base+(1-base)*highlight+.24*dot.hover*light;
       light+=(orbit-light)*blend;
     }
     const value=light*guard*settings.intensity/75;
@@ -258,9 +269,10 @@ window.createEdgeLight = function (mount, reduced) {
     // Integrate velocity so changing flow never jumps to another frame.
     const cycle=2*Math.PI;
     const elapsed=dt*settings.flow/100;
-    const afterReveal=Math.max(0,t-revealDuration);
-    blend=reduced.matches ? 0 : smooth(afterReveal/.48);
-    lap=(lap+Math.min(dt,afterReveal)*settings.flow/(100*lapSeconds))%1;
+    // The ribbon clears once per page. Every new reveal must also finish.
+    const orbitAge=Math.max(0,Math.min(t-revealDuration,(now-clearedAt)/1000));
+    blend=reduced.matches ? 0 : smooth(orbitAge/.65);
+    lap=(lap+Math.min(dt,orbitAge)*settings.flow/(100*lapSeconds))%1;
     phase=(phase+cycle*elapsed/33.6)%cycle;
     cursor=(cursor+elapsed*fps)%frames;
     const current=Math.floor(cursor), next=(current+1)%frames;
@@ -315,15 +327,18 @@ window.createEdgeLight = function (mount, reduced) {
   function begin(){
     panel=mount.querySelector('.home-panel');
     panel.append(canvas);
+    lap=blend=cursor=phase=0;
     layout();
     resize.observe(panel);
-    lap=blend=cursor=phase=0;
     running=true;last=-Infinity;start=performance.now();
     mount.classList.add('edge-lit');
     paint(start);
   }
 
   return {
+    backgroundCleared(){
+      if(clearedAt===Infinity)clearedAt=performance.now();
+    },
     contact(x,y){
       if(running && origins.some(origin=>origin.y===y))return;
       origins.push({x,y,at:running ? (performance.now()-start)/1000 : 0});
