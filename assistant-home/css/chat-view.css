@@ -4,22 +4,52 @@
   position: absolute;
   inset: 0;
   overflow: hidden;
-  color: var(--mono-ink);
-  background: transparent;
+  --surface: #fff;
+  --chat-accent: #0a59f7;
+  --chat-label: #98a2b3;
+  --chat-stroke: #e7e9ee;
+  --chat-inset: #f6f7f9;
+  font-family: Inter, "PingFang SC", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  color: #000;
+  background: #e9ebee;
+  padding: 8px;
+}
+html:is(.dark,.theme-dark) .chat-view {
+  --surface: #111216;
+  --chat-accent: color-mix(in srgb,#317af7 85%,white);
+  --chat-label: rgb(255 255 255 / 60%);
+  --chat-stroke: #292b2e;
+  --chat-inset: #191a1d;
+  background: #090b0e;
+  color: white;
+}
+.chat-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  container-type: inline-size;
+  background: var(--surface);
+  border: 1px solid var(--component-border);
+  border-radius: 24px;
+  box-shadow: var(--shadow);
 }
 .chat-view[hidden] { display: none; }
 .chat-view .chat-head {
   display: flex;
   align-items: center;
   gap: 8px;
+  justify-content: space-between;
   flex: none;
   height: 60px;
   padding: 0 20px;
 }
 .chat-head h2 {
   margin: 0;
-  font-size: 16px;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 500;
   line-height: 24px;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -47,14 +77,38 @@
   overflow-wrap: anywhere;
   padding: 10px 14px;
   font-size: 14px;
-  line-height: 22px;
+  line-height: 24px;
 }
 html:is(.dark,.theme-dark) .chat-view .user-msg {background: #0a1831; color: #fff;}
 .chat-view .assistant-turn {margin: 20px 0 12px; gap: 8px;}
 .chat-view .think-row {margin: 0; min-height: 50px;}
-.chat-view .think-name {color: inherit;}
-.chat-view .think-status {font-size: 13px; line-height: 20px; color: var(--mono-muted);}
-.chat-view .assistant-turn p {margin: 0; line-height: 24px; font-size: 15px;}
+.chat-view .think-name {color: #1c2330; font-size: 16px; line-height: 24px; font-weight: 600;}
+html:is(.dark,.theme-dark) .chat-view .think-name {color: white;}
+.chat-view .think-status {
+  display: flex;
+  gap: 8px;
+  margin-top: -2px;
+  color: var(--chat-label);
+  font-size: 12px;
+  line-height: 22px;
+}
+.chat-progress {width: min(436px,100%);}
+.chat-progress summary {cursor: pointer; width: fit-content; list-style: none;}
+.chat-progress summary::-webkit-details-marker {display: none;}
+.chat-progress :is(.think-meta,.think-chev-box,.exec-bar) {display: flex; align-items: center;}
+.chat-progress .think-chev-box {justify-content: center; width: 20px; height: 20px;}
+.chat-progress[open] .think-chev {transform: rotate(180deg);}
+.chat-progress .exec {
+  margin-top: 8px;
+  border: 1px solid var(--chat-stroke);
+  border-radius: 12px;
+  color: var(--text-color-secondary);
+  font-size: 12px;
+  line-height: 22px;
+}
+.chat-progress .exec-bar {padding: 8px 12px; gap: 8px; color: inherit; font: inherit;}
+.chat-progress .exec-list {margin: 0 10px 10px; padding: 8px 10px 8px 26px; border-radius: 8px; background: var(--chat-inset); list-style: disc;}
+.chat-view .assistant-turn p {margin: 0; line-height: 24px; font-size: 14px;}
 .chat-view .composer-wrap {
   width: min(var(--messages-max-width), calc(100% - 40px));
   margin: 0 auto;
@@ -73,24 +127,26 @@ html:is(.dark,.theme-dark) .chat-view .user-msg {background: #0a1831; color: #ff
   box-shadow: 0 2px 4px rgb(0 0 0 / 4%);
 }
 html:is(.dark,.theme-dark) .chat-view .composer.composer-figma {
-  background: var(--bg-color-secondarycontainer);
-  border-color: var(--component-border);
+  background: #191a1d;
+  border-color: #434448;
   box-shadow: none;
 }
-.main .chat-view .composer.composer-figma:focus-within {border-color: var(--chat-figma-send);}
+.main .chat-view .composer.composer-figma:focus-within {border-color: var(--chat-accent);}
 .chat-view .composer.composer-figma textarea {
   min-width: 0;
-  min-height: 22px;
-  max-height: 88px;
-  height: 22px;
+  min-height: 24px;
+  max-height: 96px;
+  height: 24px;
   font-size: 14px;
-  line-height: 22px;
+  line-height: 24px;
   padding: 0 8px;
   background: transparent;
   color: inherit;
 }
+.chat-view .composer.composer-figma .composer-plus {width: 28px; height: 28px;}
 .chat-view .composer.composer-figma .composer-tools {gap: 8px; margin: 0; padding: 0; flex: none;}
-.chat-view .composer.composer-figma .composer-send {width: 32px; height: 32px;}
+.chat-view .composer.composer-figma .composer-send {width: 32px; height: 32px; background: var(--chat-accent); color: white;}
+.chat-view .composer.composer-figma .composer-send:disabled {opacity: .5;}
 .chat-view .composer.composer-figma .composer-send svg {color: #fff;}
 .main[data-chat-entering] .home-inspiration::after,
 .main[data-chat-entering] .home-inspiration .shade,
@@ -98,3 +154,34 @@ html:is(.dark,.theme-dark) .chat-view .composer.composer-figma {
   opacity: 0;
   transition: opacity 170ms ease-out;
 }
+
+
+/* The weather demo's SVG face, shared by the message and draggable assistant. */
+.chat-view .ai-face {display: block; position: relative; width: 36px; height: 36px; flex: none;}
+.chat-view .ai-face-art {position: absolute; left: 1.15px; top: 1.82px; transform: scale(.6733,.6731); transform-origin: top left;}
+.chat-view :is(.ai-face-art,.ai-blink) {width: 50.0452px; height: 50.0452px;}
+.chat-view :is(.ai-face-orb,.ai-blink,.ai-sclera,.ai-pupil) {position: absolute; inset: 0;}
+.chat-view :is(.ai-face-orb,.ai-blob-eyes) {display: block; overflow: visible;}
+.chat-view .ai-shut {display: none;}
+.chat-view .ai-sclera {transform: translate(var(--eye-x,0px),var(--eye-y,0px));}
+.chat-view .ai-pupil {transform: translate(calc(var(--eye-x,1.3px)*1.45),calc(var(--eye-y,0px)*1.45));}
+html:is(.dark,.theme-dark) .chat-view .ai-face-orb g {filter: url(#ai-blob-shade-dark);}
+html:is(.dark,.theme-dark) .chat-view .ai-face-orb path {fill: #978eff;}
+.chat-view .ai-float {
+  position: absolute;
+  right: 8px;
+  bottom: 4px;
+  width: 64px;
+  height: 64px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.chat-view .ai-float:active {cursor: grabbing;}
+.ai-float .ai-face {pointer-events: none; transform: scale(1.78); transform-origin: top left;}
+@container (max-width: 900px) { .chat-panel .ai-float {display: none;} }
+@media (prefers-reduced-motion: no-preference) {
+  .chat-view :is(.ai-sclera,.ai-pupil) {transition: transform 110ms ease-out;}
+  .ai-float .ai-blink {transform-origin: 50% 46.6%; animation: chat-blink 4s infinite;}
+}
+@keyframes chat-blink {0%,94%,98%,100% {transform: scaleY(1);} 96% {transform: scaleY(.08);}}

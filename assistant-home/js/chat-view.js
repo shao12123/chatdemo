@@ -6,6 +6,34 @@ window.createChatView = function(main,home,composer) {
   const follow=chat.querySelector('mai-composer');
   const back=chat.querySelector('.chat-back');
   const title=document.title;
+  const avatar=()=>document.querySelector('#chat-avatar').content.firstElementChild.cloneNode(true);
+  const floater=chat.querySelector('.ai-float');
+  floater.append(avatar());
+  let drag;
+  floater.addEventListener('pointerdown',event=>{
+    if(event.button!==0)return;
+    const box=floater.getBoundingClientRect();
+    drag={dx:event.clientX-box.x,dy:event.clientY-box.y};
+    floater.setPointerCapture(event.pointerId);
+  });
+  floater.addEventListener('lostpointercapture',()=>{drag=null;});
+  chat.addEventListener('pointermove',event=>{
+    if(drag){
+      const panel=floater.parentElement.getBoundingClientRect();
+      floater.style.left=Math.max(0,Math.min(panel.width-64,event.clientX-panel.x-drag.dx))+'px';
+      floater.style.top=Math.max(0,Math.min(panel.height-64,event.clientY-panel.y-drag.dy))+'px';
+    }
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    for(const face of chat.querySelectorAll('.ai-face')){
+      const box=face.getBoundingClientRect();
+      const x=event.clientX-box.x-box.width/2,y=event.clientY-box.y-box.height/2;
+      const r=Math.hypot(x,y);
+      const weight=face.parentElement===floater ? 1 : Math.min(1,Math.max(0,(112-r)/36));
+      const scale=weight*4.5/Math.max(72,r);
+      face.style.setProperty('--eye-x',x*scale+'px');
+      face.style.setProperty('--eye-y',y*scale+'px');
+    }
+  });
   // A full reload starts a fresh demo without saving prompt text.
   if(location.hash==='#conversation')history.replaceState(null,'',location.pathname+location.search);
   let replyTimer, pending;
@@ -25,13 +53,25 @@ window.createChatView = function(main,home,composer) {
     user.textContent=text;
     const answer=document.createElement('div');
     answer.className='assistant-turn';
-    answer.innerHTML='<div class="think-row"><img src="assets/moreai-face.png" width="36" height="36" alt=""><span class="think-name">MoreAI</span></div><span class="think-status">思考中…</span><p hidden></p>';
+    answer.innerHTML=`
+      <div class="think-row"><span class="think-name">MoreAI</span></div>
+      <div class="think-status">思考中…</div>
+      <p hidden></p>`;
+    answer.querySelector('.think-row').prepend(avatar());
     log.append(user,answer);
     pending=answer;
     const scroll=chat.querySelector('.messages');
     scroll.scrollTop=scroll.scrollHeight;
     replyTimer=setTimeout(()=>{
-      answer.querySelector('.think-status').textContent='已完成 · '+Math.round((performance.now()-started)/1000)+' 秒';
+      const seconds=Math.round((performance.now()-started)/1000);
+      answer.querySelector('.think-status').outerHTML=`
+        <details class="chat-progress">
+          <summary class="think-status">已完成<span class="think-meta">${seconds} 秒<span class="think-chev-box"><svg class="think-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></span></summary>
+          <div class="exec">
+            <div class="exec-bar"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="#12b76a" stroke-width="1.5"/><path d="M5.2 8.1 7.1 10 10.8 6.1" fill="none" stroke="#12b76a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>已执行 2 个步骤</div>
+            <ol class="exec-list"><li>接收消息</li><li>生成演示回复</li></ol>
+          </div>
+        </details>`;
       answer.querySelector('p').hidden=false;
       answer.querySelector('p').textContent=mode ?
         prompts[mode] || '你希望得到什么形式的结果？可以告诉我使用场景、受众或篇幅要求。' :
@@ -45,7 +85,7 @@ window.createChatView = function(main,home,composer) {
     if(!field)return;
     field.rows=1;
     field.style.height='auto';
-    field.style.height=Math.min(88,field.scrollHeight)+'px';
+    field.style.height=Math.min(96,field.scrollHeight)+'px';
   }
   follow.addEventListener('input',resizeInput);
   const labels={upload:'上传文件',kb:'知识库',template:'灵感社区',tools:'工具',expert:'专家',skill:'技能',connector:'连接器'};
