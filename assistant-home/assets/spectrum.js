@@ -378,7 +378,7 @@
     }
     const dy=rowHeight(w,h),dx=dy*.7;
     rowStep=dy;
-    scatterColumns=null;
+    fragments=null;
     size=prepareAtlas(atlas,dy,ratio,dark);span=size/ratio;
 
     let seed=871;
@@ -584,46 +584,36 @@
   });
 
   const {scatterAt,duration:scatterDuration}=window.asciiBreakup;
-  let rowStep, scatterTime=null, scatterColumns=null;
-  // Anchor the original breakup frames to the ridges visible at interruption.
-  function mapBreakup(columns){
+  let rowStep, scatterTime=null, fragments=null;
+  // Give each visible glyph its own source in the two original scatter
+  // fields. Keep the clicked frame's shape without tracing its centreline.
+  function breakupSources(){
     const first=scatterAt(0);
-    const result=[];
-    for(const [x,points] of columns){
-      const right=x>w/2;
-      const col=right?5+79*(2*x/w-1):80*2*x/w;
-      let total=0,moment=0;
-      for(let row=0;row<55;row++){
-        const value=first.read(right,col,row);
-        total+=value;moment+=row*value;
+    return [false,true].map(right=>{
+      const sources=[];
+      for(let y=0;y<55;y++)for(let x=0;x<85;x++){
+        const light=first.read(right,x,y);
+        if(light>.32)sources.push({x,y,light});
       }
-      if(!total)continue;
-      const anchor=round(moment/total);
-      const ridges=[];
-      for(const point of points.sort((a,b)=>b.light-a.light)){
-        if(ridges.every(r=>abs(point.y-r.y)>rowStep*20))ridges.push(point);
-      }
-      result.push({x,right,col,anchor,ridges});
-    }
-    return result;
+      return sources;
+    });
   }
   function paintBreakup(frame){
-    for(const {x,right,col,anchor,ridges} of scatterColumns){
-      for(let row=0;row<55;row++){
-        const sample=frame.read(right,col,row);
-        if(!sample)continue;
-        for(const ridge of ridges){
-          const y=ridge.y+(row-anchor)*rowStep;
-          if(y<0||y>=h)continue;
-          let value=sample*ridge.light;
-          if(value<.055)continue;
-          if(!dark)value=value**.86;
-          const level=min(14,max(1,round(1+value*13)));
-          const glyph=level===5||level===7?chars.length-1:level;
-          ctx.globalAlpha=(.045+.88*value)*frame.opacity*frame.blend*(dark?1:.96);
-          ctx.drawImage(atlas,glyph*size,0,size,size,x-span/2,y-span/2,span,span);
-        }
-      }
+    const spread=1-Math.exp(-scatterTime*1.75);
+    const step=max(7,min(12,w/120,h/90));
+    for(const part of fragments){
+      const {cell,source,right,brightness,vx,vy}=part;
+      const sx=vx*spread,sy=vy*spread;
+      const sample=frame.read(right,source.x+sx,source.y+sy);
+      let value=brightness*min(1,sample/source.light);
+      if(value<.055)continue;
+      if(!dark)value=value**.86;
+      const level=min(14,max(1,round(1+value*13+(cell.q-.5)*(1.65-.8*frame.blend))));
+      const glyph=level===5||level===7?chars.length-1:level;
+      const x=cell.x+round(sx*step/rowStep)*rowStep*.7;
+      const y=cell.y+round(sy*step/rowStep)*rowStep;
+      ctx.globalAlpha=(.045+.88*value)*frame.opacity*frame.blend*(dark?1:.96);
+      ctx.drawImage(atlas,glyph*size,0,size,size,x-span/2,y-span/2,span,span);
     }
   }
   function paint(t){
@@ -642,12 +632,13 @@
     const glyphPhase=t*2*Math.PI*10/glyphPeriod;
     // Find the leading bright glyph on the actual input boundary, including after resizing.
     const breakup=scatterTime===null ? null : scatterAt(scatterTime);
-    const columns=breakup && !scatterColumns ? new Map() : null;
+    const sources=breakup && !fragments ? breakupSources() : null;
+    if(sources)fragments=[];
     const panel=!breakup && contacts.size<2 && canShowRim() && mount.querySelector('.home-panel');
     const box=panel && panel.getBoundingClientRect();
     const bounds=box && canvas.getBoundingClientRect();
     const hits={};
-    const visible=breakup && !columns && breakup.blend===1 ? [] : cells;
+    const visible=breakup && !sources && breakup.blend===1 ? [] : cells;
     for(const c of visible){
       const distance=(remaining-c.along)/retreatFeather;
       const envelope=coverage(head,tail,distance,c);
@@ -658,9 +649,15 @@
       const light=min(1,envelope*body*c.strength*wave(c,clock));
       if (light < .016) continue;
       const contrast=light+opening*c.feather*light*(1-light)*1.45;
-      if(columns && contrast>=.055){
-        if(!columns.has(c.x))columns.set(c.x,[]);
-        columns.get(c.x).push({y:c.y,light:min(1,contrast)});
+      if(sources && contrast>=.055){
+        const right=c.x>starX;
+        const pool=sources[Number(right)];
+        const source=pool[Math.floor(c.q*pool.length)];
+        const angle=(c.q*157%1)*2*Math.PI;
+        const speed=3+12*(c.q*37%1);
+        const vx=(right?1:-1)*(5+source.x/18)+cos(angle)*speed;
+        const vy=(right?6:-7)+sin(angle)*speed;
+        fragments.push({cell:c,source,right,brightness:min(1,contrast),vx,vy});
       }
       stamp(c,min(1,contrast),glyphPhase,body,breakup ? 1-breakup.blend : 1);
       if(!box || light<=.075)continue;
@@ -672,10 +669,7 @@
       if(dx<20 && Math.hypot(20-dx,20-dy)>20)continue;
       hits[side]={light,x:x/box.width};
     }
-    if(breakup){
-      if(columns)scatterColumns=mapBreakup(columns);
-      paintBreakup(breakup);
-    }
+    if(breakup)paintBreakup(breakup);
     for(const side of Object.keys(hits)){
       contacts.add(side);
       edgeLight.contact(hits[side].x,side==='top' ? 0 : 1);
@@ -685,7 +679,7 @@
   }
 
   function finish(){
-    scatterTime=scatterColumns=null;
+    scatterTime=fragments=null;
     finished=true;
     cancelAnimationFrame(frame);
     frame=0;
@@ -717,7 +711,7 @@
       last=now;
       if(scatterTime!==null){
         scatterTime+=dt;
-        if(scatterTime>=scatterDuration || (scatterColumns?.length===0 && scatterTime>=.22)){
+        if(scatterTime>=scatterDuration || (fragments?.length===0 && scatterTime>=.22)){
           finish();resumeIfIdle();return;
         }
       }else{
