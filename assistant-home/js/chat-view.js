@@ -9,6 +9,18 @@ window.createChatView = function(main,home,composer) {
   const avatar=()=>document.querySelector('#chat-avatar').content.firstElementChild.cloneNode(true);
   const floater=chat.querySelector('.ai-float');
   floater.append(avatar());
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  function restEyes(face){
+    face.style.removeProperty('--eye-x');
+    face.style.removeProperty('--eye-y');
+    face.style.removeProperty('--rest-x');
+  }
+  function resetGaze(){
+    chat.querySelectorAll('.ai-face').forEach(restEyes);
+  }
+  window.addEventListener('blur',resetGaze);
+  document.documentElement.addEventListener('pointerleave',resetGaze);
+  reduced.addEventListener('change',resetGaze);
   let drag;
   floater.addEventListener('pointerdown',event=>{
     if(event.button!==0)return;
@@ -17,18 +29,27 @@ window.createChatView = function(main,home,composer) {
     floater.setPointerCapture(event.pointerId);
   });
   floater.addEventListener('lostpointercapture',()=>{drag=null;});
-  chat.addEventListener('pointermove',event=>{
+  window.addEventListener('pointermove',event=>{
+    if(chat.hidden || chat.inert)return;
     if(drag){
       const panel=floater.parentElement.getBoundingClientRect();
       floater.style.left=Math.max(0,Math.min(panel.width-64,event.clientX-panel.x-drag.dx))+'px';
       floater.style.top=Math.max(0,Math.min(panel.height-64,event.clientY-panel.y-drag.dy))+'px';
     }
-    if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    if(reduced.matches)return;
     for(const face of chat.querySelectorAll('.ai-face')){
       const box=face.getBoundingClientRect();
       const x=event.clientX-box.x-box.width/2,y=event.clientY-box.y-box.height/2;
       const r=Math.hypot(x,y);
-      const weight=face.parentElement===floater ? 1 : Math.min(1,Math.max(0,(112-r)/36));
+      const floating=face.parentElement===floater;
+      // MoreAI's idle pose looks four SVG units to the right. Only the
+      // floating assistant follows the pointer beyond the 112px near field.
+      if(!box.width || r<=.5 || (floating ? drag : r>=112)){
+        restEyes(face);
+        continue;
+      }
+      const weight=floating ? 1 : Math.min(1,(112-r)/36);
+      face.style.setProperty('--rest-x','0px');
       const scale=weight*4.5/Math.max(72,r);
       face.style.setProperty('--eye-x',x*scale+'px');
       face.style.setProperty('--eye-y',y*scale+'px');
@@ -128,6 +149,7 @@ window.createChatView = function(main,home,composer) {
   function show(open) {
     main.removeAttribute('data-chat-entering');
     chat.style.visibility='';
+    resetGaze();
     home.inert=open;
     chat.inert=!open;
     chat.hidden=!open;

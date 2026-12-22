@@ -154,14 +154,6 @@
       "kind": "demo"
     },
     {
-      "id": "inspire",
-      "title": "灵感社区",
-      "file": "assistant-home/inspire/index.html",
-      "owner": "张宏尧",
-      "summary": "按分类浏览、搜索和收藏 PPT 模板，预览后可带回助手首页使用。",
-      "kind": "demo"
-    },
-    {
       "id": "card-option-compare-wall",
       "title": "option_compare 形态墙",
       "file": "chat-cards/option_compare/morph-wall.html",
