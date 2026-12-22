@@ -107,9 +107,6 @@ window.createEdgeLight = function (mount, reduced) {
       const parity=(i+j)&1;
       const col=2*Math.round((p*columns-parity)/2)+parity;
       const sample=row*columns+(col+columns)%columns;
-      const normalX=x-Math.max(r,Math.min(w-r,x));
-      const normalY=y-Math.max(r,Math.min(h-r,y));
-      const norm=Math.hypot(normalX,normalY)||1;
       // A stable tone per cell prevents flicker as each patch passes.
       const tone=(i*.754877666+j*.569840291)%1;
       const gray=Math.round(96+146*tone);
@@ -120,7 +117,7 @@ window.createEdgeLight = function (mount, reduced) {
       const protection=nearControl(x,y,20) || (y<20 && x<240) ? row/3 : 0;
       dots.push({x,y,p,ink,inkAlpha,sample,seed:random(),row,opacity:0,
         depth,protection,threshold:bayer8(i,j),hover:0,
-        inwardX:-normalX/norm,inwardY:-normalY/norm,drop:null,refill:0});
+        bottom:y>h-r,drop:null,refill:0});
     }
     updateArrivals();
   }
@@ -156,18 +153,11 @@ window.createEdgeLight = function (mount, reduced) {
     return controls.some(b=>Math.abs(x-b.x)<b.w+padding && Math.abs(y-b.y)<b.h+padding);
   }
 
-  function repel(dot,dx,dy,distance,t,opacity,y){
+  function release(dot,distance,t,opacity){
     const influence=smooth(1-distance/reach);
-    const force=98*influence*(.78+.44*dot.seed);
-    let vx=force*dx/(distance||1),vy=force*dy/(distance||1);
-    // Keep the lateral kick, but never launch the lower rim upwards.
-    const inward=vx*dot.inwardX+vy*dot.inwardY;
-    const kick=Math.max(0,(30+35*dot.seed)*influence-inward);
-    vx+=dot.inwardX*kick;
-    vy+=dot.inwardY*kick;
-    if(dot.inwardY<0)vy=0;
-    else if(scattering)vy=Math.max(0,vy);
-    dot.drop={at:t,vx,vy,y,opacity,life:.28+.22*dot.seed+.16*influence};
+    // Keep each particle in its original column, including on rounded corners.
+    const vy=dot.bottom ? 0 : (30+35*dot.seed)*influence;
+    dot.drop={at:t,vy,opacity,life:.28+.22*dot.seed+.16*influence};
   }
 
   function square(x,y,ink,size,alpha){
@@ -181,16 +171,14 @@ window.createEdgeLight = function (mount, reduced) {
     const drop=dot.drop,age=t-drop.at;
     if(age>=drop.life)return false;
     if(age<0){
-      square(dot.x,drop.y,dot.ink,dot.size,drop.opacity);
+      square(dot.x,dot.y,dot.ink,dot.size,drop.opacity);
       return true;
     }
-    const drag=(1-Math.exp(-2.4*age))/2.4;
-    const py=drop.y+drop.vy*age+gravity*age*age/2;
-    const bottom=dot.inwardY<0;
+    const py=dot.y+drop.vy*age+gravity*age*age/2;
+    const {bottom}=dot;
     const limit=bottom ? height+fallSpace : height-inset;
     const fadeOut=(1-smooth(age/drop.life))*smooth((limit-py)/(bottom ? fallSpace : 12));
-    const px=dot.x+drop.vx*drag;
-    if(!nearControl(px,py,3))square(px,py,dot.ink,dot.size,drop.opacity*fadeOut);
+    if(!nearControl(dot.x,py,3))square(dot.x,py,dot.ink,dot.size,drop.opacity*fadeOut);
     return true;
   }
 
@@ -297,7 +285,7 @@ window.createEdgeLight = function (mount, reduced) {
       const dy=pointer ? y-pointer.y : Infinity;
       const near=pointer && !reduced.matches && dx*dx+dy*dy<reach*reach;
       if(near && !dot.drop && t>=dot.refill && opacity>.08){
-        repel(dot,dx,dy,Math.hypot(dx,dy),t,opacity,y);
+        release(dot,Math.hypot(dx,dy),t,opacity);
       }
       if(dot.drop){
         if(drawDrop(dot,t))continue;
@@ -307,8 +295,7 @@ window.createEdgeLight = function (mount, reduced) {
       if(near && dot.refill)dot.refill=t+.12;
       const refill=dot.refill ? smooth((t-dot.refill)/.48) : 1;
       dot.opacity=opacity*refill;
-      dot.currentY=y;
-      square(x,dot.currentY,ink,size,dot.opacity);
+      square(x,y,ink,size,dot.opacity);
     }
     ctx.restore();
   }
@@ -374,12 +361,7 @@ window.createEdgeLight = function (mount, reduced) {
       for(const dot of dots){
         if(dot.drop || dot.opacity<.01)continue;
         const delay=.12*dot.seed+(dot.seed<.11 ? .22 : 0);
-        const tangent=(dot.seed-.5)*1.5;
-        const dx=dot.inwardX-tangent*dot.inwardY;
-        const dy=dot.inwardY+tangent*dot.inwardX;
-        const distance=4+7*dot.seed;
-        const scale=distance/Math.hypot(dx,dy);
-        repel(dot,dx*scale,dy*scale,distance,t+delay,dot.opacity,dot.currentY);
+        release(dot,4+7*dot.seed,t+delay,dot.opacity);
       }
     },
     hide
