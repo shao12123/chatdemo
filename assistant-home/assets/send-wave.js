@@ -94,7 +94,7 @@
     home.before(layer);
     lens=createLens(w,h);
 
-    // Cache polar coordinates once. Keep the perimeter alive after the front passes.
+    // Only distance from the moving front controls the wave, even at the viewport edge.
     // Fade the background under text that has no opaque surface of its own.
     const labels=Array.from(home.querySelectorAll('.home-title,.home-section,.home-community'), el=>{
       const range=document.createRange();
@@ -103,51 +103,43 @@
       return {x:rect.left-bounds.left+rect.width/2, y:rect.top-bounds.top+rect.height/2,
         halfW:rect.width/2, halfH:rect.height/2};
     });
-    const grid=[], perimeter=[];
+    const grid=[];
     for(let y=dy/2;y<h;y+=dy) for(let x=dx/2;x<w;x+=dx) {
       const r=hypot(x-x0,y-y0), angle=Math.atan2(y-y0,x-x0);
-      const edge=min(x,w-x,y,h-y)/k;
       const q=Math.random();
       let opacity=1;
       for (const label of labels) {
         const gap=max(Math.abs(x-label.x)-label.halfW, Math.abs(y-label.y)-label.halfH);
         opacity=min(opacity,.17+.83*smooth(gap/32));
       }
-      const cell={x,y,r,angle,edge,q,opacity,feather:0,letter:ramp.length+Math.floor(q*letters.length)};
+      const cell={x,y,r,angle,q,opacity,feather:0,letter:ramp.length+Math.floor(q*letters.length)};
       grid.push(cell);
-      if(edge<=54) perimeter.push(cell);
     }
     const start=performance.now();
     function draw(now) {
       const t=max(0,(now-start)/1000), age=t-.25;
-      if (age>=3.93) return stop();
-      const p=max(0,age/3.43), travel=advance(p);
+      const p=max(0,age/3.43);
+      if (p>=.55) return stop();
+      const travel=advance(p);
       const radius=box.width/2+(limit+173*k-box.width/2)*travel+33.6*k*(1-smooth(t/.25));
       const pull=14.4*smooth(t/.25)*(1-smooth(age/.22));
       const settle=1-smooth((p-.2)/.35);
       const energy=smooth(p/.05)*settle;
       const swell=13.2*k*smooth(travel/.3);
       const bend=a=>swell*(.62*sin(2*a+t*1.1)+.38*sin(3*a-t*1.5+1.7));
-      if (p<.55) lens.update(x0,y0,radius,pull,energy,k,bend);
-      else if (lens) {lens.remove();lens=null;}
+      lens.update(x0,y0,radius,pull,energy,k,bend);
       if (age>0) {
         ctx.clearRect(0,0,w,h);
         const glow=smooth(p/.07)*settle;
-        const rim=smooth(p/.1)*(1-smooth((age-3.5)/.43));
-        const clear=(limit+410*k)*smooth((age+.35)/2.51)-205*k;
-        const clearLine=(limit+410*k)*smooth((age-.61)/3)-205*k;
-        for (const c of glow ? grid : perimeter) {
-          const {x,y,r,edge,angle,q}=c;
-          if (edge>54 && (!glow || r<radius-250*k || r>radius+110*k)) continue;
+        for (const c of grid) {
+          const {x,y,r,angle,q}=c;
+          if (r<radius-250*k || r>radius+114*k) continue;
           const d=(r-radius+bend(angle))/k;
           const lobe=.95+.32*sin(4*angle+2*t);
           const band=d>0 ? smooth(1-d/78) : max(0,1+d/(180*lobe))**2.3;
-          const front=glow*band*(.72+.28*exp(-edge/140));
-          const reach=rim*smooth((39-d)/94);
-          const border=reach*exp(-((edge/(15*lobe))**2))*smooth(.5+(r-clear)/(410*k));
-          const line=edge<dy/k ? reach*smooth(.5+(r-clearLine)/(410*k)) : 0;
+          const front=glow*band*.78;
           const spark=q>.997 && d>10 && d<100 ? sin((d-10)*Math.PI/90)*energy : 0;
-          const light=min(1,(front+.68*border+.55*line+spark)*(.58+.54*q));
+          const light=min(1,(front+spark)*(.58+.54*q));
           if (light<.045) continue;
           const mark=glyphAt(c,light,t*7);
           ctx.globalAlpha=c.opacity*light*(dark ? .8 : .56);
