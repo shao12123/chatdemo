@@ -39,7 +39,8 @@ window.createEdgeLight = function (mount, reduced) {
   const origins = [];
   const lapSeconds=5, lead=.055, brightLength=.13, tailLength=.30;
   let clearedAt=Infinity;
-  let lap=0, launch=0, blend=0, gathering=0;
+  const blendTime=.65;
+  let lap=0, leadIn=0, launch=0, blend=0, gathering=0;
   let revealDuration, scattering=false;
   const {columns,rows,fps,data}=window.edgePattern;
   const stride=columns*rows;
@@ -144,6 +145,9 @@ window.createEdgeLight = function (mount, reduced) {
       dot.arrival+=dot.row*.145+dot.seed*.115;
       revealDuration=Math.max(revealDuration,dot.arrival+growTime);
     }
+    // Align the moving crest with the upper-right corner at the end of the
+    // transition. Only adjust its starting offset while it is still hidden.
+    if(!blend)leadIn=(revealDuration+blendTime)/lapSeconds;
   }
 
   function nearControl(x,y,padding){
@@ -220,7 +224,7 @@ window.createEdgeLight = function (mount, reduced) {
     if(blend>0){
       // p measures clockwise arc length, including the four rounded corners.
       // Wrap the distance behind the head so the tail crosses p=0 seamlessly.
-      const behind=(launch+lap-dot.p+1)%1;
+      const behind=(launch+lap-leadIn-dot.p+2)%1;
       // Each row joins at a slightly different point. Keep a continuous
       // spine at the rim while the inner rows break into moving patches.
       const ripple=sin(.082*x+.072*y-12*phase+.6*row);
@@ -267,11 +271,11 @@ window.createEdgeLight = function (mount, reduced) {
     // Integrate velocity so changing flow never jumps to another frame.
     const cycle=2*Math.PI;
     const elapsed=dt*settings.flow/100;
-    // The ribbon clears once per page. Every new reveal must also finish.
+    // Visibility follows the reveal, but motion runs from the first frame.
     const orbitAge=Math.max(0,Math.min(t-revealDuration,(now-clearedAt)/1000));
     const ready=smooth((t-revealDuration)/.25);
-    blend=reduced.matches ? 0 : Math.max(gathering*ready,smooth(orbitAge/.65));
-    lap=(lap+Math.min(dt,orbitAge)*settings.flow/(100*lapSeconds))%1;
+    blend=reduced.matches ? 0 : Math.max(gathering*ready,smooth(orbitAge/blendTime));
+    lap=(lap+elapsed/lapSeconds)%1;
     phase=(phase+cycle*elapsed/33.6)%cycle;
     cursor=(cursor+elapsed*fps)%frames;
     const current=Math.floor(cursor), next=(current+1)%frames;

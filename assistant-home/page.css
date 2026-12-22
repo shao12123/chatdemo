@@ -175,6 +175,16 @@ html:is(.dark, .theme-dark) .home-shader {
 .home-inspiration .wall.expanded.dragging { cursor: grabbing; }
 .home-stage { --shade-tone: 255 255 255; }
 html:is(.dark,.theme-dark) .home-stage { --shade-tone: 0 0 0; }
+/* The resting preview fades into the page without filtering its covers. */
+.home-inspiration::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 var(--wall-y);
+  pointer-events: none;
+  z-index: 1;
+  background: linear-gradient(to top, var(--mono-paper), transparent 58%);
+  opacity: max(0, 1 - var(--progress) * 1.35);
+}
 .home-inspiration .shade {
   --tone: var(--shade-tone);
   --inset: var(--shade-height, 129px);
