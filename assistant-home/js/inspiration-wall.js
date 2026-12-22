@@ -46,15 +46,97 @@
     return btn;
   }
 
+  // Project and focus the same texture so the cover, mask and caption share
+  // one optical surface. The centre samples the original pixels directly.
+  function createGlass(canvas) {
+    const gl = canvas.getContext('webgl2', {alpha:true, antialias:false, depth:false});
+    if (!gl) return null;
+    const program = gl.createProgram();
+    const vertex = `#version 300 es
+      out vec2 uv;
+      void main() {
+        vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2);
+        gl_Position = vec4(p*2.-1.,0.,1.);
+        uv = vec2(p.x,1.-p.y);
+      }`;
+    const fragment = `#version 300 es
+      precision highp float;
+      in vec2 uv;
+      out vec4 color;
+      uniform sampler2D cards;
+      uniform vec4 lens; // scale, screen offset, waist, backing pixels per CSS pixel
+      uniform float paper;
+
+      vec4 sampleGlass(vec2 p, vec2 radius, float lod) {
+        vec2 a = radius * vec2(.85,.42), b = radius * vec2(-.42,.85);
+        return .32*textureLod(cards,p,lod) + .17*(
+          textureLod(cards,p+a,lod) + textureLod(cards,p-a,lod) +
+          textureLod(cards,p+b,lod) + textureLod(cards,p-b,lod));
+      }
+      void main() {
+        float v = clamp(2.*(lens.y + lens.x*uv.y)-1.,-1.,1.);
+        float pinch = (sqrt(1.-.96*v*v)-.2)/.8;
+        float scale = 1.-lens.z*pinch/lens.x;
+        vec2 p = vec2(.5+(uv.x-.5)/scale,uv.y);
+        float edge = smoothstep(.32,1.,abs(v));
+        if (edge < .001) {
+          color = textureLod(cards,p,0.);
+          return;
+        }
+        vec2 size = vec2(textureSize(cards,0));
+        float strength = clamp(size.y/lens.w/850.,.55,1.);
+        float blur = edge*edge*5.5*strength*lens.w/lens.x;
+        vec2 pixel = 1./(size*vec2(scale,1.));
+        float lod = log2(max(1.,blur*1.8));
+        vec2 shift = pixel*vec2((uv.x-.5)*1.7,v)*edge*3.9*strength*lens.w/lens.x;
+        vec4 r = sampleGlass(p+shift,pixel*blur,lod);
+        vec4 g = sampleGlass(p,pixel*blur,lod);
+        vec4 b = sampleGlass(p-shift,pixel*blur,lod);
+        // Composite each channel over the theme background at the gaps.
+        vec3 alpha = vec3(r.a,g.a,b.a);
+        float opacity = max(max(r.a,g.a),b.a);
+        color = vec4(vec3(r.r,g.g,b.b) + paper*(opacity-alpha), opacity);
+      }`;
+    for (const [type, code] of [[gl.VERTEX_SHADER,vertex],[gl.FRAGMENT_SHADER,fragment]]) {
+      const shader = gl.createShader(type);
+      gl.shaderSource(shader,code);
+      gl.compileShader(shader);
+      gl.attachShader(program,shader);
+      gl.deleteShader(shader);
+    }
+    gl.linkProgram(program);
+    if (!gl.getProgramParameter(program,gl.LINK_STATUS)) return null;
+    gl.useProgram(program);
+    const lens = gl.getUniformLocation(program,'lens');
+    const paper = gl.getUniformLocation(program,'paper');
+    gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
+    return (source,upload,scale,offset,waist,ratio) => {
+      if (upload) {
+        gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,source);
+        gl.generateMipmap(gl.TEXTURE_2D);
+      }
+      gl.viewport(0,0,canvas.width,canvas.height);
+      gl.uniform4f(lens,scale,offset,waist,ratio);
+      gl.uniform1f(paper,document.documentElement.matches('.dark,.theme-dark') ? .025 : .98);
+      gl.drawArrays(gl.TRIANGLES,0,3);
+    };
+  }
+
   // Cache the aligned card faces at their natural size. Bend horizontal
   // scanlines together so gutters, artwork and rounded edges share one curve.
   function createRoller(wall, lens) {
     const source = document.createElement('canvas');
-    const view = document.createElement('canvas');
+    const surface = document.createElement('canvas');
+    let glass = createGlass(surface);
+    const view = glass ? surface : document.createElement('canvas');
     view.className = 'wall-roll';
     view.setAttribute('aria-hidden', 'true');
     const src = source.getContext('2d');
-    const ctx = view.getContext('2d');
+    const ctx = glass ? null : view.getContext('2d');
     wall.prepend(view);
     let dirty = true, active = false, boxes = [], projection, scaleAt = () => 1;
     let pointer = null, hovered = null, focused = null;
@@ -128,7 +210,7 @@
     }
 
     function project(scale, wallY, width, height, waist) {
-      if (waist < .001 || !src || !ctx) {
+      if (!src || (!glass && (!ctx || waist < .001))) {
         if (active) {
           wall.classList.remove('rolling');
           view.width = source.width = 0;
@@ -148,15 +230,20 @@
       };
       if (dirty) boxes = Array.from(lens.querySelectorAll('.tile:not([hidden])'));
       const target = pick();
-      if (dirty || target !== hovered || source.width !== Math.round(width*ratio) || source.height !== Math.round(height*ratio)) {
+      const upload = dirty || target !== hovered || source.width !== Math.round(width*ratio) || source.height !== Math.round(height*ratio);
+      if (upload) {
         hovered = target;
         cache(width,height,ratio);
       }
-      ctx.clearRect(0,0,view.width,view.height);
-      const lines = Math.min(view.height, Math.ceil(depth*ratio)+1);
-      for (let i=0; i<lines; i++) {
-        const w = view.width * scaleAt((i+.5)/ratio);
-        ctx.drawImage(source, 0,i,view.width,1, (view.width-w)/2,i,w,1);
+      if (glass) {
+        glass(source,upload,scale,wallY/height,waist,ratio);
+      } else {
+        ctx.clearRect(0,0,view.width,view.height);
+        const lines = Math.min(view.height, Math.ceil(depth*ratio)+1);
+        for (let i=0; i<lines; i++) {
+          const w = view.width * scaleAt((i+.5)/ratio);
+          ctx.drawImage(source, 0,i,view.width,1, (view.width-w)/2,i,w,1);
+        }
       }
       // Scale the original buttons about the wall centre for hover and focus.
       for (const tile of boxes) {
@@ -165,6 +252,22 @@
       }
       wall.classList.add('rolling');
       active = true;
+    }
+    if (glass) {
+      view.addEventListener('webglcontextlost', e => {
+        e.preventDefault();
+        glass = null;
+        active = false;
+        wall.classList.remove('rolling');
+      });
+      view.addEventListener('webglcontextrestored', () => {
+        glass = createGlass(view);
+        dirty = true;
+        if (projection) project(...projection);
+      });
+      new MutationObserver(() => {
+        if (active) project(...projection);
+      }).observe(document.documentElement,{attributeFilter:['class']});
     }
     let pending = 0;
     lens.addEventListener('load', () => {
