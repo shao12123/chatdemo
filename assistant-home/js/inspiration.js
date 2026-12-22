@@ -97,7 +97,9 @@
       node.scrollHeight > node.clientHeight && node.scrollTop + node.clientHeight < node.scrollHeight
     )) return;
     const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? home.clientHeight : 1;
-    if (e.shiftKey || !e.deltaY) return;
+    // Always let the page take the first upward wheel/trackpad delta,
+    // even if the template columns have scrolled through many rows.
+    if (e.shiftKey || e.deltaY <= 0) return;
     const dy = e.deltaY * unit;
     const range = home.scrollHeight - home.clientHeight;
     if (!range) return;
@@ -108,8 +110,7 @@
       position();
     }
     e.preventDefault();
-    const overflow = templates.scrollByPixels(dy - (dy > 0 ? remaining : 0));
-    if (overflow < -.01) home.scrollTop += overflow;
+    templates.scrollByPixels(Math.max(0, dy - remaining));
   }, {passive: false});
 
   function goHome() {

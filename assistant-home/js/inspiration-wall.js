@@ -174,8 +174,7 @@
         return {y:t, cx, point:[x(t),t]};
       }
       const top = tangent(y+radius), bottom = tangent(y+height-radius);
-      // Each interval between the flat centre and the viewport limits is
-      // quadratic. Interpolate its midpoint to reproduce the exact bend.
+      // Shorter sections near the cylinder edges keep the mask on the image.
       const stops = [top.y, ...rowStep.breaks.filter(t=>t>top.y && t<bottom.y), bottom.y];
       if (sign>0) stops.reverse();
       let path = '';
@@ -418,11 +417,16 @@
       const flat = Math.min(.65,Math.max(.34,2*pitch*scale/height));
       rowStep = y => {
         const v = Math.abs(2*(wallY+scale*y)/height - 1);
-        const z = clamp((v-flat)/(1-flat),0,1);
-        const arc = z*z;
+        // The apparent width follows the depth of a circular cross-section.
+        // Continue along its tangent outside the viewport for clipped corners.
+        const z = Math.max(0,(v-flat)/(1-flat));
+        const arc = z > 1 ? 1 + 5*(z-1) : (1-Math.sqrt(1-.9375*z*z))/.75;
         return layout.step*(centreScale + (1-centreScale)*arc);
       };
-      rowStep.breaks = [-1,-flat,flat,1].map(v => ((v+1)*height/2-wallY)/scale);
+      const angles = Array.from({length:17}, (_,i) =>
+        flat + (1-flat)*Math.sin(i*Math.acos(.25)/16)/Math.sqrt(.9375));
+      rowStep.breaks = [...angles.map(v=>-v).reverse(), ...angles]
+        .map(v => ((v+1)*height/2-wallY)/scale);
       wall.style.setProperty('--row-height',tileHeight+'px');
       wall.style.setProperty('--tile-radius',tileHeight*.12+'px');
       placeTiles();
@@ -481,10 +485,9 @@
     }
 
     function scrollByPixels(dy) {
-      const previous = scrollRows;
-      scrollRows = Math.max(0, scrollRows + dy / pitch);
-      if (scrollRows !== previous) schedule();
-      return dy - (scrollRows - previous) * pitch;
+      if (dy <= 0) return;
+      scrollRows = (scrollRows + dy / pitch) % ROW_COUNT;
+      schedule();
     }
 
     function exit() {
