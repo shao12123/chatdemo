@@ -1,10 +1,11 @@
-// Fixed dot matrix with a travelling pulse measured along the rounded perimeter.
+// Reveal a fixed dot matrix in both directions, then breathe in place.
 window.createEdgeLight = function (mount, reduced) {
   const canvas = document.createElement('canvas');
   canvas.className = 'edge-light';
   canvas.setAttribute('aria-hidden', 'true');
   const ctx = canvas.getContext('2d');
   const pad = 12;
+  const spread = 1.5, fadeIn = .52, period = 4.2;
   const smooth = n => (n = Math.max(0, Math.min(1, n)), n * n * (3 - 2 * n));
   let panel, dots, start, origin, frame, last, dark, fade, running = false;
 
@@ -66,36 +67,37 @@ window.createEdgeLight = function (mount, reduced) {
     frame=0;
     if(!running || document.hidden)return;
     if(!reduced.matches)frame=requestAnimationFrame(paint);
-    if(now-last<16 && !reduced.matches)return;
+    if(now-last<1000/40 && !reduced.matches)return;
     last=now;
     ctx.clearRect(-pad,-pad,canvas.width,canvas.height);
-    const t=reduced.matches ? 0 : Math.max(0,(now-start)/1000);
-    const rise=reduced.matches ? 1 : smooth(t/.68);
-    // Ease into motion from the point where the ribbon meets the input.
-    const head=origin+(t-.32*(1-Math.exp(-t/.32)))/2.85;
-    const width=.078+.015*Math.sin(t*3.1);
+    const t=reduced.matches ? spread+fadeIn : Math.max(0,(now-start)/1000);
+    // One shared clock for the entire frame. No advancing phase along the rim.
+    const elapsed=Math.max(0,t-spread-fadeIn);
+    const breath=.5+.5*Math.cos(2*Math.PI*elapsed/period);
+    const intensity=.48+.42*breath;
     for(const dot of dots){
       const {p,d,x,y,phase,noise}=dot;
-      const delta=(head-p+1.5)%1-.5;
-      const pulse=Math.exp(-((delta/(delta<0 ? width*.58 : width))**2));
-      const trail=delta>0 ? Math.exp(-delta*6)*smooth((t/2.85-delta+.06)/.1) : 0;
-      const strength=rise*(pulse+.52*trail);
-      if(strength<.008)continue;
-      if(d>=0 && d<3.5 && pulse>.01){
-        ctx.globalAlpha=rise*pulse*(dark ? .135 : .095);
+      const delta=Math.abs(p-origin);
+      const distance=2*Math.min(delta,1-delta);
+      const reveal=smooth((t-distance*spread)/fadeIn);
+      if(!reveal)continue;
+      const strength=reveal*intensity;
+      if(d>=0 && d<3.5){
+        ctx.globalAlpha=strength*(dark ? .105 : .075);
         ctx.drawImage(dot.halo,dot.sx,0,32,32,x-17,y-17,34,34);
       }
+      // A continuous core remains at the dimmest point. Only peripheral dots recede.
       const depth=d<0 ? -d*2.4 : d;
-      const density=Math.exp(-((depth/(4.8+3*pulse+1.6*Math.sin(76*p-t*4)))**2));
-      const flicker=.5+.5*Math.sin(4.7*t+phase);
-      const alpha=smooth((density*(.36+strength*.65)-noise+.17*flicker)/.32);
-      if(!alpha)continue;
-      const size=1.35+.85*alpha+.44*pulse;
-      ctx.globalAlpha=Math.min(1,strength*alpha*(.68+.38*flicker));
+      const density=Math.exp(-((depth/(4.3+2.4*breath+1.1*Math.sin(76*p)))**2));
+      const alpha=smooth((density*(.78+.21*breath)-noise+.1*Math.sin(phase))/.32);
+      const coverage=Math.max(alpha,.62*smooth((3.6-depth)/2));
+      if(!coverage)continue;
+      const size=1.25+.75*coverage+.38*breath;
+      ctx.globalAlpha=strength*coverage*(.84+.15*Math.sin(phase));
       ctx.fillStyle=dot.ink;
       ctx.fillRect(x-size/2,y-size/2,size,size);
       if(dark && d>=0 && d<8){
-        ctx.globalAlpha*=smooth((pulse-.37)/.62)*density;
+        ctx.globalAlpha*=(.25+.47*breath)*density;
         ctx.fillStyle='#fff';
         ctx.fillRect(x-size*.38,y-size*.38,size*.76,size*.76);
       }

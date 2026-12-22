@@ -536,8 +536,9 @@
   mount.addEventListener('pointerdown',event=>{
     if(event.target.closest('.home-panel') && !event.target.closest('button, a'))stopForInput();
   });
-  // Hover uses the same pixel trail, without restarting the one-shot scene.
+  // The first reveal belongs to the ribbon. Later hovers use the same effect.
   mount.addEventListener('pointerover',event=>{
+    if(!finished)return;
     const panel=event.target.closest('.home-panel, .home-chip');
     if(!panel || panel.contains(event.relatedTarget) || event.pointerType==='touch' ||
        mount.querySelector(editor+':focus'))return;
