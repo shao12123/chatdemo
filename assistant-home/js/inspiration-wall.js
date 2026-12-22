@@ -64,7 +64,9 @@
       in vec2 uv;
       out vec4 color;
       uniform sampler2D cards;
-      uniform vec4 lens; // scale, screen offset, waist, backing pixels per CSS pixel
+      uniform vec4 lens; // scale, screen offset, projected gutter, pixels per CSS pixel
+      uniform sampler2D pitches;
+      uniform vec2 grid; // flat column pitch and cover width, in UV space
       uniform float paper, engage;
 
       vec4 sampleGlass(vec2 p, vec2 radius, float lod) {
@@ -75,9 +77,21 @@
       }
       void main() {
         float v = clamp(2.*(lens.y + lens.x*uv.y)-1.,-1.,1.);
-        float pinch = (sqrt(1.-.99*v*v)-.1)/.9;
-        float scale = 1.-lens.z*pinch/lens.x;
-        vec2 p = vec2(.5+(uv.x-.5)/scale,uv.y);
+        vec4 steps = texelFetch(pitches,ivec2(0,int(uv.y*float(textureSize(pitches,0).y))),0);
+        float x = uv.x - .5;
+        vec2 p = vec2(-1.,uv.y);
+        float scale = 1.;
+        for (int i=0; i<4; ++i) {
+          float column = float(i)-1.5;
+          float w = steps[i]-lens.z;
+          float dx = x-column*steps[i];
+          if (abs(dx)<=.5*w) {
+            scale = w/grid.y;
+            p.x = .5+column*grid.x+dx/scale;
+            break;
+          }
+        }
+        if (p.x<0.) { color=vec4(0.); return; }
         float edge = engage * smoothstep(.32,1.,abs(v));
         if (edge < .001) {
           color = textureLod(cards,p,0.);
@@ -115,21 +129,38 @@
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
-    return (source,upload,scale,offset,waist,ratio,engage) => {
+    const grid = gl.getUniformLocation(program,'grid');
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
+    gl.uniform1i(gl.getUniformLocation(program,'pitches'),1);
+    return (source,upload,scale,offset,ratio,engage,steps,layout,gap,width) => {
+      gl.activeTexture(gl.TEXTURE1);
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA32F,1,canvas.height,0,gl.RGBA,gl.FLOAT,steps);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
+      gl.uniform2f(grid,layout.step/width,layout.tileW/width);
       if (upload) {
         gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,source);
         gl.generateMipmap(gl.TEXTURE_2D);
       }
       gl.viewport(0,0,canvas.width,canvas.height);
-      gl.uniform4f(lens,scale,offset,waist,ratio);
+      gl.uniform4f(lens,scale,offset,gap/width,ratio);
       gl.uniform1f(engagement,engage);
       gl.uniform1f(paper,document.documentElement.matches('.dark,.theme-dark') ? .025 : .98);
       gl.drawArrays(gl.TRIANGLES,0,3);
     };
   }
 
-  // Cache the aligned card faces at their natural size. Bend horizontal
-  // scanlines together so gutters, artwork and rounded edges share one curve.
+  // Each card has a single top and bottom pitch. Linear interpolation keeps
+  // its sides straight, including while a column is between snap positions.
+  function pitchAt(box, y) {
+    const t = clamp((y-box.y)/box.height,0,1);
+    return box.topStep + (box.bottomStep-box.topStep)*t;
+  }
+
   function createRoller(wall, lens) {
     const source = document.createElement('canvas');
     const surface = document.createElement('canvas');
@@ -140,8 +171,22 @@
     const src = source.getContext('2d');
     const ctx = glass ? null : view.getContext('2d');
     wall.prepend(view);
-    let dirty = true, active = false, boxes = [], projection, scaleAt = () => 1;
+    let dirty = true, active = false, boxes = [], projection, steps;
     let pointer = null, hovered = null, focused = null;
+    function tileAt(x,y) {
+      const gap = projection[7];
+      return boxes.find(tile => {
+        const b = tile._box;
+        if (y<b.y || y>=b.y+b.height) return false;
+        const step = pitchAt(b,y);
+        const half = (step-gap)/2;
+        const radius = Math.min(half*2,b.height) * .12;
+        const dx = Math.max(0, Math.abs(x-(tile._layout.col-1.5)*step) - half + radius);
+        const dy = Math.max(0, Math.abs(y-b.y-b.height/2) - b.height/2 + radius);
+        return dx*dx + dy*dy <= radius*radius;
+      });
+    }
+
     function pick() {
       if (wall.classList.contains('dragging')) return null;
       if (focused?.matches(':focus-visible')) return focused;
@@ -149,14 +194,7 @@
       const {left, top, width} = wall.getBoundingClientRect();
       const scale = projection[0];
       const y = (pointer.y - top) / scale;
-      const x = (pointer.x - left - width/2) / (scale * scaleAt(y));
-      return boxes.find(tile => {
-        const b = tile._box;
-        const radius = Math.min(b.width, b.height) * .12;
-        const dx = Math.max(0, Math.abs(x-b.x-b.width/2) - b.width/2 + radius);
-        const dy = Math.max(0, Math.abs(y-b.y-b.height/2) - b.height/2 + radius);
-        return dx*dx + dy*dy <= radius*radius;
-      });
+      return tileAt((pointer.x-left-width/2)/scale,y);
     }
     function hover(event) {
       pointer = event.type === 'pointerleave' || event.pointerType === 'touch'
@@ -211,7 +249,7 @@
       dirty = false;
     }
 
-    function project(scale, wallY, width, height, waist, engage) {
+    function project(scale, wallY, width, height, waist, engage, layout, gap) {
       if (waist < .001 || !src || (!glass && !ctx)) {
         if (active) {
           wall.classList.remove('rolling');
@@ -221,16 +259,21 @@
         }
         return;
       }
-      projection = [scale,wallY,width,height,waist,engage];
+      projection = [scale,wallY,width,height,waist,engage,layout,gap];
       const ratio = Math.min(2, devicePixelRatio);
-      const depth = clamp((height-wallY)/scale, 0, height);
-      // The same screen Y always samples the same cylindrical cross-section.
-      scaleAt = y => {
-        const v = clamp(2*(wallY + scale*y)/height - 1, -1, 1);
-        const pinch = (Math.sqrt(1 - .99*v*v) - .1) / .9;
-        return 1 - waist*pinch/scale;
-      };
+      const depth = clamp((height-wallY)/scale,0,height);
       if (dirty) boxes = Array.from(lens.querySelectorAll('.tile:not([hidden])'));
+      const lines = Math.round(height*ratio);
+      if (!steps || steps.length !== lines*4) steps = new Float32Array(lines*4);
+      steps.fill(0);
+      for (const tile of boxes) {
+        const b = tile._box;
+        const first = Math.max(0,Math.ceil(b.y*ratio-.5));
+        const end = Math.min(lines,Math.ceil((b.y+b.height)*ratio-.5));
+        for (let i=first; i<end; i++) {
+          steps[i*4+tile._layout.col] = pitchAt(b,(i+.5)/ratio)/width;
+        }
+      }
       const target = pick();
       const upload = dirty || target !== hovered || source.width !== Math.round(width*ratio) || source.height !== Math.round(height*ratio);
       if (upload) {
@@ -238,19 +281,18 @@
         cache(width,height,ratio);
       }
       if (glass) {
-        glass(source,upload,scale,wallY/height,waist,ratio,engage);
+        glass(source,upload,scale,wallY/height,ratio,engage,steps,layout,gap,width);
       } else {
         ctx.clearRect(0,0,view.width,view.height);
-        const lines = Math.min(view.height, Math.ceil(depth*ratio)+1);
-        for (let i=0; i<lines; i++) {
-          const w = view.width * scaleAt((i+.5)/ratio);
-          ctx.drawImage(source, 0,i,view.width,1, (view.width-w)/2,i,w,1);
+        for (let i=0; i<Math.min(lines,Math.ceil(depth*ratio)); i++) {
+          for (let col=0; col<COLUMN_COUNT; col++) {
+            const step=steps[i*4+col]*width;
+            if (!step) continue;
+            const x=width/2+(col-1.5)*layout.step-layout.tileW/2;
+            const left=width/2+(col-2)*step+gap/2;
+            ctx.drawImage(source,x*ratio,i,layout.tileW*ratio,1,left*ratio,i,(step-gap)*ratio,1);
+          }
         }
-      }
-      // Scale the original buttons about the wall centre for hover and focus.
-      for (const tile of boxes) {
-        const box = tile._box;
-        tile.style.setProperty('--roll-scale', scaleAt(Math.min(depth, box.y+box.height/2)));
       }
       wall.classList.add('rolling');
       active = true;
@@ -279,7 +321,7 @@
         if (active && dirty) project(...projection);
       });
     }, true);
-    return {project, scaleAt:y=>active ? scaleAt(y) : 1, invalidate(){ dirty = true; }};
+    return {project, tileAt, invalidate(){ dirty = true; }};
   }
 
   function initWall(root, items) {
@@ -307,11 +349,38 @@
     const offsets = Array(COLUMN_COUNT).fill(0);
     const snaps = new Map();
     let scrollRows = 0, drag = null, frame = 0, projection, pitch, tileHeight;
-    let wallWidth, wallHeight;
+    let wallHeight, gap, rowStep;
+
+    // During independent dragging, a card can straddle two neighbouring
+    // rows. Constrain its straight edge at both ends of each shared span.
+    function separateColumns(visible) {
+      for (const tile of visible) {
+        const col = tile._layout.col;
+        if (drag?.col !== col && !snaps.has(col)) continue;
+        const outer = col === 0 || col === 3;
+        const box = tile._box;
+        for (const other of visible) {
+          if (other._layout.col !== (col ^ 1)) continue;
+          const b = other._box;
+          const start = Math.max(0,box.y,b.y);
+          const end = Math.min(wallHeight,box.y+tileHeight,b.y+tileHeight);
+          if (start >= end) continue;
+          for (const y of [start,end]) {
+            const delta = pitchAt(b,y)-pitchAt(box,y);
+            if (outer ? delta<=0 : delta>=0) continue;
+            const t = (y-box.y)/tileHeight;
+            const amount = delta/((1-t)**2+t**2);
+            box.topStep += amount*(1-t);
+            box.bottomStep += amount*t;
+          }
+        }
+      }
+    }
 
     function placeTiles() {
       const {tileW, step, previewWidth} = layout;
       const period = ROW_COUNT * pitch;
+      const visible = [];
       for (const tile of tiles) {
         const {row, col} = tile._layout;
         const y = wrapCentered((row + offsets[col] - scrollRows) * pitch - wallHeight/2, period) + wallHeight/2;
@@ -319,27 +388,44 @@
         if (tile.hidden !== hidden) tile.hidden = hidden;
         if (hidden) continue;
         const x = col * step - previewWidth/2;
-        tile._box = {x, y, width: tileW, height: tileHeight};
-        tile.style.transform = `translate3d(${x}px,${y}px,0)`;
+        const topStep = rowStep(y), bottomStep = rowStep(y+tileHeight);
+        tile._box = {x, y, width:tileW, height:tileHeight, topStep, bottomStep};
+        visible.push(tile);
+      }
+      if (drag || snaps.size) separateColumns(visible);
+      for (const tile of visible) {
+        const {col} = tile._layout;
+        const {topStep,bottomStep,y} = tile._box;
+        const middle = (topStep + bottomStep)/2;
+        const left = (col-2)*middle + gap/2;
+        tile.style.transform = `translate3d(${left}px,${y}px,0) scaleX(${(middle-gap)/tileW})`;
       }
       roller.invalidate();
       wall.dispatchEvent(new Event('wall-pan'));
     }
 
     function project(scale, wallY, width, height, waist, engage) {
-      projection = [scale, wallY, width, height, waist, engage];
-      const nextHeight = layout.tileH * (1 - .73 * waist);
-      if (tileHeight !== nextHeight || width !== wallWidth || height !== wallHeight) {
-        wallWidth = width;
-        wallHeight = height;
-        tileHeight = nextHeight;
-        pitch = tileHeight + layout.gap;
-        wall.style.setProperty('--row-height', tileHeight + 'px');
-        wall.style.setProperty('--tile-radius', tileHeight * .12 + 'px');
-        placeTiles();
-      }
+      const centreScale = 1 - waist/scale;
+      gap = layout.gap * centreScale;
+      tileHeight = layout.tileH * centreScale;
+      pitch = tileHeight + gap;
+      wallHeight = height;
+      projection = [scale,wallY,width,height,waist,engage,layout,gap];
+
+      // Keep a flat zone wide enough for the entire centre card. Only the
+      // rows beyond it open out, anchored to the fixed viewport centre.
+      const flat = Math.min(.65,Math.max(.34,2*pitch*scale/height));
+      rowStep = y => {
+        const v = Math.abs(2*(wallY+scale*y)/height - 1);
+        const z = clamp((v-flat)/(1-flat),0,1);
+        const arc = z*z;
+        return layout.step*(centreScale + (1-centreScale)*arc);
+      };
+      wall.style.setProperty('--row-height',tileHeight+'px');
+      wall.style.setProperty('--tile-radius',tileHeight*.12+'px');
+      placeTiles();
       roller.project(...projection);
-      return scale * roller.scaleAt(0);
+      return scale*(COLUMN_COUNT*rowStep(0)-gap)/layout.previewWidth;
     }
 
     function draw(now) {
@@ -375,10 +461,9 @@
       // Undo the screen-space bend before choosing the column. Keep the same
       // column even if the pointer crosses a gutter during the drag.
       const box = wall.getBoundingClientRect();
-      const x = (e.clientX - box.left - box.width/2) / roller.scaleAt(e.clientY - box.top);
-      const local = x + layout.previewWidth/2;
-      const col = Math.floor(local / layout.step);
-      if (col < 0 || col >= COLUMN_COUNT || local % layout.step > layout.tileW) return;
+      const tile = roller.tileAt(e.clientX-box.left-box.width/2,e.clientY-box.top);
+      if (!tile) return;
+      const {col} = tile._layout;
       snaps.delete(col);
       drag = {col, id:e.pointerId, y:e.clientY, from:offsets[col]};
       wall.setPointerCapture(e.pointerId);
@@ -421,7 +506,6 @@
       const gutter = (wall.clientWidth - layout.previewWidth)/2;
       wall.parentElement.style.setProperty('--template-gutter', gutter + 'px');
       wall.style.setProperty('--w', layout.tileW + 'px');
-      tileHeight = null;
       if (projection) project(...projection);
     }
     relayout();

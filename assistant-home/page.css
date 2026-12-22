@@ -166,7 +166,6 @@ html:is(.dark, .theme-dark) .home-shader {
   pointer-events: none;
 }
 .wall.rolling .wall-roll { display: block; }
-.wall.rolling .tile { scale: var(--roll-scale, 1) 1; }
 /* The canvas clips the cover, caption and rim together before projection. */
 .home-inspiration .wall.rolling .card { opacity: 0; }
 .home-inspiration .lens { top: 0; }
