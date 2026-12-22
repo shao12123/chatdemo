@@ -12,19 +12,6 @@
   const {chat}=view;
   let frame, layer, lens, entering=false;
 
-  // Cut both live views along the same contour as the ASCII crest.
-  function reveal(x0,y0,w,h,radius,bend) {
-    let path='';
-    for(let i=0;i<192;i++){
-      const angle=i*Math.PI/96-Math.PI;
-      const r=radius-bend(angle);
-      path+=(i?'L':'M')+(x0+r*Math.cos(angle)).toFixed(1)+' '+(y0+r*sin(angle)).toFixed(1);
-    }
-    path+='Z';
-    chat.style.clipPath='path("'+path+'")';
-    home.style.clipPath='path(evenodd,"M0 0H'+w+'V'+h+'H0Z'+path+'")';
-  }
-
   // Solve the reference travel curve cubic-bezier(.22,1,.36,1).
   function advance(x) {
     let lo=0, hi=1;
@@ -36,28 +23,40 @@
     return 1-(1-lo)**3;
   }
 
-  // A coarse vector map is interpolated by the browser. Red and green are
-  // source offsets, blue blends a little softness only into the moving crest.
+  // R/G displace both views. Blue is signed distance from the same crest.
+  // Fade the old surface out just ahead of the crest and reveal the new one
+  // behind it. The narrow gap between them belongs to the ASCII wave.
   function createLens(w,h) {
+    const background=main.querySelector('.home-spectrum');
     const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
     svg.setAttribute('aria-hidden','true');
     svg.style.cssText='position:absolute;width:0;height:0;pointer-events:none';
-    svg.innerHTML=`<filter id="send-lens" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
-      <feImage width="100%" height="100%" preserveAspectRatio="none" result="field"/>
-      <feDisplacementMap in="SourceGraphic" in2="field" xChannelSelector="R" yChannelSelector="G" scale="44" result="bent"/>
-      <feColorMatrix in="field" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.32 0 0" result="focus"/>
-      <feGaussianBlur in="bent" stdDeviation="1.6"/>
-      <feComposite in2="focus" operator="in"/>
-      <feComposite in2="bent" operator="over"/>
-    </filter>`;
+    function filter(id,incoming) {
+      return `<filter id="${id}" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+        <feImage width="100%" height="100%" preserveAspectRatio="none" result="field"/>
+        <feDisplacementMap in="SourceGraphic" in2="field" xChannelSelector="R" yChannelSelector="G" scale="44" result="bent"/>
+        <feColorMatrix in="field" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 0" result="distance"/>
+        <feComponentTransfer in="distance" result="softness">
+          <feFuncA type="table" tableValues="0 .04 .2 .42 .48 .13 .02 0 0"/>
+        </feComponentTransfer>
+        <feGaussianBlur in="bent" stdDeviation="2.5"/>
+        <feComposite in2="softness" operator="in"/>
+        <feComposite in2="bent" operator="over" result="surface"/>
+        <feComponentTransfer in="distance" result="exposure">
+          <feFuncA type="table" tableValues="${incoming?'0 0 0 0 0 .42 1 1 1':'1 1 1 .55 0 0 0 0 0'}"/>
+        </feComponentTransfer>
+        <feComposite in="surface" in2="exposure" operator="in"/>
+      </filter>`;
+    }
+    svg.innerHTML=filter('send-out',false)+filter('send-in',true);
     main.append(svg);
-    const image=svg.querySelector('feImage');
+    const images=svg.querySelectorAll('feImage');
     const map=document.createElement('canvas');
     const cols=map.width=Math.ceil(w/12), rows=map.height=Math.ceil(h/12);
     const ctx=map.getContext('2d'), field=ctx.createImageData(cols,rows);
     const saved=home.style.filter;
     return {
-      update(x0,y0,radius,pull,energy,k,bandScale,bend) {
+      update(x0,y0,radius,pull,energy,k,bandScale,bend,age) {
         let i=0;
         for(let row=0;row<rows;row++) for(let col=0;col<cols;col++) {
           const x=(col+.5)*w/cols-x0, y=(row+.5)*h/rows-y0;
@@ -66,14 +65,21 @@
           const shift=(pull*exp(-r/(900*k))-lift*18)*smooth(r/48)/r;
           field.data[i++]=127.5+255*x*shift/44;
           field.data[i++]=127.5+255*y*shift/44;
-          field.data[i++]=255*energy*exp(-((d/(d>0?54:144))**2));
+          field.data[i++]=age>0 ? 255*smooth(.5-d/285) : 0;
           field.data[i++]=255;
         }
         ctx.putImageData(field,0,0);
-        image.setAttribute('href',map.toDataURL());
-        home.style.filter=chat.style.filter='url(#send-lens)';
+        const src=map.toDataURL();
+        for(const image of images)image.setAttribute('href',src);
+        home.style.filter=background.style.filter='url(#send-out)';
+        chat.style.filter='url(#send-in)';
+        chat.style.visibility=age>0 ? 'visible' : 'hidden';
       },
-      remove() {chat.style.filter=''; home.style.filter=saved; svg.remove();}
+      remove() {
+        home.style.filter=saved;
+        background.style.filter=chat.style.filter=chat.style.visibility='';
+        svg.remove();
+      }
     };
   }
 
@@ -97,7 +103,7 @@
     const w=main.clientWidth, h=main.clientHeight;
     entering=true;
     view.prepare(event.detail);
-    if(reduced.matches || !CSS.supports('clip-path','path(evenodd,"M0 0H1V1Z")'))return stop();
+    if(reduced.matches || !window.SVGFEDisplacementMapElement)return stop();
     const crests=createWaveCrests();
     const {k,bandScale,bend,band,front}=createWaveProfile(w,h,x0,y0,box.width/2,crests);
     const ratio=min(devicePixelRatio,2);
@@ -148,13 +154,14 @@
       const pull=14.4*smooth(t/.25)*(1-smooth(age/.22));
       const settle=1-smooth((p-.2)/.35);
       const energy=smooth(p/.05)*settle;
-      lens.update(x0,y0,radius,pull,energy,k,bandScale,bend);
+      if(entering && radius-swell>hypot(max(x0,w-x0),max(y0,h-y0))+60*bandScale){
+        lens.remove();
+        lens=null;
+        entering=false;
+        view.show(true);
+      }
+      lens?.update(x0,y0,radius,pull,energy,k,bandScale,bend,age);
       if (age>0) {
-        if(entering)reveal(x0,y0,w,h,radius,bend);
-        if(entering && radius-swell>Math.hypot(max(x0,w-x0),max(y0,h-y0))){
-          entering=false;
-          view.show(true);
-        }
         main.dispatchEvent(new CustomEvent('send-front',{detail:{x0,y0,radius,k,bend,crests}}));
         ctx.clearRect(0,0,w,h);
         const glow=smooth(p/.07)*settle;
@@ -185,6 +192,6 @@
     view.show(Boolean(open));
   });
   reduced.addEventListener('change',stop);
-  window.addEventListener('resize',stop);
+  // The grid and lens scale with the main area when the mobile keyboard closes.
   document.addEventListener('visibilitychange',stop);
 })();

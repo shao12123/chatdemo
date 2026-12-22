@@ -19,17 +19,20 @@ window.createChatView = function(main,home,composer) {
   function appendTurn(text,mode) {
     clearTimeout(replyTimer);
     if(pending)pending.remove();
+    const started=performance.now();
     const user=document.createElement('div');
     user.className='user-msg';
     user.textContent=text;
     const answer=document.createElement('div');
     answer.className='assistant-turn';
-    answer.innerHTML='<div class="think-row"><img src="assets/moreai-face.png" width="32" height="32" alt="">MoreAI</div><p>正在思考…</p>';
+    answer.innerHTML='<div class="think-row"><img src="assets/moreai-face.png" width="36" height="36" alt=""><span class="think-name">MoreAI</span></div><span class="think-status">思考中…</span><p hidden></p>';
     log.append(user,answer);
     pending=answer;
     const scroll=chat.querySelector('.messages');
     scroll.scrollTop=scroll.scrollHeight;
     replyTimer=setTimeout(()=>{
+      answer.querySelector('.think-status').textContent='已完成 · '+Math.round((performance.now()-started)/1000)+' 秒';
+      answer.querySelector('p').hidden=false;
       answer.querySelector('p').textContent=mode ?
         prompts[mode] || '你希望得到什么形式的结果？可以告诉我使用场景、受众或篇幅要求。' :
         '已记录你的补充。当前为交互演示，未连接模型。';
@@ -37,11 +40,30 @@ window.createChatView = function(main,home,composer) {
       pending=null;
     },1800);
   }
+  function resizeInput(){
+    const field=follow.querySelector('textarea');
+    if(!field)return;
+    field.rows=1;
+    field.style.height='auto';
+    field.style.height=Math.min(88,field.scrollHeight)+'px';
+  }
+  follow.addEventListener('input',resizeInput);
+  const labels={upload:'上传文件',kb:'知识库',template:'灵感社区',tools:'工具',expert:'专家',skill:'技能',connector:'连接器'};
+  customElements.whenDefined('mai-composer').then(()=>follow.updateComplete).then(()=>{
+    for(const item of follow.querySelectorAll('[data-plus]')){
+      const text=item.querySelector('span');
+      if(text && labels[item.dataset.plus])text.textContent=labels[item.dataset.plus];
+    }
+  });
+  follow.addEventListener('plus-select',event=>{
+    if(event.detail.key==='template')location.href='inspire/index.html';
+  });
   follow.addEventListener('submit',event=>{
     const text=event.detail?.value?.trim();
     if(!text || chat.inert)return;
     appendTurn(text);
     follow.value='';
+    follow.updateComplete.then(resizeInput);
     follow.querySelector('textarea').focus();
   });
   back.addEventListener('click',()=>history.back());
@@ -51,17 +73,21 @@ window.createChatView = function(main,home,composer) {
 
   function prepare(detail) {
     history.pushState({assistantChat:true},'', '#conversation');
+    main.setAttribute('data-chat-entering','');
     home.inert=true;
     chat.inert=true;
-    chat.style.clipPath='circle(0 at 0 0)';
+    chat.style.visibility='hidden';
     chat.hidden=false;
-    heading.textContent=detail.value;
+    const topic=detail.value.replace(/\s+/g,' ');
+    heading.textContent=topic.length>36 ? Array.from(topic).slice(0,35).join('')+'…' : topic;
     follow.value='';
+    follow.updateComplete.then(resizeInput);
     log.replaceChildren();
     appendTurn(detail.value,detail.mode || '工作助手');
   }
   function show(open) {
-    home.style.clipPath=chat.style.clipPath='';
+    main.removeAttribute('data-chat-entering');
+    chat.style.visibility='';
     home.inert=open;
     chat.inert=!open;
     chat.hidden=!open;
