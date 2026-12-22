@@ -159,21 +159,50 @@
       }
     }
 
+    function positionPill(animate) {
+      if (chips.hidden) return;
+      var selected = chips.querySelector("mai-chip[selected]");
+      if (!selected || !selected.offsetWidth) return;
+      var x = selected.offsetLeft, width = selected.offsetWidth;
+      chips.toggleAttribute("data-sliding", animate === true);
+      chips.style.setProperty("--pill-x", x + "px");
+      chips.style.setProperty("--pill-width", width + "px");
+      // Scroll the category row only, leaving the page and keyboard focus intact.
+      var left = chips.scrollLeft;
+      var target = Math.max(x + width + 4 - chips.clientWidth, Math.min(left, x - 4));
+      if (left !== target) chips.scrollTo({
+        left: target,
+        behavior: animate && !matchMedia("(prefers-reduced-motion: reduce)").matches ? "smooth" : "instant"
+      });
+    }
+
+    if (chips) {
+      var observer = new ResizeObserver(function (entries) {
+        // A font-weight change can resize the labels during a slide.
+        var resized = entries.some(function (entry) { return entry.target === chips; });
+        positionPill(!resized && chips.hasAttribute("data-sliding"));
+      });
+      CATEGORIES.forEach(function (category) {
+        var item = document.createElement("mai-chip");
+        item.dataset.cat = category.id;
+        item.textContent = category.label;
+        chips.appendChild(item);
+        observer.observe(item);
+      });
+      observer.observe(chips);
+    }
+
     function renderChips() {
       if (!chips) return;
+      var wasHidden = chips.hidden;
       chips.hidden = state.favoritesOnly;
-      if (state.favoritesOnly) return;
-      chips.innerHTML = CATEGORIES.map(function (c) {
-        return (
-          "<mai-chip data-cat=\"" +
-          c.id +
-          "\"" +
-          (state.category === c.id ? " selected" : "") +
-          ">" +
-          c.label +
-          "</mai-chip>"
-        );
-      }).join("");
+      if (chips.hidden) return;
+      var previous = chips.querySelector("mai-chip[selected]");
+      if (!wasHidden && previous && previous.dataset.cat === state.category) return;
+      chips.querySelectorAll("mai-chip").forEach(function (item) {
+        item.toggleAttribute("selected", item.dataset.cat === state.category);
+      });
+      positionPill(!wasHidden && !!previous);
     }
 
     function renderGrid() {

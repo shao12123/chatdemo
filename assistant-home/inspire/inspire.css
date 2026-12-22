@@ -141,7 +141,12 @@ html.theme-dark .inspire-search-clear {
 }
 
 .inspire mai-chips[data-inspire-chips] {
-  /* Grow around the original row without moving the controls or grid. */
+  --track-fill: rgb(74 92 118 / 4%);
+  --pill-fill: rgb(255 255 255 / 88%);
+  --pill-highlight: rgb(255 255 255 / 95%);
+  --pill-shadow: rgb(32 50 76 / 12%);
+  position: relative;
+  isolation: isolate;
   align-self: flex-start;
   box-sizing: border-box;
   width: fit-content;
@@ -149,25 +154,49 @@ html.theme-dark .inspire-search-clear {
   margin: 16px -4px -4px;
   padding: 4px;
   border-radius: 999px;
-  background: var(--suggest-glass);
+  background: var(--track-fill);
   box-shadow: inset 0 0 0 1px var(--suggest-edge);
   -webkit-backdrop-filter: var(--suggest-filter);
   backdrop-filter: var(--suggest-filter);
 }
+html:is(.dark,.theme-dark) .inspire mai-chips[data-inspire-chips] {
+  --track-fill: rgb(255 255 255 / 14%);
+  --pill-fill: rgb(255 255 255 / 20%);
+  --pill-highlight: rgb(255 255 255 / 30%);
+  --pill-shadow: rgb(0 0 0 / 18%);
+}
 
-.inspire mai-chip > .mai-chip-btn {
+/* One lens stays in the row's content coordinates as it scrolls. */
+.inspire mai-chips[data-inspire-chips]::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: 4px auto 4px 0;
+  width: var(--pill-width, 0px);
+  transform: translateX(var(--pill-x, 0px));
+  border-radius: inherit;
+  background: var(--pill-fill);
+  box-shadow: inset 0 1px 0 var(--pill-highlight), 0 1px 3px var(--pill-shadow);
+}
+.inspire mai-chips[data-inspire-chips] > mai-chip {
+  position: relative;
+  flex: none;
+}
+.inspire mai-chips[data-inspire-chips] .mai-chip-btn {
+  background: transparent;
   border-radius: 999px;
   color: var(--suggest-text);
 }
-.inspire mai-chip:not([selected]) > .mai-chip-btn:not(:disabled) {
-  background: transparent;
-}
-.inspire mai-chip > .mai-chip-btn:hover {
+.inspire mai-chips[data-inspire-chips] :is(mai-chip[selected] .mai-chip-btn, .mai-chip-btn:hover) {
   color: var(--mono-ink);
 }
-.inspire mai-chip[selected] > .mai-chip-btn {
-  background: var(--suggest-hover);
-  color: var(--mono-ink);
+@media (prefers-reduced-motion: no-preference) {
+  .inspire mai-chips[data-sliding]::before {
+    transition: transform 340ms cubic-bezier(.22,.8,.24,1), width 340ms cubic-bezier(.22,.8,.24,1);
+  }
+}
+@media (forced-colors: active) {
+  .inspire mai-chip[selected] .mai-chip-btn {outline: 2px solid Highlight;}
 }
 
 .inspire-chips::-webkit-scrollbar {
