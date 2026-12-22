@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="base.css">
   <link rel="stylesheet" href="../css/shell.css">
   <link rel="stylesheet" href="ui.css">
-  <link rel="stylesheet" href="inspire.css?v=2026.12.22-69">
+  <link rel="stylesheet" href="inspire.css?v=2026.12.22-70">
   <link rel="stylesheet" href="../css/appearance.css?v=2026.12.22-7">
   <link rel="stylesheet" href="page.css?v=2026.12.21-37">
 </head>
@@ -47,7 +47,11 @@
           </mai-tabs>
           <mai-search data-inspire-search placeholder="搜索模板"></mai-search>
         </div>
-        <mai-chips data-inspire-chips aria-label="模板类型"></mai-chips>
+        <div class="category-scroll">
+          <mai-chips data-inspire-chips data-glass-host role="group" aria-label="模板类型">
+            <canvas aria-hidden="true"></canvas>
+          </mai-chips>
+        </div>
         <mai-feeds class="inspire-grid" variant="cover" label="模板" data-inspire-grid></mai-feeds>
         <div class="inspire-empty" data-inspire-empty hidden>
           <img class="inspire-empty-art" src="assets/favorites-empty.png" alt="" width="128" height="88">
@@ -96,7 +100,8 @@
   <script src="../js/partial-sources.js?v=2026.12.21-36"></script>
   <script src="../js/partials.js"></script>
   <script src="mai.iife.js"></script>
-  <script src="inspire.js?v=2026.12.22-69"></script>
+  <script src="vendor/category-glass.js?v=2026.12.22-70"></script>
+  <script src="inspire.js?v=2026.12.22-70"></script>
   <script src="data.js"></script>
   <script>
     const home = new URL("../index.html", location.href);

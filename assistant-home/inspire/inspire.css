@@ -140,88 +140,70 @@ html.theme-dark .inspire-search-clear {
   color: #8b909a;
 }
 
+/* Leave room for the expanded lens and its shadow outside the 36px track. */
+.category-scroll {
+  align-self: flex-start;
+  flex: none;
+  max-width: calc(100% + 40px);
+  padding: 12px 16px;
+  margin: 4px -20px -16px;
+  scrollbar-width: none;
+  overflow: auto hidden;
+}
+.category-scroll::-webkit-scrollbar {display: none;}
+.category-scroll[hidden] {display: none;}
 .inspire mai-chips[data-inspire-chips] {
-  --track-fill: rgb(69 93 124 / 6%);
-  --pill-fill: rgb(255 255 255 / 65%);
-  --pill-highlight: rgb(255 255 255 / 96%);
-  --pill-shadow: rgb(31 53 81 / 20%);
-  --prism: .68;
+  --pill-fill: #fff;
   position: relative;
   isolation: isolate;
-  align-self: flex-start;
-  box-sizing: border-box;
-  width: fit-content;
-  max-width: calc(100% + 8px);
-  margin: 16px -4px -4px;
+  width: max-content;
   padding: 4px;
+  overflow: visible;
   border-radius: 999px;
-  background: linear-gradient(170deg, rgb(255 255 255 / 8%), transparent 60%), var(--track-fill);
-  box-shadow: inset 0 0 0 1px var(--suggest-edge), inset 0 1px 3px rgb(0 0 0 / 5%),
-    0 1px 0 rgb(255 255 255 / 16%);
+  background: rgb(0 0 0 / 5%);
+  box-shadow: inset 0 0 0 1px var(--suggest-edge);
   -webkit-backdrop-filter: var(--suggest-filter);
   backdrop-filter: var(--suggest-filter);
+  user-select: none;
+  -webkit-user-select: none;
 }
 html:is(.dark,.theme-dark) .inspire mai-chips[data-inspire-chips] {
-  --track-fill: rgb(255 255 255 / 12%);
-  --pill-fill: rgb(255 255 255 / 13%);
-  --pill-highlight: rgb(255 255 255 / 64%);
-  --pill-shadow: rgb(0 0 0 / 34%);
-  --prism: .86;
+  --pill-fill: #434343;
+  background: rgb(255 255 255 / 11%);
 }
-
-/* The body sits behind the labels. The moving optical layer samples them above. */
-.inspire mai-chips[data-inspire-chips]::before,
-.inspire mai-chips[data-inspire-chips]::after {
-  content: "";
+[data-inspire-chips] > canvas {
   position: absolute;
   pointer-events: none;
-  inset: calc(4px - 2px * var(--lift,0)) auto calc(4px - 2px * var(--lift,0)) 0;
-  width: var(--pill-width, 0px);
-  transform: translateX(var(--pill-x, 0px));
-  border-radius: inherit;
-}
-.inspire mai-chips[data-inspire-chips]::before {
-  background:
-    radial-gradient(85% 60% at 40% 0%,rgb(255 255 255 / 27%),transparent),
-    linear-gradient(155deg,rgb(255 255 255 / 12%),transparent 47%,rgb(255 255 255 / 7%)),
-    var(--pill-fill);
-  box-shadow: inset 0 1px 1px var(--pill-highlight), inset 0 -1px 1px rgb(255 255 255 / 45%),
-    inset 1px 0 1px rgb(255 255 255 / 40%), inset -1px 0 1px rgb(255 255 255 / 24%),
-    inset 0 -3px 5px rgb(76 99 126 / 10%), 0 1px 4px var(--pill-shadow);
-}
-.inspire mai-chips[data-inspire-chips]::after {
-  z-index: 1;
-  opacity: calc(.82 * var(--lift,0));
-  /* Preserve the legibility of the central part of every label. */
-  mask-image: linear-gradient(to right, #000 1px, #0009 6px, transparent 14px,
-    transparent calc(100% - 14px), #0009 calc(100% - 6px), #000 calc(100% - 1px));
-  /* A split rim remains visible over the flat areas between labels. */
-  box-shadow: inset 2px 1px 2px rgb(80 205 255 / var(--prism)),
-    inset -2px -1px 2px rgb(255 145 94 / var(--prism)),
-    inset -1px 2px 3px rgb(170 124 255 / 55%), inset 1px -2px 3px rgb(66 240 185 / 40%);
-  background: linear-gradient(110deg,transparent 15%,rgb(255 255 255 / 24%),transparent 72%);
-  background-size: 180% 100%;
-  background-position: var(--glint,0%) 0;
-}
-@supports (mask-image: linear-gradient(black,transparent)) {
-  .inspire mai-chips[data-inspire-chips]::after {
-    backdrop-filter: url(#category-refraction);
-  }
-}
-.inspire mai-chips[data-inspire-chips] > mai-chip {
-  position: relative;
-  flex: none;
+  z-index: 30;
+  width: 0;
+  height: 0;
+  max-width: none;
 }
 .inspire mai-chips[data-inspire-chips] .mai-chip-btn {
+  position: relative;
   background: transparent;
   border-radius: 999px;
-  color: var(--suggest-text);
+  color: var(--mono-muted);
+  font-weight: 500;
+  transition: none;
 }
-.inspire mai-chips[data-inspire-chips] :is(mai-chip[selected] .mai-chip-btn, .mai-chip-btn:hover) {
+.inspire mai-chips[data-inspire-chips]:not([data-glass-traveling]) mai-chip[selected] .mai-chip-btn,
+.inspire mai-chips[data-inspire-chips]:not([data-glass-moving]) .mai-chip-btn:hover {
   color: var(--mono-ink);
 }
+[data-inspire-chips] .mai-chip__content {position: relative;}
+/* Drag from the selected tab; a swipe elsewhere scrolls an overflowing row. */
+[data-inspire-chips] mai-chip[selected] {touch-action: pan-y;}
+[data-inspire-chips] [data-glass-highlight] {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--pill-fill);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 12%), inset 0 1px 0 rgb(255 255 255 / 14%);
+  pointer-events: none;
+}
+[data-inspire-chips][data-glass-moving] [data-glass-highlight] {opacity: 0;}
 @media (forced-colors: active) {
-  .inspire mai-chips[data-inspire-chips]::after {display: none;}
   .inspire mai-chip[selected] .mai-chip-btn {outline: 2px solid Highlight;}
 }
 
