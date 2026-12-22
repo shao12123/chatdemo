@@ -545,16 +545,16 @@
         const {x0,y0,radius,k,bend}=impact;
         const dx=x-x0,dy=y-y0,r=Math.hypot(dx,dy);
         const passed=radius-r-bend(Math.atan2(dy,dx));
-        // Ease into the crest, then carry characters with it until they disperse.
-        const lead=48*k;
+        // Keep neighbouring rows separated. Matching the full front speed
+        // collapses every overtaken row onto the same bright contour.
+        const lead=108*k;
         if(passed > -lead){
-          const trail=passed/(k*(90+65*c.q));
-          if(trail>=1 || !r)continue;
-          const push=passed<lead ? (passed+lead)**2/(4*lead) : passed;
-          const shift=push*(1+.18*c.q)/r;
+          const progress=(passed+lead)/(lead+40*k);
+          if(progress>=1 || !r)continue;
+          const shift=46*k*smooth(progress)/r;
           x+=dx*shift;
           y+=dy*shift;
-          opacity*=1-smooth(trail);
+          opacity*=1-smooth(progress);
         }
       }
       stamp(c,level,phase,1,opacity,x,y);
