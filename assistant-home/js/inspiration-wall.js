@@ -31,6 +31,7 @@
         positions.push({
           itemIndex: row * PREVIEW_COLUMNS + Math.floor(row / 2) + col,
           x: left + col * step,
+          stagger: row % 2,
           y: r * pitch - tileH / 2,
         });
       }
@@ -61,6 +62,90 @@
 
     btn.querySelector(".title").textContent = item.title;
     return btn;
+  }
+
+  // Cache the aligned card faces at their natural size. Bend horizontal
+  // scanlines together so gutters, artwork and rounded edges share one curve.
+  function createRoller(wall, lens) {
+    const source = document.createElement('canvas');
+    const view = document.createElement('canvas');
+    view.className = 'wall-roll';
+    view.setAttribute('aria-hidden', 'true');
+    const src = source.getContext('2d');
+    const ctx = view.getContext('2d');
+    wall.prepend(view);
+    let dirty = true, active = false, boxes = [], projection;
+
+    function cache(width, height, ratio) {
+      source.width = view.width = Math.round(width * ratio);
+      source.height = view.height = Math.round(height * ratio);
+      src.setTransform(ratio, 0, 0, ratio, width * ratio / 2, 0);
+      boxes = Array.from(lens.querySelectorAll('.tile:not([hidden])'));
+      for (const tile of boxes) {
+        const {x, y, width:w, height:h} = tile._box;
+        const img = tile.querySelector('img');
+        if (!img.naturalWidth) continue;
+        const scale = Math.max(w / img.naturalWidth, h / img.naturalHeight);
+        const iw = img.naturalWidth * scale, ih = img.naturalHeight * scale;
+        src.save();
+        src.beginPath();
+        src.roundRect(x, y, w, h, Math.min(w,h) * .12);
+        src.clip();
+        src.drawImage(img, x + (w-iw)/2, y + (h-ih)/2, iw, ih);
+        src.strokeStyle = 'rgba(255,255,255,.22)';
+        src.stroke();
+        src.restore();
+      }
+      dirty = false;
+    }
+
+    function project(top, k, visible, width, height) {
+      // The live DOM takes over at either end and throughout free panning.
+      const bend = k * visible;
+      if (bend < .002 || !src || !ctx) {
+        if (active) {
+          wall.classList.remove('rolling');
+          view.width = source.width = 0;
+          dirty = true;
+          active = false;
+        }
+        return;
+      }
+      projection = [top,k,visible,width,height];
+      const ratio = Math.min(2, devicePixelRatio);
+      if (dirty || source.width !== Math.round(width*ratio) || source.height !== Math.round(height*ratio)) {
+        cache(width,height,ratio);
+      }
+      const depth = Math.min(height, visible / (top + bend));
+      function scaleAt(y) {
+        const z = clamp(top*y / ((1-k*y)*visible), 0, 1);
+        // A cylindrical arc tangent to the far edge, opening towards the viewer.
+        const arc = (1 - Math.sqrt(1 - .96*z*z)) / .8;
+        return (top + bend*arc) / (top + bend*z);
+      }
+      ctx.clearRect(0,0,view.width,view.height);
+      const lines = Math.min(view.height, Math.ceil(depth*ratio)+1);
+      for (let i=0; i<lines; i++) {
+        const w = view.width * scaleAt((i+.5)/ratio);
+        ctx.drawImage(source, 0,i,view.width,1, (view.width-w)/2,i,w,1);
+      }
+      // Scale the original buttons about the wall centre for hover and focus.
+      for (const tile of boxes) {
+        const box = tile._box;
+        tile.style.setProperty('--roll-scale', scaleAt(Math.min(depth, box.y+box.height/2)));
+      }
+      wall.classList.add('rolling');
+      active = true;
+    }
+    let pending = 0;
+    lens.addEventListener('load', () => {
+      dirty = true;
+      if (active && !pending) pending = requestAnimationFrame(() => {
+        pending = 0;
+        if (active && dirty) project(...projection);
+      });
+    }, true);
+    return {project, invalidate(){ dirty = true; }};
   }
 
   function initWall(root, items) {
@@ -110,10 +195,12 @@
       const row = Math.floor((camY + tileH - 1) / pitch);
       const stagger = row % 2 ? .5 : 0;
       const column = Math.round(camX / step - stagger);
-      return { x: (column + stagger) * step, y: row * pitch };
+      return { x: (column + stagger) * step, y: row * pitch, stagger };
     }
 
+    const roller = createRoller(wall, lens);
     const placeTiles = () => {
+      roller.invalidate();
       wall.dispatchEvent(new Event("wall-pan"));
       const { periodX, periodY, tileW, tileH, previewWidth } = layout;
       const edge = previewWidth / 2;
@@ -122,7 +209,10 @@
       const offsetY = snap.y + (camY - snap.y) * panWeight;
       for (const tile of tiles) {
         const { x: bx, y: by } = tile._layout;
-        const x = wrapCentered(bx + offsetX + tileW / 2, periodX) - tileW / 2;
+        // Align every preview row to the snapped first row. Only restore
+        // the half-column stagger as the free-panning wall takes over.
+        const align = (tile._layout.stagger / 2 - snap.stagger) * layout.step * (1 - panWeight);
+        const x = wrapCentered(bx + offsetX + align + tileW / 2, periodX) - tileW / 2;
         const y = wrapCentered(by + offsetY - wrapCenter, periodY) + wrapCenter;
         // Each incoming card grows into the exposed part of its slot. Keep
         // the outer gutter fixed and the gap to its neighbour constant.
@@ -153,6 +243,7 @@
         }
         tile.style.clipPath = clip;
         const py = top + (spanY - height) / 2;
+        tile._box = {x:px, y:py + tileH/2, width, height};
         tile.style.width = width.toFixed(2) + "px";
         tile.style.height = height.toFixed(2) + "px";
         // An absolute radius stays circular while an edge tile grows.
@@ -297,9 +388,9 @@
         camX = wrapCentered(snap.x, layout.periodX);
         camY = wrapCentered(snap.y, layout.periodY);
       }
-      if (camX || camY || weight === 0) placeTiles();
+      placeTiles();
     }
-    return { sync, pan };
+    return { sync, pan, project: roller.project };
   }
 
   window.KreaWall = { initWall };

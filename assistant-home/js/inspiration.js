@@ -16,11 +16,11 @@
     return t * t * (3 - 2 * t);
   }
 
-  // Project the whole grid as one plane. The lower edge reaches full width
+  // The lower edge of the curved grid reaches full width
   // first. Both widths are functions of scroll position, including on return.
   function projectWall(t, width, height, wallY, previewScale) {
     const spread = ease(t / .48);
-    const catchUp = reduce.matches ? spread : ease((t - .17) / .83);
+    const catchUp = reduce.matches ? spread : ease((t - .26) / .74);
     const top = previewScale + (1 - previewScale) * catchUp;
     const bottom = previewScale + (1 - previewScale) * spread;
     const visible = Math.max(1, height - wallY);
@@ -29,6 +29,7 @@
     const k = Math.min((bottom - top) / visible, .88 / height);
     wall.style.transform = top === 1 ? 'none' :
       `matrix3d(${top},0,0,0, 0,${top},0,${-k}, 0,0,1,0, 0,0,0,1)`;
+    templates?.project(top, k, visible, width, height);
     // Keep heading typography upright and aligned with the projected corners.
     stage.style.setProperty('--preview-inset', (width * (1 - top) / 2) + 'px');
     stage.style.setProperty('--preview-scale', top);
@@ -73,7 +74,6 @@
     // Keep the original easing for the composer and background.
     const wallY = wallStart * (1 - p) + range * t * t * (1 - t);
     stage.style.setProperty('--wall-y', wallY + 'px');
-    projectWall(t, width, h, wallY, previewScale);
     // The first card row is anchored to the wall's top edge.
     const meetsInput = wallY <= dockY + inputBottom;
     if (meetsInput !== overlapping) {
@@ -89,6 +89,7 @@
     stage.style.setProperty('--shade-height', Math.max(0, shellHeight - 6) + 'px');
     // Native page scrolling owns the gesture until the wall fills the viewport.
     templates?.sync(topShade);
+    projectWall(t, width, h, wallY, previewScale);
     wall.classList.toggle('expanded', atEnd);
     back.hidden = !atEnd;
   }
