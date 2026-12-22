@@ -14,9 +14,9 @@
   }
 
   function buildLayout(wallWidth) {
-    const tileW = wallWidth * .23;
+    const tileW = wallWidth * .234;
     const tileH = tileW * 9 / 16;
-    const gap = Math.min(wallWidth * .02, Math.max(10, Math.round(tileW * 14 / 251)));
+    const gap = Math.min(wallWidth * .016, Math.max(10, Math.round(tileW * 14 / 251)));
     const step = tileW + gap;
     const previewWidth = COLUMN_COUNT * step - gap;
     return {tileW, tileH, gap, step, previewWidth};
@@ -65,7 +65,7 @@
       out vec4 color;
       uniform sampler2D cards;
       uniform vec4 lens; // scale, screen offset, waist, backing pixels per CSS pixel
-      uniform float paper;
+      uniform float paper, engage;
 
       vec4 sampleGlass(vec2 p, vec2 radius, float lod) {
         vec2 a = radius * vec2(.85,.42), b = radius * vec2(-.42,.85);
@@ -75,10 +75,10 @@
       }
       void main() {
         float v = clamp(2.*(lens.y + lens.x*uv.y)-1.,-1.,1.);
-        float pinch = (sqrt(1.-.96*v*v)-.2)/.8;
+        float pinch = (sqrt(1.-.99*v*v)-.1)/.9;
         float scale = 1.-lens.z*pinch/lens.x;
         vec2 p = vec2(.5+(uv.x-.5)/scale,uv.y);
-        float edge = smoothstep(.32,1.,abs(v));
+        float edge = engage * smoothstep(.32,1.,abs(v));
         if (edge < .001) {
           color = textureLod(cards,p,0.);
           return;
@@ -109,18 +109,20 @@
     gl.useProgram(program);
     const lens = gl.getUniformLocation(program,'lens');
     const paper = gl.getUniformLocation(program,'paper');
+    const engagement = gl.getUniformLocation(program,'engage');
     gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
-    return (source,upload,scale,offset,waist,ratio) => {
+    return (source,upload,scale,offset,waist,ratio,engage) => {
       if (upload) {
         gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,source);
         gl.generateMipmap(gl.TEXTURE_2D);
       }
       gl.viewport(0,0,canvas.width,canvas.height);
       gl.uniform4f(lens,scale,offset,waist,ratio);
+      gl.uniform1f(engagement,engage);
       gl.uniform1f(paper,document.documentElement.matches('.dark,.theme-dark') ? .025 : .98);
       gl.drawArrays(gl.TRIANGLES,0,3);
     };
@@ -209,8 +211,8 @@
       dirty = false;
     }
 
-    function project(scale, wallY, width, height, waist) {
-      if (!src || (!glass && (!ctx || waist < .001))) {
+    function project(scale, wallY, width, height, waist, engage) {
+      if (waist < .001 || !src || (!glass && !ctx)) {
         if (active) {
           wall.classList.remove('rolling');
           view.width = source.width = 0;
@@ -219,13 +221,13 @@
         }
         return;
       }
-      projection = [scale,wallY,width,height,waist];
+      projection = [scale,wallY,width,height,waist,engage];
       const ratio = Math.min(2, devicePixelRatio);
       const depth = clamp((height-wallY)/scale, 0, height);
       // The same screen Y always samples the same cylindrical cross-section.
       scaleAt = y => {
         const v = clamp(2*(wallY + scale*y)/height - 1, -1, 1);
-        const pinch = (Math.sqrt(1 - .96*v*v) - .2) / .8;
+        const pinch = (Math.sqrt(1 - .99*v*v) - .1) / .9;
         return 1 - waist*pinch/scale;
       };
       if (dirty) boxes = Array.from(lens.querySelectorAll('.tile:not([hidden])'));
@@ -236,7 +238,7 @@
         cache(width,height,ratio);
       }
       if (glass) {
-        glass(source,upload,scale,wallY/height,waist,ratio);
+        glass(source,upload,scale,wallY/height,waist,ratio,engage);
       } else {
         ctx.clearRect(0,0,view.width,view.height);
         const lines = Math.min(view.height, Math.ceil(depth*ratio)+1);
@@ -324,8 +326,8 @@
       wall.dispatchEvent(new Event('wall-pan'));
     }
 
-    function project(scale, wallY, width, height, waist) {
-      projection = [scale, wallY, width, height, waist];
+    function project(scale, wallY, width, height, waist, engage) {
+      projection = [scale, wallY, width, height, waist, engage];
       const nextHeight = layout.tileH * (1 - .73 * waist);
       if (tileHeight !== nextHeight || width !== wallWidth || height !== wallHeight) {
         wallWidth = width;

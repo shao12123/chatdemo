@@ -131,8 +131,8 @@
   inset: 0;
   z-index: 2;
   background: linear-gradient(to top,
-    rgb(var(--tone) / .94) 0,
-    rgb(var(--tone) / .65) var(--inset),
+    rgb(var(--tone) / .98) 0,
+    rgb(var(--tone) / .78) var(--inset),
     transparent calc(var(--inset) + 80px));
 }
 

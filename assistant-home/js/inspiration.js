@@ -20,9 +20,9 @@
   function projectWall(t, width, height, wallY, previewScale) {
     const engage = reduce.matches ? ease(t) : ease(1 - (1 - Math.min(1, t / .3)) ** 2);
     const scale = previewScale + (1 - previewScale) * engage;
-    const waist = (.12 + .35 * ease((width - 460) / 1120)) * engage;
+    const waist = (.10 + .31 * ease((width - 460) / 1120)) * engage;
     wall.style.transform = scale === 1 ? 'none' : `scale(${scale})`;
-    const top = templates?.project(scale, wallY, width, height, waist) ?? scale;
+    const top = templates?.project(scale, wallY, width, height, waist, engage) ?? scale;
     // Keep heading typography upright and aligned with the projected corners.
     stage.style.setProperty('--preview-inset', (width * (1 - top) / 2) + 'px');
     stage.style.setProperty('--preview-scale', top);
@@ -46,7 +46,7 @@
     const inputBottom = panel.getBoundingClientRect().bottom - dock.getBoundingClientRect().top;
     const bottom = Math.max(0, h - shellHeight - 18);
     const start = Math.min(width < 720 ? 176 : 264, Math.max(80, h - dock.offsetHeight - 173));
-    const previewScale = .92 - .28 * ease((width - 520) / 1060);
+    const previewScale = .94 - .22 * ease((width - 520) / 1060);
     const clearance = 85 + 39 * ease((h - 680) / 210);
     const previewHeight = Math.min(330, Math.max(156, width * previewScale * .31));
     const wallStart = Math.min(h, Math.max(h - previewHeight, start + dock.offsetHeight + clearance));

@@ -97,9 +97,9 @@ html:is(.dark, .theme-dark) .home-shader {
   z-index: 1;
   opacity: var(--top-shade, 0);
   background: linear-gradient(to bottom,
-    rgb(var(--shade-tone) / .94),
-    rgb(var(--shade-tone) / .68) 30%,
-    rgb(var(--shade-tone) / .22) 70%,
+    rgb(var(--shade-tone) / .98),
+    rgb(var(--shade-tone) / .80) 30%,
+    rgb(var(--shade-tone) / .34) 70%,
     rgb(var(--shade-tone) / 0));
 }
 .home-intro {
@@ -178,7 +178,8 @@ html:is(.dark,.theme-dark) .home-stage { --shade-tone: 0 0 0; }
 .home-inspiration .shade {
   --tone: var(--shade-tone);
   --inset: var(--shade-height, 129px);
-  opacity: var(--progress);
+  bottom: var(--wall-y);
+  opacity: min(1, var(--progress) * 1.35);
 }
 .home-return:not([hidden]) {
   position: absolute;
