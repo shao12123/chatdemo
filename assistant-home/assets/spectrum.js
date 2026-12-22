@@ -471,6 +471,18 @@
   const editor='.home-panel textarea';
 
   const edgeLight=window.createEdgeLight(mount,reduce);
+  const home=main.querySelector('.home');
+  let away=home.scrollTop>0;
+  home.addEventListener('scroll',()=>{
+    const offset=home.scrollTop;
+    if(offset>0){
+      away=true;
+      edgeLight.disperse(offset/max(1,home.scrollHeight-home.clientHeight));
+    }else if(away){
+      away=false;
+      resumeIfIdle();
+    }
+  },{passive:true});
 
   function paint(t){
     ctx.clearRect(0,0,w,h);
@@ -478,7 +490,7 @@
     const clock=flowSpeed*waveDensity*t*2*Math.PI/cycle;
     const glyphPhase=t*2*Math.PI*10/cycle;
     // Find the leading bright glyph on the actual input boundary, including after resizing.
-    const panel=contacts.size<2 && mount.querySelector('.home-panel');
+    const panel=!away && contacts.size<2 && mount.querySelector('.home-panel');
     const box=panel && panel.getBoundingClientRect();
     const bounds=box && canvas.getBoundingClientRect();
     const hits={};
@@ -543,7 +555,7 @@
     }
   });
   function resumeIfIdle(){
-    if(!mount.querySelector(editor+':focus'))edgeLight.resume();
+    if(!away && !mount.querySelector(editor+':focus'))edgeLight.resume();
   }
   // Leaving the editor brings the whole rim back without replaying the ribbon.
   mount.addEventListener('focusout',event=>{

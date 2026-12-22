@@ -15,9 +15,9 @@ window.createEdgeLight = function (mount, reduced) {
   mount.addEventListener('pointermove', trackPointer, {passive:true});
   mount.addEventListener('pointerleave', () => {pointer=null;});
   window.addEventListener('blur', () => {pointer=null;});
-  const spread = 1.5, fadeIn = .52, resumeFade = .6;
+  const spread = 1.5, fadeIn = .52;
   const origins = [];
-  let revealDuration;
+  let revealDuration, scattering=false, scrollTime=0;
   const inhale=1.6, hold=.3, exhale=2.4, rest=.5;
   const period=inhale+hold+exhale+rest;
   let cycle, cycleStart, tempo, amplitude;
@@ -45,14 +45,7 @@ window.createEdgeLight = function (mount, reduced) {
     clip.roundRect(inset,inset,w-2*inset,h-2*inset,Math.max(0,r-inset));
     const dark = document.documentElement.matches('.dark, .theme-dark');
     const a = w-2*r, b = h-2*r, arc = Math.PI*r/2, length = 2*(a+b)+4*arc;
-    const [ice, lavender, silver] = dark
-      ? [[131,204,255],[198,173,247],[213,225,241]]
-      : [[48,121,199],[135,103,188],[105,133,168]];
-    // Keep the hue positions fixed. Exhaling blends the cool accents towards silver.
-    const shades = [ice,lavender,silver].map(rgb=>Array.from({length:16},(_,i)=>{
-      const mix=.38+.62*i/15;
-      return 'rgb('+rgb.map((v,k)=>Math.round(silver[k]+(v-silver[k])*mix)).join(',')+')';
-    }));
+    const palette = dark ? ['#ffffff','#b8b8b8','#626262'] : ['#202020','#626262','#b5b5b5'];
     const nx=Math.round((w-2*inset)/3.4),ny=Math.round((h-2*inset)/3.4);
     let seed=173;
     const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
@@ -89,10 +82,9 @@ window.createEdgeLight = function (mount, reduced) {
       const normalX=x-Math.max(r,Math.min(w-r,x));
       const normalY=y-Math.max(r,Math.min(h-r,y));
       const norm=Math.hypot(normalX,normalY)||1;
-      // Patches of lavender occupy about 20% of the rim, with silver flecks throughout.
       const tint=(i*.754877666+j*.56984029)%1;
-      const tone=tint<.30 ? 2 : (p>.19 && p<.37 || p>.60 && p<.705) ? 1 : 0;
-      dots.push({x,y,p,shades:shades[tone],threshold,seed:random(),row,lag,
+      const ink=palette[tint<.10 ? 0 : tint<.65 ? 1 : 2];
+      dots.push({x,y,p,ink,threshold,seed:random(),row,lag,opacity:0,
         inwardX:-normalX/norm,inwardY:-normalY/norm,drop:null,refill:0});
     }
     updateArrivals();
@@ -100,7 +92,15 @@ window.createEdgeLight = function (mount, reduced) {
 
   function updateArrivals(){
     // Both fronts share the same pixels: the first arrival wins, never add their alpha.
-    revealDuration=origins.length ? fadeIn : resumeFade;
+    revealDuration=fadeIn;
+    const width=panel.offsetWidth;
+    for(const origin of origins){
+      let nearest=Infinity;
+      for(const dot of dots){
+        const distance=(dot.x-origin.x*width)**2+(dot.y-origin.y*height)**2;
+        if(distance<nearest){nearest=distance;origin.p=dot.p;}
+      }
+    }
     for(const dot of dots){
       dot.arrival=origins.length ? Infinity : 0;
       for(const origin of origins){
@@ -135,6 +135,21 @@ window.createEdgeLight = function (mount, reduced) {
     ctx.fillRect(x-size/2,y-size/2,size,size);
   }
 
+  function drawDrop(dot,t){
+    const drop=dot.drop,age=t-drop.at;
+    if(age>=drop.life)return false;
+    if(age<0){
+      square(dot.x,drop.y,dot.ink,1.9+.28*dot.seed,drop.opacity);
+      return true;
+    }
+    const drag=(1-Math.exp(-2.4*age))/2.4;
+    const py=drop.y+drop.vy*age+gravity*age*age/2;
+    const fadeOut=(1-smooth(age/drop.life))*smooth((height-py)/12+1-smooth(age/.15));
+    const px=dot.x+drop.vx*drag;
+    if(!nearControl(px,py,3))square(px,py,dot.ink,1.9,drop.opacity*fadeOut);
+    return true;
+  }
+
   function paint(now) {
     frame=0;
     if(!running || document.hidden)return;
@@ -145,6 +160,15 @@ window.createEdgeLight = function (mount, reduced) {
     ctx.save();
     ctx.clip(clip);
     const t=reduced.matches ? revealDuration : Math.max(0,(now-start)/1000);
+    if(scattering){
+      let visible=false;
+      for(const dot of dots){
+        if(dot.drop && drawDrop(dot,t+scrollTime))visible=true;
+      }
+      ctx.restore();
+      if(!visible)hide();
+      return;
+    }
     // First reveal the whole rim, then exhale, rest, and inhale again.
     const elapsed=Math.max(0,t-revealDuration);
     while(elapsed-cycleStart>=period*tempo){
@@ -153,8 +177,8 @@ window.createEdgeLight = function (mount, reduced) {
     }
     const clock=(elapsed-cycleStart)/tempo;
     for(const dot of dots){
-      const {x,y,seed,row,threshold,lag}=dot;
-      const reveal=smooth((t-dot.arrival)/(origins.length ? fadeIn : resumeFade));
+      const {x,y,seed,row,threshold,lag,ink}=dot;
+      const reveal=smooth((t-dot.arrival)/fadeIn);
       if(!reveal)continue;
 
       // Hide the timing seam in the pause between inhaling and exhaling.
@@ -165,7 +189,6 @@ window.createEdgeLight = function (mount, reduced) {
       const rise=smooth((local-hold-exhale-rest)/inhale);
       const breath=1-out+rise;
       const level=breath*(1+(amplitude-1)*4*breath*(1-breath));
-      const ink=dot.shades[Math.round(15*breath)];
       const opacity=reveal*(.67+.28*seed)*smooth((level-threshold+.115)/.23);
       const slip=delay && !rise ? 2.8*smooth((threshold-level+.20)/.32)**2*smooth(out/.3) : 0;
       const drift=reduced.matches || row===0 ? 0 : .38*breath*Math.sin(t*2.3+seed*6.28);
@@ -176,40 +199,39 @@ window.createEdgeLight = function (mount, reduced) {
         repel(dot,dx,dy,Math.hypot(dx,dy),t,opacity,y+slip);
       }
       if(dot.drop){
-        const drop=dot.drop,age=t-drop.at;
-        if(age<drop.life){
-          const drag=(1-Math.exp(-2.4*age))/2.4;
-          const py=drop.y+drop.vy*age+gravity*age*age/2;
-          const fadeOut=(1-smooth(age/drop.life))*smooth((height-py)/12+1-smooth(age/.15));
-          const px=x+drop.vx*drag;
-          if(!nearControl(px,py,3))square(px,py,ink,1.9,drop.opacity*fadeOut);
-          continue;
-        }
+        if(drawDrop(dot,t))continue;
         dot.drop=null;
         dot.refill=t+.12;
       }
       if(near && dot.refill)dot.refill=t+.12;
       const refill=dot.refill ? smooth((t-dot.refill)/.48) : 1;
-      square(x,y+slip+drift,ink,1.9+.28*seed,opacity*refill);
+      dot.opacity=opacity*refill;
+      dot.currentY=y+slip+drift;
+      square(x,dot.currentY,ink,1.9+.28*seed,dot.opacity);
     }
     ctx.restore();
   }
 
-  const resize=new ResizeObserver(()=>{if(running){layout();if(reduced.matches)paint(start);}});
-  new MutationObserver(()=>{if(running){layout();if(reduced.matches)paint(start);}})
+  const resize=new ResizeObserver(()=>{if(running && !scattering){layout();if(reduced.matches)paint(start);}});
+  new MutationObserver(()=>{if(running && !scattering){layout();if(reduced.matches)paint(start);}})
     .observe(document.documentElement,{attributeFilter:['class']});
   document.addEventListener('visibilitychange',()=>{if(running&&!frame)paint(performance.now());});
   reduced.addEventListener('change',()=>{
     if(!running)return;
+    if(scattering){hide();return;}
     pointer=null;
     cancelAnimationFrame(frame);
     layout();
     paint(performance.now());
   });
+  function hide(){
+    running=false;scattering=false;resize.disconnect();cancelAnimationFrame(frame);
+    frame=0;pointer=null;dots=null;canvas.remove();mount.classList.remove('edge-lit');
+  }
+
   function begin(){
     panel=mount.querySelector('.home-panel');
     panel.append(canvas);
-    origins.length=0;
     layout();
     resize.observe(panel);
     cycle=-1;cycleStart=0;nextCycle();
@@ -220,22 +242,42 @@ window.createEdgeLight = function (mount, reduced) {
 
   return {
     contact(x,y){
+      if(running && origins.some(origin=>origin.y===y))return;
+      origins.push({x,y,at:running ? (performance.now()-start)/1000 : 0});
       if(!running)begin();
-      const px=x*panel.offsetWidth,py=y*panel.offsetHeight;
-      let nearest=Infinity,p=0;
-      for(const dot of dots){
-        const distance=(dot.x-px)**2+(dot.y-py)**2;
-        if(distance<nearest){nearest=distance;p=dot.p;}
-      }
-      origins.push({p,at:(performance.now()-start)/1000});
-      updateArrivals();
+      else updateArrivals();
     },
     resume(){
-      if(!running)begin();
+      if(running && !scattering)return;
+      hide();
+      // Reuse both original positions and their arrival offset. Early clicks
+      // may have interrupted the ribbon before either edge was reached.
+      if(!origins.some(o=>o.y===1))origins.push({x:.41,y:1,at:0});
+      if(!origins.some(o=>o.y===0))origins.push({x:.79,y:0,at:.06});
+      begin();
     },
-    hide(){
-      running=false;resize.disconnect();cancelAnimationFrame(frame);
-      frame=0;pointer=null;dots=null;canvas.remove();mount.classList.remove('edge-lit');
-    }
+    disperse(progress){
+      if(!running)return;
+      if(reduced.matches || progress>=1){hide();return;}
+      if(!scattering){
+        scattering=true;
+        pointer=null;
+        scrollTime=0;
+        const t=(performance.now()-start)/1000;
+        for(const dot of dots){
+          if(dot.drop || dot.opacity<.01)continue;
+          const delay=.12*dot.seed+(dot.seed<.11 ? .22 : 0);
+          const tangent=(dot.seed-.5)*1.5;
+          const dx=dot.inwardX-tangent*dot.inwardY;
+          const dy=dot.inwardY+tangent*dot.inwardX;
+          const distance=4+7*dot.seed;
+          const scale=distance/Math.hypot(dx,dy);
+          repel(dot,dx*scale,dy*scale,distance,t+delay,dot.opacity,dot.currentY);
+        }
+      }
+      // Advance faster during a fling, but never reverse a falling particle.
+      scrollTime=Math.max(scrollTime,progress*.95);
+    },
+    hide
   };
 };
