@@ -28,6 +28,12 @@ window.createWaveProfile = function(w,h,x0,y0,startRadius,crests=createWaveCrest
     const i=Math.floor(index), f=index-i;
     return contour[i%contour.length]*(1-f)+contour[(i+1)%contour.length]*f;
   }
+  // Distance across a crest is measured in wave units, independent of the
+  // spacing between the snapshots used by the breathing background.
+  function band(d,offset,swell){
+    const lobe=.95-.32*offset/max(1,swell);
+    return d>0 ? smooth(1-d/78) : max(0,1+d/(180*lobe))**2.3;
+  }
   function update(travel){
     const radius=startRadius+reach*travel;
     const swell=min(66*k,radius*.19)*smooth(travel/.27);
@@ -60,5 +66,5 @@ window.createWaveProfile = function(w,h,x0,y0,startRadius,crests=createWaveCrest
     }
     return swell;
   }
-  return {k,limit,reach,bend,update};
+  return {k,limit,reach,bend,band,update};
 };

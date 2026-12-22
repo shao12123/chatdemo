@@ -78,7 +78,7 @@
     const x0=box.left-bounds.left+box.width/2, y0=box.top-bounds.top+box.height/2;
     const w=main.clientWidth, h=main.clientHeight;
     const crests=createWaveCrests();
-    const {k,reach,bend,update}=createWaveProfile(w,h,x0,y0,box.width/2,crests);
+    const {k,reach,bend,band,update}=createWaveProfile(w,h,x0,y0,box.width/2,crests);
     const ratio=min(devicePixelRatio,2);
     const dark=document.documentElement.matches('.dark,.theme-dark');
     const atlas=document.createElement('canvas');
@@ -137,9 +137,7 @@
           if (r<radius-230*k-swell || r>radius+100*k+swell) continue;
           const offset=bend(angle);
           const d=(r-radius+offset)/k;
-          const lobe=.95-.32*offset/max(1,swell);
-          const band=d>0 ? smooth(1-d/78) : max(0,1+d/(180*lobe))**2.3;
-          const front=glow*band*.78;
+          const front=glow*band(d,offset,swell)*.78;
           const spark=q>.997 && d>10 && d<100 ? sin((d-10)*Math.PI/90)*energy : 0;
           const light=min(1,(front+spark)*(.58+.54*q));
           if (light<.045) continue;

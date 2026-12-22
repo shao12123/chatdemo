@@ -481,10 +481,10 @@
     const x0=starX+box.left+box.width/2-panel.left-panel.width/2;
     const y0=starY+box.top+box.height/2-panel.top-panel.height/2;
     const start=box.width/2;
-    const {k,limit,reach}=createWaveProfile(w,h,x0,y0,start,traceCrests);
-    const spacing=max(8*dy,51*k);
+    const {k,limit,reach,band}=createWaveProfile(w,h,x0,y0,start,traceCrests);
+    const spacing=178*k;
     const rings=[];
-    for(let radius=start+spacing;radius<limit+spacing;radius+=spacing){
+    for(let radius=start+.8*spacing;radius<limit+150*k;radius+=spacing){
       const ring=createWaveProfile(w,h,x0,y0,start,traceCrests);
       const swell=ring.update((radius-start)/reach);
       rings.push({radius,swell,bend:ring.bend});
@@ -497,15 +497,14 @@
       const r=Math.hypot(x-x0,y-y0),angle=Math.atan2(y-y0,x-x0);
       let strength=0;
       for(const ring of rings){
-        if(abs(r-ring.radius)>ring.swell+spacing*.6)continue;
-        const d=(r-ring.radius+ring.bend(angle))/spacing;
-        // Narrow leading edge and a softer receding shoulder.
-        const profile=Math.exp(-((d/(d>0 ? .105 : .235))**2));
-        strength=max(strength,profile);
+        if(r<ring.radius-230*k-ring.swell || r>ring.radius+78*k+ring.swell)continue;
+        const offset=ring.bend(angle);
+        const d=(r-ring.radius+offset)/k;
+        strength=max(strength,band(d,offset,ring.swell));
       }
       if(strength<.04)continue;
       const q=(seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296;
-      traces.push({x,y,q,feather:0,exposure,strength:strength*(.55+.44*q),
+      traces.push({x,y,q,feather:0,exposure,strength:strength*.78*(.58+.54*q),
         phase:r/spacing+angle*3,letter:ramp.length});
     }
   }
@@ -563,7 +562,7 @@
       const mask=max(smooth(1-a)*(.45+.55*pulse),smooth(1-b)*(1-.55*pulse));
       if(mask<.012)continue;
       const wave=.5+.5*cos(c.phase+c.q*.8-t*2.3);
-      const level=min(1,c.strength**.7*(.65+.35*wave));
+      const level=c.strength*(.78+.22*wave);
       const phase=breathTime*(1.5+1.7*c.q);
       const tick=Math.floor(phase+c.q*letters.length);
       c.letter=ramp.length+tick%letters.length;
