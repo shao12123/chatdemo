@@ -323,7 +323,10 @@
     // turn coordinates are used only for the texture and the entrance.
     const along=abs(.91*u+.415*v);
     const outer=smooth((abs(.415*u-.91*v)-64)/50);
-    return {phase,arrive,along,outer,leave:travel*f,floor:trough[id]};
+    // Let the first crest through, then retire it from the ends inward
+    // before the periodic wave can brighten the same stretch again.
+    const fadeAt=1.52+.0028*max(0,320-along);
+    return {phase,arrive,along,outer,fadeAt,leave:travel*f,floor:trough[id]};
   }
   function bezier(u,a,b){
     const v=1-u;
@@ -441,12 +444,14 @@
     }
     paint(time);request();
   }
-  function stamp(c,light,phase){
+  function stamp(c,light,phase,body){
+    // Fade to punctuation as well as lowering alpha. No heavy glyphs in the tail.
     const glyph=glyphAt(c,light,phase);
+    const mark=body<.10+.16*c.q ? min(glyph,1+Math.floor(3*c.q)) : glyph;
     const alpha=min(1,light*1.17);
     const softAlpha=(.045+.92*light)*smooth(light/.085);
     ctx.globalAlpha=(alpha+c.feather*(softAlpha-alpha))*(dark?1:.88);
-    ctx.drawImage(atlas,glyph*size,0,size,size,c.x-span/2,c.y-span/2,span,span);
+    ctx.drawImage(atlas,mark*size,0,size,size,c.x-span/2,c.y-span/2,span,span);
   }
   function wave(c,clock){
     const crest=.5+.5*cos(c.phase-clock*16);
@@ -485,13 +490,12 @@
       const distance=(remaining-c.along)/retreatFeather;
       const envelope=coverage(head,tail,distance,c);
       if(!envelope)continue;
-      // Keep animated crests in the body only. In the trailing fringe,
-      // use a low, steady ink level so fading marks stay fine punctuation.
-      const body=c.outer+(1-c.outer)*smooth((distance-.44)/.56);
-      const fringe=.18*min(1,c.strength);
+      const retired=smooth((t-c.fadeAt)/.46);
+      const body=c.outer+(1-c.outer)*(1-retired)*smooth((distance-.6)/.85);
+      const fringe=(.16+.08*c.q)*min(1,c.strength);
       const crest=c.strength*wave(c,clock);
       const light=min(1,envelope*(fringe+(crest-fringe)*body));
-      stamp(c,light,glyphPhase);
+      stamp(c,light,glyphPhase,body);
       if(!box || light<=.075)continue;
       const x=c.x+bounds.left-box.left,y=c.y+bounds.top-box.top;
       const side=y<box.height/2 ? 'top' : 'bottom';
