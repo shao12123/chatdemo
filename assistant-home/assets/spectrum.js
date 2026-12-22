@@ -390,7 +390,8 @@
     const dock=main.querySelector('.home-composer-mount');
     const top=min(w<720?176:264,max(80,h-dock.offsetHeight-173));
     starX=w/2;
-    starY=top+shell.offsetHeight/2;
+    const shellHeight=shell.offsetHeight;
+    starY=top+shellHeight/2;
     const rowY=top+shell.offsetHeight+27;
     // Freeze the original 1920 × 929 composition. The viewport only
     // changes the uniform magnification, never the shape of the orbit.
@@ -438,9 +439,13 @@
       const clear=smooth(Math.hypot(max(0,abs(x-starX)-titleHalf+3)/20,max(0,abs(y-titleY)-10)/13));
       const controls=smooth(max((abs(x-starX)-300)/50,(abs(y-rowY)-13)/20));
       const strength=power*(.68+.52*q+feather*(.26-.4*q))*(.36+.64*clear)*(.55+.45*controls);
+      // Clear the short reflected strands on both sides of the composer.
+      // Keep their contact timing independent of the visible ribbon ends.
+      const clearance = Math.abs(y-starY) - shellHeight/2;
+      const visibility = max(smooth((clearance-30)/32), smooth((along-95)/40));
       const motion=timing(center<.065 ? source : index,u,v);
       if(motion.outer<1)retreatLength=max(retreatLength,motion.along+retreatFeather);
-      cells.push({x,y,letter,strength,q,feather,edge,...motion});
+      cells.push({x,y,letter,strength,visibility,q,feather,edge,...motion});
     }
     paint(time);request();
   }
@@ -495,7 +500,7 @@
       if (!body) continue;
       const light=min(1,envelope*body*c.strength*wave(c,clock));
       if (light < .016) continue;
-      stamp(c,light,glyphPhase,body);
+      if(c.visibility>0)stamp(c,light*c.visibility,glyphPhase,body);
       if(!box || light<=.075)continue;
       const x=c.x+bounds.left-box.left,y=c.y+bounds.top-box.top;
       const side=y<box.height/2 ? 'top' : 'bottom';

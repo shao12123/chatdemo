@@ -28,6 +28,7 @@
     btn.className = "tile";
     btn.setAttribute("aria-label", `${item.eyebrow} ${item.title}`);
     btn._layout = layout;
+    btn._cover = item.cover;
 
     btn.innerHTML = `
       <span class="card">
@@ -519,6 +520,30 @@
       schedule();
     }
 
+    // Resolve the two rows that will land in the preview, even across the
+    // wrap boundary. Swap slots, keeping each cover, label and glass map together.
+    function uniquePreview() {
+      const slots = Array(2*COLUMN_COUNT);
+      for (const tile of tiles) {
+        const {row,col} = tile._layout;
+        const slot = ((row + Math.round(offsets[col])) % ROW_COUNT + ROW_COUNT) % ROW_COUNT;
+        if (slot < 2) slots[slot*COLUMN_COUNT+col] = tile;
+      }
+      const used = new Set();
+      const duplicates = [];
+      for (const tile of slots) {
+        if (used.has(tile._cover)) duplicates.push(tile);
+        used.add(tile._cover);
+      }
+      for (const tile of duplicates) {
+        const replacement = tiles.find(t => t.hidden && !used.has(t._cover))
+          || tiles.find(t => !used.has(t._cover));
+        if (!replacement) break;
+        used.add(replacement._cover);
+        [tile._layout,replacement._layout] = [replacement._layout,tile._layout];
+      }
+    }
+
     function exit() {
       if (drag) finishDrag();
       // Keep the current covers on screen when returning from a long scroll.
@@ -532,6 +557,7 @@
         if (!reduced.matches) snaps.set(col, {from, end, start});
       });
       scrollRows = 0;
+      uniquePreview();
       schedule();
     }
 
