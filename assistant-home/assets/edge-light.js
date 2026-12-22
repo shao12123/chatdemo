@@ -1,4 +1,4 @@
-// Reveal a fixed dot matrix in both directions, then sample local changes in dot density.
+// Grow the rim from both contacts, then move a highlight over the stationary grid.
 window.createEdgeLight = function (mount, reduced) {
   const canvas = document.createElement('canvas');
   canvas.className = 'edge-light';
@@ -37,6 +37,8 @@ window.createEdgeLight = function (mount, reduced) {
   window.addEventListener('blur', () => {pointer=null;});
   const spread = 1.65, growTime = .22, pitch = 3.2;
   const origins = [];
+  const lapSeconds=3, brightLength=.25, tailLength=.20;
+  let lap=0, launch=0, blend=0;
   let revealDuration, scattering=false, scrollTime=0;
   const {columns,rows,fps,data}=window.edgePattern;
   const stride=columns*rows;
@@ -137,7 +139,10 @@ window.createEdgeLight = function (mount, reduced) {
       }
       // Let the rim sprout first. Stagger individual seeds before growing inwards.
       dot.arrival+=dot.row*.145+dot.seed*.115;
-      revealDuration=Math.max(revealDuration,dot.arrival+growTime);
+      if(dot.arrival+growTime>revealDuration){
+        revealDuration=dot.arrival+growTime;
+        if(!lap)launch=dot.p;
+      }
     }
   }
 
@@ -211,7 +216,22 @@ window.createEdgeLight = function (mount, reduced) {
     const density=smooth((coverage-dot.seed+.13)/.26);
     const weight=recorded*(.54+.12*slow+.24*band+.24*shine+.18*dot.hover);
     const extra=patch*(.34+.22*dot.hover)*(1-recorded);
-    const value=(weight+extra)*density*guard*settings.intensity/75;
+    let light=(weight+extra)*density;
+    if(blend>0){
+      // p measures clockwise arc length, including the four rounded corners.
+      // Wrap the distance behind the head so the tail crosses p=0 seamlessly.
+      const behind=(launch+lap-dot.p+1)%1;
+      const head=smooth(behind/.045);
+      const core=1-smooth((behind-.055)/(brightLength-.055));
+      const tail=1-smooth((behind-brightLength)/tailLength);
+      const sweep=head*(.62*core+.38*tail);
+      const base=(.15+.20*min(1,light))*(row===0 ? .55+.45*density : light);
+      const fill=smooth((.50+.62*sweep+.18*cluster-.23*row-dot.seed+.08)/.25);
+      const highlight=sweep*fill*(.74+.16*recorded+.10*shine);
+      const orbit=base+(1-base)*highlight+.18*dot.hover*light;
+      light+=(orbit-light)*blend;
+    }
+    const value=light*guard*settings.intensity/75;
     return min(value,.78)+.21*(1-exp(-max(0,value-.78)/.21));
   }
 
@@ -238,6 +258,9 @@ window.createEdgeLight = function (mount, reduced) {
     // Integrate velocity so changing flow never jumps to another frame.
     const cycle=2*Math.PI;
     const elapsed=dt*settings.flow/100;
+    const afterReveal=Math.max(0,t-revealDuration);
+    blend=reduced.matches ? 0 : smooth(afterReveal/.48);
+    lap=(lap+Math.min(dt,afterReveal)*settings.flow/(100*lapSeconds))%1;
     phase=(phase+cycle*elapsed/33.6)%cycle;
     cursor=(cursor+elapsed*fps)%frames;
     const current=Math.floor(cursor), next=(current+1)%frames;
@@ -294,7 +317,7 @@ window.createEdgeLight = function (mount, reduced) {
     panel.append(canvas);
     layout();
     resize.observe(panel);
-    cursor=phase=0;
+    lap=blend=cursor=phase=0;
     running=true;last=-Infinity;start=performance.now();
     mount.classList.add('edge-lit');
     paint(start);
