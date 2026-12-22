@@ -4,7 +4,7 @@ window.createEdgeLight = function (mount, reduced) {
   canvas.className = 'edge-light';
   canvas.setAttribute('aria-hidden', 'true');
   const ctx = canvas.getContext('2d');
-  const inset = 1.25, reach = 18, gravity = 460;
+  const inset = 1.25, reach = 18, gravity = 460, fallSpace = 36;
   let pointer = null, clip, height, controls;
   function trackPointer(event) {
     if (!running || reduced.matches || event.pointerType === 'touch') return;
@@ -43,11 +43,13 @@ window.createEdgeLight = function (mount, reduced) {
     const r = Math.min(parseFloat(getComputedStyle(panel).borderTopLeftRadius) || 20, w/2, h/2);
     const ratio = Math.min(devicePixelRatio, 2);
     canvas.width = Math.round(w*ratio);
-    canvas.height = Math.round(h*ratio);
-    ctx.setTransform(canvas.width/w,0,0,canvas.height/h,0,0);
-    // Clip every pass, including free particles, to the inner edge of the stroke.
+    canvas.style.height = (h+fallSpace)+'px';
+    canvas.height = Math.round((h+fallSpace)*ratio);
+    ctx.setTransform(canvas.width/w,0,0,canvas.height/(h+fallSpace),0,0);
+    // Keep the grid on the panel and leave room below it for released dots.
     clip = new Path2D();
-    clip.roundRect(inset,inset,w-2*inset,h-2*inset,Math.max(0,r-inset));
+    const corner=Math.max(0,r-inset);
+    clip.roundRect(inset,inset,w-2*inset,h+fallSpace-inset,[corner,corner,0,0]);
     const dark = document.documentElement.matches('.dark, .theme-dark');
     const a = w-2*r, b = h-2*r, arc = Math.PI*r/2, length = 2*(a+b)+4*arc;
     const nx=Math.round((w-2*inset)/pitch),ny=Math.round((h-2*inset)/pitch);
@@ -146,8 +148,9 @@ window.createEdgeLight = function (mount, reduced) {
     }
     const drag=(1-Math.exp(-2.4*age))/2.4;
     const py=drop.y+drop.vy*age+gravity*age*age/2;
-    const room=Math.max(.01,height-inset-drop.y);
-    const fadeOut=(1-smooth(age/drop.life))*smooth((height-inset-py)/Math.min(12,room));
+    const bottom=dot.inwardY<0;
+    const limit=bottom ? height+fallSpace : height-inset;
+    const fadeOut=(1-smooth(age/drop.life))*smooth((limit-py)/(bottom ? fallSpace : 12));
     const px=dot.x+drop.vx*drag;
     if(!nearControl(px,py,3))square(px,py,dot.ink,dot.size,drop.opacity*fadeOut);
     return true;

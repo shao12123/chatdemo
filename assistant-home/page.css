@@ -588,10 +588,9 @@ html:is(.dark, .theme-dark) :where(.main[data-scheme]) .home .home-mode.is-on {
 }
 .home .edge-light {
   position: absolute;
-  inset: 0;
+  top: 0;
+  left: 0;
   width: 100%;
-  height: 100%;
-  border-radius: inherit;
   pointer-events: none;
   z-index: -1;
 }
