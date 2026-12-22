@@ -314,8 +314,7 @@
       if(weight)progress[id]=value/weight;
     }
   }
-  function timing(id,u,v){
-    const f=progress[id];
+  function timing(id,u,v,f=progress[id],floor=trough[id]){
     const phase=waveDensity*(31*f+26*max(0,f-.55)**2)+2.7*min(1,f/.39);
     // Skip the time previously spent travelling around the deleted bends.
     const arrive=travel*(min(f,.395)+.18*max(0,f-.395));
@@ -326,7 +325,7 @@
     // Let the first crest through, then retire it from the ends inward
     // before the periodic wave can brighten the same stretch again.
     const fadeAt=1.52+.0028*max(0,320-along);
-    return {phase,arrive,along,outer,fadeAt,leave:travel*f,floor:trough[id]};
+    return {phase,arrive,along,outer,fadeAt,leave:travel*f,floor};
   }
   function bezier(u,a,b){
     const v=1-u;
@@ -434,6 +433,15 @@
           source=n;
         }
       }
+      // Continue the main diagonal through the title to the panel. Replace
+      // the reflected strands here so contact detection sees the visible path.
+      const depth=abs(v);
+      const join=smooth((79-depth)/20);
+      if(join){
+        const offset=(Math.sign(v)*u-2.31*(depth-36))/15;
+        const bridge=.76*Math.exp(-.5*offset*offset)*smooth(depth/10);
+        power+=join*(bridge-power);
+      }
       const feather=startWeight(u/coreScale,v/min(coreScale,1.015));
       if(power<.065-.031*feather)continue;
       const edge=feather*(1-smooth(power/.82));
@@ -442,13 +450,11 @@
       const clear=smooth(Math.hypot(max(0,abs(x-starX)-titleHalf+3)/20,max(0,abs(y-titleY)-10)/13));
       const controls=smooth(max((abs(x-starX)-300)/50,(abs(y-rowY)-13)/20));
       const strength=power*(.68+.52*q+feather*(.26-.4*q))*(.36+.64*clear)*(.55+.45*controls);
-      // Clear the short reflected strands on both sides of the composer.
-      // Keep their contact timing independent of the visible ribbon ends.
-      const clearance = Math.abs(y-starY) - shellHeight/2;
-      const visibility = max(smooth((clearance-30)/32), smooth((along-95)/40));
-      const motion=timing(center<.065 ? source : index,u,v);
+      const id=center<.065 ? source : index;
+      const motion=timing(id,u,v,progress[id]*(1-join)+join*(.39+.0022*(79-depth)),
+        trough[id]*(1-join)+join*.62);
       if(motion.outer<1)retreatLength=max(retreatLength,motion.along+retreatFeather);
-      cells.push({x,y,letter,strength,visibility,q,feather,edge,...motion});
+      cells.push({x,y,letter,strength,q,feather,edge,...motion});
     }
     buildPatches(dx,dy,shell.offsetWidth,shellHeight);
     if(finished) {
@@ -471,46 +477,33 @@
     const crest=.5+.5*cos(c.phase-clock*16);
     return c.floor+(1-c.floor)*crest*crest;
   }
-  // Sample both shoulders of the original ribbon on the same glyph grid.
-  // Anchor the samples to the editor, independently of the opening sweep.
+  // A fixed halftone dome. Store the distance below its rim separately
+  // from the animated aperture so the surface never shifts with the mask.
   let patches=[], breathTime=0;
   function buildPatches(dx,dy,shellWidth,shellHeight){
-    const gutter=(w-shellWidth)/2;
-    const narrow=gutter<135;
-    const reach=narrow ? min(w*.46,310) : gutter;
-    const scale=min(3.3,max(1.45,reach/160));
-    const lift=narrow ? shellHeight/2+70 : min(54,gutter*.12);
-    const stride=field.width;
+    const radius=w*.54;
+    const rise=min(h*.54,w*.32);
+    const apex=starY-shellHeight/2-min(100,rise*.36);
+    const thickness=min(158,max(64,rise*.37));
     patches=[];
     let seed=871;
     const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
-    for(const side of [-1,1]){
-      const patch=[];
-      const y0=starY+side*lift;
-      const start=Math.max(0,Math.floor((y0-65*scale)/dy));
-      const end=Math.min(h,y0+65*scale);
-      for(let i=0; i*dx<reach; i++){
-        const x=(i+.5)*dx;
-        const u=x/reach;
-        const col=Math.round(stride/2+side*(318-167*u));
-        const taper=smooth((1-u)/.24)*smooth(u/.15);
-        for(let line=start;(line+.5)*dy<end;line++){
-          const y=(line+.5)*dy;
-          const j=Math.round((y-y0)/scale);
-          if(abs(j)>=65)continue;
-          const row=origin+side*117+j;
-          const id=row*stride+col;
-          const power=max(powerMap[id],powerMap[id-stride]*.9,powerMap[id+stride]*.9);
-          if(power<.035)continue;
-          const q=random();
-          const weight=taper*smooth((65-abs(j))/22)*smooth((h-y)/55);
-          if(weight*power<.008)continue;
-          patch.push({x:side<0?x:w-x,y,q,feather:0,letter:ramp.length,
-            weight,light:min(.94,power**.78),phase:progress[id]*16+q*.65,
-            rate:1.5+random()*1.7});
-        }
+    for(let i=0;i*dx<w;i++){
+      const x=(i+.5)*dx, u=(x-starX)/radius;
+      const rim=apex+rise*(1-Math.sqrt(1-u*u));
+      const taper=smooth((.93-abs(u))/.21);
+      const first=max(0,Math.floor((rim-.16*thickness)/dy));
+      for(let j=first;j*dy<min(h,rim+1.65*thickness);j++){
+        const y=(j+.5)*dy, v=(y-rim)/thickness;
+        if(abs(x-starX)<shellWidth/2-24 && abs(y-starY)<shellHeight/2-4)continue;
+        const q=random();
+        const crest=smooth((v+.16)/.28);
+        const body=Math.exp(-max(0,v-.12)*(2.3-1.3*Math.exp(-u*u*45)));
+        const light=taper*crest*body*smooth((1.65-v)/.55)*(.64+.36*q);
+        if(light<.045)continue;
+        patches.push({x,y,u,v,q,feather:0,light,letter:ramp.length,
+          phase:9*u+4*v+q*.8,rate:1.5+random()*1.7});
       }
-      if(patch.length)patches.push(patch);
     }
   }
 
@@ -523,17 +516,24 @@
   }
   function paintPatches(){
     ctx.clearRect(0,0,w,h);
-    const fadeIn=smooth(breathTime/1.6);
-    for(const [index,patch] of patches.entries()){
-      const beat=breathTime*2*Math.PI/7.2+index*2.5;
-      const pulse=.28+.72*(.5-.5*cos(beat));
-      for(const c of patch){
-        const wave=.5+.5*cos(c.phase-breathTime*2.3);
-        const level=c.light*(.35+.34*pulse+.31*wave);
-        const tick=Math.floor(breathTime*c.rate+c.q*letters.length);
-        c.letter=ramp.length+tick%letters.length;
-        stamp(c,level,breathTime*c.rate,1,fadeIn*pulse*c.weight*(dark ? .52 : .62));
-      }
+    const t=breathTime;
+    const gain=smooth(t/1.6)*(dark ? .62 : .7);
+    // Two soft openings drift over the arc with independent, changing contours.
+    const left=-.46-.29*cos(.48*t),right=.46+.29*sin(.42*t);
+    const pulse=.5+.5*cos(.87*t);
+    for(const c of patches){
+      const {u,v}=c;
+      const bend=.075*sin(5*v+3*u+.9*t)+.055*cos(13*u-2*v-.64*t);
+      const height=v-.27-.21*sin(8*u+.76*t);
+      const a=((u-left+bend)/(.26+.105*pulse))**2+(height/.85)**2;
+      const b=((u-right+bend)/(.365-.105*pulse))**2+(height/.94)**2;
+      const mask=max(smooth(1-a)*(.42+.58*pulse),smooth(1-b)*(1-.58*pulse));
+      if(mask<.012)continue;
+      const wave=.5+.5*cos(c.phase-t*2.3);
+      const level=c.light*(.61+.39*wave);
+      const tick=Math.floor(t*c.rate+c.q*letters.length);
+      c.letter=ramp.length+tick%letters.length;
+      stamp(c,level,t*c.rate,1,gain*mask);
     }
     ctx.globalAlpha=1;
     window.renderComposerLens?.(canvas);
@@ -584,10 +584,8 @@
       if (!body) continue;
       const light=min(1,envelope*body*c.strength*wave(c,clock));
       if (light < .016) continue;
-      if(c.visibility>0){
-        const contrast=light+opening*c.feather*light*(1-light)*1.45;
-        stamp(c,min(1,contrast)*c.visibility,glyphPhase,body);
-      }
+      const contrast=light+opening*c.feather*light*(1-light)*1.45;
+      stamp(c,min(1,contrast),glyphPhase,body);
       if(!box || light<=.075)continue;
       const x=c.x+bounds.left-box.left,y=c.y+bounds.top-box.top;
       const side=y<box.height/2 ? 'top' : 'bottom';
