@@ -470,42 +470,21 @@
     request();
   }
 
-  // Sample successive distances on the actual wave. The rings stay fixed
-  // while the breathing masks reveal different sections of their crests.
-  let traces=[], traceCrests=createWaveCrests();
+  // Cache only the polar grid. The breath travels over it once per cycle.
+  let traces=[], traceCrests=createWaveCrests(), breathProfile;
   function buildTraces(shell,dx,dy){
     traces=[];
     const button=shell.querySelector('.home-send');
     if(!button)return;
-    const box=button.getBoundingClientRect(), panel=shell.getBoundingClientRect();
-    const x0=starX+box.left+box.width/2-panel.left-panel.width/2;
-    const y0=starY+box.top+box.height/2-panel.top-panel.height/2;
-    const start=box.width/2;
-    const {k,bandScale,limit,reach,band}=createWaveProfile(w,h,x0,y0,start,traceCrests);
-    const spacing=178*k;
-    const rings=[];
-    for(let radius=start+.8*spacing;radius<limit+150*k;radius+=spacing){
-      const ring=createWaveProfile(w,h,x0,y0,start,traceCrests);
-      const swell=ring.update((radius-start)/reach);
-      rings.push({radius,swell,bend:ring.bend});
-    }
+    const box=button.getBoundingClientRect(), bounds=main.getBoundingClientRect();
+    const x0=box.left-bounds.left+box.width/2;
+    const y0=box.top-bounds.top+box.height/2;
+    breathProfile=createWaveProfile(w,h,x0,y0,box.width/2,traceCrests);
     let seed=871;
     for(let y=dy/2;y<h;y+=dy)for(let x=dx/2;x<w;x+=dx){
-      const gap=max(abs(x-starX)-panel.width/2,abs(y-starY)-panel.height/2);
-      const exposure=smooth((gap-18)/72);
-      if(!exposure)continue;
       const r=Math.hypot(x-x0,y-y0),angle=Math.atan2(y-y0,x-x0);
-      let strength=0;
-      for(const ring of rings){
-        if(r<ring.radius-230*bandScale-ring.swell || r>ring.radius+78*bandScale+ring.swell)continue;
-        const offset=ring.bend(angle);
-        const d=(r-ring.radius+offset)/bandScale;
-        strength=max(strength,band(d,offset,ring.swell));
-      }
-      if(strength<.04)continue;
       const q=(seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296;
-      traces.push({x,y,q,feather:0,exposure,strength:strength*.78*(.58+.54*q),
-        phase:r/spacing+angle*3,letter:ramp.length});
+      traces.push({x,y,r,angle,q,feather:0,letter:ramp.length});
     }
   }
   function stamp(c,light,phase,body,opacity=1,x=c.x,y=c.y){
@@ -547,26 +526,21 @@
   }
   function paintPatches(){
     ctx.clearRect(0,0,w,h);
-    const t=breathTime*.65;
-    const gain=smooth(t/1.6)*(dark ? .62 : .7);
-    // Offset the two moving masks so the ribbons breathe in alternation.
-    const pulse=.5-.5*cos(.87*t);
-    const left=.62+.22*cos(.44*t),right=.62+.22*sin(.52*t);
-    const lift=.62*cos(.39*t),drop=.62*sin(.46*t+.8);
+    // One outward pass. Fade before wrapping, never reverse or stack fronts.
+    const travel=(breathTime%11.1)/11.1;
+    const gain=smooth(travel/.16)*smooth((1-travel)/.32)*(dark ? .62 : .7);
+    const {front,band,bend,bandScale}=breathProfile;
+    const {radius,swell}=front(travel);
     for(const c of traces){
-      const u=(c.x-starX)/starX,v=(c.y-starY)/(orbitScale*135);
-      const bend=.05*sin(5*v+3*u+.9*t)+.045*cos(13*u-2*v-.64*t);
-      const height=v-.12*sin(8*u+.76*t);
-      const a=((u+left+bend)/(.51+.13*pulse))**2+((height-lift)/.94)**2;
-      const b=((u-right-bend)/(.64-.13*pulse))**2+((height+drop)/.94)**2;
-      const mask=max(smooth(1-a)*(.45+.55*pulse),smooth(1-b)*(1-.55*pulse));
-      if(mask<.012)continue;
-      const wave=.5+.5*cos(c.phase+c.q*.8-t*2.3);
-      const level=c.strength*(.78+.22*wave);
+      if(c.r<radius-230*bandScale-swell || c.r>radius+78*bandScale+swell)continue;
+      const offset=bend(c.angle);
+      const d=(c.r-radius+offset)/bandScale;
+      const level=band(d,offset,swell)*.78*(.58+.54*c.q);
+      if(level<.045)continue;
       const phase=breathTime*(1.5+1.7*c.q);
       const tick=Math.floor(phase+c.q*letters.length);
       c.letter=ramp.length+tick%letters.length;
-      let x=c.x,y=c.y,opacity=gain*mask*c.exposure;
+      let x=c.x,y=c.y,opacity=gain;
       if(impact){
         const {x0,y0,radius,k,bend}=impact;
         const dx=x-x0,dy=y-y0,r=Math.hypot(dx,dy);

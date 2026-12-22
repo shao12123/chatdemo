@@ -78,7 +78,7 @@
     const x0=box.left-bounds.left+box.width/2, y0=box.top-bounds.top+box.height/2;
     const w=main.clientWidth, h=main.clientHeight;
     const crests=createWaveCrests();
-    const {k,bandScale,reach,bend,band,update}=createWaveProfile(w,h,x0,y0,box.width/2,crests);
+    const {k,bandScale,bend,band,front}=createWaveProfile(w,h,x0,y0,box.width/2,crests);
     const ratio=min(devicePixelRatio,2);
     const dark=document.documentElement.matches('.dark,.theme-dark');
     const atlas=document.createElement('canvas');
@@ -122,11 +122,11 @@
       const p=max(0,age/3.43);
       if (p>=.55) return stop();
       const travel=advance(p);
-      const radius=box.width/2+reach*travel+33.6*k*(1-smooth(t/.25));
+      const {radius:base,swell}=front(travel);
+      const radius=base+33.6*k*(1-smooth(t/.25));
       const pull=14.4*smooth(t/.25)*(1-smooth(age/.22));
       const settle=1-smooth((p-.2)/.35);
       const energy=smooth(p/.05)*settle;
-      const swell=update(travel);
       lens.update(x0,y0,radius,pull,energy,k,bandScale,bend);
       if (age>0) {
         main.dispatchEvent(new CustomEvent('send-front',{detail:{x0,y0,radius,k,bend,crests}}));
@@ -137,9 +137,9 @@
           if (r<radius-230*bandScale-swell || r>radius+100*bandScale+swell) continue;
           const offset=bend(angle);
           const d=(r-radius+offset)/bandScale;
-          const front=glow*band(d,offset,swell)*.78;
+          const intensity=glow*band(d,offset,swell)*.78;
           const spark=q>.997 && d>10 && d<100 ? sin((d-10)*Math.PI/90)*energy : 0;
-          const light=min(1,(front+spark)*(.58+.54*q));
+          const light=min(1,(intensity+spark)*(.58+.54*q));
           if (light<.045) continue;
           const mark=glyphAt(c,light,t*7);
           ctx.globalAlpha=c.opacity*light*(dark ? .8 : .56);
