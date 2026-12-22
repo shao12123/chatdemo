@@ -492,9 +492,9 @@
       if(!envelope)continue;
       const retired=smooth((t-c.fadeAt)/.46);
       const body=c.outer+(1-c.outer)*(1-retired)*smooth((distance-.6)/.85);
-      const fringe=(.16+.08*c.q)*min(1,c.strength);
-      const crest=c.strength*wave(c,clock);
-      const light=min(1,envelope*(fringe+(crest-fringe)*body));
+      if (!body) continue;
+      const light=min(1,envelope*body*c.strength*wave(c,clock));
+      if (light < .016) continue;
       stamp(c,light,glyphPhase,body);
       if(!box || light<=.075)continue;
       const x=c.x+bounds.left-box.left,y=c.y+bounds.top-box.top;
