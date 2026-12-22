@@ -10,7 +10,8 @@
   const {ramp,letters,rowHeight,prepareAtlas,glyphAt}=AsciiLight;
   const cycle=7.5;
   const waveDensity=.5,flowSpeed=.7;
-  let frame=0,last=0,time=0,finished=false,contact=false;
+  let frame=0,last=0,time=0,finished=false;
+  const contacts=new Set();
   let w,h,dark,starX,starY,orbitScale,size,span,cells=[];
   const smooth=x=>(x=min(1,max(0,x)),x*x*(3-2*x));
   const origin=182,travel=2.65,hold=3.86,softness=.27;
@@ -385,6 +386,7 @@
     ctx.scale(ratio,ratio);
     if(finished || reduce.matches){
       finish();
+      if(reduce.matches)resumeIfIdle();
       return;
     }
     const dy=rowHeight(w,h),dx=dy*.7;
@@ -476,26 +478,27 @@
     const clock=flowSpeed*waveDensity*t*2*Math.PI/cycle;
     const glyphPhase=t*2*Math.PI*10/cycle;
     // Find the leading bright glyph on the actual input boundary, including after resizing.
-    const panel=!contact && mount.querySelector('.home-panel');
+    const panel=contacts.size<2 && mount.querySelector('.home-panel');
     const box=panel && panel.getBoundingClientRect();
     const bounds=box && canvas.getBoundingClientRect();
-    let hit=null,strongest=.075;
+    const hits={};
     for(const c of cells){
       const envelope=coverage(head,tail,c);
       if(!envelope)continue;
       const light=min(1,envelope*c.strength*wave(c,clock));
       stamp(c,light,glyphPhase);
-      if(!box || light<=strongest)continue;
+      if(!box || light<=.075)continue;
       const x=c.x+bounds.left-box.left,y=c.y+bounds.top-box.top;
+      const side=y<box.height/2 ? 'top' : 'bottom';
+      if(contacts.has(side) || (hits[side] && light<=hits[side].light))continue;
       const dx=min(x,box.width-x),dy=min(y,box.height-y);
-      if(min(dx,dy)<0 || min(dx,dy)>span*.75)continue;
-      if(dx<20 && dy<20 && Math.hypot(20-dx,20-dy)>20)continue;
-      strongest=light;
-      hit=[100*x/box.width,100*y/box.height];
+      if(dx<0 || dy<0 || dy>span*.75)continue;
+      if(dx<20 && Math.hypot(20-dx,20-dy)>20)continue;
+      hits[side]={light,x:x/box.width};
     }
-    if(hit){
-      contact=true;
-      edgeLight.show(...hit);
+    for(const side of Object.keys(hits)){
+      contacts.add(side);
+      edgeLight.contact(hits[side].x,side==='top' ? 0 : 1);
     }
     ctx.globalAlpha=1;
     window.renderComposerLens?.(canvas);
@@ -519,14 +522,13 @@
     if(now-last>=16){
       time+=(now-last)/1000;
       last=now;
-      if(time>=cycle){finish();return;}
+      if(time>=cycle){finish();resumeIfIdle();return;}
       paint(time);
     }
     request();
   }
   function stopForInput(){
     if(finished && !mount.classList.contains('edge-lit'))return;
-    contact=false;
     edgeLight.hide();
     finish();
   }
@@ -534,24 +536,19 @@
     if(event.target.matches(editor))stopForInput();
   });
   mount.addEventListener('pointerdown',event=>{
-    if(event.target.closest('.home-panel') && !event.target.closest('button, a'))stopForInput();
+    if(event.target.closest('.home-panel') && !event.target.closest('button, a')){
+      stopForInput();
+      // A click on empty padding may leave focus outside the textarea.
+      requestAnimationFrame(resumeIfIdle);
+    }
   });
-  // The first reveal belongs to the ribbon. Later hovers use the same effect.
-  mount.addEventListener('pointerover',event=>{
-    if(!finished)return;
-    const panel=event.target.closest('.home-panel, .home-chip');
-    if(!panel || panel.contains(event.relatedTarget) || event.pointerType==='touch' ||
-       mount.querySelector(editor+':focus'))return;
-    const box=mount.querySelector('.home-panel').getBoundingClientRect();
-    let x=max(0,min(box.width,event.clientX-box.left));
-    let y=max(0,min(box.height,event.clientY-box.top));
-    if(min(x,box.width-x)<min(y,box.height-y))x=x<box.width/2 ? 0 : box.width;
-    else y=y<box.height/2 ? 0 : box.height;
-    edgeLight.show(100*x/box.width,100*y/box.height);
-  });
-  mount.addEventListener('pointerout',event=>{
-    const panel=event.target.closest('.home-panel, .home-chip');
-    if(panel && !panel.contains(event.relatedTarget) && !contact)edgeLight.hide(false);
+  function resumeIfIdle(){
+    if(!mount.querySelector(editor+':focus'))edgeLight.resume();
+  }
+  // Leaving the editor brings the whole rim back without replaying the ribbon.
+  mount.addEventListener('focusout',event=>{
+    if(!event.target.matches(editor))return;
+    queueMicrotask(resumeIfIdle);
   });
 
   const resize=new ResizeObserver(build);

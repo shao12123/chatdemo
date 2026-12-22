@@ -558,7 +558,7 @@ html:is(.dark, .theme-dark) :where(.main[data-scheme]) .home .home-mode.is-on {
   pointer-events: none;
   z-index: -1;
 }
-.home .home-panel:focus-within .edge-light { visibility: hidden; }
+.home .home-panel:has(textarea:focus) .edge-light { visibility: hidden; }
 
 .home-galaxy {
   opacity: var(--scene-opacity, 1);
