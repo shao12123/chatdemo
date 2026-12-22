@@ -8,14 +8,14 @@
   const reduce=matchMedia('(prefers-reduced-motion: reduce)');
   const {min,max,sin,cos,round,abs}=Math;
   const {ramp,letters,rowHeight,prepareAtlas,glyphAt}=AsciiLight;
-  const cycle=4.5, gatherDuration=.6, glyphPeriod=7.5;
+  const cycle=3.9, gatherDuration=.6, glyphPeriod=7.5;
   const waveDensity=.5,flowSpeed=.7;
   let frame=0,last=0,time=0,finished=false;
   const contacts=new Set();
   let w,h,dark,starX,starY,orbitScale,size,span,cells=[];
   const smooth=x=>(x=min(1,max(0,x)),x*x*(3-2*x));
   const origin=182,travel=2.65,hold=1.2,softness=.27;
-  const retreatStart=2, retreatFeather=38;
+  const retreatStart=2, retreatFeather=72;
   let retreatLength=0;
   let powerMap,progress,trough,coreScale;
   // The reference only supplies colour and silhouette. Motion remains
@@ -347,7 +347,7 @@
   function sweep(t){
     return sweepDuration*easeIn(t/sweepDuration);
   }
-  function coverage(head,tail,remaining,{arrive:at,leave:exit,feather,edge,along,outer}){
+  function coverage(head,tail,distance,{arrive:at,leave:exit,feather,edge,outer}){
     const width=softness+.14*(1-smooth((at/travel-.22)/.14));
 
     // As in scheme 5, the softer edges arrive later and withdraw first.
@@ -355,7 +355,7 @@
     const duration=width+(.56-width)*feather;
     const end=min(sweepDuration,exit+duration-.38*edge*min(1,at/.38));
     const leave=smooth((tail-end+duration)/duration);
-    const ribbon=smooth((remaining-along)/retreatFeather);
+    const ribbon=smooth(distance);
     return enter*(ribbon*(1-outer)+(1-leave)*outer);
   }
   function build(){
@@ -482,9 +482,15 @@
     const bounds=box && canvas.getBoundingClientRect();
     const hits={};
     for(const c of cells){
-      const envelope=coverage(head,tail,remaining,c);
+      const distance=(remaining-c.along)/retreatFeather;
+      const envelope=coverage(head,tail,distance,c);
       if(!envelope)continue;
-      const light=min(1,envelope*c.strength*wave(c,clock));
+      // Keep animated crests in the body only. In the trailing fringe,
+      // use a low, steady ink level so fading marks stay fine punctuation.
+      const body=c.outer+(1-c.outer)*smooth((distance-.44)/.56);
+      const fringe=.18*min(1,c.strength);
+      const crest=c.strength*wave(c,clock);
+      const light=min(1,envelope*(fringe+(crest-fringe)*body));
       stamp(c,light,glyphPhase);
       if(!box || light<=.075)continue;
       const x=c.x+bounds.left-box.left,y=c.y+bounds.top-box.top;
