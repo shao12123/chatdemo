@@ -6,7 +6,7 @@
   const home = main.querySelector('.home');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const {prepareAtlas, glyphAt, ramp, letters} = AsciiLight;
-  const {min,max,sin,cos,exp,hypot} = Math;
+  const {min,max,sin,exp,hypot} = Math;
   const smooth = x => (x=min(1,max(0,x)), x*x*(3-2*x));
   let frame, layer, lens;
 
@@ -77,8 +77,7 @@
     const box=button.getBoundingClientRect(), bounds=main.getBoundingClientRect();
     const x0=box.left-bounds.left+box.width/2, y0=box.top-bounds.top+box.height/2;
     const w=main.clientWidth, h=main.clientHeight;
-    const limit=hypot(max(x0,w-x0),max(y0,h-y0));
-    const k=min(2.2,max(.6,Math.sqrt(w*h/(393*852))));
+    const {k,reach,bend,update}=createWaveProfile(w,h,x0,y0,box.width/2);
     const ratio=min(devicePixelRatio,2);
     const dark=document.documentElement.matches('.dark,.theme-dark');
     const atlas=document.createElement('canvas');
@@ -116,35 +115,17 @@
       const cell={x,y,r,angle,q,opacity,feather:0,letter:ramp.length+Math.floor(q*letters.length)};
       grid.push(cell);
     }
-    // Sample a closed contour once per frame for the lens, ribbons and ink.
-    const contour=new Float32Array(512);
-    const radians=2*Math.PI/contour.length;
-    function bend(angle) {
-      const index=(angle+Math.PI)/radians;
-      const i=Math.floor(index), f=index-i;
-      return contour[i%contour.length]*(1-f)+contour[(i+1)%contour.length]*f;
-    }
     const start=performance.now();
     function draw(now) {
       const t=max(0,(now-start)/1000), age=t-.25;
       const p=max(0,age/3.43);
       if (p>=.55) return stop();
       const travel=advance(p);
-      const radius=box.width/2+(limit+173*k-box.width/2)*travel+33.6*k*(1-smooth(t/.25));
+      const radius=box.width/2+reach*travel+33.6*k*(1-smooth(t/.25));
       const pull=14.4*smooth(t/.25)*(1-smooth(age/.22));
       const settle=1-smooth((p-.2)/.35);
       const energy=smooth(p/.05)*settle;
-      // A broad swell carries smaller, uneven crests. Drive their phase by
-      // distance so they slow with the front instead of spinning in place.
-      const swell=min(66*k,radius*.19)*smooth(travel/.27);
-      const phase=travel*3.6;
-      for(let i=0;i<contour.length;i++){
-        const a=i*radians-Math.PI;
-        const current=a+.075*sin(4*a-phase)+.04*sin(7*a+phase);
-        const rolling=.30*sin(3*a+phase)+.30*sin(7*current-phase*1.2);
-        const ripple=.25*sin(13*current+phase*1.2)+.15*cos(22*a-phase*1.7);
-        contour[i]=swell*(rolling+ripple);
-      }
+      const swell=update(travel);
       lens.update(x0,y0,radius,pull,energy,k,bend);
       if (age>0) {
         main.dispatchEvent(new CustomEvent('send-front',{detail:{x0,y0,radius,k,bend}}));

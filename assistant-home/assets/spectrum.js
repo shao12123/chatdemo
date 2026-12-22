@@ -395,14 +395,19 @@
     const top=min(w<720?176:264,max(80,h-dock.offsetHeight-173));
     starX=w/2;
     const shellHeight=shell.offsetHeight;
-    const shellHalf=shell.offsetWidth/2;
-    const quietWidth=min(starX*.58,shellHalf+16);
     starY=top+shellHeight/2;
     const rowY=top+shell.offsetHeight+27;
     // Freeze the original 1920 × 929 composition. The viewport only
     // changes the uniform magnification, never the shape of the orbit.
     const wallTop=min(h,max(h-132,top+dock.offsetHeight+85));
     orbitScale=max(w/field.width,starY/135,(wallTop-starY)/175);
+    buildTraces(shell,dx,dy);
+    if(finished){
+      if(canBreathe())paintPatches();
+      else clearScene();
+      request();
+      return;
+    }
     if(!powerMap)prepareFlow();
     // Light ink needs a slightly wider shoulder on the pale background.
     const radius=dark?1:2;
@@ -459,16 +464,50 @@
       const motion=timing(id,u,v,progress[id]*(1-join)+join*(.39+.0022*(79-depth)),
         trough[id]*(1-join)+join*.62);
       if(motion.outer<1)retreatLength=max(retreatLength,motion.along+retreatFeather);
-      // Keep the narrow inner tails for the opening sweep only.
-      const gap=max(abs(x-starX)-shellHalf,abs(y-starY)-shellHeight/2);
-      const exposure=smooth((abs(x-starX)-quietWidth)/(starX*.24))*smooth((gap-12)/72);
-      cells.push({x,y,letter,strength,q,feather,edge,exposure,...motion});
+      cells.push({x,y,letter,strength,q,feather,edge,...motion});
     }
-    if(finished) {
-      if(canBreathe())paintPatches();
-      else clearScene();
-    } else paint(time);
+    paint(time);
     request();
+  }
+
+  // Sample successive distances on the actual wave. The rings stay fixed
+  // while the breathing masks reveal different sections of their crests.
+  let traces=[];
+  function buildTraces(shell,dx,dy){
+    traces=[];
+    const button=shell.querySelector('.home-send');
+    if(!button)return;
+    const box=button.getBoundingClientRect(), panel=shell.getBoundingClientRect();
+    const x0=starX+box.left+box.width/2-panel.left-panel.width/2;
+    const y0=starY+box.top+box.height/2-panel.top-panel.height/2;
+    const start=box.width/2;
+    const {k,limit,reach}=createWaveProfile(w,h,x0,y0,start);
+    const spacing=max(8*dy,51*k);
+    const rings=[];
+    for(let radius=start+spacing;radius<limit+spacing;radius+=spacing){
+      const ring=createWaveProfile(w,h,x0,y0,start);
+      const swell=ring.update((radius-start)/reach);
+      rings.push({radius,swell,bend:ring.bend});
+    }
+    let seed=871;
+    for(let y=dy/2;y<h;y+=dy)for(let x=dx/2;x<w;x+=dx){
+      const gap=max(abs(x-starX)-panel.width/2,abs(y-starY)-panel.height/2);
+      const exposure=smooth((gap-18)/72);
+      if(!exposure)continue;
+      const r=Math.hypot(x-x0,y-y0),angle=Math.atan2(y-y0,x-x0);
+      let strength=0;
+      for(const ring of rings){
+        if(abs(r-ring.radius)>ring.swell+spacing*.6)continue;
+        const d=(r-ring.radius+ring.bend(angle))/spacing;
+        // Narrow leading edge and a softer receding shoulder.
+        const profile=Math.exp(-((d/(d>0 ? .105 : .235))**2));
+        strength=max(strength,profile);
+      }
+      if(strength<.04)continue;
+      const q=(seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296;
+      traces.push({x,y,q,feather:0,exposure,strength:strength*(.55+.44*q),
+        phase:r/spacing+angle*3,letter:ramp.length});
+    }
   }
   function stamp(c,light,phase,body,opacity=1,x=c.x,y=c.y){
     // Fade to punctuation as well as lowering alpha. No heavy glyphs in the tail.
@@ -503,7 +542,7 @@
     window.renderComposerLens?.(canvas);
   }
   function canBreathe(){
-    return cells.length && !reduce.matches && !away;
+    return traces.length && !reduce.matches && !away;
   }
   function paintPatches(){
     ctx.clearRect(0,0,w,h);
@@ -513,8 +552,7 @@
     const pulse=.5-.5*cos(.87*t);
     const left=.62+.22*cos(.44*t),right=.62+.22*sin(.52*t);
     const lift=.62*cos(.39*t),drop=.62*sin(.46*t+.8);
-    for(const c of cells){
-      if(!c.exposure)continue;
+    for(const c of traces){
       const u=(c.x-starX)/starX,v=(c.y-starY)/(orbitScale*135);
       const bend=.05*sin(5*v+3*u+.9*t)+.045*cos(13*u-2*v-.64*t);
       const height=v-.12*sin(8*u+.76*t);
@@ -676,6 +714,7 @@
   function finish(){
     scatterTime=scatterColumns=null;
     finished=true;
+    cells=[];
     cancelAnimationFrame(frame);
     frame=0;
     last=0;
