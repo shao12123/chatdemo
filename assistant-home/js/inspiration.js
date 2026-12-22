@@ -4,6 +4,9 @@
   const dock = stage.querySelector('.home-composer-mount');
   const shell = dock.querySelector('.home-composer');
   const wall = stage.querySelector('.wall');
+  const panel = shell.querySelector('.home-panel');
+  const pro = stage.querySelector('.home-pro');
+  let overlapping = false;
   const back = stage.querySelector('.home-return');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const templates = window.KreaWall.initWall(stage, window.inspirationTemplates);
@@ -22,6 +25,8 @@
     // Measure the compact editor before anchoring the glass and bottom shade.
     stage.style.setProperty('--progress', p);
     const shellHeight = shell.offsetHeight;
+    const inputBottom = panel.getBoundingClientRect().bottom - dock.getBoundingClientRect().top;
+    const proBottom = pro.offsetTop + pro.offsetHeight;
     const bottom = Math.max(0, h - shellHeight - 18);
     const start = Math.min(stage.clientWidth < 720 ? 176 : 264, Math.max(80, h - dock.offsetHeight - 173));
     const wallStart = Math.min(h, Math.max(h - 132, start + dock.offsetHeight + 85));
@@ -36,11 +41,19 @@
       stage.style.setProperty('--scene-center-y', (start + shellHeight / 2) + 'px');
     }
     stage.style.setProperty('--heading-y', (start - 70) + 'px');
-    stage.style.setProperty('--dock-y', (start + (bottom - start) * p) + 'px');
+    const dockY = start + (bottom - start) * p;
+    stage.style.setProperty('--dock-y', dockY + 'px');
     // Match the wall's ending speed to one pixel per pixel of scroll.
     // Keep the original easing for the composer and background.
     const wallY = wallStart * (1 - p) + range * t * t * (1 - t);
     stage.style.setProperty('--wall-y', wallY + 'px');
+    // The first card row is anchored to the wall's top edge.
+    const meetsInput = wallY <= dockY + inputBottom;
+    if (meetsInput !== overlapping) {
+      overlapping = meetsInput;
+      home.dispatchEvent(new CustomEvent('cards-over-input', {detail: overlapping}));
+    }
+    pro.classList.toggle('covered', wallY <= proBottom);
     // The 36px heading sits 12px above the wall. Fade only inside the top shade.
     const headingY = wallY - 48;
     stage.style.setProperty('--section-opacity', Math.min(1, Math.max(0, headingY / 64)));

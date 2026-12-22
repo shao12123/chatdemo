@@ -66,6 +66,7 @@ html:is(.dark, .theme-dark) .home-shader {
   white-space: nowrap;
 }
 
+.home-pro.covered { visibility: hidden; }
 .home-pro:hover {
   filter: brightness(1.05);
 }

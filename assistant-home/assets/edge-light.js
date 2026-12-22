@@ -40,7 +40,7 @@ window.createEdgeLight = function (mount, reduced) {
   const lapSeconds=5, lead=.055, brightLength=.13, tailLength=.30;
   let clearedAt=Infinity;
   let lap=0, launch=0, blend=0, gathering=0;
-  let revealDuration, scattering=false, scrollTime=0;
+  let revealDuration, scattering=false;
   const {columns,rows,fps,data}=window.edgePattern;
   const stride=columns*rows;
   const packed=atob(data);
@@ -66,7 +66,7 @@ window.createEdgeLight = function (mount, reduced) {
     const r = Math.min(parseFloat(getComputedStyle(panel).borderTopLeftRadius) || 20, w/2, h/2);
     const ratio = Math.min(devicePixelRatio, 2);
     canvas.width = Math.round(w*ratio);
-    canvas.style.height = (h+fallSpace)+'px';
+    canvas.style.height = 'calc(100% + '+fallSpace+'px)';
     canvas.height = Math.round((h+fallSpace)*ratio);
     ctx.setTransform(canvas.width/w,0,0,canvas.height/(h+fallSpace),0,0);
     // Keep the grid on the panel and leave room below it for released dots.
@@ -258,7 +258,7 @@ window.createEdgeLight = function (mount, reduced) {
     if(scattering){
       let visible=false;
       for(const dot of dots){
-        if(dot.drop && drawDrop(dot,t+scrollTime))visible=true;
+        if(dot.drop && drawDrop(dot,t))visible=true;
       }
       ctx.restore();
       if(!visible)hide();
@@ -356,27 +356,24 @@ window.createEdgeLight = function (mount, reduced) {
       if(!origins.some(o=>o.y===0))origins.push({x:.79,y:0,at:.06});
       begin();
     },
-    disperse(progress){
-      if(!running)return;
-      if(reduced.matches || progress>=1){hide();return;}
-      if(!scattering){
-        scattering=true;
-        pointer=null;
-        scrollTime=0;
-        const t=(performance.now()-start)/1000;
-        for(const dot of dots){
-          if(dot.drop || dot.opacity<.01)continue;
-          const delay=.12*dot.seed+(dot.seed<.11 ? .22 : 0);
-          const tangent=(dot.seed-.5)*1.5;
-          const dx=dot.inwardX-tangent*dot.inwardY;
-          const dy=dot.inwardY+tangent*dot.inwardX;
-          const distance=4+7*dot.seed;
-          const scale=distance/Math.hypot(dx,dy);
-          repel(dot,dx*scale,dy*scale,distance,t+delay,dot.opacity,dot.currentY);
-        }
+    disperse(){
+      if(!running || scattering)return;
+      if(reduced.matches){hide();return;}
+      // Preserve every visible dot, including the orbiting highlight, and
+      // advance by elapsed time even when the wall jumps to the last row.
+      scattering=true;
+      pointer=null;
+      const t=(performance.now()-start)/1000;
+      for(const dot of dots){
+        if(dot.drop || dot.opacity<.01)continue;
+        const delay=.12*dot.seed+(dot.seed<.11 ? .22 : 0);
+        const tangent=(dot.seed-.5)*1.5;
+        const dx=dot.inwardX-tangent*dot.inwardY;
+        const dy=dot.inwardY+tangent*dot.inwardX;
+        const distance=4+7*dot.seed;
+        const scale=distance/Math.hypot(dx,dy);
+        repel(dot,dx*scale,dy*scale,distance,t+delay,dot.opacity,dot.currentY);
       }
-      // Advance faster during a fling, but never reverse a falling particle.
-      scrollTime=Math.max(scrollTime,progress*.95);
     },
     hide
   };

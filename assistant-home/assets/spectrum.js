@@ -454,24 +454,18 @@
 
   const edgeLight=window.createEdgeLight(mount,reduce);
   const home=main.querySelector('.home');
-  let away=home.scrollTop>0;
-  home.addEventListener('scroll',()=>{
-    const offset=home.scrollTop;
-    if(offset>0){
-      away=true;
-      edgeLight.disperse(offset/max(1,home.scrollHeight-home.clientHeight));
-    }else if(away){
-      away=false;
-      resumeIfIdle();
-    }
-  },{passive:true});
+  let away=false;
+  home.addEventListener('cards-over-input',event=>{
+    away=event.detail;
+    if(away)edgeLight.disperse();
+    else resumeIfIdle();
+  });
 
   function paint(t){
     ctx.clearRect(0,0,w,h);
     const head=sweep(t);
     const elapsed=max(0,(t-hold)/(cycle-hold));
-    // Match the existing sweep, easing its final travel so the tail slows down.
-    const tail=sweepDuration*(easeIn(elapsed)+.35*elapsed**5*(1-elapsed));
+    const tail=sweepDuration*easeIn(elapsed);
     // Only the rim gathers. Each background glyph leaves on its own path.
     const gather=smooth((t-cycle+gatherDuration)/gatherDuration);
     edgeLight.gather(gather);
@@ -530,7 +524,7 @@
   }
   function stopForInput(){
     if(finished && !mount.classList.contains('edge-lit'))return;
-    edgeLight.disperse(0);
+    edgeLight.disperse();
     finish();
   }
   mount.addEventListener('focusin',event=>{
