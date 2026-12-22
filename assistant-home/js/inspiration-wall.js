@@ -161,6 +161,28 @@
     return box.topStep + (box.bottomStep-box.topStep)*t;
   }
 
+  // Round the projected trapezoid in screen coordinates. Offsetting the
+  // two straight sides by the radius gives each circular arc's centre.
+  function cardOutline(box, col, gap, centre) {
+    const {topStep, bottomStep, height, y} = box;
+    const radius = height * .12;
+    const slope = (bottomStep-topStep)/height;
+    const side = (index, sign) => {
+      const m = index*slope;
+      const normal = Math.hypot(1,m);
+      const dx = sign*radius/normal;
+      const top = centre + index*topStep + sign*gap/2;
+      const bottom = centre + index*bottomStep + sign*gap/2;
+      const dy = dx*m;
+      const x1 = top + radius*(m + sign*normal);
+      const x2 = bottom + radius*(-m + sign*normal);
+      return {x1, x2, a:[x1-dx,y+radius+dy], b:[x2-dx,y+height-radius+dy]};
+    };
+    const left = side(col-2,1), right = side(col-1,-1);
+    const arc = `A${radius} ${radius} 0 0 1 `;
+    return `M${left.x1} ${y} H${right.x1} ${arc}${right.a} L${right.b} ${arc}${right.x2} ${y+height} H${left.x2} ${arc}${left.b} L${left.a} ${arc}${left.x1} ${y}Z`;
+  }
+
   function createRoller(wall, lens) {
     const source = document.createElement('canvas');
     const surface = document.createElement('canvas');
@@ -174,16 +196,10 @@
     let dirty = true, active = false, boxes = [], projection, steps;
     let pointer = null, hovered = null, focused = null;
     function tileAt(x,y) {
-      const gap = projection[7];
       return boxes.find(tile => {
         const b = tile._box;
         if (y<b.y || y>=b.y+b.height) return false;
-        const step = pitchAt(b,y);
-        const half = (step-gap)/2;
-        const radius = Math.min(half*2,b.height) * .12;
-        const dx = Math.max(0, Math.abs(x-(tile._layout.col-1.5)*step) - half + radius);
-        const dy = Math.max(0, Math.abs(y-b.y-b.height/2) - b.height/2 + radius);
-        return dx*dx + dy*dy <= radius*radius;
+        return src.isPointInPath(b.outline, x+projection[2]/2, y);
       });
     }
 
@@ -219,6 +235,7 @@
       }
       src.resetTransform();
       src.clearRect(0,0,source.width,source.height);
+      src.save();
       src.setTransform(ratio, 0, 0, ratio, width * ratio / 2, 0);
       for (const tile of boxes) {
         const {x, y, width:w, height:h} = tile._box;
@@ -228,7 +245,7 @@
         const iw = img.naturalWidth * scale, ih = img.naturalHeight * scale * h / (w * 9 / 16);
         src.save();
         src.beginPath();
-        src.roundRect(x, y, w, h, Math.min(w,h) * .12);
+        src.rect(x, y, w, h);
         src.clip();
         src.drawImage(img, x + (w-iw)/2, y + (h-ih)/2, iw, ih);
         if (tile === hovered) {
@@ -242,10 +259,9 @@
           src.font = '500 '+size+'px system-ui';
           src.fillText(tile.querySelector('.title').textContent,x+w*.065,y+h*.88,w*.87);
         }
-        src.strokeStyle = 'rgba(255,255,255,.22)';
-        src.stroke();
         src.restore();
       }
+      src.restore();
       dirty = false;
     }
 
@@ -262,7 +278,18 @@
       projection = [scale,wallY,width,height,waist,engage,layout,gap];
       const ratio = Math.min(2, devicePixelRatio);
       const depth = clamp((height-wallY)/scale,0,height);
-      if (dirty) boxes = Array.from(lens.querySelectorAll('.tile:not([hidden])'));
+      if (dirty) {
+        boxes = Array.from(lens.querySelectorAll('.tile:not([hidden])'));
+        // Apply one common vector clip after projection, including the
+        // hover masks and the non-WebGL fallback.
+        const outline = boxes.map(tile => {
+          const b = tile._box;
+          const path = cardOutline(b,tile._layout.col,gap,width/2);
+          b.outline = new Path2D(path);
+          return path;
+        }).join(' ');
+        view.style.clipPath = `path("${outline}")`;
+      }
       const lines = Math.round(height*ratio);
       if (!steps || steps.length !== lines*4) steps = new Float32Array(lines*4);
       steps.fill(0);

@@ -20,7 +20,9 @@
   function projectWall(t, width, height, wallY, previewScale) {
     const engage = reduce.matches ? ease(t) : ease(1 - (1 - Math.min(1, t / .3)) ** 2);
     const scale = previewScale + (1 - previewScale) * engage;
-    const waist = (.10 + .31 * ease((width - 460) / 1120)) * engage;
+    // At the centre the projected scale is scale - waist. Keep this
+    // equal to the resting card scale throughout the scroll.
+    const waist = scale - previewScale;
     wall.style.transform = scale === 1 ? 'none' : `scale(${scale})`;
     const top = templates?.project(scale, wallY, width, height, waist, engage) ?? scale;
     // Keep heading typography upright and aligned with the projected corners.
