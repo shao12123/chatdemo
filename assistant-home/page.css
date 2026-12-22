@@ -167,16 +167,11 @@ html:is(.dark, .theme-dark) .home-shader {
 }
 .wall.rolling .wall-roll { display: block; }
 .wall.rolling .tile { scale: var(--roll-scale, 1) 1; }
-.home-inspiration .wall.rolling :is(.card, .face) { background: transparent; box-shadow: none; border: 0; }
-.wall.rolling :is(.face img, .rim) { opacity: 0; }
-/* Clip composited covers to the same curve while the wall is projected. */
-.home-inspiration .wall:not(.expanded) .card {
-  clip-path: inset(0 round var(--tile-radius));
-}
+/* The canvas clips the cover, caption and rim together before projection. */
+.home-inspiration .wall.rolling .card { opacity: 0; }
 .home-inspiration .lens { top: 0; }
 .home-inspiration .wall .tile { height: var(--row-height); }
 .home-inspiration .wall.expanded .tile { cursor: ns-resize; }
-.home-inspiration .wall.expanded.rolling .tile:not(:focus-visible) .caption { opacity: 0; }
 .home-inspiration .wall.expanded.dragging { cursor: grabbing; }
 .home-stage { --shade-tone: 255 255 255; }
 html:is(.dark,.theme-dark) .home-stage { --shade-tone: 0 0 0; }

@@ -57,27 +57,38 @@
     const ctx = view.getContext('2d');
     wall.prepend(view);
     let dirty = true, active = false, boxes = [], projection, scaleAt = () => 1;
-    let pointer = null, hovered = null;
+    let pointer = null, hovered = null, focused = null;
     function pick() {
-      if (!pointer || wall.classList.contains('dragging')) return null;
+      if (wall.classList.contains('dragging')) return null;
+      if (focused?.matches(':focus-visible')) return focused;
+      if (!pointer) return null;
       const {left, top, width} = wall.getBoundingClientRect();
-      const y = pointer.y - top;
-      const x = (pointer.x - left - width/2) / scaleAt(y);
+      const scale = projection[0];
+      const y = (pointer.y - top) / scale;
+      const x = (pointer.x - left - width/2) / (scale * scaleAt(y));
       return boxes.find(tile => {
         const b = tile._box;
-        return y>=b.y && y<b.y+b.height && x>=b.x && x<b.x+b.width;
+        const radius = Math.min(b.width, b.height) * .12;
+        const dx = Math.max(0, Math.abs(x-b.x-b.width/2) - b.width/2 + radius);
+        const dy = Math.max(0, Math.abs(y-b.y-b.height/2) - b.height/2 + radius);
+        return dx*dx + dy*dy <= radius*radius;
       });
     }
     function hover(event) {
       pointer = event.type === 'pointerleave' || event.pointerType === 'touch'
         ? null : {x:event.clientX,y:event.clientY};
-      if (!active || !wall.classList.contains('expanded') || hovered === pick()) return;
+      if (!active || hovered === pick()) return;
       dirty = true;
       project(...projection);
     }
     wall.addEventListener('pointermove',hover);
     wall.addEventListener('pointerleave',hover);
-
+    function focus(event) {
+      focused = event.type === 'focusin' ? event.target.closest('.tile') : null;
+      if (active) project(...projection);
+    }
+    lens.addEventListener('focusin',focus);
+    lens.addEventListener('focusout',focus);
 
     function cache(width, height, ratio) {
       if (source.width !== Math.round(width*ratio) || source.height !== Math.round(height*ratio)) {
@@ -87,8 +98,6 @@
       src.resetTransform();
       src.clearRect(0,0,source.width,source.height);
       src.setTransform(ratio, 0, 0, ratio, width * ratio / 2, 0);
-      boxes = Array.from(lens.querySelectorAll('.tile:not([hidden])'));
-      hovered = wall.classList.contains('expanded') ? pick() : null;
       for (const tile of boxes) {
         const {x, y, width:w, height:h} = tile._box;
         const img = tile.querySelector('img');
@@ -118,9 +127,8 @@
       dirty = false;
     }
 
-    function project(top, k, visible, width, height, waist) {
-      const bend = k * visible;
-      if (bend + waist < .002 || !src || !ctx) {
+    function project(scale, wallY, width, height, waist) {
+      if (waist < .001 || !src || !ctx) {
         if (active) {
           wall.classList.remove('rolling');
           view.width = source.width = 0;
@@ -129,21 +137,21 @@
         }
         return;
       }
-      projection = [top,k,visible,width,height,waist];
+      projection = [scale,wallY,width,height,waist];
       const ratio = Math.min(2, devicePixelRatio);
-      if (dirty || source.width !== Math.round(width*ratio) || source.height !== Math.round(height*ratio)) {
+      const depth = clamp((height-wallY)/scale, 0, height);
+      // The same screen Y always samples the same cylindrical cross-section.
+      scaleAt = y => {
+        const v = clamp(2*(wallY + scale*y)/height - 1, -1, 1);
+        const pinch = (Math.sqrt(1 - .96*v*v) - .2) / .8;
+        return 1 - waist*pinch/scale;
+      };
+      if (dirty) boxes = Array.from(lens.querySelectorAll('.tile:not([hidden])'));
+      const target = pick();
+      if (dirty || target !== hovered || source.width !== Math.round(width*ratio) || source.height !== Math.round(height*ratio)) {
+        hovered = target;
         cache(width,height,ratio);
       }
-      const depth = Math.min(height, visible / (top + bend));
-      scaleAt = y => {
-        const z = clamp(top*y / ((1-k*y)*visible), 0, 1);
-        // A cylindrical arc tangent to the far edge, opening towards the viewer.
-        const arc = (1 - Math.sqrt(1 - .96*z*z)) / .8;
-        // Mirror the cylindrical arc about the waist as the wall fills the screen.
-        const v = 2*z - 1;
-        const pinch = (Math.sqrt(1 - .96*v*v) - .2) / .8;
-        return (top + bend*arc - waist*pinch) / (top + bend*z);
-      };
       ctx.clearRect(0,0,view.width,view.height);
       const lines = Math.min(view.height, Math.ceil(depth*ratio)+1);
       for (let i=0; i<lines; i++) {
@@ -213,8 +221,8 @@
       wall.dispatchEvent(new Event('wall-pan'));
     }
 
-    function project(top, k, visible, width, height, waist) {
-      projection = [top, k, visible, width, height, waist];
+    function project(scale, wallY, width, height, waist) {
+      projection = [scale, wallY, width, height, waist];
       const nextHeight = layout.tileH * (1 - .73 * waist);
       if (tileHeight !== nextHeight || width !== wallWidth || height !== wallHeight) {
         wallWidth = width;
@@ -226,6 +234,7 @@
         placeTiles();
       }
       roller.project(...projection);
+      return scale * roller.scaleAt(0);
     }
 
     function draw(now) {

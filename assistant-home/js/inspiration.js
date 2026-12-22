@@ -15,21 +15,14 @@
     return t * t * (3 - 2 * t);
   }
 
-  // The lower edge of the curved grid reaches full width
-  // first. Both widths are functions of scroll position, including on return.
+  // Ease out of the flat homepage preview as soon as scrolling starts.
+  // Once engaged, the lens stays fixed while the wall moves through it.
   function projectWall(t, width, height, wallY, previewScale) {
-    const spread = ease(t / .48);
-    const catchUp = reduce.matches ? spread : ease((t - .26) / .74);
-    const top = previewScale + (1 - previewScale) * catchUp;
-    const bottom = previewScale + (1 - previewScale) * spread;
-    const visible = Math.max(1, height - wallY);
-    // For a source point y, screen y = top*y/(1-k*y). Solve for k so
-    // that the scale at the viewport bottom is exactly the requested width.
-    const k = Math.min((bottom - top) / visible, .88 / height);
-    wall.style.transform = top === 1 ? 'none' :
-      `matrix3d(${top},0,0,0, 0,${top},0,${-k}, 0,0,1,0, 0,0,0,1)`;
-    const waist = (.12 + .35 * ease((width - 460) / 1120)) * catchUp;
-    templates?.project(top, k, visible, width, height, waist);
+    const engage = reduce.matches ? ease(t) : ease(1 - (1 - Math.min(1, t / .3)) ** 2);
+    const scale = previewScale + (1 - previewScale) * engage;
+    const waist = (.12 + .35 * ease((width - 460) / 1120)) * engage;
+    wall.style.transform = scale === 1 ? 'none' : `scale(${scale})`;
+    const top = templates?.project(scale, wallY, width, height, waist) ?? scale;
     // Keep heading typography upright and aligned with the projected corners.
     stage.style.setProperty('--preview-inset', (width * (1 - top) / 2) + 'px');
     stage.style.setProperty('--preview-scale', top);
