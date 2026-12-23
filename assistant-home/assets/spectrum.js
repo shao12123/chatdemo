@@ -410,8 +410,13 @@
     // Light ink needs a slightly wider shoulder on the pale background.
     const radius=dark?1:2;
     retreatLength=0;
-    for(let j=0;j<h/dy;j++)for(let i=0;i<w/dx;i++){
-      const x=(i+.5)*dx,y=(j+.5)*dy;
+    // Sample the reflected viewport too. Append extra rows after the original
+    // grid so the visible left ribbon keeps its exact glyphs and density.
+    const rows=Math.ceil(h/dy);
+    const extra=finished ? 0 : Math.ceil(abs(h-2*starY)/dy);
+    for(let j=0;j<rows+extra;j++)for(let i=0;i<w/dx;i++){
+      const gridRow=j<rows || 2*starY>=h ? j : rows-j-1;
+      const x=(i+.5)*dx,y=(gridRow+.5)*dy;
       const q=rand(),letter=ramp.length+Math.floor(rand()*letters.length);
       // Advance past the two former decoration samples to preserve the ribbon pattern.
       if(q<.008){rand();rand();}
@@ -474,17 +479,14 @@
       const gap=max(abs(x-starX)-shellHalf,outside);
       const exposure=smooth((abs(x-starX)-quietWidth)/(starX*.24))*smooth((gap-12)/72);
       const cell={x,y,letter,strength,q,feather,edge,exposure,...motion};
-      cells.push(cell);
+      if(j<rows)cells.push(cell);
       // Rotate only the opening coordinates. Keep glyphs upright and share
       // the left side's timing, intensity and character seed across each pair.
       // Take the full upper tip across the centreline to avoid slicing it in half.
       if(!finished && (abs(u)<55 ? above : x<starX)){
         const oppositeY=2*starY-y;
-        if(oppositeY<0 || oppositeY>h)continue;
-        // Feather the shared boundary where one side runs out of canvas.
-        const margin=min(starY,h-starY)-abs(y-starY);
-        const opening=margin<32 ? {...cell,strength:strength*smooth(margin/32)} : cell;
-        openingCells.push(opening,{...opening,x:2*starX-x,y:oppositeY});
+        if(j>=rows && (oppositeY<0 || oppositeY>h))continue;
+        openingCells.push(cell,{...cell,x:2*starX-x,y:oppositeY});
         if(motion.outer<1)retreatLength=max(retreatLength,motion.along+retreatFeather);
       }
     }
