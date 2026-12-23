@@ -481,14 +481,15 @@
       const gap=max(abs(x-starX)-shellHalf,outside);
       const exposure=smooth((abs(x-starX)-quietWidth)/(starX*.24))*smooth((gap-12)/72);
       const cell={x,y,letter,strength,q,feather,edge,exposure,...motion};
-      if(j<rows)cells.push(cell);
+      // Keep only visible left-hand sources for the paired idle animation.
+      const reflectedY=2*starY-y;
+      if(x<starX && exposure && y<h && reflectedY>=0 && reflectedY<h)cells.push(cell);
       // Rotate only the opening coordinates. Keep glyphs upright and share
       // the left side's timing, intensity and character seed across each pair.
       // Take the full upper tip across the centreline to avoid slicing it in half.
       if(!finished && (abs(u)<55 && depth<80 ? above : x<starX)){
-        const oppositeY=2*starY-y;
-        if(j>=rows && (oppositeY<0 || oppositeY>h))continue;
-        openingCells.push(cell,{...cell,x:2*starX-x,y:oppositeY});
+        if(j>=rows && (reflectedY<0 || reflectedY>h))continue;
+        openingCells.push(cell,{...cell,x:2*starX-x,y:reflectedY});
         if(motion.outer<1)retreatLength=max(retreatLength,motion.along+retreatFeather);
       }
     }
@@ -537,45 +538,49 @@
     ctx.clearRect(0,0,w,h);
     const t=breathTime*.65;
     const gain=smooth(t/1.6)*(dark ? .62 : .7);
-    // Offset the two moving masks so the ribbons breathe in alternation.
+    // Sample one moving mask and rotate each visible glyph around the editor.
     const pulse=.5-.5*cos(.87*t);
-    const left=.62+.22*cos(.44*t),right=.62+.22*sin(.52*t);
-    const lift=.62*cos(.39*t),drop=.62*sin(.46*t+.8);
+    const left=.62+.22*cos(.44*t);
+    const lift=.62*cos(.39*t);
     for(const c of cells){
-      if(!c.exposure)continue;
       const u=(c.x-starX)/starX,v=(c.y-orbitY)/(135*orbitScale);
       const bend=.05*sin(5*v+3*u+.9*t)+.045*cos(13*u-2*v-.64*t);
       const height=v-.12*sin(8*u+.76*t);
       const a=((u+left+bend)/(.51+.13*pulse))**2+((height-lift)/.94)**2;
-      const b=((u-right-bend)/(.64-.13*pulse))**2+((height+drop)/.94)**2;
-      const mask=max(smooth(1-a)*(.45+.55*pulse),smooth(1-b)*(1-.55*pulse));
+      const mask=smooth(1-a)*(.45+.55*pulse);
       if(mask<.012)continue;
       const wave=.5+.5*cos(c.phase+c.q*.8-t*2.3);
       const level=min(1,c.strength**.7*(.65+.35*wave));
       const phase=breathTime*(1.5+1.7*c.q);
       const tick=Math.floor(phase+c.q*letters.length);
       c.letter=ramp.length+tick%letters.length;
-      let x=c.x,y=c.y,opacity=gain*mask*c.exposure;
-      if(impact){
-        const {x0,y0,radius,k,bend}=impact;
-        const dx=x-x0,dy=y-y0,r=Math.hypot(dx,dy);
-        const passed=radius-r-bend(Math.atan2(dy,dx));
-        // Keep neighbouring rows separated. Matching the full front speed
-        // collapses every overtaken row onto the same bright contour.
-        const lead=108*k;
-        if(passed > -lead){
-          const progress=(passed+lead)/(lead+40*k);
-          if(progress>=1 || !r)continue;
-          const shift=46*k*smooth(progress)/r;
-          x+=dx*shift;
-          y+=dy*shift;
-          opacity*=1-smooth(progress);
-        }
-      }
-      stamp(c,level,phase,1,opacity,x,y);
+      const opacity=gain*mask*c.exposure;
+      paintPatchGlyph(c,level,phase,opacity,c.x,c.y);
+      paintPatchGlyph(c,level,phase,opacity,2*starX-c.x,2*starY-c.y);
     }
     ctx.globalAlpha=1;
     window.renderComposerLens?.(canvas);
+  }
+
+  // The send wave still hits each glyph at its actual on-screen position.
+  function paintPatchGlyph(c,level,phase,opacity,x,y){
+    if(impact){
+      const {x0,y0,radius,k,bend}=impact;
+      const dx=x-x0,dy=y-y0,r=Math.hypot(dx,dy);
+      const passed=radius-r-bend(Math.atan2(dy,dx));
+      // Keep neighbouring rows separated. Matching the full front speed
+      // collapses every overtaken row onto the same bright contour.
+      const lead=108*k;
+      if(passed > -lead){
+        const progress=(passed+lead)/(lead+40*k);
+        if(progress>=1 || !r)return;
+        const shift=46*k*smooth(progress)/r;
+        x+=dx*shift;
+        y+=dy*shift;
+        opacity*=1-smooth(progress);
+      }
+    }
+    stamp(c,level,phase,1,opacity,x,y);
   }
 
   const mount=main.querySelector('.home-composer-mount');
