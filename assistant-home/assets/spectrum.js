@@ -8,9 +8,10 @@
   const reduce=matchMedia('(prefers-reduced-motion: reduce)');
   const {min,max,sin,cos,round,abs}=Math;
   const {ramp,letters,chars,rowHeight,prepareAtlas,glyphAt}=AsciiLight;
-  const handoff=2.32, cycle=3.9, glyphPeriod=7.5;
+  const cycle=3.9, glyphPeriod=7.5;
   const waveDensity=.5,flowSpeed=.7;
   let frame=0,last=0,time=0,finished=false;
+  let contactY,ribbonLanded=false;
   let w,h,dark,starX,starY,orbitScale,orbitY,size,span,cells=[];
   const smooth=x=>(x=min(1,max(0,x)),x*x*(3-2*x));
   const origin=182,travel=2.65,hold=1.2,softness=.27;
@@ -393,6 +394,7 @@
     const dock=main.querySelector('.home-composer-mount');
     const {start:top,heading:titleTop}=homeLayout(w,h,dock.offsetHeight);
     const titleY=titleTop+20;
+    contactY=top;
     starX=w/2;
     const shellHeight=shell.offsetHeight;
     const shellHalf=shell.offsetWidth/2;
@@ -674,6 +676,13 @@
       const light=min(1,envelope*body*c.strength*wave(c,clock));
       if (light < .016) continue;
       const contrast=light+opening*c.feather*light*(1-light)*1.45;
+      // The upper ribbon first reaches the visible shell above the mode tabs.
+      // Both tips share one clock, so this contact launches both growth fronts.
+      if(!ribbonLanded && !breakup && contrast>=.14 &&
+          abs(c.x-starX)<24 && abs(c.y-contactY)<=rowStep){
+        ribbonLanded=true;
+        resumeIfIdle();
+      }
       if(sources && contrast>=.055){
         const right=c.x>starX;
         const pool=sources[Number(right)];
@@ -728,9 +737,7 @@
           finish();resumeIfIdle();return;
         }
       }else{
-        const previous=time;
         time+=dt;
-        if(previous<handoff && time>=handoff)resumeIfIdle();
         if(time>=cycle){finish();resumeIfIdle();return;}
       }
       paint(time);
@@ -758,7 +765,7 @@
     }
   });
   function resumeIfIdle(){
-    if((finished || (time>=handoff && scatterTime===null)) && canShowRim())edgeLight.resume();
+    if((finished || (ribbonLanded && scatterTime===null)) && canShowRim())edgeLight.resume();
   }
   // Suggestions set the component value before the textarea renders.
   composer.addEventListener('input',event=>{

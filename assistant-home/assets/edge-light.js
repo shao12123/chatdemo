@@ -4,18 +4,18 @@ window.createEdgeLight = function(mount,reduced) {
   canvas.className='edge-light';
   canvas.setAttribute('aria-hidden','true');
   const ctx=canvas.getContext('2d');
-  const spreadMs=825, growMs=220, inset=1.6, fallSpace=36, period=5000;
+  const spreadMs=1030, growMs=300, inset=1.6, fallSpace=36, period=5000;
   // Border Beam's colorful palette, ordered for a continuous sweep.
   const palette=[[255,50,100],[255,120,40],[240,50,180],[180,40,240],
     [100,70,255],[40,140,255],[30,185,170],[50,200,80],[30,185,170],
     [40,140,255],[100,70,255],[240,50,180]];
-  const colors=Array.from({length:512},(_,i)=>{
+  const paletteSteps=Array.from({length:512},(_,i)=>{
     const t=i*palette.length/512,j=Math.floor(t);
     const next=palette[(j+1)%palette.length];
-    return palette[j].map((v,k)=>Math.round(v+(next[k]-v)*(t-j))).join(',');
+    return palette[j].map((v,k)=>v+(next[k]-v)*(t-j));
   });
   const smooth=t=>(t=Math.min(1,Math.max(0,t)),t*t*(3-2*t));
-  let panel,peakOpacity,path,startedAt,width,height,points,controls,origin;
+  let panel,ink,colors,peakOpacity,path,startedAt,width,height,points,controls,origin;
   let frame=0,running=false,scattering=false;
 
   function layout(){
@@ -28,7 +28,10 @@ window.createEdgeLight = function(mount,reduced) {
     canvas.style.height='calc(100% + '+fallSpace+'px)';
     ctx.setTransform(ratio,0,0,ratio,0,0);
     const dark=document.documentElement.matches('.dark,.theme-dark');
-    peakOpacity=dark ? 1 : .94;
+    peakOpacity=dark ? .80 : .84;
+    ink=AsciiLight.ribbonInk(dark).rgb;
+    const neutral=dark ? 190 : 104;
+    colors=paletteSteps.map(rgb=>rgb.map(v=>Math.round(neutral+.58*(v-neutral))));
     controls=Array.from(panel.querySelectorAll('.home-plus,.home-credits,.home-speed,.home-send'),
       el=>el.getBoundingClientRect()).filter(r=>r.width&&r.height).map(r=>({
         left:r.left-box.left-3,right:r.right-box.left+3,top:r.top-box.top-3,bottom:r.bottom-box.top+3
@@ -92,6 +95,9 @@ window.createEdgeLight = function(mount,reduced) {
     }else{
       const elapsed=Math.max(0,now-startedAt);
       const orbit=reduced.matches ? 1 : smooth((elapsed-spreadMs-growMs)/540);
+      // Pick up the incoming ribbon ink before introducing the softer spectrum.
+      const tint=reduced.matches ? 1 : smooth((elapsed-70)/850);
+      const intensity=reduced.matches ? 1 : .48+.52*smooth(elapsed/640);
       const travel=reduced.matches ? 0 : (elapsed%period)/period;
       // Let the highlight overtake the palette so every hue passes through it.
       const colorTravel=reduced.matches ? 0 : (elapsed%(period*3))/(period*3);
@@ -101,9 +107,10 @@ window.createEdgeLight = function(mount,reduced) {
         const behind=(origin+travel-point.p+1.07)%1;
         const level=smooth(behind/.07)*(1-smooth((behind-.07)/.30));
         // Advance the beam under the growing stroke so it is moving at handoff.
-        point.alpha=peakOpacity*grown*((1-orbit)*.82+orbit*level);
+        point.alpha=peakOpacity*intensity*grown*((1-orbit)*.78+orbit*level);
         const hue=(point.p-colorTravel+1)%1;
-        point.rgb=colors[Math.floor(hue*colors.length)];
+        const color=colors[Math.floor(hue*colors.length)];
+        point.rgb=tint===1 ? color : color.map((v,k)=>Math.round(ink[k]+(v-ink[k])*tint));
         gradient.addColorStop(point.angle,'rgba('+point.rgb+','+point.alpha+')');
       }
       ctx.globalAlpha=1;
