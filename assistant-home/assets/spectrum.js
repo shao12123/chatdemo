@@ -375,6 +375,8 @@
   function buildStar(cx,base,rx,titleTop,dx,dy){
     const extra=min(titleTop,rx*.32);
     const height=base-titleTop+extra;
+    // Shorten only the fade above the heading, keeping the star geometry intact.
+    const fadeHeight=max(1,extra*.76);
     const power=.60;
     starClip=new Path2D();
     starClip.rect(cx-rx,base-height,2*rx,height);
@@ -382,7 +384,8 @@
       const rise=(j+.5)*dy;
       const v=rise/height;
       const halfWidth=rx*(1-v**power)**(1/power);
-      const tipFade=1-smooth((rise-(base-titleTop))/max(1,extra));
+      const tipFade=1-smooth((rise-(base-titleTop))/fadeHeight);
+      if(!tipFade)break;
       for(let i=0;(i+.5)*dx<halfWidth;i++){
         const offset=(i+.5)*dx;
         const radius=((offset/rx)**power+v**power)**(1/power);
