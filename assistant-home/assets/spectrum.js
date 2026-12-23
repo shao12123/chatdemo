@@ -12,7 +12,7 @@
   const waveDensity=.5,flowSpeed=.7;
   let frame=0,last=0,time=0,finished=false;
   let contactY,ribbonLanded=false;
-  let w,h,dark,starX,starY,size,span,cells=[];
+  let w,h,dark,starX,starY,size,span,breathClip,cells=[];
   const smooth=x=>(x=min(1,max(0,x)),x*x*(3-2*x));
   const origin=182,travel=2.65,hold=1.2,softness=.27;
   const retreatStart=2, retreatFeather=72;
@@ -366,6 +366,25 @@
     const ribbon=smooth(distance);
     return enter*(ribbon*(1-outer)+(1-leave)*outer);
   }
+  // The composer top is the diameter. Keep the character grid stationary
+  // and use elliptical distance for both the fade and the breathing wave.
+  function buildBreath(cx,base,rx,ry,dx,dy){
+    breathClip=new Path2D();
+    breathClip.ellipse(cx,base,rx,ry,0,Math.PI,2*Math.PI);
+    breathClip.closePath();
+    for(let j=0;(j+.5)*dy<ry;j++){
+      const v=(j+.5)*dy/ry;
+      for(let i=0;(i+.5)*dx<rx;i++){
+        const u=(i+.5)*dx/rx;
+        const radius=Math.hypot(u,v);
+        if(radius>=1)break;
+        const q=((i*131+j*379+i*j*29)%997)/997;
+        cells.push({x:cx-(i+.5)*dx,y:base-(j+.5)*dy,q,radius,
+          feather:0,fade:1-smooth(radius)});
+      }
+    }
+  }
+
   function build(){
     // Compacting the editor can fire resize events every scroll frame.
     // Rebuild once on return instead of re-sampling a hidden background.
@@ -402,12 +421,16 @@
     const titleY=titleTop+20;
     contactY=top;
     starX=w/2;
-    const shellHeight=shell.offsetHeight;
     const shellHalf=shell.offsetWidth/2;
-    const quietWidth=min(starX*.58,shellHalf+16);
+    buildBreath(starX,top,shellHalf,max(1,top-titleTop-title.offsetHeight/2),dx,dy);
+    if(finished){
+      if(canBreathe())paintPatches();
+      else clearScene();
+      request();
+      return;
+    }
     const panel=shell.querySelector('.home-panel').getBoundingClientRect();
     starY=top+(panel.top-shell.getBoundingClientRect().top)+panel.height/2;
-    const bottom=top+shellHeight;
     const rowY=top+shell.offsetHeight+27;
     // Preserve the desktop field and stroke profile up to both stage edges.
     // On shallow stages pivot the front strand at the contact instead of
@@ -426,8 +449,6 @@
     retreatLength=0;
     const rows=Math.ceil(h/dy);
     function sampleArm(rear){
-      const first=cells.length;
-      let peak=0;
       const startRow=rear ? max(0,Math.floor(returnY/dy)) : 0;
       const endRow=rear ? rows : Math.ceil(starY/dy);
       const run=(2.31*cs-sn)/(cs+2.31*sn);
@@ -443,7 +464,6 @@
         const u=rear ? x/returnScale-field.width/2 : tx*cs+ty*sn;
         const v=rear ? (y-returnY)/returnScale : ty*cs-tx*sn-36;
         if(rear ? (u>=0 || v<0) : (u>60 || v>=0))continue;
-        const outside=max(top-y,y-bottom);
         // Widen the diagonal ends around their existing ridges. Sample the
         // same profile for brightness and motion, leaving the glyph grid fixed.
         const along=abs(u)/coreScale;
@@ -516,40 +536,14 @@
         const id=center<.065 ? source : index;
         const motion=timing(id,u,v,progress[id]*(1-join)+join*(.39+.0022*(79-depth)),
           trough[id]*(1-join)+join*.62);
-        // Keep the narrow inner tails for the opening sweep only.
-        const gap=max(abs(x-starX)-shellHalf,outside);
-        const desktopExposure=smooth((abs(x-starX)-quietWidth)/(starX*.24))*smooth((gap-12)/72);
-        // Project the desktop reveal onto the ribbon, not the small editor's
-        // bounding box. The inner tips stay exclusive to the opening sweep.
-        const screenX=(x-starX)/starX;
-        const maskX=screenX+compact*(u/(field.width/2)-screenX);
-        const ribbonExposure=smooth((abs(maskX)-.45)/.24);
-        const exposure=desktopExposure+compact*(ribbonExposure-desktopExposure);
-        const cell={x,y,maskX,maskY:v/135,letter,strength,q,feather,edge,exposure,...motion};
-        // Keep only visible left-hand sources for the paired idle animation.
-        const reflectedY=2*starY-y;
-        if(x<starX && exposure && y<h && reflectedY>=0 && reflectedY<h){
-          cells.push(cell);
-          if(gap>=0)peak=max(peak,strength*exposure);
-        }
-        if(!finished){
-          openingCells.push(cell,{...cell,x:2*starX-x,y:reflectedY});
-          if(motion.outer<1)retreatLength=max(retreatLength,motion.along+retreatFeather);
-        }
-      }
-      // Equalise the two source arms once per layout, not each frame.
-      // The mirrored pair inherits its source's intensity and phase.
-      const ceiling=max(.15,peak*.90);
-      for(let i=first;i<cells.length;i++){
-        cells[i].idleInk=min(1,cells[i].strength/ceiling)**.7;
+        const cell={x,y,letter,strength,q,feather,edge,...motion};
+        openingCells.push(cell,{...cell,x:2*starX-x,y:2*starY-y});
+        if(motion.outer<1)retreatLength=max(retreatLength,motion.along+retreatFeather);
       }
     }
     sampleArm(false);
     sampleArm(true);
-    if(finished) {
-      if(canBreathe())paintPatches();
-      else clearScene();
-    } else paint(time);
+    paint(time);
     request();
   }
   function stamp(c,light,phase,body,opacity=1,x=c.x,y=c.y,idle=false){
@@ -558,14 +552,7 @@
     const mark=body<.10+.16*c.q ? min(glyph,1+Math.floor(3*c.q)) : glyph;
     const alpha=min(1,light*1.17);
     const softAlpha=(.045+.92*light)*smooth(light/.085);
-    // Feathering is specific to the opening. The idle arms share a peak
-    // after the travelling mask, independent of the opening's highlights.
-    const ink=light*opacity;
-    let coverage=(alpha+c.feather*(softAlpha-alpha))*opacity;
-    if(idle){
-      const knee=min(1,max(0,(.54-ink)/.12));
-      coverage=ink<.42 ? ink : .48-.06*knee*knee;
-    }
+    const coverage=idle ? light*opacity : (alpha+c.feather*(softAlpha-alpha))*opacity;
     ctx.globalAlpha=coverage*(dark?1:AsciiLight.lightRibbonOpacity);
     ctx.drawImage(atlas,mark*size,0,size,size,x-span/2,y-span/2,span,span);
   }
@@ -598,27 +585,21 @@
   function paintPatches(){
     ctx.clearRect(0,0,w,h);
     const t=breathTime*.65;
-    const gain=smooth(t/1.6)*(dark ? .68 : .76);
-    // Sample one moving mask and rotate each visible glyph around the editor.
     const pulse=.5-.5*cos(.87*t);
-    const left=.62+.22*cos(.44*t);
-    const lift=.62*cos(.39*t);
+    const gain=smooth(t/1.6)*(dark ? .44 : .49)*(.45+.55*pulse);
+    ctx.save();
+    if(!impact)ctx.clip(breathClip);
     for(const c of cells){
-      const u=c.maskX,v=c.maskY;
-      const bend=.05*sin(5*v+3*u+.9*t)+.045*cos(13*u-2*v-.64*t);
-      const height=v-.12*sin(8*u+.76*t);
-      const a=((u+left+bend)/(.51+.13*pulse))**2+((height-lift)/.94)**2;
-      const mask=smooth((1-a)*1.55)*(.45+.55*pulse);
-      if(mask<.012)continue;
-      const wave=.5+.5*cos(c.phase+c.q*.8-t*2.3);
-      const level=.84*c.idleInk*(.65+.35*wave);
+      const wave=.5+.5*cos(5*c.radius+c.q*.8-t*2.3);
+      const level=(.42+.38*c.fade)*(.7+.3*wave);
       const phase=breathTime*(1.5+1.7*c.q);
       const tick=Math.floor(phase+c.q*letters.length);
       c.letter=ramp.length+tick%letters.length;
-      const opacity=gain*mask*c.exposure;
+      const opacity=gain*c.fade;
       paintPatchGlyph(c,level,phase,opacity,c.x,c.y);
-      paintPatchGlyph(c,level,phase,opacity,2*starX-c.x,2*starY-c.y);
+      paintPatchGlyph(c,level,phase,opacity,2*starX-c.x,c.y);
     }
+    ctx.restore();
     ctx.globalAlpha=1;
     window.renderComposerLens?.(canvas);
   }
