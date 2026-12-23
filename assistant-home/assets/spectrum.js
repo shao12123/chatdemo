@@ -17,7 +17,13 @@
   const origin=182,travel=2.65,hold=1.2,softness=.27;
   const retreatStart=2, retreatFeather=72;
   let retreatLength=0,openingCells=[];
-  let powerMap,progress,trough,coreScale;
+  let powerMap,progress,trough,coreScale,compactness=0;
+  // Widen the density field, not the glyphs. Each shoulder follows the
+  // same travel clock as the point that supplied its ink.
+  const shoulderTaps=Array.from({length:10},(_,i)=>{
+    const d=3*(i+1);
+    return {offset:d*field.width,weight:Math.exp(-.5*(d/12)**2)};
+  });
   // The reference only supplies colour and silhouette. Motion remains
   // parameterized by the existing pair of elliptical trajectories.
   const emission=new Uint8Array(480*270*3);
@@ -398,7 +404,8 @@
     starX=w/2;
     const shellHeight=shell.offsetHeight;
     const shellHalf=shell.offsetWidth/2;
-    const quietWidth=min(starX*.58,shellHalf+16);
+    compactness=compact;
+    const quietWidth=min(starX*(.58-.18*compact),shellHalf+16);
     const panel=shell.querySelector('.home-panel').getBoundingClientRect();
     starY=top+(panel.top-shell.getBoundingClientRect().top)+panel.height/2;
     const bottom=top+shellHeight;
@@ -409,9 +416,9 @@
     const scale=w/field.width;
     const room=max(1,min(starY,h-starY,wallStart-headingSpace-starY)-dy);
     const frontRoom=room-(starY-top);
-    const angle=compact*max(-.27,min(0,(frontRoom/scale-104)/190));
+    const angle=compact*max(-.27,min(0,(frontRoom/scale-110)/190));
     const cs=cos(angle),sn=sin(angle);
-    const returnY=starY+compact*(room-180*scale);
+    const returnY=starY+compact*(room-187*scale);
     const panelInset=starY-top-panel.height/2;
     if(!powerMap)prepareFlow();
     // Light ink needs a slightly wider shoulder on the pale background.
@@ -459,6 +466,16 @@
             source=n;
           }
         }
+        if(compact){
+          const widen=compact*(rear ? .80 : .59*smooth((along-44)/76));
+          for(const {offset,weight} of shoulderTaps){
+            for(let n=index-offset;n<=index+offset;n+=2*offset){
+              if(n<0 || n>=powerMap.length)continue;
+              const candidate=powerMap[n]*weight*widen;
+              if(candidate>power){ power=candidate; source=n; }
+            }
+          }
+        }
         // Continue the main diagonal through the title to the panel. Replace
         // the reflected strands here so contact detection sees the visible path.
         const depth=abs(v);
@@ -467,7 +484,7 @@
         if(join){
           // Taper only the width, keeping the centreline straight.
           const taper=.72+.28*smooth(-ty/24);
-          const spread=max(3.5/scale,15*taper);
+          const spread=max(3.5/scale,15*taper*(1+.25*compact*smooth(-ty/22)));
           const offset=(Math.sign(v)*u-2.31*(depth-36))/spread;
           const bridge=rear ? 0 : .76*Math.exp(-.5*offset*offset)*smooth((depth-20)/14);
           power+=join*(bridge-power);
@@ -481,12 +498,13 @@
         const controls=smooth(max((abs(x-starX)-300)/50,(abs(y-rowY)-13)/20));
         const seam=rear ? smooth(depth/18) : smooth((60-u)/32);
         const tip=rear ? 1 : 1-smooth(past/(panelInset+12));
-        // Feather the outer ridge along its curvature before the texture ends.
-        // Keep its faint fringe all the way to the stage edge.
-        const edgeDistance=x/scale;
-        const endFade=rear ? 1 : .22+.78*smooth(edgeDistance/64);
-        const shoulder=rear ? 1 : smooth((sampleY+140)/12);
-        const falloff=1-compact*(1-endFade*shoulder);
+        // Both ends need room for the extended fringe before the mirrored
+        // viewport or the inspiration heading cuts through it.
+        const space=room-abs(y-starY);
+        const rim=smooth((space+dy)/min(34,room*.16));
+        const fringe=smooth((min(x,w-x)-dx)/min(28,32*scale));
+        const endFade=fringe*(rear ? 1 : .22+.78*smooth(x/(60*scale)));
+        const falloff=1-compact*(1-endFade*rim);
         const strength=falloff*seam*tip*power*(.68+.52*q+feather*(.26-.4*q))*(.36+.64*clear)*(.55+.45*controls);
         if(!strength)continue;
         const id=center<.065 ? source : index;
@@ -494,7 +512,7 @@
           trough[id]*(1-join)+join*.62);
         // Keep the narrow inner tails for the opening sweep only.
         const gap=max(abs(x-starX)-shellHalf,outside);
-        const exposure=smooth((abs(x-starX)-quietWidth)/(starX*.24))*smooth((gap-12)/72);
+        const exposure=smooth((abs(x-starX)-quietWidth)/(starX*.24))*smooth((gap-12+compact*12)/(72-compact*34));
         const cell={x,y,maskY:v/135,letter,strength,q,feather,edge,exposure,...motion};
         // Keep only visible left-hand sources for the paired idle animation.
         const reflectedY=2*starY-y;
@@ -551,7 +569,7 @@
   function paintPatches(){
     ctx.clearRect(0,0,w,h);
     const t=breathTime*.65;
-    const gain=smooth(t/1.6)*(dark ? .62 : .7);
+    const gain=smooth(t/1.6)*((dark ? .62 : .7)+.24*compactness);
     // Sample one moving mask and rotate each visible glyph around the editor.
     const pulse=.5-.5*cos(.87*t);
     const left=.62+.22*cos(.44*t);
@@ -560,8 +578,8 @@
       const u=(c.x-starX)/starX,v=c.maskY;
       const bend=.05*sin(5*v+3*u+.9*t)+.045*cos(13*u-2*v-.64*t);
       const height=v-.12*sin(8*u+.76*t);
-      const a=((u+left+bend)/(.51+.13*pulse))**2+((height-lift)/.94)**2;
-      const mask=smooth(1-a)*(.45+.55*pulse);
+      const a=((u+left+bend)/(.51+.13*pulse+.13*compactness))**2+((height-lift)/(.94+.32*compactness))**2;
+      const mask=smooth(1-a)*(.45+.55*pulse+.22*compactness*(1-pulse));
       if(mask<.012)continue;
       const wave=.5+.5*cos(c.phase+c.q*.8-t*2.3);
       const level=min(1,c.strength**.7*(.65+.35*wave));
