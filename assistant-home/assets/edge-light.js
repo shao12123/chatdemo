@@ -1,12 +1,12 @@
-// A single row of particles carries the highlight at constant arc speed.
+// A continuous stroke follows the rounded rim at constant arc speed.
 window.createEdgeLight = function(mount,reduced) {
   const canvas=document.createElement('canvas');
   canvas.className='edge-light';
   canvas.setAttribute('aria-hidden','true');
   const ctx=canvas.getContext('2d');
-  const fadeMs=560, inset=2.2, fallSpace=36, period=5000, reach=18;
+  const fadeMs=560, inset=1.6, fallSpace=36, period=5000, reach=18;
   const smooth=t=>(t=Math.min(1,Math.max(0,t)),t*t*(3-2*t));
-  let panel,ink,startedAt,width,height,points,controls,origin;
+  let panel,ink,colors,path,startedAt,width,height,points,controls,origin;
   let frame=0,running=false,scattering=false,pointer=null;
 
   function layout(){
@@ -20,6 +20,7 @@ window.createEdgeLight = function(mount,reduced) {
     ctx.setTransform(ratio,0,0,ratio,0,0);
     const tone=AsciiLight.ribbonInk(document.documentElement.matches('.dark,.theme-dark'));
     ink=tone.css;
+    colors=Array.from({length:256},(_,i)=>'rgba('+tone.rgb.join(',')+','+i/255+')');
     controls=Array.from(panel.querySelectorAll('.home-plus,.home-credits,.home-speed,.home-send'),
       el=>el.getBoundingClientRect()).filter(r=>r.width&&r.height).map(r=>({
         left:r.left-box.left-3,right:r.right-box.left+3,top:r.top-box.top-3,bottom:r.bottom-box.top+3
@@ -28,6 +29,8 @@ window.createEdgeLight = function(mount,reduced) {
     const a=width-2*r,b=height-2*r,corner=r-inset;
     const arc=corner*Math.PI/2,length=2*(a+b)+4*arc;
     origin=a/(2*length);
+    path=new Path2D();
+    path.roundRect(inset,inset,width-2*inset,height-2*inset,corner);
     const count=Math.ceil(length/3.6);
     points=Array.from({length:count},(_,i)=>{
       const p=i/count;
@@ -46,7 +49,8 @@ window.createEdgeLight = function(mount,reduced) {
       }
       if(half){x=width-x;y=height-y;}
       const size=1.55+.65*((i*.41421356)%1);
-      return {x,y,p,size,seed:(i*.618033989)%1,alpha:0,drop:null,refill:0};
+      const angle=Math.atan2(y-height/2,x-width/2)/(2*Math.PI)+.5;
+      return {x,y,p,angle,size,seed:(i*.618033989)%1,alpha:0,drop:null,refill:0};
     });
   }
 
@@ -81,11 +85,12 @@ window.createEdgeLight = function(mount,reduced) {
       // Pass the landing point halfway through the fade, already at full speed.
       const peak=origin+(reduced.matches?0:((elapsed-fadeMs/2)%period)/period);
       const gain=reduced.matches?1:smooth(elapsed/fadeMs);
+      const gradient=ctx.createConicGradient(-Math.PI,width/2,height/2);
       for(const point of points){
         const behind=(peak-point.p+1.06)%1;
         const level=smooth(behind/.06)*(1-smooth((behind-.06)/.24));
         const near=pointer && Math.hypot(point.x-pointer.x,point.y-pointer.y)<reach;
-        point.alpha=gain*(.54+.46*point.seed)*level*smooth(1-(point.refill-now)/420);
+        point.alpha=gain*.92*level*smooth(1-(point.refill-now)/420);
         if(near && !point.drop && point.alpha>.04)release(point,now,0);
         if(point.drop){
           drawDrop(point,now);
@@ -95,11 +100,12 @@ window.createEdgeLight = function(mount,reduced) {
           point.refill=now+420;
           point.alpha=0;
         }
-        if(point.alpha>.003){
-          ctx.globalAlpha=point.alpha;
-          drawPoint(point,point.y);
-        }
+        gradient.addColorStop(point.angle,colors[Math.round(point.alpha*255)]);
       }
+      ctx.globalAlpha=1;
+      ctx.strokeStyle=gradient;
+      ctx.lineWidth=1.5;
+      ctx.stroke(path);
     }
     if(!reduced.matches)frame=requestAnimationFrame(paint);
   }
