@@ -367,7 +367,7 @@
     return enter*(ribbon*(1-outer)+(1-leave)*outer);
   }
   // Use the same elliptical distance for the one-time reveal and the final gradient.
-  const revealSeconds=.95;
+  const revealSeconds=.95, revealStart=retreatStart+.22;
   function buildEllipse(cx,base,rx,ry,dx,dy){
     ellipseClip=new Path2D();
     ellipseClip.ellipse(cx,base,rx,ry,0,Math.PI,2*Math.PI);
@@ -584,6 +584,10 @@
   }
   function paintEllipse(){
     ctx.clearRect(0,0,w,h);
+    drawEllipse();
+    window.renderComposerLens?.(canvas);
+  }
+  function drawEllipse(){
     const gain=dark ? .44 : .49;
     const progress=min(1,glyphTime/revealSeconds);
     const softness=.30;
@@ -602,8 +606,6 @@
       paintEllipseGlyph(c,level,phase,opacity,2*starX-c.x,c.y);
     }
     ctx.restore();
-    ctx.globalAlpha=1;
-    window.renderComposerLens?.(canvas);
   }
 
   // The send wave still hits each glyph at its actual on-screen position.
@@ -740,6 +742,13 @@
       stamp(c,min(1,contrast),glyphPhase,body,breakup ? 1-breakup.blend : 1);
     }
     if(breakup)paintBreakup(breakup);
+    // Keep the outgoing glyphs on top while the centre expands underneath.
+    if(glyphTime>0 && canShowEllipse()){
+      ctx.save();
+      ctx.globalCompositeOperation='destination-over';
+      drawEllipse();
+      ctx.restore();
+    }
     ctx.globalAlpha=1;
     window.renderComposerLens?.(canvas);
     return hasRibbon;
@@ -752,7 +761,7 @@
     cancelAnimationFrame(frame);
     frame=0;
     last=0;
-    glyphTime=0;
+    if(inChat || reduce.matches)glyphTime=0;
     if(canShowEllipse())paintEllipse();
     else clearScene();
     request();
@@ -779,14 +788,16 @@
       last=now;
       if(scatterTime!==null){
         scatterTime+=dt;
+        if(glyphTime>0)glyphTime+=dt;
         if(scatterTime>=scatterDuration || (fragments?.length===0 && scatterTime>=.22)){
           finish();resumeIfIdle();return;
         }
       }else{
         time+=dt;
+        glyphTime=max(0,time-revealStart);
         if(time>=cycle){finish();resumeIfIdle();return;}
       }
-      // Hand off on the first empty frame of the retreat, without a blank pause.
+      // Retire the opening grid without restarting the ellipse clock.
       if(!paint(time) && time>=retreatStart && scatterTime===null){
         finish();resumeIfIdle();return;
       }
