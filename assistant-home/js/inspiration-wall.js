@@ -15,9 +15,7 @@
   }
 
   function buildLayout(wallWidth) {
-    const tileW = wallWidth * .234;
-    const tileH = tileW * 9 / 16;
-    const gap = Math.min(wallWidth * .016, Math.max(10, Math.round(tileW * 14 / 251)));
+    const {tileW, tileH, gap} = homeTileMetrics(wallWidth);
     const step = tileW + gap;
     const pitch = tileH + gap;
     const previewWidth = PREVIEW_COLUMNS * step - gap;

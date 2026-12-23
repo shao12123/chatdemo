@@ -12,7 +12,7 @@
   const waveDensity=.5,flowSpeed=.7;
   let frame=0,last=0,time=0,finished=false;
   let contactY,ribbonLanded=false;
-  let w,h,dark,starX,starY,size,span,ellipseClip,cells=[];
+  let w,h,dark,starX,starY,size,span,starClip,cells=[];
   const smooth=x=>(x=min(1,max(0,x)),x*x*(3-2*x));
   const origin=182,travel=2.65,hold=1.2,softness=.27;
   const retreatStart=2, retreatFeather=72;
@@ -366,21 +366,26 @@
     const ribbon=smooth(distance);
     return enter*(ribbon*(1-outer)+(1-leave)*outer);
   }
-  // Use the same elliptical distance for the one-time reveal and the final gradient.
-  const revealSeconds=.95, revealStart=retreatStart+.22;
-  function buildEllipse(cx,base,rx,ry,dx,dy){
-    ellipseClip=new Path2D();
-    ellipseClip.ellipse(cx,base,rx,ry,0,Math.PI,2*Math.PI);
-    ellipseClip.closePath();
-    for(let j=0;(j+.5)*dy<ry;j++){
-      const v=(j+.5)*dy/ry;
-      for(let i=0;(i+.5)*dx<rx;i++){
-        const u=(i+.5)*dx/rx;
-        const radius=Math.hypot(u,v);
-        if(radius>=1)break;
+  // The upper half of a four-point star. The two side tips follow the
+  // composer corners, and the vertical tip fades only above the heading.
+  const revealSeconds=1.8, revealStart=retreatStart+.22;
+  function buildStar(cx,base,rx,titleTop,dx,dy){
+    const extra=min(titleTop,rx*.32);
+    const height=base-titleTop+extra;
+    const power=.60;
+    starClip=new Path2D();
+    starClip.rect(cx-rx,base-height,2*rx,height);
+    for(let j=0;(j+.5)*dy<height;j++){
+      const rise=(j+.5)*dy;
+      const v=rise/height;
+      const halfWidth=rx*(1-v**power)**(1/power);
+      const tipFade=1-smooth((rise-(base-titleTop))/max(1,extra));
+      for(let i=0;(i+.5)*dx<halfWidth;i++){
+        const offset=(i+.5)*dx;
+        const radius=((offset/rx)**power+v**power)**(1/power);
+        const fade=tipFade*(1-smooth((offset/halfWidth)**1.35));
         const q=((i*131+j*379+i*j*29)%997)/997;
-        cells.push({x:cx-(i+.5)*dx,y:base-(j+.5)*dy,q,radius,
-          feather:0,fade:1-smooth(radius**1.2)});
+        cells.push({x:cx-offset,y:base-rise,q,radius,feather:0,fade});
       }
     }
   }
@@ -422,9 +427,9 @@
     contactY=top;
     starX=w/2;
     const shellHalf=shell.offsetWidth/2;
-    buildEllipse(starX,top,shellHalf,max(1,top-titleTop),dx,dy);
+    buildStar(starX,top,shellHalf,titleTop,dx,dy);
     if(finished){
-      if(canShowEllipse())paintEllipse();
+      if(canShowStar())paintStar();
       else clearScene();
       request();
       return;
@@ -565,9 +570,9 @@
   main.addEventListener('send-front',event=>{
     if(!finished)return;
     if(event.detail){
-      if(!canShowEllipse())return;
+      if(!canShowStar())return;
       impact=event.detail;
-      paintEllipse();
+      paintStar();
     }else if(impact){
       impact=null;
       last=glyphTime=0;
@@ -579,21 +584,21 @@
     ctx.clearRect(0,0,w,h);
     window.renderComposerLens?.(canvas);
   }
-  function canShowEllipse(){
+  function canShowStar(){
     return cells.length && !reduce.matches && !away && !inChat;
   }
-  function paintEllipse(){
+  function paintStar(){
     ctx.clearRect(0,0,w,h);
-    drawEllipse();
+    drawStar();
     window.renderComposerLens?.(canvas);
   }
-  function drawEllipse(){
+  function drawStar(){
     const gain=dark ? .44 : .49;
     const progress=min(1,glyphTime/revealSeconds);
     const softness=.30;
-    const front=(1+softness)*(1-(1-progress)**1.45);
+    const front=(1+softness)*progress;
     ctx.save();
-    if(!impact)ctx.clip(ellipseClip);
+    if(!impact)ctx.clip(starClip);
     for(const c of cells){
       const reveal=progress===1 ? 1 : smooth((front-c.radius)/softness);
       if(!reveal)continue;
@@ -602,14 +607,14 @@
       const tick=Math.floor(phase+c.q*letters.length);
       c.letter=ramp.length+tick%letters.length;
       const opacity=gain*c.fade*reveal;
-      paintEllipseGlyph(c,level,phase,opacity,c.x,c.y);
-      paintEllipseGlyph(c,level,phase,opacity,2*starX-c.x,c.y);
+      paintStarGlyph(c,level,phase,opacity,c.x,c.y);
+      paintStarGlyph(c,level,phase,opacity,2*starX-c.x,c.y);
     }
     ctx.restore();
   }
 
   // The send wave still hits each glyph at its actual on-screen position.
-  function paintEllipseGlyph(c,level,phase,opacity,x,y){
+  function paintStarGlyph(c,level,phase,opacity,x,y){
     if(impact){
       const {x0,y0,radius,k,bend}=impact;
       const dx=x-x0,dy=y-y0,r=Math.hypot(dx,dy);
@@ -743,10 +748,10 @@
     }
     if(breakup)paintBreakup(breakup);
     // Keep the outgoing glyphs on top while the centre expands underneath.
-    if(glyphTime>0 && canShowEllipse()){
+    if(glyphTime>0 && canShowStar()){
       ctx.save();
       ctx.globalCompositeOperation='destination-over';
-      drawEllipse();
+      drawStar();
       ctx.restore();
     }
     ctx.globalAlpha=1;
@@ -762,22 +767,22 @@
     frame=0;
     last=0;
     if(inChat || reduce.matches)glyphTime=0;
-    if(canShowEllipse())paintEllipse();
+    if(canShowStar())paintStar();
     else clearScene();
     request();
   }
   function request(){
-    if(!document.hidden&&!frame&&!impact&&(!finished||canShowEllipse()))frame=requestAnimationFrame(draw);
+    if(!document.hidden&&!frame&&!impact&&(!finished||canShowStar()))frame=requestAnimationFrame(draw);
   }
   function draw(now){
     frame=0;
     if(finished){
-      if(impact || !canShowEllipse()){last=0;return;}
+      if(impact || !canShowStar()){last=0;return;}
       if(!last)last=now;
       if(glyphTime<revealSeconds || now-last>=40){
         glyphTime+=min(.1,(now-last)/1000);
         last=now;
-        paintEllipse();
+        paintStar();
       }
       request();
       return;
@@ -797,7 +802,7 @@
         glyphTime=max(0,time-revealStart);
         if(time>=cycle){finish();resumeIfIdle();return;}
       }
-      // Retire the opening grid without restarting the ellipse clock.
+      // Retire the opening grid without restarting the star animation.
       if(!paint(time) && time>=retreatStart && scatterTime===null){
         finish();resumeIfIdle();return;
       }

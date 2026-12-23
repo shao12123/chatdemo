@@ -1,3 +1,11 @@
+// Share the 16:9 tile geometry with the draggable wall.
+window.homeTileMetrics = function(width) {
+  const tileW = width * .234;
+  const tileH = tileW * 9 / 16;
+  const gap = Math.min(width * .016, Math.max(10, Math.round(tileW * 14 / 251)));
+  return {tileW, tileH, gap};
+};
+
 // Use the usable stage (excluding navigation) for both layout and the ASCII field.
 window.homeLayout = function(width, height, dockHeight) {
   const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
@@ -10,14 +18,16 @@ window.homeLayout = function(width, height, dockHeight) {
   const stageTop = Math.max(0, viewportHeight-height);
   const gap = clamp(viewportHeight*.09, 48, 70);
   const title = clamp(viewportHeight*.32-103, 56, 194) - stageTop;
-  const heading = Math.max(8, title);
+  const heading = Math.max(8, Math.min(title, viewportHeight-454));
   const start = Math.round(heading + gap);
-  const previewScale = .94-.22*ease((width-520)/1060);
-  // Horizontal resizing changes card scale only. Keep the resting row in
-  // viewport coordinates even when the sidebar moves to the top.
   const compact = 1-ease((width-1080)/150)*ease((height-720)/90);
-  const headingSpace = 48;
-  const previewHeight = clamp(viewportHeight*.38-135, 80, 330);
-  const wallStart = Math.max(height-previewHeight, start+dockHeight+headingSpace+8);
-  return {start, heading: Math.round(heading), previewScale, wallStart, headingSpace, compact};
+  const headingSpace = viewportHeight <= 440 ? 32 : 48;
+  const {tileH, gap: rowGap} = homeTileMetrics(width);
+  const twoRows = 2*tileH + rowGap;
+  // Anchor the section by height and scale the four columns to fit two rows.
+  const previewHeight = clamp(viewportHeight*.5-125, 96, 330);
+  const wallStart = Math.max(height-previewHeight, start+dockHeight+headingSpace+12);
+  const previewScale = Math.min(.94-.22*ease((width-520)/1060),
+    Math.max(1, height-wallStart)/twoRows);
+  return {start, heading: Math.round(heading), previewScale, twoRows, wallStart, headingSpace, compact};
 };
