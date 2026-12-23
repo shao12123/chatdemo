@@ -426,6 +426,8 @@
     retreatLength=0;
     const rows=Math.ceil(h/dy);
     function sampleArm(rear){
+      const first=cells.length;
+      let peak=0;
       const startRow=rear ? max(0,Math.floor(returnY/dy)) : 0;
       const endRow=rear ? rows : Math.ceil(starY/dy);
       const run=(2.31*cs-sn)/(cs+2.31*sn);
@@ -502,25 +504,36 @@
         // viewport or the inspiration heading cuts through it.
         const space=room-abs(y-starY);
         const rim=smooth((space+dy)/min(34,room*.16));
-        const fringe=smooth((min(x,w-x)-dx)/min(28,32*scale));
-        const endFade=fringe*(rear ? 1 : .22+.78*smooth(x/(60*scale)));
-        const falloff=1-compact*(1-endFade*rim);
-        const strength=falloff*seam*tip*power*(.68+.52*q+feather*(.26-.4*q))*(.36+.64*clear)*(.55+.45*controls);
+        // Let the stage itself clip both lateral edges. Compact layouts
+        // need no additional mask around the editor or suggestion buttons.
+        const falloff=1-compact*(1-rim);
+        const backdrop=(.36+.64*clear)*(.55+.45*controls);
+        const strength=falloff*seam*tip*power*(.68+.52*q+feather*(.26-.4*q))*(backdrop+compact*(1-backdrop));
         if(!strength)continue;
         const id=center<.065 ? source : index;
         const motion=timing(id,u,v,progress[id]*(1-join)+join*(.39+.0022*(79-depth)),
           trough[id]*(1-join)+join*.62);
         // Keep the narrow inner tails for the opening sweep only.
         const gap=max(abs(x-starX)-shellHalf,outside);
-        const exposure=smooth((abs(x-starX)-quietWidth)/(starX*.24))*smooth((gap-12+compact*12)/(72-compact*34));
+        const desktopExposure=smooth((abs(x-starX)-quietWidth)/(starX*.24))*smooth((gap-12)/72);
+        const exposure=desktopExposure+compact*(1-desktopExposure);
         const cell={x,y,maskY:v/135,letter,strength,q,feather,edge,exposure,...motion};
         // Keep only visible left-hand sources for the paired idle animation.
         const reflectedY=2*starY-y;
-        if(x<starX && exposure && y<h && reflectedY>=0 && reflectedY<h)cells.push(cell);
+        if(x<starX && exposure && y<h && reflectedY>=0 && reflectedY<h){
+          cells.push(cell);
+          if(gap>=0)peak=max(peak,strength*exposure);
+        }
         if(!finished){
           openingCells.push(cell,{...cell,x:2*starX-x,y:reflectedY});
           if(motion.outer<1)retreatLength=max(retreatLength,motion.along+retreatFeather);
         }
+      }
+      // Equalise the two source arms once per layout, not each frame.
+      // The mirrored pair inherits its source's intensity and phase.
+      const ceiling=max(.15,peak*.90);
+      for(let i=first;i<cells.length;i++){
+        cells[i].idleInk=min(1,cells[i].strength/ceiling)**.7;
       }
     }
     sampleArm(false);
@@ -531,13 +544,21 @@
     } else paint(time);
     request();
   }
-  function stamp(c,light,phase,body,opacity=1,x=c.x,y=c.y){
+  function stamp(c,light,phase,body,opacity=1,x=c.x,y=c.y,idle=false){
     // Fade to punctuation as well as lowering alpha. No heavy glyphs in the tail.
     const glyph=glyphAt(c,light,phase);
     const mark=body<.10+.16*c.q ? min(glyph,1+Math.floor(3*c.q)) : glyph;
     const alpha=min(1,light*1.17);
     const softAlpha=(.045+.92*light)*smooth(light/.085);
-    ctx.globalAlpha=(alpha+c.feather*(softAlpha-alpha))*(dark?1:AsciiLight.lightRibbonOpacity)*opacity;
+    // Feathering is specific to the opening. The idle arms share a peak
+    // after the travelling mask, independent of the opening's highlights.
+    const ink=light*opacity;
+    let coverage=(alpha+c.feather*(softAlpha-alpha))*opacity;
+    if(idle){
+      const knee=min(1,max(0,(.54-ink)/.12));
+      coverage=ink<.42 ? ink : .48-.06*knee*knee;
+    }
+    ctx.globalAlpha=coverage*(dark?1:AsciiLight.lightRibbonOpacity);
     ctx.drawImage(atlas,mark*size,0,size,size,x-span/2,y-span/2,span,span);
   }
   function wave(c,clock){
@@ -569,7 +590,7 @@
   function paintPatches(){
     ctx.clearRect(0,0,w,h);
     const t=breathTime*.65;
-    const gain=smooth(t/1.6)*((dark ? .62 : .7)+.24*compactness);
+    const gain=smooth(t/1.6)*((dark ? .68 : .76)+.13*compactness);
     // Sample one moving mask and rotate each visible glyph around the editor.
     const pulse=.5-.5*cos(.87*t);
     const left=.62+.22*cos(.44*t);
@@ -579,10 +600,10 @@
       const bend=.05*sin(5*v+3*u+.9*t)+.045*cos(13*u-2*v-.64*t);
       const height=v-.12*sin(8*u+.76*t);
       const a=((u+left+bend)/(.51+.13*pulse+.13*compactness))**2+((height-lift)/(.94+.32*compactness))**2;
-      const mask=smooth(1-a)*(.45+.55*pulse+.22*compactness*(1-pulse));
+      const mask=smooth((1-a)*1.55)*(.45+.55*pulse+.22*compactness*(1-pulse));
       if(mask<.012)continue;
       const wave=.5+.5*cos(c.phase+c.q*.8-t*2.3);
-      const level=min(1,c.strength**.7*(.65+.35*wave));
+      const level=.84*c.idleInk*(.65+.35*wave);
       const phase=breathTime*(1.5+1.7*c.q);
       const tick=Math.floor(phase+c.q*letters.length);
       c.letter=ramp.length+tick%letters.length;
@@ -612,7 +633,7 @@
         opacity*=1-smooth(progress);
       }
     }
-    stamp(c,level,phase,1,opacity,x,y);
+    stamp(c,level,phase,1,opacity,x,y,true);
   }
 
   const mount=main.querySelector('.home-composer-mount');
