@@ -386,7 +386,10 @@
       for(let i=0;(i+.5)*dx<halfWidth;i++){
         const offset=(i+.5)*dx;
         const radius=((offset/rx)**power+v**power)**(1/power);
-        const fade=tipFade*(1-smooth((offset/halfWidth)**1.35));
+        // Let the lateral tips stay visible longer without lifting the centre.
+        const wing=smooth((offset/rx-.36)/.4);
+        const edge=1-smooth((offset/halfWidth)**1.35);
+        const fade=tipFade*edge**(1-.42*wing);
         const q=((i*131+j*379+i*j*29)%997)/997;
         // Vary ink by position, independently of the changing glyphs.
         const shade=.52+.48*((i*73+j*109+i*j*31+47)%211)/210;
