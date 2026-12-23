@@ -17,7 +17,7 @@
   const origin=182,travel=2.65,hold=1.2,softness=.27;
   const retreatStart=2, retreatFeather=72;
   let retreatLength=0,openingCells=[];
-  let powerMap,progress,trough,coreScale,compactness=0;
+  let powerMap,progress,trough,coreScale;
   // Widen the density field, not the glyphs. Each shoulder follows the
   // same travel clock as the point that supplied its ink.
   const shoulderTaps=Array.from({length:10},(_,i)=>{
@@ -404,8 +404,7 @@
     starX=w/2;
     const shellHeight=shell.offsetHeight;
     const shellHalf=shell.offsetWidth/2;
-    compactness=compact;
-    const quietWidth=min(starX*(.58-.18*compact),shellHalf+16);
+    const quietWidth=min(starX*.58,shellHalf+16);
     const panel=shell.querySelector('.home-panel').getBoundingClientRect();
     starY=top+(panel.top-shell.getBoundingClientRect().top)+panel.height/2;
     const bottom=top+shellHeight;
@@ -516,8 +515,13 @@
         // Keep the narrow inner tails for the opening sweep only.
         const gap=max(abs(x-starX)-shellHalf,outside);
         const desktopExposure=smooth((abs(x-starX)-quietWidth)/(starX*.24))*smooth((gap-12)/72);
-        const exposure=desktopExposure+compact*(1-desktopExposure);
-        const cell={x,y,maskY:v/135,letter,strength,q,feather,edge,exposure,...motion};
+        // Project the desktop reveal onto the ribbon, not the small editor's
+        // bounding box. The inner tips stay exclusive to the opening sweep.
+        const screenX=(x-starX)/starX;
+        const maskX=screenX+compact*(u/(field.width/2)-screenX);
+        const ribbonExposure=smooth((abs(maskX)-.45)/.24);
+        const exposure=desktopExposure+compact*(ribbonExposure-desktopExposure);
+        const cell={x,y,maskX,maskY:v/135,letter,strength,q,feather,edge,exposure,...motion};
         // Keep only visible left-hand sources for the paired idle animation.
         const reflectedY=2*starY-y;
         if(x<starX && exposure && y<h && reflectedY>=0 && reflectedY<h){
@@ -590,17 +594,17 @@
   function paintPatches(){
     ctx.clearRect(0,0,w,h);
     const t=breathTime*.65;
-    const gain=smooth(t/1.6)*((dark ? .68 : .76)+.13*compactness);
+    const gain=smooth(t/1.6)*(dark ? .68 : .76);
     // Sample one moving mask and rotate each visible glyph around the editor.
     const pulse=.5-.5*cos(.87*t);
     const left=.62+.22*cos(.44*t);
     const lift=.62*cos(.39*t);
     for(const c of cells){
-      const u=(c.x-starX)/starX,v=c.maskY;
+      const u=c.maskX,v=c.maskY;
       const bend=.05*sin(5*v+3*u+.9*t)+.045*cos(13*u-2*v-.64*t);
       const height=v-.12*sin(8*u+.76*t);
-      const a=((u+left+bend)/(.51+.13*pulse+.13*compactness))**2+((height-lift)/(.94+.32*compactness))**2;
-      const mask=smooth((1-a)*1.55)*(.45+.55*pulse+.22*compactness*(1-pulse));
+      const a=((u+left+bend)/(.51+.13*pulse))**2+((height-lift)/.94)**2;
+      const mask=smooth((1-a)*1.55)*(.45+.55*pulse);
       if(mask<.012)continue;
       const wave=.5+.5*cos(c.phase+c.q*.8-t*2.3);
       const level=.84*c.idleInk*(.65+.35*wave);
