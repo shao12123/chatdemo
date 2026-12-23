@@ -4,10 +4,10 @@ window.createEdgeLight = function(mount,reduced) {
   canvas.className='edge-light';
   canvas.setAttribute('aria-hidden','true');
   const ctx=canvas.getContext('2d');
-  const fadeMs=560, inset=1.6, fallSpace=36, period=5000, reach=18;
+  const fadeMs=560, inset=1.6, fallSpace=36, period=5000, reach=15;
   const smooth=t=>(t=Math.min(1,Math.max(0,t)),t*t*(3-2*t));
   let panel,ink,peakOpacity,colors,path,startedAt,width,height,points,controls,origin;
-  let frame=0,running=false,scattering=false,pointer=null;
+  let lastPaint=0,frame=0,running=false,scattering=false,pointer=null;
 
   function layout(){
     const box=panel.getBoundingClientRect();
@@ -52,12 +52,12 @@ window.createEdgeLight = function(mount,reduced) {
       if(half){x=width-x;y=height-y;}
       const size=1.55+.65*((i*.41421356)%1);
       const angle=Math.atan2(y-height/2,x-width/2)/(2*Math.PI)+.5;
-      return {x,y,p,angle,size,seed:(i*.618033989)%1,alpha:0,drop:null,refill:0};
+      return {x,y,p,angle,size,seed:(i*.618033989)%1,alpha:0,hover:0,drop:null,refill:0};
     });
   }
 
-  function release(point,now,delay){
-    point.drop={at:now+delay,alpha:point.alpha,life:.34+.18*point.seed};
+  function release(point,now,delay,alpha=point.alpha){
+    point.drop={at:now+delay,alpha,life:.34+.18*point.seed};
   }
   function drawDrop(point,now){
     const drop=point.drop,age=Math.max(0,(now-drop.at)/1000);
@@ -83,6 +83,8 @@ window.createEdgeLight = function(mount,reduced) {
       for(const point of points)if(point.drop)drawDrop(point,now);
       if(!points.some(p=>p.drop))return hide();
     }else{
+      const decay=Math.exp(-Math.max(0,now-lastPaint)/95);
+      lastPaint=now;
       const elapsed=Math.max(0,now-startedAt);
       // Pass the landing point halfway through the fade, already at full speed.
       const peak=origin+(reduced.matches?0:((elapsed-fadeMs/2)%period)/period);
@@ -91,9 +93,15 @@ window.createEdgeLight = function(mount,reduced) {
       for(const point of points){
         const behind=(peak-point.p+1.06)%1;
         const level=smooth(behind/.06)*(1-smooth((behind-.06)/.24));
-        const near=pointer && Math.hypot(point.x-pointer.x,point.y-pointer.y)<reach;
-        point.alpha=gain*peakOpacity*level*smooth(1-(point.refill-now)/420);
-        if(near && !point.drop && point.alpha>.04)release(point,now,0);
+        // The cursor lights both shoulders even when the travelling peak is elsewhere.
+        const distance=pointer ? Math.hypot(point.x-pointer.x,point.y-pointer.y) : Infinity;
+        const near=distance<reach;
+        const shoulder=.72*smooth((reach*2-distance)/reach);
+        point.hover=Math.max(shoulder,point.hover*decay);
+        point.alpha=gain*peakOpacity*Math.max(level,point.hover)*smooth(1-(point.refill-now)/420);
+        if(near && !point.drop && point.refill<=now){
+          release(point,now,45*point.seed,peakOpacity*(.68+.32*point.seed));
+        }
         if(point.drop){
           drawDrop(point,now);
           point.alpha=0;
@@ -120,12 +128,14 @@ window.createEdgeLight = function(mount,reduced) {
   }
   const resize=new ResizeObserver(refresh);
   new MutationObserver(refresh).observe(document.documentElement,{attributeFilter:['class']});
-  mount.addEventListener('pointermove',event=>{
+  // Include the outside of the rounded rim, beyond the mount's hit area.
+  window.addEventListener('pointermove',event=>{
     if(!running || reduced.matches || scattering || event.pointerType==='touch')return;
     const rect=panel.getBoundingClientRect();
-    pointer={x:event.clientX-rect.left,y:event.clientY-rect.top};
-  },{passive:true});
-  mount.addEventListener('pointerleave',()=>{pointer=null;});
+    const x=event.clientX-rect.left,y=event.clientY-rect.top;
+    pointer=x>=-2*reach && x<=width+2*reach && y>=-2*reach && y<=height+2*reach ? {x,y} : null;
+  },{passive:true,capture:true});
+  document.documentElement.addEventListener('pointerleave',()=>{pointer=null;});
   window.addEventListener('blur',()=>{pointer=null;});
   document.addEventListener('visibilitychange',()=>{if(running&&!frame)paint(performance.now());});
   reduced.addEventListener('change',()=>scattering?hide():refresh());
