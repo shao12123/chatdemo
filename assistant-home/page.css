@@ -119,7 +119,7 @@ html:is(.dark, .theme-dark) .home-shader {
   isolation: isolate;
   inset: var(--dock-y, 264px) 0 auto;
   width: 740px;
-  max-width: calc(100% - 64px);
+  max-width: calc(100% - 120px);
   pointer-events: auto;
 }
 .main[data-scheme="5"] .home-intro .home-composer-mount {
@@ -322,12 +322,12 @@ html.theme-dark .home-title {
 .home-stage .home-credits { padding-left: 8px; }
 .home-stage .home-speed { display: flex; }
 
-@media (max-width: 400px) {
+@media (max-width: 456px) {
   .home-stage .home-tools, .home-stage .home-meta { gap: 4px; }
   .home-stage .home-credits > mai-icon[name="shandian"] { display: none; }
   .home-stage .home-credits { padding: 0 4px; }
 }
-@media (max-width: 364px) {
+@media (max-width: 420px) {
   .home-stage .home-credits, .home-stage .home-credits .home-linkish { font-size: 11px; }
   .home-stage .home-credits { padding-right: 0; }
   .home-stage .home-speed-btn { padding: 0; }
@@ -636,6 +636,7 @@ html:not(.dark, .theme-dark) .main {
 /* 每条建议独立采样背后的动画，保留按钮间的透明间隔。 */
 :where(.main[data-scheme]) .home .home-suggest {
   gap: 8px 10px;
+  margin-inline: clamp(-28px, 50% - 370px, 0px);
   margin-top: 12px;
   padding: 0;
 }
@@ -749,7 +750,12 @@ html:not(.dark, .theme-dark) .home-inspiration .card {
 }
 @media (max-width: 360px) {
   .home .home-composer-mount .home-suggest button {font-size: 11px; padding-inline: 4px;}
+}
+@media (max-width: 416px) {
   .home .home-stage .home-panel {padding-inline: 8px;}
+}
+@media (max-width: 375px) {
+  .home-stage .home-credits > span {display: none;}
 }
 
 @media (max-height: 420px) {
