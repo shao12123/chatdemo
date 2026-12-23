@@ -403,7 +403,16 @@
     const rowY=top+shell.offsetHeight+27;
     // Fit both sides of the field even when a tall viewport has a narrow stage.
     // Pin the two halves at the editor and keep the lower crest above the cards.
-    const scaleX=w/field.width;
+    // The original orbit used one scale for both axes. Keep its reference
+    // framing independent of the responsive title and card positions.
+    const referenceTop=min(176+88*smooth((w-640)/160),max(80,h-dock.offsetHeight-173));
+    const referenceY=referenceTop+shellHeight/2;
+    const referenceWall=min(h,max(h-132,referenceTop+dock.offsetHeight+85));
+    const orbitScale=max(w/field.width,referenceY/135,(referenceWall-referenceY)/175);
+    // Ease back to the fitted field for portrait screens and shallow windows
+    // where the original crest would otherwise be outside the viewport.
+    const fit=finished ? 0 : smooth((w/h-.72)/.58)*smooth((referenceY/orbitScale-100)/35);
+    const scaleX=w/field.width+(orbitScale-w/field.width)*fit;
     upperScale=starY/135;
     lowerScale=max(1,wallStart-starY-22)/164;
     if(!powerMap)prepareFlow();
@@ -429,7 +438,12 @@
       const innerDepth=outside<0
         ? 36*abs(y-starY)/max(1,above ? starY-top : bottom-starY)
         : 36+outside*(above ? 99 : 128)/max(1,spanToEdge);
-      const v=fieldY+((above ? -innerDepth : innerDepth)-fieldY)*smooth((200-abs(u))/110);
+      const responsiveY=fieldY+((above ? -innerDepth : innerDepth)-fieldY)*smooth((200-abs(u))/110);
+      // Blend into the live editor only at the narrow tip. The two broad
+      // arms follow the original curvature, including their thickness.
+      const orbitY=(y-referenceY)/orbitScale;
+      const tip=smooth((abs(u)-20)/100);
+      const v=responsiveY+(orbitY-responsiveY)*fit*tip;
       // Widen the diagonal ends around their existing ridges. Sample the
       // same profile for brightness and motion, leaving the glyph grid fixed.
       const along=abs(u)/coreScale;
@@ -479,11 +493,11 @@
       const gap=max(abs(x-starX)-shellHalf,outside);
       const exposure=smooth((abs(x-starX)-quietWidth)/(starX*.24))*smooth((gap-12)/72);
       const cell={x,y,letter,strength,q,feather,edge,exposure,...motion};
-      if(j<rows)cells.push(cell);
+      if(finished)cells.push(cell);
       // Rotate only the opening coordinates. Keep glyphs upright and share
       // the left side's timing, intensity and character seed across each pair.
       // Take the full upper tip across the centreline to avoid slicing it in half.
-      if(!finished && (abs(u)<55 ? above : x<starX)){
+      else if(abs(u)<55 ? above : x<starX){
         const oppositeY=2*starY-y;
         if(j>=rows && (oppositeY<0 || oppositeY>h))continue;
         openingCells.push(cell,{...cell,x:2*starX-x,y:oppositeY});
@@ -693,7 +707,8 @@
     last=0;
     breathTime=0;
     clearScene();
-    request();
+    // Rebuild the independent idle field after releasing the opening grid.
+    if(!reduce.matches && !away && !inChat)build();
   }
   function request(){
     if(!document.hidden&&!frame&&!impact&&(!finished||canBreathe()))frame=requestAnimationFrame(draw);
