@@ -5,13 +5,16 @@ window.homeLayout = function(width, height, dockHeight) {
     const t = clamp(value, 0, 1);
     return t*t*(3-2*t);
   };
-  const compact = 1-ease((width-480)/540);
-  const gap = clamp(height*.09, 48, 70);
-  const title = Math.min(194, height*.32-103, 194-compact*88);
+  // Keep the editor anchored to the viewport when the sidebar moves above it.
+  const viewportHeight = window.innerHeight;
+  const stageTop = Math.max(0, viewportHeight-height);
+  const gap = clamp(viewportHeight*.09, 48, 70);
+  const title = clamp(viewportHeight*.32-103, 56, 194) - stageTop;
+  const heading = Math.max(8, title);
   const clearance = 85+39*ease((height-680)/210);
-  const start = Math.round(Math.max(56+gap, Math.min(title+gap, height-dockHeight-173)));
+  const start = Math.round(heading + gap);
   const previewScale = .94-.22*ease((width-520)/1060);
   const previewHeight = clamp(width*previewScale*.31, 156, 330);
-  const wallStart = Math.min(height, Math.max(height-previewHeight, start+dockHeight+clearance));
-  return {start, heading: Math.round(start-gap), previewScale, wallStart};
+  const wallStart = Math.max(height-previewHeight, start+dockHeight+clearance);
+  return {start, heading: Math.round(heading), previewScale, wallStart};
 };
