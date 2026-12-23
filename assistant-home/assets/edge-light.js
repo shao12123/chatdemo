@@ -15,6 +15,10 @@ window.createEdgeLight = function(mount,reduced) {
     return palette[j].map((v,k)=>v+(next[k]-v)*(t-j));
   });
   const smooth=t=>(t=Math.min(1,Math.max(0,t)),t*t*(3-2*t));
+  function beamLevel(distance){
+    const behind=(distance+1.07)%1;
+    return smooth(behind/.07)*(1-smooth((behind-.07)/.30));
+  }
   let panel,ink,colors,peakOpacity,path,startedAt,width,height,points,controls,origin;
   let frame=0,running=false,scattering=false;
 
@@ -94,19 +98,23 @@ window.createEdgeLight = function(mount,reduced) {
       if(!points.some(p=>p.drop))return hide();
     }else{
       const elapsed=Math.max(0,now-startedAt);
-      const orbit=reduced.matches ? 1 : smooth((elapsed-spreadMs-growMs)/540);
+      // A quarter lap from each contact is the midpoint of a short side.
+      // Follow both closing fronts, then let the right one carry the single beam.
+      const sinceJoin=elapsed-spreadMs-growMs;
+      const orbit=reduced.matches ? 1 : smooth((sinceJoin+180)/520);
+      const echo=reduced.matches ? 0 : 1-smooth(sinceJoin/650);
+      const join=origin+.25;
+      const travel=reduced.matches ? 0 : (sinceJoin%period)/period;
       // Pick up the incoming ribbon ink before introducing the softer spectrum.
       const tint=reduced.matches ? 1 : smooth((elapsed-70)/850);
       const intensity=reduced.matches ? 1 : .48+.52*smooth(elapsed/640);
-      const travel=reduced.matches ? 0 : (elapsed%period)/period;
       // Let the highlight overtake the palette so every hue passes through it.
       const colorTravel=reduced.matches ? 0 : (elapsed%(period*3))/(period*3);
       const gradient=ctx.createConicGradient(-Math.PI,width/2,height/2);
       for(const point of points){
         const grown=reduced.matches ? 1 : smooth((elapsed-point.arrival)/growMs);
-        const behind=(origin+travel-point.p+1.07)%1;
-        const level=smooth(behind/.07)*(1-smooth((behind-.07)/.30));
-        // Advance the beam under the growing stroke so it is moving at handoff.
+        const distance=join+travel-point.p;
+        const level=Math.max(beamLevel(distance),echo*beamLevel(distance+.5));
         point.alpha=peakOpacity*intensity*grown*((1-orbit)*.78+orbit*level);
         const hue=(point.p-colorTravel+1)%1;
         const color=colors[Math.floor(hue*colors.length)];
