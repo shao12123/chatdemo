@@ -716,7 +716,7 @@
   }
   function stopForInput(){
     if(finished && !mount.classList.contains('edge-lit'))return;
-    edgeLight.disperse();
+    edgeLight.hide();
     // Focus can interrupt the opening sweep, but never reset an active breath.
     if(!finished && scatterTime===null){
       scatterTime=0;
