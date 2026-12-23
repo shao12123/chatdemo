@@ -299,6 +299,7 @@ html.theme-dark .home-title {
 }
 
 :where(.main[data-scheme]) .home .home-panel {
+  --home-rim-width: 1px;
   /* Keep the original 120/80px heights. The field takes the remaining space. */
   height: calc(120px - 40px * var(--compact, 0));
   padding: calc(16px - 4px * var(--compact, 0)) 16px;
@@ -334,12 +335,12 @@ html.theme-dark .home-title {
 }
 
 html:not(.dark, .theme-dark) :where(.main[data-scheme]) .home .home-panel {
-  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 8%);
+  box-shadow: inset 0 0 0 var(--home-rim-width) rgb(0 0 0 / 8%);
   transition: background-color 220ms ease, box-shadow 180ms ease;
 }
 
 html:not(.dark, .theme-dark) :where(.main[data-scheme]) .home .home-panel:focus-within {
-  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 18%);
+  box-shadow: inset 0 0 0 var(--home-rim-width) rgb(0 0 0 / 18%);
 }
 
 :where(.main[data-scheme]) .home .home-panel.has-slot-top,
@@ -556,11 +557,11 @@ html:is(.dark, .theme-dark) :where(.main[data-scheme]) .home .home-mode.is-on {
   }
 
   html:is(.dark, .theme-dark) :where(.main[data-scheme]) .home .home-panel {
-    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 7%);
+    box-shadow: inset 0 0 0 var(--home-rim-width) rgb(255 255 255 / 7%);
   }
 
   html:is(.dark, .theme-dark) :where(.main[data-scheme]) .home .home-panel:focus-within {
-    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 16%);
+    box-shadow: inset 0 0 0 var(--home-rim-width) rgb(255 255 255 / 16%);
   }
 
   :where(.main[data-scheme]) .home .home-composer::before {
@@ -736,6 +737,9 @@ html:not(.dark, .theme-dark) .home-inspiration .card {
     flex: none;
     margin-top: 0;
   }
+}
+
+@media (max-width: 880px) {
   .home-stage .home-modes {
     overflow-x: auto;
     scrollbar-width: none;
@@ -758,11 +762,23 @@ html:not(.dark, .theme-dark) .home-inspiration .card {
   .home-stage .home-credits > span {display: none;}
 }
 
-@media (max-height: 420px) {
+@media (max-height: 420px), (max-width: 440px) and (max-height: 700px) {
   .home .home-stage .home-suggest {
     flex-wrap: nowrap;
     justify-content: safe center;
     overflow-x: auto;
     scrollbar-width: none;
+  }
+}
+
+@media (max-width: 600px) and (max-height: 840px) {
+  .home-stage .home-pro {
+    top: 4px;
+    right: 8px;
+    width: 32px;
+    padding: 0;
+    justify-content: center;
+    font-size: 0;
+    gap: 0;
   }
 }

@@ -15,6 +15,11 @@ window.homeLayout = function(width, height, dockHeight) {
   const start = Math.round(heading + gap);
   const previewScale = .94-.22*ease((width-520)/1060);
   const previewHeight = clamp(width*previewScale*.31, 156, 330);
-  const wallStart = Math.max(height-previewHeight, start+dockHeight+clearance);
-  return {start, heading: Math.round(heading), previewScale, wallStart};
+  // Only reserve space for the reflected crest where the first card row
+  // would overlap it. Leave the desktop preview and scroll endpoint intact.
+  const compact = 1-ease((width-1080)/150)*ease((height-720)/90);
+  const previewTop = Math.max(height-previewHeight, start+dockHeight+clearance);
+  const editorCenter = start + 41 + 120/2;
+  const wallStart = previewTop + compact*Math.max(0, Math.min(height-64, 2*editorCenter)-previewTop);
+  return {start, heading: Math.round(heading), previewScale, wallStart, compact};
 };

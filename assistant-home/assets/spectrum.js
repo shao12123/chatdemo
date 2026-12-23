@@ -392,7 +392,7 @@
     // Use the same home position as the scroll controller, excluding suggestions.
     const shell=main.querySelector('.home-composer');
     const dock=main.querySelector('.home-composer-mount');
-    const {start:top,heading:titleTop}=homeLayout(w,h,dock.offsetHeight);
+    const {start:top,heading:titleTop,wallStart,compact}=homeLayout(w,h,dock.offsetHeight);
     const titleY=titleTop+20;
     contactY=top;
     starX=w/2;
@@ -413,6 +413,10 @@
     const scaleX=w/field.width+(originalScale-w/field.width)*fit;
     orbitScale=min(starY/112,starY/135+(originalScale-starY/135)*fit);
     orbitY=starY+(referenceY-starY)*fit;
+    // Keep the original path and glyph density. Reserve a little headroom
+    // for the outer crest on short screens, mirrored above the card grid.
+    const headroom=max(0,2*starY-min(h,wallStart));
+    orbitY+=compact*max(0,144*orbitScale+headroom-orbitY);
     const landing=top-(orbitY-36*orbitScale);
     if(!powerMap)prepareFlow();
     // Light ink needs a slightly wider shoulder on the pale background.

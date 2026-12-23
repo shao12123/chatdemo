@@ -4,7 +4,7 @@ window.createEdgeLight = function(mount,reduced) {
   canvas.className='edge-light';
   canvas.setAttribute('aria-hidden','true');
   const ctx=canvas.getContext('2d');
-  const spreadMs=1030, growMs=300, inset=1.6, fallSpace=36, period=5000;
+  const spreadMs=1030, growMs=300, fallSpace=36, period=5000;
   // Border Beam's colorful palette, ordered for a continuous sweep.
   const palette=[[255,50,100],[255,120,40],[240,50,180],[180,40,240],
     [100,70,255],[40,140,255],[30,185,170],[50,200,80],[30,185,170],
@@ -19,7 +19,7 @@ window.createEdgeLight = function(mount,reduced) {
     const behind=(distance+1.07)%1;
     return smooth(behind/.07)*(1-smooth((behind-.07)/.30));
   }
-  let panel,ink,colors,peakOpacity,path,startedAt,width,height,points,controls,origin;
+  let panel,lineWidth,ink,colors,peakOpacity,path,startedAt,width,height,points,controls,origin;
   let frame=0,running=false,scattering=false;
 
   function layout(){
@@ -40,7 +40,10 @@ window.createEdgeLight = function(mount,reduced) {
       el=>el.getBoundingClientRect()).filter(r=>r.width&&r.height).map(r=>({
         left:r.left-box.left-3,right:r.right-box.left+3,top:r.top-box.top-3,bottom:r.bottom-box.top+3
       }));
-    const r=Math.min(parseFloat(getComputedStyle(panel).borderTopLeftRadius)||20,width/2,height/2);
+    const style=getComputedStyle(panel);
+    lineWidth=parseFloat(style.getPropertyValue('--home-rim-width'))||1;
+    const inset=lineWidth/2;
+    const r=Math.min(parseFloat(style.borderTopLeftRadius)||20,width/2,height/2);
     const a=width-2*r,b=height-2*r,corner=r-inset;
     const arc=corner*Math.PI/2,length=2*(a+b)+4*arc;
     origin=a/(2*length);
@@ -123,7 +126,7 @@ window.createEdgeLight = function(mount,reduced) {
       }
       ctx.globalAlpha=1;
       ctx.strokeStyle=gradient;
-      ctx.lineWidth=1.5;
+      ctx.lineWidth=lineWidth;
       ctx.stroke(path);
     }
     if(!reduced.matches)frame=requestAnimationFrame(paint);
