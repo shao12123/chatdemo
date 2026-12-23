@@ -425,10 +425,12 @@
         const x=(i+.5)*dx,y=(j+.5)*dy;
         const q=rand(),letter=ramp.length+Math.floor(rand()*letters.length);
         const tx=(x-starX)/scale,ty=(y-top)/scale;
-        // Continue the front through the tab strip to the actual panel rim.
-        // Keep its centre on the editor axis instead of crossing into another arm.
-        const bend=min(1,max(0,-ty/18));
-        const tangent=ty*bend*(2-bend);
+        // Keep a nonzero diagonal tangent across the shell. Both branches
+        // meet with the same first and second derivatives at the contact.
+        const bend=min(1,max(0,-ty/36));
+        const entry=.54+.46*smooth(bend);
+        const inside=Math.hypot(1,max(0,ty)/10);
+        const tangent=ty*entry/inside;
         const u=rear ? x/scale-field.width/2 : tx*cs+tangent*sn;
         const v=rear ? (y-returnY)/scale : tangent*cs-tx*sn-36;
         if(rear ? (u>=0 || v<0) : (u>60 || v>=0))continue;
@@ -465,7 +467,7 @@
         if(join){
           // Measure the falloff normal to the curved centreline. As the
           // horizontal motion stops, the same x spread would balloon at the rim.
-          const slope=bend*(4-3*bend);
+          const slope=ty>0 ? .54/inside**3 : entry+.46*6*bend*bend*(1-bend);
           const normal=Math.hypot(cs+2.31*sn,(sn-2.31*cs)*slope);
           const taper=.72+.28*smooth(-ty/24);
           const spread=max(3.5/scale,15*normal/Math.hypot(1,2.31)*taper);
@@ -482,7 +484,13 @@
         const controls=smooth(max((abs(x-starX)-300)/50,(abs(y-rowY)-13)/20));
         const seam=rear ? smooth(depth/18) : smooth((60-u)/32);
         const tip=rear ? 1 : 1-smooth((y-top+8)/(panelInset+20));
-        const strength=seam*tip*power*(.68+.52*q+feather*(.26-.4*q))*(.36+.64*clear)*(.55+.45*controls);
+        // Feather the outer ridge along its curvature before the texture ends.
+        // Keep its faint fringe all the way to the stage edge.
+        const edgeDistance=x/scale;
+        const endFade=rear ? 1 : .22+.78*smooth(edgeDistance/64);
+        const shoulder=rear ? 1 : smooth((sampleY+140)/12);
+        const falloff=1-compact*(1-endFade*shoulder);
+        const strength=falloff*seam*tip*power*(.68+.52*q+feather*(.26-.4*q))*(.36+.64*clear)*(.55+.45*controls);
         if(!strength)continue;
         const id=center<.065 ? source : index;
         const motion=timing(id,u,v,progress[id]*(1-join)+join*(.39+.0022*(79-depth)),
