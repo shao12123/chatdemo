@@ -129,6 +129,7 @@ window.AsciiLight = (() => {
     ctx.restore();
   }
   // A slightly bluer navy for the two ribbon scenes, at similar luminance.
+  const lightRibbonOpacity=.88;
   const ribbonInk=dark=>ink(dark,'#011d4b');
   // Schemes 1 and 4 use the same fixed glyph grid and luminance ramp.
   const ramp=' .:;i S SXX88##',letters='MOREAI',chars=ramp+letters+'$';
@@ -148,5 +149,5 @@ window.AsciiLight = (() => {
     const level=Math.min(ramp.length-1,Math.max(1,Math.round(1+light*13+offset)));
     return level===5||level===7?c.letter:level;
   }
-  return {edges,phaseMap,ink,ribbonInk,ramp,letters,chars,rowHeight,prepareAtlas,glyphAt};
+  return {edges,phaseMap,ink,ribbonInk,lightRibbonOpacity,ramp,letters,chars,rowHeight,prepareAtlas,glyphAt};
 })();

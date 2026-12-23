@@ -487,7 +487,7 @@
     const mark=body<.10+.16*c.q ? min(glyph,1+Math.floor(3*c.q)) : glyph;
     const alpha=min(1,light*1.17);
     const softAlpha=(.045+.92*light)*smooth(light/.085);
-    ctx.globalAlpha=(alpha+c.feather*(softAlpha-alpha))*(dark?1:.88)*opacity;
+    ctx.globalAlpha=(alpha+c.feather*(softAlpha-alpha))*(dark?1:AsciiLight.lightRibbonOpacity)*opacity;
     ctx.drawImage(atlas,mark*size,0,size,size,x-span/2,y-span/2,span,span);
   }
   function wave(c,clock){

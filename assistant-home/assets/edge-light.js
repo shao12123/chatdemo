@@ -6,7 +6,7 @@ window.createEdgeLight = function(mount,reduced) {
   const ctx=canvas.getContext('2d');
   const fadeMs=560, inset=1.6, fallSpace=36, period=5000, reach=18;
   const smooth=t=>(t=Math.min(1,Math.max(0,t)),t*t*(3-2*t));
-  let panel,ink,colors,path,startedAt,width,height,points,controls,origin;
+  let panel,ink,peakOpacity,colors,path,startedAt,width,height,points,controls,origin;
   let frame=0,running=false,scattering=false,pointer=null;
 
   function layout(){
@@ -18,7 +18,9 @@ window.createEdgeLight = function(mount,reduced) {
     canvas.height=Math.round((height+fallSpace)*ratio);
     canvas.style.height='calc(100% + '+fallSpace+'px)';
     ctx.setTransform(ratio,0,0,ratio,0,0);
-    const tone=AsciiLight.ribbonInk(document.documentElement.matches('.dark,.theme-dark'));
+    const dark=document.documentElement.matches('.dark,.theme-dark');
+    const tone=AsciiLight.ribbonInk(dark);
+    peakOpacity=dark ? .92 : AsciiLight.lightRibbonOpacity;
     ink=tone.css;
     colors=Array.from({length:256},(_,i)=>'rgba('+tone.rgb.join(',')+','+i/255+')');
     controls=Array.from(panel.querySelectorAll('.home-plus,.home-credits,.home-speed,.home-send'),
@@ -90,7 +92,7 @@ window.createEdgeLight = function(mount,reduced) {
         const behind=(peak-point.p+1.06)%1;
         const level=smooth(behind/.06)*(1-smooth((behind-.06)/.24));
         const near=pointer && Math.hypot(point.x-pointer.x,point.y-pointer.y)<reach;
-        point.alpha=gain*.92*level*smooth(1-(point.refill-now)/420);
+        point.alpha=gain*peakOpacity*level*smooth(1-(point.refill-now)/420);
         if(near && !point.drop && point.alpha>.04)release(point,now,0);
         if(point.drop){
           drawDrop(point,now);
