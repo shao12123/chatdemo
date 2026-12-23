@@ -366,7 +366,8 @@
     const ribbon=smooth(distance);
     return enter*(ribbon*(1-outer)+(1-leave)*outer);
   }
-  // Fixed elliptical gradient above the composer. Only glyph selection changes.
+  // Use the same elliptical distance for the one-time reveal and the final gradient.
+  const revealSeconds=.95;
   function buildEllipse(cx,base,rx,ry,dx,dy){
     ellipseClip=new Path2D();
     ellipseClip.ellipse(cx,base,rx,ry,0,Math.PI,2*Math.PI);
@@ -378,7 +379,7 @@
         const radius=Math.hypot(u,v);
         if(radius>=1)break;
         const q=((i*131+j*379+i*j*29)%997)/997;
-        cells.push({x:cx-(i+.5)*dx,y:base-(j+.5)*dy,q,
+        cells.push({x:cx-(i+.5)*dx,y:base-(j+.5)*dy,q,radius,
           feather:0,fade:1-smooth(radius**1.2)});
       }
     }
@@ -584,14 +585,19 @@
   function paintEllipse(){
     ctx.clearRect(0,0,w,h);
     const gain=dark ? .44 : .49;
+    const progress=min(1,glyphTime/revealSeconds);
+    const softness=.30;
+    const front=(1+softness)*(1-(1-progress)**1.45);
     ctx.save();
     if(!impact)ctx.clip(ellipseClip);
     for(const c of cells){
+      const reveal=progress===1 ? 1 : smooth((front-c.radius)/softness);
+      if(!reveal)continue;
       const level=.42+.38*c.fade;
       const phase=glyphTime*(1.5+1.7*c.q);
       const tick=Math.floor(phase+c.q*letters.length);
       c.letter=ramp.length+tick%letters.length;
-      const opacity=gain*c.fade;
+      const opacity=gain*c.fade*reveal;
       paintEllipseGlyph(c,level,phase,opacity,c.x,c.y);
       paintEllipseGlyph(c,level,phase,opacity,2*starX-c.x,c.y);
     }
@@ -759,7 +765,7 @@
     if(finished){
       if(impact || !canShowEllipse()){last=0;return;}
       if(!last)last=now;
-      if(now-last>=40){
+      if(glyphTime<revealSeconds || now-last>=40){
         glyphTime+=min(.1,(now-last)/1000);
         last=now;
         paintEllipse();
