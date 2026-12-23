@@ -403,29 +403,22 @@
     starY=top+(panel.top-shell.getBoundingClientRect().top)+panel.height/2;
     const bottom=top+shellHeight;
     const rowY=top+shell.offsetHeight+27;
-    // The front arm pivots at (0,-36) in the source, the outer arm starts
-    // at (-332,0). Fit each with a rigid transform instead of stretching axes.
-    // Reserve a small gutter inside the stage on compact viewports only.
-    // Both strands use the same inset scale, with the front tip fixed in place.
-    const gutter=compact*min(28,w*.035);
-    const fitScale=(w-2*gutter)/w;
-    const full=w/field.width;
-    const room=max(1,min(starY,min(h,wallStart)-starY)-dy);
-    const frontRoom=max(1,room-(starY-top));
-    const angle=compact*max(-.17,min(.26,Math.atan2(frontRoom,starX)-.34));
+    // Preserve the desktop field and stroke profile up to both stage edges.
+    // On shallow stages pivot the front strand at the contact instead of
+    // squeezing its cross-section. The return strand only needs a translation.
+    const scale=w/field.width;
+    const room=max(1,min(starY,h-starY,wallStart-starY)-dy);
+    const frontRoom=room-(starY-top);
+    const angle=compact*max(-.18,min(0,(frontRoom/scale-100)/190));
     const cs=cos(angle),sn=sin(angle);
-    const rise=114*cs+(angle<0 ? 180 : 332)*sn;
-    const frontScale=fitScale*(full+compact*(min(starX/(332*cs+max(0,-114*sn)),frontRoom/rise)-full));
+    const returnY=starY+compact*(room-180*scale);
     const panelInset=starY-top-panel.height/2;
-    const returnScale=fitScale*(full+compact*(min(full,room/194)-full));
-    const returnY=starY+compact*max(0,room-194*returnScale);
     if(!powerMap)prepareFlow();
     // Light ink needs a slightly wider shoulder on the pale background.
     const radius=dark?1:2;
     retreatLength=0;
     const rows=Math.ceil(h/dy);
     function sampleArm(rear){
-      const scale=rear ? returnScale : frontScale;
       const startRow=rear ? max(0,Math.floor(returnY/dy)) : 0;
       const endRow=rear ? rows : Math.ceil(starY/dy);
       for(let j=startRow;j<endRow;j++)for(let i=0;i*dx<starX+60*scale;i++){
@@ -436,7 +429,7 @@
         // Keep its centre on the editor axis instead of crossing into another arm.
         const bend=min(1,max(0,-ty/18));
         const tangent=ty*bend*(2-bend);
-        const u=rear ? (x-gutter)/scale-field.width/2 : tx*cs+tangent*sn;
+        const u=rear ? x/scale-field.width/2 : tx*cs+tangent*sn;
         const v=rear ? (y-returnY)/scale : tangent*cs-tx*sn-36;
         if(rear ? (u>=0 || v<0) : (u>60 || v>=0))continue;
         const outside=max(top-y,y-bottom);
@@ -481,11 +474,9 @@
         power+=feather*(power**.81-power);
         const clear=smooth(Math.hypot(max(0,abs(x-starX)-titleHalf+3)/20,max(0,abs(y-titleY)-10)/13));
         const controls=smooth(max((abs(x-starX)-300)/50,(abs(y-rowY)-13)/20));
-        // Fade at the texture boundary before it can form a straight cutoff.
-        const border=1-compact*(1-smooth((field.width/2-abs(u))/28));
         const seam=rear ? smooth(depth/18) : smooth((60-u)/32);
         const tip=rear ? 1 : 1-smooth((y-top+8)/(panelInset+20));
-        const strength=border*seam*tip*power*(.68+.52*q+feather*(.26-.4*q))*(.36+.64*clear)*(.55+.45*controls);
+        const strength=seam*tip*power*(.68+.52*q+feather*(.26-.4*q))*(.36+.64*clear)*(.55+.45*controls);
         if(!strength)continue;
         const id=center<.065 ? source : index;
         const motion=timing(id,u,v,progress[id]*(1-join)+join*(.39+.0022*(79-depth)),
