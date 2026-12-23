@@ -8,7 +8,7 @@
   const reduce=matchMedia('(prefers-reduced-motion: reduce)');
   const {min,max,sin,cos,round,abs}=Math;
   const {ramp,letters,chars,rowHeight,prepareAtlas,glyphAt}=AsciiLight;
-  const cycle=3.9, glyphPeriod=7.5;
+  const handoff=2.32, cycle=3.9, glyphPeriod=7.5;
   const waveDensity=.5,flowSpeed=.7;
   let frame=0,last=0,time=0,finished=false;
   let w,h,dark,starX,starY,upperScale,lowerScale,size,span,cells=[];
@@ -396,7 +396,9 @@
     const shellHeight=shell.offsetHeight;
     const shellHalf=shell.offsetWidth/2;
     const quietWidth=min(starX*.58,shellHalf+16);
-    starY=top+shellHeight/2;
+    const panel=shell.querySelector('.home-panel').getBoundingClientRect();
+    starY=top+(panel.top-shell.getBoundingClientRect().top)+panel.height/2;
+    const bottom=top+shellHeight;
     const rowY=top+shell.offsetHeight+27;
     // Fit both sides of the field even when a tall viewport has a narrow stage.
     // Pin the two halves at the editor and keep the lower crest above the cards.
@@ -412,7 +414,16 @@
       const q=rand(),letter=ramp.length+Math.floor(rand()*letters.length);
       // Advance past the two former decoration samples to preserve the ribbon pattern.
       if(q<.008){rand();rand();}
-      const u=(x-starX)/scaleX,v=(y-starY)/(y<starY ? upperScale : lowerScale);
+      const u=(x-starX)/scaleX,above=y<starY;
+      const fieldY=(y-starY)/(above ? upperScale : lowerScale);
+      // Pin depth 36 to each visible rim and depth zero to the editor centre.
+      // Leave the peripheral ribbons on their original viewport scale.
+      const outside=above ? top-y : y-bottom;
+      const spanToEdge=above ? top : wallStart-22-bottom;
+      const innerDepth=outside<0
+        ? 36*abs(y-starY)/max(1,above ? starY-top : bottom-starY)
+        : 36+outside*(above ? 99 : 128)/max(1,spanToEdge);
+      const v=fieldY+((above ? -innerDepth : innerDepth)-fieldY)*smooth((200-abs(u))/110);
       // Widen the diagonal ends around their existing ridges. Sample the
       // same profile for brightness and motion, leaving the glyph grid fixed.
       const along=abs(u)/coreScale;
@@ -443,7 +454,7 @@
       // Limit the bridge to the centre so it never cuts the outer ribbons.
       const join=smooth((79-depth)/20)*smooth((175-abs(u))/60);
       if(join){
-        const offset=(Math.sign(v)*u-2.31*(depth-36))/15;
+        const offset=(Math.sign(v)*u-2.31*max(0,depth-36))/15;
         const bridge=.76*Math.exp(-.5*offset*offset)*smooth(depth/10);
         power+=join*(bridge-power);
       }
@@ -460,7 +471,7 @@
         trough[id]*(1-join)+join*.62);
       if(motion.outer<1)retreatLength=max(retreatLength,motion.along+retreatFeather);
       // Keep the narrow inner tails for the opening sweep only.
-      const gap=max(abs(x-starX)-shellHalf,abs(y-starY)-shellHeight/2);
+      const gap=max(abs(x-starX)-shellHalf,outside);
       const exposure=smooth((abs(x-starX)-quietWidth)/(starX*.24))*smooth((gap-12)/72);
       cells.push({x,y,letter,strength,q,feather,edge,exposure,...motion});
     }
@@ -694,7 +705,9 @@
           finish();resumeIfIdle();return;
         }
       }else{
+        const previous=time;
         time+=dt;
+        if(previous<handoff && time>=handoff)resumeIfIdle();
         if(time>=cycle){finish();resumeIfIdle();return;}
       }
       paint(time);
@@ -722,7 +735,7 @@
     }
   });
   function resumeIfIdle(){
-    if(finished && canShowRim())edgeLight.resume();
+    if((finished || (time>=handoff && scatterTime===null)) && canShowRim())edgeLight.resume();
   }
   // Suggestions set the component value before the textarea renders.
   composer.addEventListener('input',event=>{
