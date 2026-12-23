@@ -12,7 +12,7 @@
   const waveDensity=.5,flowSpeed=.7;
   let frame=0,last=0,time=0,finished=false;
   let contactY,ribbonLanded=false;
-  let w,h,dark,starX,starY,orbitScale,orbitY,size,span,cells=[];
+  let w,h,dark,starX,starY,size,span,cells=[];
   const smooth=x=>(x=min(1,max(0,x)),x*x*(3-2*x));
   const origin=182,travel=2.65,hold=1.2,softness=.27;
   const retreatStart=2, retreatFeather=72;
@@ -403,102 +403,104 @@
     starY=top+(panel.top-shell.getBoundingClientRect().top)+panel.height/2;
     const bottom=top+shellHeight;
     const rowY=top+shell.offsetHeight+27;
-    // Use the pre-responsive field for the full orbit, including idle patches.
-    // On narrow screens keep the crest visible beyond the input rather than cropping it.
-    const referenceTop=min(176+88*smooth((w-640)/160),max(80,h-dock.offsetHeight-173));
-    const referenceY=referenceTop+shellHeight/2;
-    const referenceWall=min(h,max(h-132,referenceTop+dock.offsetHeight+85));
-    const originalScale=max(w/field.width,referenceY/135,(referenceWall-referenceY)/175);
-    const fit=smooth((w/originalScale-290)/110);
-    const scaleX=w/field.width+(originalScale-w/field.width)*fit;
-    orbitScale=min(starY/112,starY/135+(originalScale-starY/135)*fit);
-    orbitY=starY+(referenceY-starY)*fit;
-    // Keep the original path and glyph density. Reserve a little headroom
-    // for the outer crest on short screens, mirrored above the card grid.
-    const headroom=max(0,2*starY-min(h,wallStart));
-    orbitY+=compact*max(0,144*orbitScale+headroom-orbitY);
-    const landing=top-(orbitY-36*orbitScale);
+    // The front arm pivots at (0,-36) in the source, the outer arm starts
+    // at (-332,0). Fit each with a rigid transform instead of stretching axes.
+    const full=w/field.width;
+    const room=max(1,min(starY,min(h,wallStart)-starY)-dy);
+    const frontRoom=max(1,room-(starY-top));
+    const angle=compact*max(-.17,min(.26,Math.atan2(frontRoom,starX)-.34));
+    const cs=cos(angle),sn=sin(angle);
+    const rise=114*cs+(angle<0 ? 180 : 332)*sn;
+    const frontScale=full+compact*(min(starX/(332*cs+max(0,-114*sn)),frontRoom/rise)-full);
+    const panelInset=starY-top-panel.height/2;
+    const returnScale=full+compact*(min(full,room/194)-full);
+    const returnY=starY+compact*max(0,room-194*returnScale);
     if(!powerMap)prepareFlow();
     // Light ink needs a slightly wider shoulder on the pale background.
     const radius=dark?1:2;
     retreatLength=0;
-    // Sample the reflected viewport too. Append extra rows after the original
-    // grid so the visible left ribbon keeps its exact glyphs and density.
     const rows=Math.ceil(h/dy);
-    const extra=finished ? 0 : Math.ceil(abs(h-2*starY)/dy);
-    for(let j=0;j<rows+extra;j++)for(let i=0;i<w/dx;i++){
-      const gridRow=j<rows || 2*starY>=h ? j : rows-j-1;
-      const x=(i+.5)*dx,y=(gridRow+.5)*dy;
-      const q=rand(),letter=ramp.length+Math.floor(rand()*letters.length);
-      // Advance past the two former decoration samples to preserve the ribbon pattern.
-      if(q<.008){rand();rand();}
-      const u=(x-starX)/scaleX,above=y<orbitY;
-      const outside=max(top-y,y-bottom);
-      // Offset the sampled curve, not the glyph grid. Translate the tip
-      // to the live input without compressing the ribbon cross-section.
-      const tip=above ? 1-smooth(abs(u)/270) : 0;
-      const v=(y-orbitY-tip*landing)/orbitScale;
-      // Widen the diagonal ends around their existing ridges. Sample the
-      // same profile for brightness and motion, leaving the glyph grid fixed.
-      const along=abs(u)/coreScale;
-      let sampleY=v;
-      if(u*v>0 && along>100){
-        const ridge=Math.sign(v)*(117+.32*(along-160)-.0011*(along-160)**2)*min(coreScale,1.015);
-        const width=1+.16*smooth((along-100)/65)*smooth((abs(v)-70)/22);
-        sampleY=ridge+(v-ridge)/width;
-      }
-      const col=Math.floor(u+field.width/2),row=Math.floor(sampleY+origin);
-      if(col<0||col>=field.width||row<0||row>=field.height)continue;
-      const index=row*field.width+col;
-      const center=powerMap[index];
-      let power=center,source=index;
-      for(let oy=-radius;oy<=radius;oy++)for(let ox=-radius;ox<=radius;ox++){
-        if((!ox&&!oy) || col+ox<0 || col+ox>=field.width || row+oy<0 || row+oy>=field.height)continue;
-        const n=index+oy*field.width+ox;
-        const weight=dark ? (ox&&oy ? .71 : 1) : min(1,1.4/Math.sqrt(ox*ox+oy*oy));
-        const candidate=center+(powerMap[n]-center)*weight;
-        if(candidate>power){
-          power=candidate;
-          source=n;
+    function sampleArm(rear){
+      const scale=rear ? returnScale : frontScale;
+      const startRow=rear ? max(0,Math.floor(returnY/dy)) : 0;
+      const endRow=rear ? rows : Math.ceil(starY/dy);
+      for(let j=startRow;j<endRow;j++)for(let i=0;i*dx<starX+60*scale;i++){
+        const x=(i+.5)*dx,y=(j+.5)*dy;
+        const q=rand(),letter=ramp.length+Math.floor(rand()*letters.length);
+        const tx=(x-starX)/scale,ty=(y-top)/scale;
+        // Continue the front through the tab strip to the actual panel rim.
+        // Keep its centre on the editor axis instead of crossing into another arm.
+        const bend=min(1,max(0,-ty/18));
+        const tangent=ty*bend*(2-bend);
+        const u=rear ? x/scale-field.width/2 : tx*cs+tangent*sn;
+        const v=rear ? (y-returnY)/scale : tangent*cs-tx*sn-36;
+        if(rear ? (u>=0 || v<0) : (u>60 || v>=0))continue;
+        const outside=max(top-y,y-bottom);
+        // Widen the diagonal ends around their existing ridges. Sample the
+        // same profile for brightness and motion, leaving the glyph grid fixed.
+        const along=abs(u)/coreScale;
+        let sampleY=v;
+        if(u*v>0 && along>100){
+          const ridge=Math.sign(v)*(117+.32*(along-160)-.0011*(along-160)**2)*min(coreScale,1.015);
+          const width=1+.16*smooth((along-100)/65)*smooth((abs(v)-70)/22);
+          sampleY=ridge+(v-ridge)/width;
+        }
+        const col=Math.floor(u+field.width/2),row=Math.floor(sampleY+origin);
+        if(col<0||col>=field.width||row<0||row>=field.height)continue;
+        const index=row*field.width+col;
+        const center=powerMap[index];
+        let power=center,source=index;
+        for(let oy=-radius;oy<=radius;oy++)for(let ox=-radius;ox<=radius;ox++){
+          if((!ox&&!oy) || col+ox<0 || col+ox>=field.width || row+oy<0 || row+oy>=field.height)continue;
+          const n=index+oy*field.width+ox;
+          const weight=dark ? (ox&&oy ? .71 : 1) : min(1,1.4/Math.sqrt(ox*ox+oy*oy));
+          const candidate=center+(powerMap[n]-center)*weight;
+          if(candidate>power){
+            power=candidate;
+            source=n;
+          }
+        }
+        // Continue the main diagonal through the title to the panel. Replace
+        // the reflected strands here so contact detection sees the visible path.
+        const depth=abs(v);
+        // Limit the bridge to the centre so it never cuts the outer ribbons.
+        const join=smooth((79-depth)/20)*smooth((175-abs(u))/60);
+        if(join){
+          const offset=(Math.sign(v)*u-2.31*(depth-36))/15;
+          const bridge=rear ? 0 : .76*Math.exp(-.5*offset*offset)*smooth((depth-20)/14);
+          power+=join*(bridge-power);
+        }
+        const feather=startWeight(u/coreScale,v/min(coreScale,1.015));
+        if(power<.065-.031*feather)continue;
+        const edge=feather*(1-smooth(power/.82));
+        // Keep the intermediate characters visible before fading to punctuation.
+        power+=feather*(power**.81-power);
+        const clear=smooth(Math.hypot(max(0,abs(x-starX)-titleHalf+3)/20,max(0,abs(y-titleY)-10)/13));
+        const controls=smooth(max((abs(x-starX)-300)/50,(abs(y-rowY)-13)/20));
+        // Fade at the texture boundary before it can form a straight cutoff.
+        const border=1-compact*(1-smooth((field.width/2-abs(u))/28));
+        const seam=rear ? smooth(depth/18) : smooth((60-u)/32);
+        const tip=rear ? 1 : 1-smooth((y-top+8)/(panelInset+20));
+        const strength=border*seam*tip*power*(.68+.52*q+feather*(.26-.4*q))*(.36+.64*clear)*(.55+.45*controls);
+        if(!strength)continue;
+        const id=center<.065 ? source : index;
+        const motion=timing(id,u,v,progress[id]*(1-join)+join*(.39+.0022*(79-depth)),
+          trough[id]*(1-join)+join*.62);
+        // Keep the narrow inner tails for the opening sweep only.
+        const gap=max(abs(x-starX)-shellHalf,outside);
+        const exposure=smooth((abs(x-starX)-quietWidth)/(starX*.24))*smooth((gap-12)/72);
+        const cell={x,y,maskY:v/135,letter,strength,q,feather,edge,exposure,...motion};
+        // Keep only visible left-hand sources for the paired idle animation.
+        const reflectedY=2*starY-y;
+        if(x<starX && exposure && y<h && reflectedY>=0 && reflectedY<h)cells.push(cell);
+        if(!finished){
+          openingCells.push(cell,{...cell,x:2*starX-x,y:reflectedY});
+          if(motion.outer<1)retreatLength=max(retreatLength,motion.along+retreatFeather);
         }
       }
-      // Continue the main diagonal through the title to the panel. Replace
-      // the reflected strands here so contact detection sees the visible path.
-      const depth=abs(v);
-      // Limit the bridge to the centre so it never cuts the outer ribbons.
-      const join=smooth((79-depth)/20)*smooth((175-abs(u))/60);
-      if(join){
-        const offset=(Math.sign(v)*u-2.31*(depth-36))/15;
-        const bridge=.76*Math.exp(-.5*offset*offset)*smooth(depth/10);
-        power+=join*(bridge-power);
-      }
-      const feather=startWeight(u/coreScale,v/min(coreScale,1.015));
-      if(power<.065-.031*feather)continue;
-      const edge=feather*(1-smooth(power/.82));
-      // Keep the intermediate characters visible before fading to punctuation.
-      power+=feather*(power**.81-power);
-      const clear=smooth(Math.hypot(max(0,abs(x-starX)-titleHalf+3)/20,max(0,abs(y-titleY)-10)/13));
-      const controls=smooth(max((abs(x-starX)-300)/50,(abs(y-rowY)-13)/20));
-      const strength=power*(.68+.52*q+feather*(.26-.4*q))*(.36+.64*clear)*(.55+.45*controls);
-      const id=center<.065 ? source : index;
-      const motion=timing(id,u,v,progress[id]*(1-join)+join*(.39+.0022*(79-depth)),
-        trough[id]*(1-join)+join*.62);
-      // Keep the narrow inner tails for the opening sweep only.
-      const gap=max(abs(x-starX)-shellHalf,outside);
-      const exposure=smooth((abs(x-starX)-quietWidth)/(starX*.24))*smooth((gap-12)/72);
-      const cell={x,y,letter,strength,q,feather,edge,exposure,...motion};
-      // Keep only visible left-hand sources for the paired idle animation.
-      const reflectedY=2*starY-y;
-      if(x<starX && exposure && y<h && reflectedY>=0 && reflectedY<h)cells.push(cell);
-      // Rotate only the opening coordinates. Keep glyphs upright and share
-      // the left side's timing, intensity and character seed across each pair.
-      // Take the full upper tip across the centreline to avoid slicing it in half.
-      if(!finished && (abs(u)<55 && depth<80 ? above : x<starX)){
-        if(j>=rows && (reflectedY<0 || reflectedY>h))continue;
-        openingCells.push(cell,{...cell,x:2*starX-x,y:reflectedY});
-        if(motion.outer<1)retreatLength=max(retreatLength,motion.along+retreatFeather);
-      }
     }
+    sampleArm(false);
+    sampleArm(true);
     if(finished) {
       if(canBreathe())paintPatches();
       else clearScene();
@@ -549,7 +551,7 @@
     const left=.62+.22*cos(.44*t);
     const lift=.62*cos(.39*t);
     for(const c of cells){
-      const u=(c.x-starX)/starX,v=(c.y-orbitY)/(135*orbitScale);
+      const u=(c.x-starX)/starX,v=c.maskY;
       const bend=.05*sin(5*v+3*u+.9*t)+.045*cos(13*u-2*v-.64*t);
       const height=v-.12*sin(8*u+.76*t);
       const a=((u+left+bend)/(.51+.13*pulse))**2+((height-lift)/.94)**2;
