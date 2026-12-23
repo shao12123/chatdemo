@@ -11,19 +11,13 @@ window.homeLayout = function(width, height, dockHeight) {
   const gap = clamp(viewportHeight*.09, 48, 70);
   const title = clamp(viewportHeight*.32-103, 56, 194) - stageTop;
   const heading = Math.max(8, title);
-  const clearance = 85+39*ease((height-680)/210);
   const start = Math.round(heading + gap);
   const previewScale = .94-.22*ease((width-520)/1060);
-  const previewHeight = clamp(width*previewScale*.31, 156, 330);
-  // Only reserve space for the reflected crest where the first card row
-  // would overlap it. Leave the desktop preview and scroll endpoint intact.
+  // Horizontal resizing changes card scale only. Keep the resting row in
+  // viewport coordinates even when the sidebar moves to the top.
   const compact = 1-ease((width-1080)/150)*ease((height-720)/90);
-  const previewTop = Math.max(height-previewHeight, start+dockHeight+clearance);
-  const editorCenter = start + 41 + 120/2;
-  // The heading and community link sit 48px above the card row.
   const headingSpace = 48;
-  const crestBottom = Math.min(2*editorCenter, 2*editorCenter-start+104*width/664);
-  const reserved = Math.min(height-64, crestBottom+headingSpace+4);
-  const wallStart = previewTop + compact*Math.max(0, reserved-previewTop);
+  const previewHeight = clamp(viewportHeight*.38-135, 80, 330);
+  const wallStart = Math.max(height-previewHeight, start+dockHeight+headingSpace+8);
   return {start, heading: Math.round(heading), previewScale, wallStart, headingSpace, compact};
 };

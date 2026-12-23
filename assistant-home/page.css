@@ -85,7 +85,8 @@ html:is(.dark, .theme-dark) .home-shader {
   isolation: isolate;
   --progress: 0;
   --compact: clamp(0, 4 * var(--progress) - 3, 1);
-  --wall-y: calc(100% - 132px);
+  /* Match homeLayout before the first ResizeObserver callback. */
+  --wall-y: max(370px, 100% - clamp(80px, 38vh - 135px, 330px));
 }
 /* Anchor the fade to the sticky viewport, independently of the moving wall. */
 .home-stage::after {
@@ -721,6 +722,9 @@ html:not(.dark, .theme-dark) .home-inspiration .card {
 
 /* Keep the animation viewport usable when the sidebar moves above the page. */
 @media (max-width: 800px) {
+  /* Reserve the toolbar's two rows until the sidebar partial is mounted. */
+  .app:has(.home-stage) > [data-partial="toolbar"] { flex: 0 0 120px; }
+  .home-stage { --wall-y: max(322px, 100% - clamp(80px, 38vh - 135px, 330px)); }
   .app:has(.home-stage) .sidebar nav {
     flex: none;
     align-items: center;
