@@ -385,7 +385,9 @@
         const radius=((offset/rx)**power+v**power)**(1/power);
         const fade=tipFade*(1-smooth((offset/halfWidth)**1.35));
         const q=((i*131+j*379+i*j*29)%997)/997;
-        cells.push({x:cx-offset,y:base-rise,q,radius,feather:0,fade});
+        // Vary ink by position, independently of the changing glyphs.
+        const shade=.52+.48*((i*73+j*109+i*j*31+47)%211)/210;
+        cells.push({x:cx-offset,y:base-rise,q,radius,feather:0,fade,shade});
       }
     }
   }
@@ -593,7 +595,7 @@
     window.renderComposerLens?.(canvas);
   }
   function drawStar(){
-    const gain=dark ? .44 : .49;
+    const gain=dark ? .38 : .42;
     const progress=min(1,glyphTime/revealSeconds);
     const softness=.30;
     const front=(1+softness)*progress;
@@ -606,7 +608,7 @@
       const phase=glyphTime*(1.5+1.7*c.q);
       const tick=Math.floor(phase+c.q*letters.length);
       c.letter=ramp.length+tick%letters.length;
-      const opacity=gain*c.fade*reveal;
+      const opacity=gain*c.fade*c.shade*reveal;
       paintStarGlyph(c,level,phase,opacity,c.x,c.y);
       paintStarGlyph(c,level,phase,opacity,2*starX-c.x,c.y);
     }

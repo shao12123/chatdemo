@@ -29,5 +29,5 @@ window.homeLayout = function(width, height, dockHeight) {
   const wallStart = Math.max(height-previewHeight, start+dockHeight+headingSpace+12);
   const previewScale = Math.min(.94-.22*ease((width-520)/1060),
     Math.max(1, height-wallStart)/twoRows);
-  return {start, heading: Math.round(heading), previewScale, twoRows, wallStart, headingSpace, compact};
+  return {start, heading: Math.round(heading), previewScale, wallStart, headingSpace, compact};
 };

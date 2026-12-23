@@ -32,7 +32,7 @@
     const shellHeight = shell.offsetHeight;
     const inputBottom = panel.getBoundingClientRect().bottom - dock.getBoundingClientRect().top;
     const bottom = Math.max(0, h - shellHeight - 18);
-    const {start, heading, previewScale, twoRows, wallStart, headingSpace} = homeLayout(width, h, dock.offsetHeight);
+    const {start, heading, previewScale, wallStart, headingSpace} = homeLayout(width, h, dock.offsetHeight);
     stage.classList.toggle('over-templates', p > 0);
     home.parentElement.style.setProperty('--scene-opacity', Math.max(0, 1 - p * 1.35));
     stage.style.setProperty('--shell-height', shellHeight + 'px');
@@ -64,9 +64,6 @@
     // Native page scrolling owns the gesture until the wall fills the viewport.
     const scale = previewScale + (1-previewScale) * (1-wallY/wallStart);
     wall.style.transform = atEnd ? 'none' : `scale(${scale})`;
-    // On tall, narrow screens keep extra rows out of the resting preview.
-    const crop = Math.max(0, h-twoRows)*(1-p);
-    wall.style.clipPath = crop > 0 ? 'inset(0 0 '+crop+'px)' : 'none';
     stage.style.setProperty('--preview-inset', (width * (1-scale)/2) + 'px');
     stage.style.setProperty('--preview-scale', scale);
     templates?.sync(topShade);

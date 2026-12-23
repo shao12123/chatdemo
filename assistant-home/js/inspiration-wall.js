@@ -27,8 +27,8 @@
       const left = -previewWidth / 2;
       for (let col = 0; col < COLUMN_COUNT; col++) {
         positions.push({
-          // Two aligned preview rows span all eight covers, even after wrapping.
-          itemIndex: (row + 1) * PREVIEW_COLUMNS + col,
+          // Start the catalogue at the resting top row.
+          itemIndex: ((r + ROW_COUNT) % ROW_COUNT) * PREVIEW_COLUMNS + col,
           stagger: (row % 2) * step / 2,
           x: left + col * step,
           y: r * pitch - tileH / 2,
@@ -128,7 +128,10 @@
         const spanX = Math.min(edge, x + tileW) - left;
         const spanY = Math.min(wallHeight - tileH / 2, y + tileH) - top;
         const hidden = spanX < 1 || spanY < 1;
-        if (tile.hidden !== hidden) tile.hidden = hidden;
+        if (tile.hidden !== hidden) {
+          tile.hidden = hidden;
+          if (!hidden) tile.querySelector('img').loading = 'eager';
+        }
         if (hidden) continue;
         let width = Math.min(spanX, spanY * 2.35);
         let height = Math.min(spanY, spanX);
