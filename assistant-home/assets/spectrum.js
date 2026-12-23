@@ -415,10 +415,10 @@
     const scale=w/field.width;
     const room=max(1,min(starY,h-starY,wallStart-headingSpace-starY)-dy);
     const frontRoom=room-(starY-top);
-    const angle=max(-.24,min(0,(frontRoom/scale-110)/235));
+    const angle=compact*max(-.24,min(0,(frontRoom/scale-110)/235));
     const cs=cos(angle),sn=sin(angle);
-    const returnScale=min(scale,room/187);
-    const returnY=starY+max(0,room-187*returnScale);
+    const returnScale=scale-compact*max(0,scale-room/187);
+    const returnY=starY+compact*max(0,room-187*returnScale);
     const panelInset=starY-top-panel.height/2;
     if(!powerMap)prepareFlow();
     // Light ink needs a slightly wider shoulder on the pale background.
@@ -456,7 +456,7 @@
         // The source ends at -135. Continue the last intact rows with a
         // smooth falloff so the reflected edge never shows a horizontal cut.
         const overhang=rear ? 0 : max(0,-sampleY-121);
-        if(overhang)sampleY=-121-7*Math.tanh(overhang/7);
+        if(overhang)sampleY+=compact*(overhang-7*Math.tanh(overhang/7));
         const col=Math.floor(u+field.width/2),row=Math.floor(sampleY+origin);
         if(col<0||col>=field.width||row<0||row>=field.height)continue;
         const index=row*field.width+col;
@@ -508,7 +508,8 @@
         // viewport or the inspiration heading cuts through it.
         const space=room-abs(y-starY);
         const rim=smooth((space+dy)/min(48,room*.16));
-        const falloff=rim*Math.exp(-.5*(overhang/15)**2)*(rear ? 1 : .5+.5*smooth(x/(60*scale)));
+        const compactFalloff=rim*Math.exp(-.5*(overhang/15)**2)*(rear ? 1 : .5+.5*smooth(x/(60*scale)));
+        const falloff=1+compact*(compactFalloff-1);
         const backdrop=(.36+.64*clear)*(.55+.45*controls);
         const strength=falloff*seam*tip*power*(.68+.52*q+feather*(.26-.4*q))*(backdrop+compact*(1-backdrop));
         if(!strength)continue;
