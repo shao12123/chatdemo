@@ -380,7 +380,7 @@
         if(radius>=1)break;
         const q=((i*131+j*379+i*j*29)%997)/997;
         cells.push({x:cx-(i+.5)*dx,y:base-(j+.5)*dy,q,radius,
-          feather:0,fade:1-smooth(radius)});
+          feather:0,fade:1-smooth(radius**1.2)});
       }
     }
   }
@@ -422,7 +422,7 @@
     contactY=top;
     starX=w/2;
     const shellHalf=shell.offsetWidth/2;
-    buildBreath(starX,top,shellHalf,max(1,top-titleTop-title.offsetHeight/2),dx,dy);
+    buildBreath(starX,top,shellHalf,max(1,top-titleTop),dx,dy);
     if(finished){
       if(canBreathe())paintPatches();
       else clearScene();
