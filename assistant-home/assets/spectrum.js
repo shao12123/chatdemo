@@ -369,6 +369,9 @@
   // The upper half of a four-point star. The two side tips follow the
   // composer corners, and the vertical tip fades only above the heading.
   const revealSeconds=1.8, revealStart=retreatStart+.22;
+  // Cycle distinct atlas glyphs independently of brightness. Adjacent entries
+  // in the opening's luminance ramp can represent the same character.
+  const starGlyphs=Array.from('MX8OS#ER$AIX',ch=>chars.indexOf(ch));
   function buildStar(cx,base,rx,titleTop,dx,dy){
     const extra=min(titleTop,rx*.32);
     const height=base-titleTop+extra;
@@ -555,7 +558,7 @@
   }
   function stamp(c,light,phase,body,opacity=1,x=c.x,y=c.y,idle=false){
     // Fade to punctuation as well as lowering alpha. No heavy glyphs in the tail.
-    const glyph=glyphAt(c,light,phase);
+    const glyph=idle ? c.letter : glyphAt(c,light,phase);
     const mark=body<.10+.16*c.q ? min(glyph,1+Math.floor(3*c.q)) : glyph;
     const alpha=min(1,light*1.17);
     const softAlpha=(.045+.92*light)*smooth(light/.085);
@@ -605,9 +608,9 @@
       const reveal=progress===1 ? 1 : smooth((front-c.radius)/softness);
       if(!reveal)continue;
       const level=.42+.38*c.fade;
-      const phase=glyphTime*(1.5+1.7*c.q);
-      const tick=Math.floor(phase+c.q*letters.length);
-      c.letter=ramp.length+tick%letters.length;
+      const phase=glyphTime*(1.3+1.2*c.q);
+      const tick=Math.floor(phase+c.q*starGlyphs.length);
+      c.letter=starGlyphs[tick%starGlyphs.length];
       const opacity=gain*c.fade*c.shade*reveal;
       paintStarGlyph(c,level,phase,opacity,c.x,c.y);
       paintStarGlyph(c,level,phase,opacity,2*starX-c.x,c.y);
