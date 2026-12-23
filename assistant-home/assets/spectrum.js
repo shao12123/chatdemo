@@ -12,7 +12,7 @@
   const waveDensity=.5,flowSpeed=.7;
   let frame=0,last=0,time=0,finished=false;
   let contactY,ribbonLanded=false;
-  let w,h,dark,starX,starY,size,span,breathClip,cells=[];
+  let w,h,dark,starX,starY,size,span,ellipseClip,cells=[];
   const smooth=x=>(x=min(1,max(0,x)),x*x*(3-2*x));
   const origin=182,travel=2.65,hold=1.2,softness=.27;
   const retreatStart=2, retreatFeather=72;
@@ -366,12 +366,11 @@
     const ribbon=smooth(distance);
     return enter*(ribbon*(1-outer)+(1-leave)*outer);
   }
-  // The composer top is the diameter. Keep the character grid stationary
-  // and use elliptical distance for both the fade and the breathing wave.
-  function buildBreath(cx,base,rx,ry,dx,dy){
-    breathClip=new Path2D();
-    breathClip.ellipse(cx,base,rx,ry,0,Math.PI,2*Math.PI);
-    breathClip.closePath();
+  // Fixed elliptical gradient above the composer. Only glyph selection changes.
+  function buildEllipse(cx,base,rx,ry,dx,dy){
+    ellipseClip=new Path2D();
+    ellipseClip.ellipse(cx,base,rx,ry,0,Math.PI,2*Math.PI);
+    ellipseClip.closePath();
     for(let j=0;(j+.5)*dy<ry;j++){
       const v=(j+.5)*dy/ry;
       for(let i=0;(i+.5)*dx<rx;i++){
@@ -379,7 +378,7 @@
         const radius=Math.hypot(u,v);
         if(radius>=1)break;
         const q=((i*131+j*379+i*j*29)%997)/997;
-        cells.push({x:cx-(i+.5)*dx,y:base-(j+.5)*dy,q,radius,
+        cells.push({x:cx-(i+.5)*dx,y:base-(j+.5)*dy,q,
           feather:0,fade:1-smooth(radius**1.2)});
       }
     }
@@ -422,9 +421,9 @@
     contactY=top;
     starX=w/2;
     const shellHalf=shell.offsetWidth/2;
-    buildBreath(starX,top,shellHalf,max(1,top-titleTop),dx,dy);
+    buildEllipse(starX,top,shellHalf,max(1,top-titleTop),dx,dy);
     if(finished){
-      if(canBreathe())paintPatches();
+      if(canShowEllipse())paintEllipse();
       else clearScene();
       request();
       return;
@@ -560,17 +559,17 @@
     const crest=.5+.5*cos(c.phase-clock*16);
     return c.floor+(1-c.floor)*crest*crest;
   }
-  let breathTime=0, impact=null;
+  let glyphTime=0, impact=null;
   // The wave owns the render clock while it pushes the visible ribbons away.
   main.addEventListener('send-front',event=>{
     if(!finished)return;
     if(event.detail){
-      if(!canBreathe())return;
+      if(!canShowEllipse())return;
       impact=event.detail;
-      paintPatches();
+      paintEllipse();
     }else if(impact){
       impact=null;
-      last=breathTime=0;
+      last=glyphTime=0;
       clearScene();
       request();
     }
@@ -579,25 +578,22 @@
     ctx.clearRect(0,0,w,h);
     window.renderComposerLens?.(canvas);
   }
-  function canBreathe(){
+  function canShowEllipse(){
     return cells.length && !reduce.matches && !away && !inChat;
   }
-  function paintPatches(){
+  function paintEllipse(){
     ctx.clearRect(0,0,w,h);
-    const t=breathTime*.65;
-    const pulse=.5-.5*cos(.87*t);
-    const gain=smooth(t/1.6)*(dark ? .44 : .49)*(.45+.55*pulse);
+    const gain=dark ? .44 : .49;
     ctx.save();
-    if(!impact)ctx.clip(breathClip);
+    if(!impact)ctx.clip(ellipseClip);
     for(const c of cells){
-      const wave=.5+.5*cos(5*c.radius+c.q*.8-t*2.3);
-      const level=(.42+.38*c.fade)*(.7+.3*wave);
-      const phase=breathTime*(1.5+1.7*c.q);
+      const level=.42+.38*c.fade;
+      const phase=glyphTime*(1.5+1.7*c.q);
       const tick=Math.floor(phase+c.q*letters.length);
       c.letter=ramp.length+tick%letters.length;
       const opacity=gain*c.fade;
-      paintPatchGlyph(c,level,phase,opacity,c.x,c.y);
-      paintPatchGlyph(c,level,phase,opacity,2*starX-c.x,c.y);
+      paintEllipseGlyph(c,level,phase,opacity,c.x,c.y);
+      paintEllipseGlyph(c,level,phase,opacity,2*starX-c.x,c.y);
     }
     ctx.restore();
     ctx.globalAlpha=1;
@@ -605,7 +601,7 @@
   }
 
   // The send wave still hits each glyph at its actual on-screen position.
-  function paintPatchGlyph(c,level,phase,opacity,x,y){
+  function paintEllipseGlyph(c,level,phase,opacity,x,y){
     if(impact){
       const {x0,y0,radius,k,bend}=impact;
       const dx=x-x0,dy=y-y0,r=Math.hypot(dx,dy);
@@ -706,6 +702,7 @@
     const sources=breakup && !fragments ? breakupSources() : null;
     if(sources)fragments=[];
     const visible=breakup && !sources && breakup.blend===1 ? [] : openingCells;
+    let hasRibbon=false;
     for(const c of visible){
       const distance=(remaining-c.along)/retreatFeather;
       const envelope=coverage(head,tail,distance,c);
@@ -715,6 +712,7 @@
       if (!body) continue;
       const light=min(1,envelope*body*c.strength*wave(c,clock));
       if (light < .016) continue;
+      hasRibbon=true;
       const contrast=light+opening*c.feather*light*(1-light)*1.45;
       // The upper ribbon first reaches the visible shell above the mode tabs.
       // Both tips share one clock, so this contact launches both growth fronts.
@@ -738,6 +736,7 @@
     if(breakup)paintBreakup(breakup);
     ctx.globalAlpha=1;
     window.renderComposerLens?.(canvas);
+    return hasRibbon;
   }
 
   function finish(){
@@ -747,22 +746,23 @@
     cancelAnimationFrame(frame);
     frame=0;
     last=0;
-    breathTime=0;
-    clearScene();
+    glyphTime=0;
+    if(canShowEllipse())paintEllipse();
+    else clearScene();
     request();
   }
   function request(){
-    if(!document.hidden&&!frame&&!impact&&(!finished||canBreathe()))frame=requestAnimationFrame(draw);
+    if(!document.hidden&&!frame&&!impact&&(!finished||canShowEllipse()))frame=requestAnimationFrame(draw);
   }
   function draw(now){
     frame=0;
     if(finished){
-      if(impact || !canBreathe()){last=0;return;}
+      if(impact || !canShowEllipse()){last=0;return;}
       if(!last)last=now;
       if(now-last>=40){
-        breathTime+=min(.1,(now-last)/1000);
+        glyphTime+=min(.1,(now-last)/1000);
         last=now;
-        paintPatches();
+        paintEllipse();
       }
       request();
       return;
@@ -780,14 +780,17 @@
         time+=dt;
         if(time>=cycle){finish();resumeIfIdle();return;}
       }
-      paint(time);
+      // Hand off on the first empty frame of the retreat, without a blank pause.
+      if(!paint(time) && time>=retreatStart && scatterTime===null){
+        finish();resumeIfIdle();return;
+      }
     }
     request();
   }
   function stopForInput(){
     if(finished && !mount.classList.contains('edge-lit'))return;
     edgeLight.hide();
-    // Focus can interrupt the opening sweep, but never reset an active breath.
+    // Focus can interrupt the opening sweep, but never reset the idle glyphs.
     if(!finished && scatterTime===null){
       scatterTime=0;
       last=performance.now();
