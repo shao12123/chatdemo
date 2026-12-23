@@ -1,12 +1,21 @@
-// A continuous stroke follows the rounded rim at constant arc speed.
+// Grow from the two ribbon contacts, then carry a single beam around the rim.
 window.createEdgeLight = function(mount,reduced) {
   const canvas=document.createElement('canvas');
   canvas.className='edge-light';
   canvas.setAttribute('aria-hidden','true');
   const ctx=canvas.getContext('2d');
-  const fadeMs=560, inset=1.6, fallSpace=36, period=5000;
+  const spreadMs=825, growMs=220, inset=1.6, fallSpace=36, period=5000;
+  // Border Beam's colorful palette, ordered for a continuous sweep.
+  const palette=[[255,50,100],[255,120,40],[240,50,180],[180,40,240],
+    [100,70,255],[40,140,255],[30,185,170],[50,200,80],[30,185,170],
+    [40,140,255],[100,70,255],[240,50,180]];
+  const colors=Array.from({length:512},(_,i)=>{
+    const t=i*palette.length/512,j=Math.floor(t);
+    const next=palette[(j+1)%palette.length];
+    return palette[j].map((v,k)=>Math.round(v+(next[k]-v)*(t-j))).join(',');
+  });
   const smooth=t=>(t=Math.min(1,Math.max(0,t)),t*t*(3-2*t));
-  let panel,ink,peakOpacity,colors,path,startedAt,width,height,points,controls,origin;
+  let panel,peakOpacity,path,startedAt,width,height,points,controls,origin;
   let frame=0,running=false,scattering=false;
 
   function layout(){
@@ -19,10 +28,7 @@ window.createEdgeLight = function(mount,reduced) {
     canvas.style.height='calc(100% + '+fallSpace+'px)';
     ctx.setTransform(ratio,0,0,ratio,0,0);
     const dark=document.documentElement.matches('.dark,.theme-dark');
-    const tone=AsciiLight.ribbonInk(dark);
-    peakOpacity=dark ? .92 : AsciiLight.lightRibbonOpacity;
-    ink=tone.css;
-    colors=Array.from({length:256},(_,i)=>'rgba('+tone.rgb.join(',')+','+i/255+')');
+    peakOpacity=dark ? 1 : .94;
     controls=Array.from(panel.querySelectorAll('.home-plus,.home-credits,.home-speed,.home-send'),
       el=>el.getBoundingClientRect()).filter(r=>r.width&&r.height).map(r=>({
         left:r.left-box.left-3,right:r.right-box.left+3,top:r.top-box.top-3,bottom:r.bottom-box.top+3
@@ -52,7 +58,9 @@ window.createEdgeLight = function(mount,reduced) {
       if(half){x=width-x;y=height-y;}
       const size=1.55+.65*((i*.41421356)%1);
       const angle=Math.atan2(y-height/2,x-width/2)/(2*Math.PI)+.5;
-      return {x,y,p,angle,size,seed:(i*.618033989)%1,alpha:0,drop:null};
+      // The nearest of the top and bottom midpoints is at most a quarter lap away.
+      const distance=Math.abs(((p-origin+1.25)%.5)-.25);
+      return {x,y,p,angle,size,arrival:distance*4*spreadMs,seed:(i*.618033989)%1,alpha:0,drop:null};
     });
   }
 
@@ -68,6 +76,7 @@ window.createEdgeLight = function(mount,reduced) {
     const x=point.x,y=point.y+230*age*age;
     if(controls.some(r=>x>r.left&&x<r.right&&y>r.top&&y<r.bottom))return;
     ctx.globalAlpha=drop.alpha*(1-smooth(age/drop.life))*smooth((height+fallSpace-y)/fallSpace);
+    ctx.fillStyle='rgb('+point.rgb+')';
     drawPoint(point,y);
   }
   function drawPoint({x,size},y){
@@ -77,21 +86,25 @@ window.createEdgeLight = function(mount,reduced) {
     frame=0;
     if(!running || document.hidden)return;
     ctx.clearRect(0,0,width,height+fallSpace);
-    ctx.fillStyle=ink;
     if(scattering){
       for(const point of points)if(point.drop)drawDrop(point,now);
       if(!points.some(p=>p.drop))return hide();
     }else{
       const elapsed=Math.max(0,now-startedAt);
-      // Pass the landing point halfway through the fade, already at full speed.
-      const peak=origin+(reduced.matches?0:((elapsed-fadeMs/2)%period)/period);
-      const gain=reduced.matches?1:smooth(elapsed/fadeMs);
+      const orbit=reduced.matches ? 1 : smooth((elapsed-spreadMs-growMs)/540);
+      const travel=reduced.matches ? 0 : (elapsed%period)/period;
+      // Let the highlight overtake the palette so every hue passes through it.
+      const colorTravel=reduced.matches ? 0 : (elapsed%(period*3))/(period*3);
       const gradient=ctx.createConicGradient(-Math.PI,width/2,height/2);
       for(const point of points){
-        const behind=(peak-point.p+1.06)%1;
-        const level=smooth(behind/.06)*(1-smooth((behind-.06)/.24));
-        point.alpha=gain*peakOpacity*level;
-        gradient.addColorStop(point.angle,colors[Math.round(point.alpha*255)]);
+        const grown=reduced.matches ? 1 : smooth((elapsed-point.arrival)/growMs);
+        const behind=(origin+travel-point.p+1.07)%1;
+        const level=smooth(behind/.07)*(1-smooth((behind-.07)/.30));
+        // Advance the beam under the growing stroke so it is moving at handoff.
+        point.alpha=peakOpacity*grown*((1-orbit)*.82+orbit*level);
+        const hue=(point.p-colorTravel+1)%1;
+        point.rgb=colors[Math.floor(hue*colors.length)];
+        gradient.addColorStop(point.angle,'rgba('+point.rgb+','+point.alpha+')');
       }
       ctx.globalAlpha=1;
       ctx.strokeStyle=gradient;
