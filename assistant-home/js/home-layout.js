@@ -24,10 +24,13 @@ window.homeLayout = function(width, height, dockHeight) {
   const headingSpace = viewportHeight <= 440 ? 32 : 48;
   const {tileH, gap: rowGap} = homeTileMetrics(width);
   const twoRows = 2*tileH + rowGap;
-  // Anchor the section by height and scale the four columns to fit two rows.
-  const previewHeight = clamp(viewportHeight*.5-125, 96, 330);
+  // Use the full-height preview as the width reference at every height.
+  // A shorter viewport exposes fewer rows without shrinking the four columns.
+  const fullPreviewHeight = 330;
+  const previewScale = Math.min(.94-.22*ease((width-520)/1060), fullPreviewHeight/twoRows);
+  // Keep the preview stable when the landscape toolbar or suggestions collapse.
+  const short = viewportHeight <= 370 || (window.innerWidth <= 800 && viewportHeight <= 510);
+  const previewHeight = short ? 60 : clamp(viewportHeight*.5-125, 96, fullPreviewHeight);
   const wallStart = Math.max(height-previewHeight, start+dockHeight+headingSpace+12);
-  const previewScale = Math.min(.94-.22*ease((width-520)/1060),
-    Math.max(1, height-wallStart)/twoRows);
   return {start, heading: Math.round(heading), previewScale, wallStart, headingSpace, compact};
 };
