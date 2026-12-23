@@ -20,6 +20,10 @@ window.homeLayout = function(width, height, dockHeight) {
   const compact = 1-ease((width-1080)/150)*ease((height-720)/90);
   const previewTop = Math.max(height-previewHeight, start+dockHeight+clearance);
   const editorCenter = start + 41 + 120/2;
-  const wallStart = previewTop + compact*Math.max(0, Math.min(height-64, 2*editorCenter)-previewTop);
-  return {start, heading: Math.round(heading), previewScale, wallStart, compact};
+  // The heading and community link sit 48px above the card row.
+  const headingSpace = 48;
+  const crestBottom = Math.min(2*editorCenter, 2*editorCenter-start+104*width/664);
+  const reserved = Math.min(height-64, crestBottom+headingSpace+4);
+  const wallStart = previewTop + compact*Math.max(0, reserved-previewTop);
+  return {start, heading: Math.round(heading), previewScale, wallStart, headingSpace, compact};
 };

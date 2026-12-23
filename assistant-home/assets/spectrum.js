@@ -392,7 +392,7 @@
     // Use the same home position as the scroll controller, excluding suggestions.
     const shell=main.querySelector('.home-composer');
     const dock=main.querySelector('.home-composer-mount');
-    const {start:top,heading:titleTop,wallStart,compact}=homeLayout(w,h,dock.offsetHeight);
+    const {start:top,heading:titleTop,wallStart,headingSpace,compact}=homeLayout(w,h,dock.offsetHeight);
     const titleY=titleTop+20;
     contactY=top;
     starX=w/2;
@@ -407,9 +407,9 @@
     // On shallow stages pivot the front strand at the contact instead of
     // squeezing its cross-section. The return strand only needs a translation.
     const scale=w/field.width;
-    const room=max(1,min(starY,h-starY,wallStart-starY)-dy);
+    const room=max(1,min(starY,h-starY,wallStart-headingSpace-starY)-dy);
     const frontRoom=room-(starY-top);
-    const angle=compact*max(-.18,min(0,(frontRoom/scale-100)/190));
+    const angle=compact*max(-.27,min(0,(frontRoom/scale-104)/190));
     const cs=cos(angle),sn=sin(angle);
     const returnY=starY+compact*(room-180*scale);
     const panelInset=starY-top-panel.height/2;
@@ -463,7 +463,13 @@
         // Limit the bridge to the centre so it never cuts the outer ribbons.
         const join=smooth((79-depth)/20)*smooth((175-abs(u))/60);
         if(join){
-          const offset=(Math.sign(v)*u-2.31*(depth-36))/15;
+          // Measure the falloff normal to the curved centreline. As the
+          // horizontal motion stops, the same x spread would balloon at the rim.
+          const slope=bend*(4-3*bend);
+          const normal=Math.hypot(cs+2.31*sn,(sn-2.31*cs)*slope);
+          const taper=.72+.28*smooth(-ty/24);
+          const spread=max(3.5/scale,15*normal/Math.hypot(1,2.31)*taper);
+          const offset=(Math.sign(v)*u-2.31*(depth-36))/spread;
           const bridge=rear ? 0 : .76*Math.exp(-.5*offset*offset)*smooth((depth-20)/14);
           power+=join*(bridge-power);
         }
