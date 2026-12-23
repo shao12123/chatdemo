@@ -430,7 +430,7 @@
     // Use the same home position as the scroll controller, excluding suggestions.
     const shell=main.querySelector('.home-composer');
     const dock=main.querySelector('.home-composer-mount');
-    const {start:top,heading:titleTop,wallStart,headingSpace,compact}=homeLayout(w,h,dock.offsetHeight);
+    const {start:top,heading:titleTop,compact}=homeLayout(w,h,dock.offsetHeight);
     const titleY=titleTop+20;
     contactY=top;
     starX=w/2;
@@ -449,7 +449,11 @@
     // On shallow stages pivot the front strand at the contact instead of
     // squeezing its cross-section. Fit the return strand uniformly in its own space.
     const scale=w/field.width;
-    const room=max(1,min(starY,h-starY,wallStart-headingSpace-starY)-dy);
+    // Keep the original opening composition independent of the template preview.
+    // The preview can expose more rows without bending or shrinking the ribbons.
+    const reserve=max(80,min(330,window.innerHeight*.38-135));
+    const lowerBound=max(h-reserve-48,top+dock.offsetHeight+8);
+    const room=max(1,min(starY,h-starY,lowerBound-starY)-dy);
     const frontRoom=room-(starY-top);
     const angle=compact*max(-.24,min(0,(frontRoom/scale-110)/235));
     const cs=cos(angle),sn=sin(angle);
