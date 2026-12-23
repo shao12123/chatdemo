@@ -118,7 +118,8 @@ html:is(.dark, .theme-dark) .home-shader {
   position: absolute;
   isolation: isolate;
   inset: var(--dock-y, 264px) 0 auto;
-  width: min(740px, 100% - 2 * clamp(32px, 4vw, 48px));
+  width: 740px;
+  max-width: calc(100% - 64px);
   pointer-events: auto;
 }
 .main[data-scheme="5"] .home-intro .home-composer-mount {
