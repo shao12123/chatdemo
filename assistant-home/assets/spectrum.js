@@ -411,15 +411,24 @@
     const angle=compact*max(-.17,min(.26,Math.atan2(frontRoom,starX)-.34));
     const cs=cos(angle),sn=sin(angle);
     const rise=114*cs+(angle<0 ? 180 : 332)*sn;
-    const frontScale=full+compact*(min(starX/(332*cs+max(0,-114*sn)),frontRoom/rise)-full);
+    const sideSpace=min(88,starX*.18,(starX-shellHalf)*.84);
+    const frontScale=min((starX-sideSpace)/(332*cs-96*sn),full+compact*(min(starX/(332*cs+max(0,-114*sn)),frontRoom/rise)-full));
     const panelInset=starY-top-panel.height/2;
-    const returnScale=full+compact*(min(full,room/194)-full);
+    const rearInset=sideSpace*.6;
+    const returnScale=min((starX-rearInset)/332,full+compact*(min(full,room/194)-full));
     const returnY=starY+compact*max(0,room-194*returnScale);
     if(!powerMap)prepareFlow();
     // Light ink needs a slightly wider shoulder on the pale background.
     const radius=dark?1:2;
     retreatLength=0;
     const rows=Math.ceil(h/dy);
+    // Blend overlapping samples on one grid so the curve never double-stamps.
+    const grid=new Map(),columns=Math.ceil(w/dx);
+    function addCell(cell){
+      const key=Math.floor(cell.y/dy)*columns+Math.floor(cell.x/dx);
+      const previous=grid.get(key);
+      if(!previous || cell.strength>previous.strength)grid.set(key,cell);
+    }
     function sampleArm(rear){
       const scale=rear ? returnScale : frontScale;
       const startRow=rear ? max(0,Math.floor(returnY/dy)) : 0;
@@ -432,7 +441,7 @@
         // Keep its centre on the editor axis instead of crossing into another arm.
         const bend=min(1,max(0,-ty/18));
         const tangent=ty*bend*(2-bend);
-        const u=rear ? x/scale-field.width/2 : tx*cs+tangent*sn;
+        const u=rear ? (x-rearInset)/scale-field.width/2 : tx*cs+tangent*sn;
         const v=rear ? (y-returnY)/scale : tangent*cs-tx*sn-36;
         if(rear ? (u>=0 || v<0) : (u>60 || v>=0))continue;
         const outside=max(top-y,y-bottom);
@@ -478,7 +487,7 @@
         const clear=smooth(Math.hypot(max(0,abs(x-starX)-titleHalf+3)/20,max(0,abs(y-titleY)-10)/13));
         const controls=smooth(max((abs(x-starX)-300)/50,(abs(y-rowY)-13)/20));
         // Fade at the texture boundary before it can form a straight cutoff.
-        const border=1-compact*(1-smooth((field.width/2-abs(u))/28));
+        const border=smooth((field.width/2-abs(u))/38);
         const seam=rear ? smooth(depth/18) : smooth((60-u)/32);
         const tip=rear ? 1 : 1-smooth((y-top+8)/(panelInset+20));
         const strength=border*seam*tip*power*(.68+.52*q+feather*(.26-.4*q))*(.36+.64*clear)*(.55+.45*controls);
@@ -489,18 +498,56 @@
         // Keep the narrow inner tails for the opening sweep only.
         const gap=max(abs(x-starX)-shellHalf,outside);
         const exposure=smooth((abs(x-starX)-quietWidth)/(starX*.24))*smooth((gap-12)/72);
-        const cell={x,y,maskY:v/135,letter,strength,q,feather,edge,exposure,...motion};
-        // Keep only visible left-hand sources for the paired idle animation.
-        const reflectedY=2*starY-y;
-        if(x<starX && exposure && y<h && reflectedY>=0 && reflectedY<h)cells.push(cell);
-        if(!finished){
-          openingCells.push(cell,{...cell,x:2*starX-x,y:reflectedY});
-          if(motion.outer<1)retreatLength=max(retreatLength,motion.along+retreatFeather);
-        }
+        addCell({x,y,maskY:v/135,letter,strength,q,feather,edge,exposure,...motion});
       }
     }
     sampleArm(false);
     sampleArm(true);
+    // Round the outside turn between the two ridges. Its innermost x stays
+    // inside the content stage even on a phone with a 60px editor gutter.
+    const ax=starX+frontScale*(-265*cs+91*sn);
+    const ay=top+frontScale*(-265*sn-91*cs);
+    const bx=rearInset+56*returnScale,by=returnY+56*returnScale;
+    const side=min(sideSpace*.48,44);
+    const mid=ay+(by-ay)*.46;
+    const steps=Math.ceil((by-ay+ax+bx)/dy);
+    for(let k=0;k<=steps;k++){
+      const t=k/steps;
+      const first=t<.5, f=first ? t*2 : 2*t-1;
+      const x0=first ? ax+(side-ax)*bezier(f,.70,1) : side+(bx-side)*bezier(f,0,.38);
+      const y0=first ? ay+(mid-ay)*bezier(f,-.10,.19) : mid+(by-mid)*bezier(f,.45,.68);
+      const sigma=min(x0/2.45,(12+15*t)*min(frontScale,returnScale));
+      const reach=2.6*sigma;
+      const mix=smooth(t);
+      // Retire from the rear towards the front before the next crest arrives.
+      const motion=timing(0,-310,-130+160*t,.234-.06*mix,.56);
+      motion.outer=0;
+      motion.along=270+12*mix;
+      motion.fadeAt=1.60-.15*mix;
+      const gain=(1-.65*mix)*smooth(t/.09)*smooth((1-t)/.14);
+      for(let j=max(0,Math.floor((y0-reach)/dy));j<(y0+reach)/dy;j++)
+        for(let i=max(0,Math.floor((x0-reach)/dx));i<(x0+reach)/dx;i++){
+          const x=(i+.5)*dx,y=(j+.5)*dy;
+          const d=((x-x0)**2+(y-y0)**2)/(sigma*sigma);
+          if(d>6.76)continue;
+          const strength=gain*Math.exp(-.5*d)*smooth((x-dx)/(3*dx));
+          if(strength<.025)continue;
+          const q=((i*131+j*379+i*j*29)%997)/997;
+          const letter=ramp.length+Math.floor(q*letters.length);
+          const exposure=smooth((starX-x-quietWidth)/(starX*.24));
+          addCell({x,y,maskY:(y-starY)/(135*frontScale),letter,strength:strength*(.82+.24*q),
+            q,feather:1,edge:1-smooth(strength/.82),exposure,...motion});
+        }
+    }
+    for(const cell of grid.values()){
+      const {x,y,exposure}=cell;
+      const reflectedY=2*starY-y;
+      if(x<starX && exposure && y<h && reflectedY>=0 && reflectedY<h)cells.push(cell);
+      if(!finished){
+        openingCells.push(cell,{...cell,x:2*starX-x,y:reflectedY});
+        if(cell.outer<1)retreatLength=max(retreatLength,cell.along+retreatFeather);
+      }
+    }
     if(finished) {
       if(canBreathe())paintPatches();
       else clearScene();
