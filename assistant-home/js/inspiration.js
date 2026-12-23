@@ -32,11 +32,7 @@
     const shellHeight = shell.offsetHeight;
     const inputBottom = panel.getBoundingClientRect().bottom - dock.getBoundingClientRect().top;
     const bottom = Math.max(0, h - shellHeight - 18);
-    const start = Math.min(width < 720 ? 176 : 264, Math.max(80, h - dock.offsetHeight - 173));
-    const previewScale = .94 - .22 * ease((width - 520) / 1060);
-    const clearance = 85 + 39 * ease((h - 680) / 210);
-    const previewHeight = Math.min(330, Math.max(156, width * previewScale * .31));
-    const wallStart = Math.min(h, Math.max(h - previewHeight, start + dock.offsetHeight + clearance));
+    const {start, heading, previewScale, wallStart} = homeLayout(width, h, dock.offsetHeight);
     stage.classList.toggle('over-templates', p > 0);
     home.parentElement.style.setProperty('--scene-opacity', Math.max(0, 1 - p * 1.35));
     stage.style.setProperty('--shell-height', shellHeight + 'px');
@@ -46,7 +42,7 @@
     if (t === 0 || !stage.style.getPropertyValue('--scene-center-y')) {
       stage.style.setProperty('--scene-center-y', (start + shellHeight / 2) + 'px');
     }
-    stage.style.setProperty('--heading-y', (start - 70) + 'px');
+    stage.style.setProperty('--heading-y', heading + 'px');
     const dockY = start + (bottom - start) * p;
     stage.style.setProperty('--dock-y', dockY + 'px');
     // Give the wall immediate upward velocity and match native scrolling

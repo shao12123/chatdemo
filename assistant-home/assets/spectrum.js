@@ -8,11 +8,10 @@
   const reduce=matchMedia('(prefers-reduced-motion: reduce)');
   const {min,max,sin,cos,round,abs}=Math;
   const {ramp,letters,chars,rowHeight,prepareAtlas,glyphAt}=AsciiLight;
-  const cycle=3.9, gatherDuration=.6, glyphPeriod=7.5;
+  const cycle=3.9, glyphPeriod=7.5;
   const waveDensity=.5,flowSpeed=.7;
   let frame=0,last=0,time=0,finished=false;
-  const contacts=new Set();
-  let w,h,dark,starX,starY,orbitScale,size,span,cells=[];
+  let w,h,dark,starX,starY,upperScale,lowerScale,size,span,cells=[];
   const smooth=x=>(x=min(1,max(0,x)),x*x*(3-2*x));
   const origin=182,travel=2.65,hold=1.2,softness=.27;
   const retreatStart=2, retreatFeather=72;
@@ -363,7 +362,7 @@
   function build(){
     // Compacting the editor can fire resize events every scroll frame.
     // Rebuild once on return instead of re-sampling a hidden background.
-    if(finished && away && !reduce.matches)return;
+    if(finished && (away || inChat) && !reduce.matches)return;
     if(!main.querySelector('.home-composer'))return;
     w=main.clientWidth;h=main.clientHeight;
     if(!w||!h)return;
@@ -388,21 +387,22 @@
     const heading=document.createRange();
     heading.selectNodeContents(title);
     const titleHalf=heading.getBoundingClientRect().width/2;
-    const titleY=parseFloat(getComputedStyle(title).top)+20;
     // Use the same home position as the scroll controller, excluding suggestions.
     const shell=main.querySelector('.home-composer');
     const dock=main.querySelector('.home-composer-mount');
-    const top=min(w<720?176:264,max(80,h-dock.offsetHeight-173));
+    const {start:top,heading:titleTop,wallStart}=homeLayout(w,h,dock.offsetHeight);
+    const titleY=titleTop+20;
     starX=w/2;
     const shellHeight=shell.offsetHeight;
     const shellHalf=shell.offsetWidth/2;
     const quietWidth=min(starX*.58,shellHalf+16);
     starY=top+shellHeight/2;
     const rowY=top+shell.offsetHeight+27;
-    // Freeze the original 1920 × 929 composition. The viewport only
-    // changes the uniform magnification, never the shape of the orbit.
-    const wallTop=min(h,max(h-132,top+dock.offsetHeight+85));
-    orbitScale=max(w/field.width,starY/135,(wallTop-starY)/175);
+    // Fit both sides of the field even when a tall viewport has a narrow stage.
+    // Pin the two halves at the editor and keep the lower crest above the cards.
+    const scaleX=w/field.width;
+    upperScale=starY/135;
+    lowerScale=max(1,wallStart-starY-22)/164;
     if(!powerMap)prepareFlow();
     // Light ink needs a slightly wider shoulder on the pale background.
     const radius=dark?1:2;
@@ -412,7 +412,7 @@
       const q=rand(),letter=ramp.length+Math.floor(rand()*letters.length);
       // Advance past the two former decoration samples to preserve the ribbon pattern.
       if(q<.008){rand();rand();}
-      const u=(x-starX)/orbitScale,v=(y-starY)/orbitScale;
+      const u=(x-starX)/scaleX,v=(y-starY)/(y<starY ? upperScale : lowerScale);
       // Widen the diagonal ends around their existing ridges. Sample the
       // same profile for brightness and motion, leaving the glyph grid fixed.
       const along=abs(u)/coreScale;
@@ -515,7 +515,7 @@
     const lift=.62*cos(.39*t),drop=.62*sin(.46*t+.8);
     for(const c of cells){
       if(!c.exposure)continue;
-      const u=(c.x-starX)/starX,v=(c.y-starY)/(orbitScale*135);
+      const u=(c.x-starX)/starX,v=(c.y-starY)/(135*(c.y<starY ? upperScale : lowerScale));
       const bend=.05*sin(5*v+3*u+.9*t)+.045*cos(13*u-2*v-.64*t);
       const height=v-.12*sin(8*u+.76*t);
       const a=((u+left+bend)/(.51+.13*pulse))**2+((height-lift)/.94)**2;
@@ -619,25 +619,17 @@
   function paint(t){
     ctx.clearRect(0,0,w,h);
     const head=sweep(t);
-    // Lift the pale opening shoulders only. Leave contacts and the exit untouched.
+    // Lift only the pale opening shoulders.
     const opening=dark ? 0 : 1-smooth((t-.90)/.65);
     const elapsed=max(0,(t-hold)/(cycle-hold));
     const tail=sweepDuration*easeIn(elapsed);
     // Constant projected speed through the join, including the last visible pixels.
     const remaining=retreatLength*min(1,max(0,(cycle-t)/(cycle-retreatStart)));
-    // Only the rim gathers. Each background glyph leaves on its own path.
-    const gather=smooth((t-cycle+gatherDuration)/gatherDuration);
-    edgeLight.gather(gather);
     const clock=flowSpeed*waveDensity*t*2*Math.PI/glyphPeriod;
     const glyphPhase=t*2*Math.PI*10/glyphPeriod;
-    // Find the leading bright glyph on the actual input boundary, including after resizing.
     const breakup=scatterTime===null ? null : scatterAt(scatterTime);
     const sources=breakup && !fragments ? breakupSources() : null;
     if(sources)fragments=[];
-    const panel=!breakup && contacts.size<2 && canShowRim() && mount.querySelector('.home-panel');
-    const box=panel && panel.getBoundingClientRect();
-    const bounds=box && canvas.getBoundingClientRect();
-    const hits={};
     const visible=breakup && !sources && breakup.blend===1 ? [] : cells;
     for(const c of visible){
       const distance=(remaining-c.along)/retreatFeather;
@@ -660,20 +652,8 @@
         fragments.push({cell:c,source,right,brightness:min(1,contrast),vx,vy});
       }
       stamp(c,min(1,contrast),glyphPhase,body,breakup ? 1-breakup.blend : 1);
-      if(!box || light<=.075)continue;
-      const x=c.x+bounds.left-box.left,y=c.y+bounds.top-box.top;
-      const side=y<box.height/2 ? 'top' : 'bottom';
-      if(contacts.has(side) || (hits[side] && light<=hits[side].light))continue;
-      const dx=min(x,box.width-x),dy=min(y,box.height-y);
-      if(dx<0 || dy<0 || dy>span*.75)continue;
-      if(dx<20 && Math.hypot(20-dx,20-dy)>20)continue;
-      hits[side]={light,x:x/box.width};
     }
     if(breakup)paintBreakup(breakup);
-    for(const side of Object.keys(hits)){
-      contacts.add(side);
-      edgeLight.contact(hits[side].x,side==='top' ? 0 : 1);
-    }
     ctx.globalAlpha=1;
     window.renderComposerLens?.(canvas);
   }
@@ -686,7 +666,6 @@
     last=0;
     breathTime=0;
     clearScene();
-    edgeLight.backgroundCleared();
     request();
   }
   function request(){
@@ -743,7 +722,7 @@
     }
   });
   function resumeIfIdle(){
-    if(canShowRim())edgeLight.resume();
+    if(finished && canShowRim())edgeLight.resume();
   }
   // Suggestions set the component value before the textarea renders.
   composer.addEventListener('input',event=>{

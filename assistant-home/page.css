@@ -118,7 +118,7 @@ html:is(.dark, .theme-dark) .home-shader {
   position: absolute;
   isolation: isolate;
   inset: var(--dock-y, 264px) 0 auto;
-  width: min(740px, 100% - 48px);
+  width: min(740px, 100% - 2 * clamp(32px, 4vw, 48px));
   pointer-events: auto;
 }
 .main[data-scheme="5"] .home-intro .home-composer-mount {
@@ -321,12 +321,12 @@ html.theme-dark .home-title {
 .home-stage .home-credits { padding-left: 8px; }
 .home-stage .home-speed { display: flex; }
 
-@media (max-width: 375px) {
+@media (max-width: 400px) {
   .home-stage .home-tools, .home-stage .home-meta { gap: 4px; }
   .home-stage .home-credits > mai-icon[name="shandian"] { display: none; }
   .home-stage .home-credits { padding: 0 4px; }
 }
-@media (max-width: 344px) {
+@media (max-width: 364px) {
   .home-stage .home-credits, .home-stage .home-credits .home-linkish { font-size: 11px; }
   .home-stage .home-credits { padding-right: 0; }
   .home-stage .home-speed-btn { padding: 0; }
@@ -739,4 +739,23 @@ html:not(.dark, .theme-dark) .home-inspiration .card {
     scrollbar-width: none;
   }
   .home-stage .home-mode { flex: none; white-space: nowrap; }
+}
+
+@media (max-width: 400px) {
+  .home-stage .home-title {font-size: clamp(21px, 6.6vw, 26px);}
+  .home .home-composer-mount .home-suggest {gap: 8px 4px;}
+  .home .home-composer-mount .home-suggest button {padding-inline: 6px;}
+}
+@media (max-width: 360px) {
+  .home .home-composer-mount .home-suggest button {font-size: 11px; padding-inline: 4px;}
+  .home .home-stage .home-panel {padding-inline: 8px;}
+}
+
+@media (max-height: 420px) {
+  .home .home-stage .home-suggest {
+    flex-wrap: nowrap;
+    justify-content: safe center;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
 }
