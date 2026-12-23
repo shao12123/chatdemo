@@ -15,7 +15,7 @@
   const smooth=x=>(x=min(1,max(0,x)),x*x*(3-2*x));
   const origin=182,travel=2.65,hold=1.2,softness=.27;
   const retreatStart=2, retreatFeather=72;
-  let retreatLength=0;
+  let retreatLength=0,openingCells=[];
   let powerMap,progress,trough,coreScale;
   // The reference only supplies colour and silhouette. Motion remains
   // parameterized by the existing pair of elliptical trajectories.
@@ -383,6 +383,7 @@
     let seed=871;
     const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
     cells=[];
+    openingCells=[];
     const title=main.querySelector('.home-title');
     const heading=document.createRange();
     heading.selectNodeContents(title);
@@ -469,11 +470,23 @@
       const id=center<.065 ? source : index;
       const motion=timing(id,u,v,progress[id]*(1-join)+join*(.39+.0022*(79-depth)),
         trough[id]*(1-join)+join*.62);
-      if(motion.outer<1)retreatLength=max(retreatLength,motion.along+retreatFeather);
       // Keep the narrow inner tails for the opening sweep only.
       const gap=max(abs(x-starX)-shellHalf,outside);
       const exposure=smooth((abs(x-starX)-quietWidth)/(starX*.24))*smooth((gap-12)/72);
-      cells.push({x,y,letter,strength,q,feather,edge,exposure,...motion});
+      const cell={x,y,letter,strength,q,feather,edge,exposure,...motion};
+      cells.push(cell);
+      // Rotate only the opening coordinates. Keep glyphs upright and share
+      // the left side's timing, intensity and character seed across each pair.
+      // Take the full upper tip across the centreline to avoid slicing it in half.
+      if(!finished && (abs(u)<55 ? above : x<starX)){
+        const oppositeY=2*starY-y;
+        if(oppositeY<0 || oppositeY>h)continue;
+        // Feather the shared boundary where one side runs out of canvas.
+        const margin=min(starY,h-starY)-abs(y-starY);
+        const opening=margin<32 ? {...cell,strength:strength*smooth(margin/32)} : cell;
+        openingCells.push(opening,{...opening,x:2*starX-x,y:oppositeY});
+        if(motion.outer<1)retreatLength=max(retreatLength,motion.along+retreatFeather);
+      }
     }
     if(finished) {
       if(canBreathe())paintPatches();
@@ -641,7 +654,7 @@
     const breakup=scatterTime===null ? null : scatterAt(scatterTime);
     const sources=breakup && !fragments ? breakupSources() : null;
     if(sources)fragments=[];
-    const visible=breakup && !sources && breakup.blend===1 ? [] : cells;
+    const visible=breakup && !sources && breakup.blend===1 ? [] : openingCells;
     for(const c of visible){
       const distance=(remaining-c.along)/retreatFeather;
       const envelope=coverage(head,tail,distance,c);
@@ -670,6 +683,7 @@
   }
 
   function finish(){
+    openingCells=[];
     scatterTime=fragments=null;
     finished=true;
     cancelAnimationFrame(frame);
