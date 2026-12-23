@@ -421,18 +421,18 @@
     function sampleArm(rear){
       const startRow=rear ? max(0,Math.floor(returnY/dy)) : 0;
       const endRow=rear ? rows : Math.ceil(starY/dy);
+      const run=(2.31*cs-sn)/(cs+2.31*sn);
       for(let j=startRow;j<endRow;j++)for(let i=0;i*dx<starX+60*scale;i++){
-        const x=(i+.5)*dx,y=(j+.5)*dy;
+        const y=(j+.5)*dy;
         const q=rand(),letter=ramp.length+Math.floor(rand()*letters.length);
-        const tx=(x-starX)/scale,ty=(y-top)/scale;
-        // Keep a nonzero diagonal tangent across the shell. Both branches
-        // meet with the same first and second derivatives at the contact.
-        const bend=min(1,max(0,-ty/36));
-        const entry=.54+.46*smooth(bend);
-        const inside=Math.hypot(1,max(0,ty)/10);
-        const tangent=ty*entry/inside;
-        const u=rear ? x/scale-field.width/2 : tx*cs+tangent*sn;
-        const v=rear ? (y-returnY)/scale : tangent*cs-tx*sn-36;
+        // Extend the contact cross-section under the tabs along the incoming
+        // diagonal. Its reflected tip must reach the lower rim on narrow screens.
+        const past=rear ? 0 : max(0,y-top);
+        if(past>panelInset+12)continue;
+        const x=(i+.5+round(past*run/dx))*dx;
+        const tx=(x-starX-past*run)/scale,ty=(y-top-past)/scale;
+        const u=rear ? x/scale-field.width/2 : tx*cs+ty*sn;
+        const v=rear ? (y-returnY)/scale : ty*cs-tx*sn-36;
         if(rear ? (u>=0 || v<0) : (u>60 || v>=0))continue;
         const outside=max(top-y,y-bottom);
         // Widen the diagonal ends around their existing ridges. Sample the
@@ -465,12 +465,9 @@
         // Limit the bridge to the centre so it never cuts the outer ribbons.
         const join=smooth((79-depth)/20)*smooth((175-abs(u))/60);
         if(join){
-          // Measure the falloff normal to the curved centreline. As the
-          // horizontal motion stops, the same x spread would balloon at the rim.
-          const slope=ty>0 ? .54/inside**3 : entry+.46*6*bend*bend*(1-bend);
-          const normal=Math.hypot(cs+2.31*sn,(sn-2.31*cs)*slope);
+          // Taper only the width, keeping the centreline straight.
           const taper=.72+.28*smooth(-ty/24);
-          const spread=max(3.5/scale,15*normal/Math.hypot(1,2.31)*taper);
+          const spread=max(3.5/scale,15*taper);
           const offset=(Math.sign(v)*u-2.31*(depth-36))/spread;
           const bridge=rear ? 0 : .76*Math.exp(-.5*offset*offset)*smooth((depth-20)/14);
           power+=join*(bridge-power);
@@ -483,7 +480,7 @@
         const clear=smooth(Math.hypot(max(0,abs(x-starX)-titleHalf+3)/20,max(0,abs(y-titleY)-10)/13));
         const controls=smooth(max((abs(x-starX)-300)/50,(abs(y-rowY)-13)/20));
         const seam=rear ? smooth(depth/18) : smooth((60-u)/32);
-        const tip=rear ? 1 : 1-smooth((y-top+8)/(panelInset+20));
+        const tip=rear ? 1 : 1-smooth(past/(panelInset+12));
         // Feather the outer ridge along its curvature before the texture ends.
         // Keep its faint fringe all the way to the stage edge.
         const edgeDistance=x/scale;
