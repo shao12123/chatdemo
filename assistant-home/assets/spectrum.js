@@ -376,7 +376,7 @@
     const extra=min(titleTop,rx*.32);
     const height=base-titleTop+extra;
     // Shorten only the fade above the heading, keeping the star geometry intact.
-    const fadeHeight=max(1,extra*.76);
+    const fadeHeight=max(1,extra*.54);
     const power=.60;
     starClip=new Path2D();
     starClip.rect(cx-rx,base-height,2*rx,height);
