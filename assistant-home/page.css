@@ -852,7 +852,3 @@ html:not(.dark, .theme-dark) .home-inspiration .card {
 html:is(.dark, .theme-dark) .main[data-scheme]:not([data-scheme="2"]) {
   background: var(--bg-color-page);
 }
-
-html:is(.dark, .theme-dark) .sidebar .home-upgrade-wrap {
-  --sidebar-upgrade-card: linear-gradient(106.73deg, var(--color-white-1) 0%, #fef4ff 100%);
-}
