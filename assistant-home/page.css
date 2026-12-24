@@ -148,12 +148,14 @@ html:is(.dark, .theme-dark) .home-shader {
   align-items: center;
   gap: 4px;
   line-height: 36px;
-  color: var(--mono-muted);
+  color: var(--text-color-secondary);
   text-decoration: none;
   font-size: 14px;
   opacity: var(--section-opacity, 1);
 }
-.home-community:hover, .home-community:focus-visible { color: var(--mono-ink); }
+.home-community:hover, .home-community:focus-visible { color: var(--text-color-primary); }
+html:is(.dark, .theme-dark) .home-community:hover,
+html:is(.dark, .theme-dark) .home-community:focus-visible { color: var(--mono-ink); }
 .home-inspiration .wall:not(.expanded) { touch-action: pan-y; cursor: auto; }
 .home-inspiration .wall.expanded { touch-action: pinch-zoom; }
 .home-inspiration .wall { transform-origin: 50% 0; }
@@ -236,7 +238,7 @@ html:is(.dark,.theme-dark) .home-stage { --shade-tone: 0 0 0; }
 
 .home-title {
   margin: 0 0 30px;
-  color: var(--mono-ink);
+  color: var(--text-color-primary);
   font-size: 28px;
   font-weight: 500;
   line-height: 40px;
@@ -374,7 +376,7 @@ html:not(.dark, .theme-dark) :where(.main[data-scheme]) .home .home-panel:focus-
 
 .home-section {
   margin: 0 0 24px;
-  color: var(--composer-home-mode-fg-hover);
+  color: var(--text-color-primary);
   font-size: 16px;
   font-weight: 600;
   line-height: 36px;
@@ -484,26 +486,55 @@ body {
   --composer-home-shell-bg: var(--mono-raised);
   --composer-home-shell-border: var(--mono-line);
   --composer-home-shell-shadow: var(--mono-shadow);
-  --composer-home-panel-bg: var(--mono-panel);
-  --composer-home-mode-on-bg: var(--mono-panel);
+  --composer-home-panel-bg: #fff;
+  --composer-home-mode-on-bg: #fff;
   --composer-home-mode-on-shadow: var(--mono-depth);
-  --composer-home-mode-fg: var(--mono-muted);
-  --composer-home-mode-fg-hover: var(--mono-ink);
-  --composer-home-placeholder: color-mix(in srgb, var(--mono-ink) 48%, var(--mono-panel));
-  --composer-home-suggest-fg: var(--mono-muted);
+  --composer-home-mode-fg: rgb(0 0 0 / 60%);
+  --composer-home-mode-fg-hover: rgb(0 0 0 / 90%);
+  --composer-home-placeholder: rgb(0 0 0 / 30%);
+  --composer-home-suggest-fg: rgb(0 34 83 / 60%);
   --composer-home-suggest-hover: var(--mono-ink);
   --composer-home-credits-bg: var(--mono-raised);
   --composer-home-credits-border: var(--mono-line);
   --composer-send-fill: var(--mono-ink);
-  --chat-composer-plus-foreground: var(--mono-ink);
-  --chat-file-ppt-foreground: var(--mono-ink);
+  --chat-composer-plus-foreground: #333333;
+  --chat-file-ppt-foreground: var(--text-color-primary);
   --chat-surface: var(--mono-panel);
   --chat-composer-border: var(--mono-line);
+  --sidebar-canvas: #ffffff;
+  --sidebar-gradient: linear-gradient(
+    180deg,
+    rgba(248, 250, 255, 0.8) 0%,
+    rgba(234, 242, 255, 0.8) 53.846%,
+    rgba(234, 242, 255, 0.8) 60.577%,
+    rgba(243, 243, 255, 0.8) 100%
+  );
+  --sidebar-foreground: #090b0e;
+  --sidebar-nav-fg: #5e6063;
+  --sidebar-muted-label: #858e9c;
 }
 
-.home-dialog { color: var(--mono-ink); }
+html:is(.dark, .theme-dark) body {
+  --composer-home-panel-bg: var(--background);
+  --composer-home-mode-on-bg: #292b2e;
+  --composer-home-mode-fg: rgb(255 255 255 / 60%);
+  --composer-home-mode-fg-hover: var(--mono-ink);
+  --composer-home-placeholder: rgb(255 255 255 / 35%);
+  --composer-home-suggest-fg: rgb(255 255 255 / 55%);
+  --chat-composer-plus-foreground: var(--mono-ink);
+  --chat-file-ppt-foreground: var(--mono-ink);
+  --sidebar-canvas: var(--bg-color-page);
+  --sidebar-gradient: none;
+  --sidebar-foreground: var(--mono-ink);
+  --sidebar-nav-fg: #b8bcc4;
+  --sidebar-muted-label: #858e9c;
+}
+
+html:not(.dark, .theme-dark) .app { color: var(--text-color-primary); }
+.home-dialog { color: var(--text-color-primary); }
+html:is(.dark, .theme-dark) .home-dialog { color: var(--mono-ink); }
 .home-send, .home-use { color: var(--mono-paper); }
-.home-dialog-card { background: var(--mono-panel); }
+.home-dialog-card { background: var(--bg-color-container); }
 .home-card img { border-color: var(--mono-line); }
 .home-chip img,
 .home-credits > mai-icon, .home-plus, .home-speed, .home-suggest mai-icon,
@@ -520,7 +551,7 @@ body {
   --glass-soft-shadow: transparent;
   --composer-home-shell-border: var(--glass-clear);
   --composer-home-shell-shadow: 0 8px 24px -8px var(--glass-soft-shadow);
-  --composer-home-mode-on-bg: rgb(from var(--mono-ink) r g b / 7%);
+  --composer-home-mode-on-bg: #fff;
   --composer-home-mode-on-shadow: none;
 }
 
@@ -528,12 +559,12 @@ html:is(.dark, .theme-dark) :where(.main[data-scheme]) .home .home-composer {
   --glass-base: rgb(from var(--mono-raised) r g b / 56%);
   --glass-sheen: rgb(from var(--color-white-1) r g b / 7%);
   --glass-soft-shadow: rgb(from var(--color-black) r g b / 24%);
-  --composer-home-panel-bg: color-mix(in srgb, var(--mono-paper) 82%, var(--mono-panel));
-  --composer-home-mode-on-bg: rgb(255 255 255 / 10%);
+  --composer-home-panel-bg: var(--background);
+  --composer-home-mode-on-bg: #292b2e;
 }
 
 :where(.main[data-scheme]) .home .home-mode.is-on {
-  color: var(--mono-ink);
+  color: var(--composer-home-mode-fg-hover);
   font-weight: 500;
 }
 
@@ -554,7 +585,7 @@ html:is(.dark, .theme-dark) :where(.main[data-scheme]) .home .home-mode.is-on {
   html:not(.dark, .theme-dark) :where(.main[data-scheme]) .home .home-composer {
     --glass-base: rgb(from var(--glass-surface) r g b / 68%);
     --glass-sheen: rgb(255 255 255 / 48%);
-    --composer-home-shell-shadow: 0 0 0 1px rgb(20 24 38 / 4%);
+    --composer-home-shell-shadow: 0 0 0 1px rgb(16 24 40 / 5%);
   }
 
   html:is(.dark, .theme-dark) :where(.main[data-scheme]) .home .home-panel {
@@ -571,12 +602,12 @@ html:is(.dark, .theme-dark) :where(.main[data-scheme]) .home .home-mode.is-on {
     inset: -1px;
     z-index: -1;
     border-radius: var(--chat-composer-radius);
-    background: #fafafa;
+    background: #fff;
     pointer-events: none;
   }
 
   html:is(.dark, .theme-dark) :where(.main[data-scheme]) .home .home-composer::before {
-    background: #131313;
+    background: var(--background);
   }
   html:is(.dark, .theme-dark) :where(.main[data-scheme]) .home .home-composer::after { content: none; }
 
@@ -811,4 +842,17 @@ html:not(.dark, .theme-dark) .home-inspiration .card {
   .app:has(.home-stage) > [data-partial="toolbar"] { flex-basis: 40px; }
   .app:has(.home-stage) .sidebar { height: 40px; }
   .app:has(.home-stage) .sidebar-org { min-height: 40px; padding-block: 0; }
+}
+
+/* 色彩规范落点。主色、纸色、积分条和未登记描边保持原样。 */
+.home-suggest {
+  --suggest-text: var(--composer-home-suggest-fg);
+}
+
+html:is(.dark, .theme-dark) .main[data-scheme]:not([data-scheme="2"]) {
+  background: var(--bg-color-page);
+}
+
+html:is(.dark, .theme-dark) .sidebar .home-upgrade-wrap {
+  --sidebar-upgrade-card: linear-gradient(106.73deg, var(--color-white-1) 0%, #fef4ff 100%);
 }
