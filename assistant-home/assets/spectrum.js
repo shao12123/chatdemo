@@ -581,6 +581,7 @@
     return c.floor+(1-c.floor)*crest*crest;
   }
   let glyphTime=0, impact=null;
+  let starOffset=0, starVisibility=1, starMoved=false;
   // The wave owns the render clock while it pushes the visible ribbons away.
   main.addEventListener('send-front',event=>{
     if(!finished)return;
@@ -608,11 +609,13 @@
     window.renderComposerLens?.(canvas);
   }
   function drawStar(){
-    const gain=dark ? .38 : .42;
+    starMoved=false;
+    const gain=(dark ? .38 : .42)*starVisibility;
     const progress=min(1,glyphTime/revealSeconds);
     const softness=.30;
     const front=(1+softness)*progress;
     ctx.save();
+    ctx.translate(0,starOffset);
     if(!impact)ctx.clip(starClip);
     for(const c of cells){
       const reveal=progress===1 ? 1 : smooth((front-c.radius)/softness);
@@ -632,7 +635,7 @@
   function paintStarGlyph(c,level,phase,opacity,x,y){
     if(impact){
       const {x0,y0,radius,k,bend}=impact;
-      const dx=x-x0,dy=y-y0,r=Math.hypot(dx,dy);
+      const dx=x-x0,dy=y+starOffset-y0,r=Math.hypot(dx,dy);
       const passed=radius-r-bend(Math.atan2(dy,dx));
       // Keep neighbouring rows separated. Matching the full front speed
       // collapses every overtaken row onto the same bright contour.
@@ -670,6 +673,12 @@
       build();
       resumeIfIdle();
     }
+  });
+  home.addEventListener('composer-motion',({detail})=>{
+    starOffset=detail.offsetY;
+    starVisibility=detail.visibility;
+    // Follow scrolling at display refresh rate even between glyph updates.
+    starMoved=true;
   });
   home.addEventListener('cards-over-input',event=>{
     away=event.detail;
@@ -794,7 +803,7 @@
     if(finished){
       if(impact || !canShowStar()){last=0;return;}
       if(!last)last=now;
-      if(glyphTime<revealSeconds || now-last>=40){
+      if(starMoved || glyphTime<revealSeconds || now-last>=40){
         glyphTime+=min(.1,(now-last)/1000);
         last=now;
         paintStar();

@@ -38,7 +38,7 @@
     stage.style.setProperty('--shell-height', shellHeight + 'px');
     stage.style.setProperty('--suggest-opacity', Math.max(0, 1 - p * 4));
     stage.classList.toggle('hide-suggestions', p >= .25);
-    // Only the editor moves down. Keep its resting center for the background.
+    // Keep the opening ribbons anchored to the resting center.
     if (t === 0 || !stage.style.getPropertyValue('--scene-center-y')) {
       stage.style.setProperty('--scene-center-y', (start + shellHeight / 2) + 'px');
     }
@@ -50,7 +50,12 @@
     const wallY = wallStart*(1-p) + range*t*(1-t)*(t-.4*(1-t));
     stage.style.setProperty('--wall-y', wallY + 'px');
     // The first card row is anchored to the wall's top edge.
-    const meetsInput = wallY <= dockY + inputBottom;
+    const gap = wallY - dockY - inputBottom;
+    const initialGap = wallStart - start - inputBottom;
+    home.dispatchEvent(new CustomEvent('composer-motion', {
+      detail: {offsetY: dockY - start, visibility: ease(gap / Math.max(1, initialGap))}
+    }));
+    const meetsInput = gap <= 0;
     if (meetsInput !== overlapping) {
       overlapping = meetsInput;
       home.dispatchEvent(new CustomEvent('cards-over-input', {detail: overlapping}));
