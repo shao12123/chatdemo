@@ -394,8 +394,6 @@
       .ai-face-rig, .ai-spin { animation: none; }
       .ai-face-features { transition: none; }
     }
-    .hover-tip { position: fixed; z-index: 90; display: none; max-width: 220px; padding: 2px 12px; border: 1px solid #e3e4e7; border-radius: 8px; background: var(--card); color: #000; font-size: 12px; line-height: 20px; box-shadow: 0 2px 2px rgba(0, 0, 0, .02), 0 4px 8px rgba(0, 0, 0, .08); pointer-events: none; white-space: nowrap; }
-    .hover-tip.show { display: block; }
     .qnav { position: absolute; top: 0; right: 14px; bottom: 0; width: 28px; z-index: 6; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .2s ease, visibility 0s linear .2s; }
     .qnav.show { opacity: 1; visibility: visible; transition: opacity .2s ease; }
     .qnav-rail { position: absolute; top: 50%; right: 0; padding: 6px 0 6px 12px; transform: translateY(-50%); pointer-events: auto; cursor: pointer; transition: opacity .16s ease; }
@@ -445,7 +443,6 @@
     html.theme-dark .exec-list { background: var(--bg-color-secondarycontainer); }
     html.theme-dark .exec-item:not(:last-child)::before { background: var(--component-border); }
     html.theme-dark .msg-act:hover, html.theme-dark .conv:hover, html.theme-dark .hist-fold:hover, html.theme-dark .new-chat:hover { background: var(--bg-color-secondarycontainer); color: var(--ink); }
-    html.theme-dark .hover-tip { background: var(--bg-color-secondarycontainer); border-color: var(--component-border); color: var(--ink); }
     html.theme-dark .qnav-card { background: var(--bg-color-secondarycontainer); border-color: var(--component-border); }
     html.theme-dark .qnav-row.is-peek { background: var(--bg-color-secondarycontainer); }
     html.theme-dark .qnav-row:hover, html.theme-dark .qnav-row.is-current { color: var(--ink); }
@@ -550,7 +547,7 @@
   <header class="demo-toolbar" aria-label="演示工具栏">
     <div class="demo-toolbar-title">重新生成</div>
     <div class="demo-toolbar-actions">
-      <span class="demo-version" id="demoVersion" title="以仓库 version.json 为准">版本读取中…</span>
+      <span class="demo-version" id="demoVersion">版本读取中…</span>
       <div class="theme-switch" id="themeSwitch" role="group" aria-label="浅色深色"><button type="button" data-theme-mode="light" aria-pressed="true">浅色</button><button type="button" data-theme-mode="dark" aria-pressed="false">深色</button></div>
       <div class="dn-switch" id="dnSwitch" role="group" aria-label="预览或说明模式"><button type="button" data-dn-mode="preview" aria-pressed="true">预览</button><button type="button" data-dn-mode="notes" aria-pressed="false">说明</button></div>
     </div>
@@ -560,23 +557,23 @@
       <div class="org">
         <span class="org-mark" aria-hidden="true">魔</span>
         <span class="org-name">魔叮智能</span>
-        <button class="icon-btn" id="collapse" type="button" data-tip="收起导航" aria-label="收起导航">
+        <button class="icon-btn" id="collapse" type="button" aria-label="收起导航">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h16"/></svg>
         </button>
       </div>
       <div class="sidebar-scroll">
         <nav class="nav" aria-label="主导航">
           <ul id="primaryNav">
-            <li><button class="nav-item active" type="button" data-tip="Chat" aria-label="Chat" aria-current="page"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/></svg><span>Chat</span></button></li>
-            <li><button class="nav-item" type="button" data-tip="仪表盘" aria-label="仪表盘"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg><span>仪表盘</span></button></li>
-            <li><button class="nav-item" type="button" data-tip="我的任务" aria-label="我的任务"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l2 2 4-4"/><path d="M9 12l2 2 4-4"/><path d="M9 18l2 2 4-4"/><path d="M4 6h1M4 12h1M4 18h1"/></svg><span>我的任务</span></button></li>
-            <li><button class="nav-item" type="button" data-tip="消息通知" aria-label="消息通知"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 7 3 7H3s3 0 3-7"/><path d="M10 19a2 2 0 0 0 4 0"/></svg><span>消息通知</span><svg class="nav-caret" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></li>
-            <li><button class="nav-item" type="button" data-tip="定时任务" aria-label="定时任务"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>定时任务</span></button></li>
-            <li><button class="nav-item" type="button" data-tip="会议" aria-label="会议"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 10l5-3v10l-5-3"/><rect x="3" y="7" width="12" height="10" rx="2"/></svg><span>会议</span></button></li>
-            <li><button class="nav-item" type="button" data-tip="日历" aria-label="日历"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 11h18"/></svg><span>日历</span></button></li>
-            <li><button class="nav-item" type="button" data-tip="云文档" aria-label="云文档"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg><span>云文档</span></button></li>
-            <li><button class="nav-item" type="button" data-tip="数据库" aria-label="数据库"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg><span>数据库</span></button></li>
-            <li><button class="nav-item" type="button" data-tip="应用 &amp; 资源" aria-label="应用与资源"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>应用 &amp; 资源</span><svg class="nav-caret" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></li>
+            <li><button class="nav-item active" type="button" aria-label="Chat" aria-current="page"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/></svg><span>Chat</span></button></li>
+            <li><button class="nav-item" type="button" aria-label="仪表盘"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg><span>仪表盘</span></button></li>
+            <li><button class="nav-item" type="button" aria-label="我的任务"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l2 2 4-4"/><path d="M9 12l2 2 4-4"/><path d="M9 18l2 2 4-4"/><path d="M4 6h1M4 12h1M4 18h1"/></svg><span>我的任务</span></button></li>
+            <li><button class="nav-item" type="button" aria-label="消息通知"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 7 3 7H3s3 0 3-7"/><path d="M10 19a2 2 0 0 0 4 0"/></svg><span>消息通知</span><svg class="nav-caret" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></li>
+            <li><button class="nav-item" type="button" aria-label="定时任务"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>定时任务</span></button></li>
+            <li><button class="nav-item" type="button" aria-label="会议"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 10l5-3v10l-5-3"/><rect x="3" y="7" width="12" height="10" rx="2"/></svg><span>会议</span></button></li>
+            <li><button class="nav-item" type="button" aria-label="日历"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 11h18"/></svg><span>日历</span></button></li>
+            <li><button class="nav-item" type="button" aria-label="云文档"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg><span>云文档</span></button></li>
+            <li><button class="nav-item" type="button" aria-label="数据库"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg><span>数据库</span></button></li>
+            <li><button class="nav-item" type="button" aria-label="应用与资源"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>应用 &amp; 资源</span><svg class="nav-caret" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></li>
           </ul>
         </nav>
         <div class="sidebar-group" data-group="history">
@@ -616,7 +613,7 @@
     <section class="chat panel main" id="main">
       <div class="main-head">
         <span id="convTitle">新对话</span>
-            <button type="button" id="reset" data-tip="恢复初始对话">重置</button>
+            <button type="button" id="reset">重置</button>
       </div>
           <div class="thread-host"><div class="thread" id="thread"></div></div>
           <form class="composer" id="composer"><div id="chips" hidden></div>
@@ -1041,36 +1038,8 @@
       return `<div class="think paper-think${working ? "" : " done"}${turn.open ? " open" : ""}">${head}${body}</div>`;
     }
     function routeActBtn(act, label, icon, i, on) {
-      return `<button class="msg-act${on ? " on" : ""}" type="button" data-rt-act="${act}" data-rt-i="${i}" data-tip="${label}" aria-label="${label}"${on === undefined ? "" : ` aria-pressed="${on ? "true" : "false"}"`}>${icon}</button>`;
+      return `<button class="msg-act${on ? " on" : ""}" type="button" data-rt-act="${act}" data-rt-i="${i}" aria-label="${label}"${on === undefined ? "" : ` aria-pressed="${on ? "true" : "false"}"`}>${icon}</button>`;
     }
-    const hoverTip = document.createElement("div");
-    hoverTip.className = "hover-tip";
-    document.body.appendChild(hoverTip);
-    function placeTip(host) {
-      const text = host.dataset.tip;
-      if (!text) { hoverTip.classList.remove("show"); return; }
-      hoverTip.textContent = text;
-      hoverTip.classList.add("show");
-      const rect = host.getBoundingClientRect();
-      const width = hoverTip.offsetWidth;
-      const height = hoverTip.offsetHeight;
-      let left = rect.left + rect.width / 2 - width / 2;
-      left = Math.max(8, Math.min(left, window.innerWidth - width - 8));
-      let top = rect.bottom + 4;
-      if (top + height > window.innerHeight - 8) top = rect.top - height - 4;
-      hoverTip.style.left = left + "px";
-      hoverTip.style.top = top + "px";
-    }
-    document.addEventListener("mouseover", event => {
-      const host = event.target.closest("[data-tip]");
-      if (host) placeTip(host);
-    });
-    document.addEventListener("mouseout", event => {
-      const host = event.target.closest("[data-tip]");
-      if (!host || host.contains(event.relatedTarget)) return;
-      hoverTip.classList.remove("show");
-    });
-    document.addEventListener("scroll", () => hoverTip.classList.remove("show"), true);
     const el = id => document.getElementById(id);
     const thread = el("thread"), input = el("prompt"), send = el("send");
     const sendIcon = send.innerHTML;
@@ -1133,11 +1102,11 @@
       const bytes=artifactFile(turn).size;
       const size=bytes<1024?bytes+' B':(bytes/1024).toFixed(1)+' KB';
       return `<div class="result" data-artifact-card>
-        <button class="result-open" type="button" data-version="${turn.version}" aria-pressed="false" title="${name}">
+        <button class="result-open" type="button" data-version="${turn.version}" aria-pressed="false">
           <span class="result-icon"><svg width="16" height="16" aria-hidden="true"><use href="#file-daima-wenjian"/></svg></span>
           <span class="result-copy"><span class="result-title">${name}</span><span class="result-size">${size}</span></span>
         </button>
-        <button class="result-download" type="button" data-download="${turn.version}" aria-label="下载文件" data-tip="下载文件">
+        <button class="result-download" type="button" data-download="${turn.version}" aria-label="下载文件">
           <svg width="14" height="14" aria-hidden="true"><use href="#file-xiazai"/></svg>
         </button>
       </div>`;
@@ -1151,13 +1120,13 @@
         <div class="msg-edit-foot"><button class="attach" aria-label="添加附件">＋</button><button class="cancel">取消</button><button class="confirm">发送</button></div></div>`;
       // 保留 t.text 作为重跑输入，引用取自用户实际点击的那一条 AI 回复。
       const original=t.source&&turns.find(item=>item.ready&&item.version===t.source);
-      const quote=original?`<button type="button" class="reference" data-source="${t.source}" data-tip="查看原回复" aria-label="查看 MoreAI 的 V${t.source} 原回复">
+      const quote=original?`<button type="button" class="reference" data-source="${t.source}" aria-label="查看 MoreAI 的 V${t.source} 原回复">
         <span class="reference-meta">回复 MoreAI · V${t.source}</span>
         <span class="reference-excerpt">${esc(original.lead)}</span>
       </button>`:'';
       const content=t.source?'<span class="reply-text">重新生成</span>':esc(t.text)+fileHtml(t.attachments);
       const bubble=`<div class="msg user${quote?' with-quote':''}" data-uidx="${i}">${quote}${content}</div>`;
-      const action=(key,label)=>`<button class="msg-act" data-action="${key}" data-index="${i}" data-tip="${label}" aria-label="${label}">${iconSvg(key)}</button>`;
+      const action=(key,label)=>`<button class="msg-act" data-action="${key}" data-index="${i}" aria-label="${label}">${iconSvg(key)}</button>`;
       return bubble+`<div class="msg-actions user-actions"><span class="msg-time">${feedTime(t.at)}</span>${action('copy','复制')}${busy||t.source||!t.text?'':action('edit','编辑')}</div>`;
     }
     function replyHtml(turn,i){
@@ -1168,7 +1137,6 @@
         (turn.ready?`<div class="msg-actions">${acts}<span class="msg-time">${feedTime(turn.answerAt)}</span></div>`:'');
     }
     function render(scroll=false){
-      hoverTip.classList.remove('show');
       thread.innerHTML='<div class="messages-inner">'+turns.map((t,i)=>userHtml(t,i)+
         (t.paused?`<div class="paused">${aiFaceHtml('idle')} MoreAI · 已停止生成 ${i===turns.length-1?'<button class="resume">继续生成</button>':''}</div>`:
           routeThinkHtml(t,i)+(t.done?replyHtml(t,i):''))).join('')+'</div>';
@@ -1183,8 +1151,7 @@
     function syncSend(){
       const resume=turns.at(-1)?.paused&&!input.value.trim()&&!files.length;
       send.disabled=!!draft||(!busy&&!resume&&!input.value.trim()&&!files.length);
-      send.dataset.tip=busy?'停止':resume?'继续生成':'发送';
-      send.setAttribute('aria-label',send.dataset.tip);
+      send.setAttribute('aria-label',busy?'停止':resume?'继续生成':'发送');
       send.innerHTML=busy?'<span>■</span>':resume?'<span>▶</span>':sendIcon;
       el('chips').hidden=!files.length;
       el('chips').innerHTML=fileHtml(files,true);
@@ -1321,7 +1288,6 @@
     el("collapse").onclick=()=>{
       const collapsed=el("sidebar").classList.toggle("collapsed");
       const label=collapsed?"展开导航":"收起导航";
-      el("collapse").dataset.tip=label;
       el("collapse").setAttribute("aria-label",label);
     };
     document.getElementById("historyToggle")?.addEventListener("click", () => {
@@ -1345,7 +1311,7 @@
     el("historyCount").textContent="1";
     el("sessionList").innerHTML=`<li class="session active" data-conv="regen">
       <button class="session-title" type="button">山野旅行官网设计</button>
-      <button class="more" type="button" data-tip="更多" aria-label="更多操作">···</button>
+      <button class="more" type="button" aria-label="更多操作">···</button>
     </li>`;
     document.querySelector(".session-title").onclick=()=>selectSession("regen");
     const actions=el("sessionActions");
@@ -1478,7 +1444,7 @@
           <button class="dn-close" type="button" data-dn-close aria-label="关闭说明面板"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="m4 4 8 8m0-8-8 8"/></svg></button>
         </div>
         <div class="dn-panel-tools">
-          <button class="act-primary" type="button" data-dn-file data-tip="选择当前这个 HTML 文件，把修改写进去">保存到文件</button>
+          <button class="act-primary" type="button" data-dn-file>保存到文件</button>
           <button class="act-secondary" type="button" data-dn-export>导出 HTML</button>
           <button class="act-secondary" type="button" data-dn-backup>复制备份</button>
         </div>
@@ -1729,10 +1695,8 @@
         if (!res.ok) throw new Error(String(res.status));
         const data = await res.json();
         el.innerHTML = `版本 <b>${esc(data.version || "")}</b> · ${esc(data.updatedAt || "")}<a href="./#demo">入口</a>`;
-        el.title = data.note ? String(data.note) : "以仓库 version.json 为准";
       } catch (err) {
         el.textContent = "本地打开 · 无版本戳";
-        el.title = "请通过入口页的 http(s) 地址打开，才能核对仓库版本";
       }
     }
     function setTheme(mode) {
