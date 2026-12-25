@@ -663,9 +663,7 @@
     .quick{display:flex;gap:6px;margin:8px 20px 12px;flex-wrap:wrap}
     .quick button{font-size:12px;line-height:20px;border:1px solid var(--border);border-radius:15px;padding:3px 10px;color:var(--sub)}
     .quick button:hover{color:var(--brand);border-color:var(--brand)}
-    .manual-version{display:flex;flex-direction:column;gap:6px;align-items:flex-start;min-width:0;margin:4px 0}
-    .manual-meta{display:flex;align-items:center;gap:10px;font-size:12px;line-height:20px;color:var(--sub)}
-    .manual{color:var(--brand);font-size:inherit}
+    .manual{color:var(--brand);font-size:12px;line-height:22px;margin-left:6px}
     .manual:hover{text-decoration:underline}
     #showChat,#openDoc{display:none}
     #stage.no-doc #openDoc{display:inline-block;color:var(--brand);font-size:13px;margin-left:auto}
@@ -1132,11 +1130,11 @@
       </div>`;
     }
     function replyHtml(turn,i){
-      const acts = routeActBtn("copy", "复制", iconSvg("copy"), i) + routeActBtn("redo", "重新生成", iconSvg("refresh"), i) + routeActBtn("like", "赞", THUMB_UP, i, turn.feedback === "like") + routeActBtn("dislike", "踩", THUMB_DOWN, i, turn.feedback === "dislike") + routeActBtn("share", "分享", iconSvg("share"), i);
+      const acts = routeActBtn("copy", "复制", iconSvg("copy"), i) + (turn.manual ? "" : routeActBtn("redo", "重新生成", iconSvg("refresh"), i)) + routeActBtn("like", "赞", THUMB_UP, i, turn.feedback === "like") + routeActBtn("dislike", "踩", THUMB_DOWN, i, turn.feedback === "dislike") + routeActBtn("share", "分享", iconSvg("share"), i);
 
       return `<div class="msg rt-reply"><p class="rt-lead">${esc(turn.lead.slice(0,turn.length))}</p>
         ${turn.ready?artifactCard(turn):''}</div>`+
-        (turn.ready?`<div class="msg-actions">${acts}<span class="msg-time">${feedTime(turn.answerAt)}</span></div>`:'');
+        (turn.ready?`<div class="msg-actions">${acts}${turn.manual?`<button class="manual" data-manual="${i}">查看更改</button>`:""}<span class="msg-time">${feedTime(turn.answerAt)}</span></div>`:'');
     }
     const activeId="word-history",storageKey="chatdemo.word-history.1";
     const titleBox=el('docTitle'),bodyBox=el('bodyText'),page=el('scrollPage'),stage=el('stage');
@@ -1429,29 +1427,26 @@
     el('download').onclick=()=>{if(selected<0)saveDraft();download(selected<0?versions.length-1:selected)};
     function artifactName(turn){return filename(turn.version-1)}
     function artifactFile(turn){return docx(versions[turn.version-1])}
+    // 从版本快照构建对话，兼容之前没有 prompt 和 lead 的人工保存记录。
+    function versionTurn(v,i){
+      const version=i+1;
+      const base={version,answerAt:v.at,ready:true,done:true,hopped:true,shown:2};
+      if(v.ai)return {...base,text:v.prompt,at:v.at-16000,started:v.at-16000,elapsed:16000,lead:v.lead,
+        steps:[{t:'理解写作需求',n:v.prompt},{t:'写入 Word 文档',n:filename(i)}]};
+      const text=v.restored?'恢复到 V'+v.restored+'。':i===1?'我改了开头和事故发生的时间，帮我保存这一版。':'保存我对文档的修改。';
+      const lead=v.restored?'已恢复 V'+v.restored+' 的内容，并另存为 V'+version+'。':'已将你的修改保存为 V'+version+'。';
+      return {...base,manual:true,text,lead,at:v.at,started:v.at,elapsed:1000,
+        steps:[{t:v.restored?'读取历史版本':'读取文档修改',n:v.restored?filename(v.restored-1):'保留修改前的版本。'},
+          {t:'保存 Word 文档',n:filename(i)}]};
+    }
     function renderChat(scroll){
-      const existing=new Map(turns.filter(t=>t.ready).map(t=>[t.version,t]));
-      turns=[];
-      versions.forEach((v,i)=>{
-        if(!v.prompt)return;
-        turns.push(existing.get(i+1)||{text:v.prompt,at:v.at-16000,started:v.at-16000,answerAt:v.at,elapsed:16000,lead:v.lead,version:i+1,
-          ready:true,done:true,hopped:true,shown:2,steps:[{t:'理解写作需求',n:v.prompt},{t:'写入 Word 文档',n:filename(i)}]});
-      });
+      const existing=new Map(turns.filter(t=>t.ready).map(t=>[t.snapshot,t]));
+      turns=versions.map((v,i)=>existing.get(v)||{...versionTurn(v,i),snapshot:v});
       if(pending)turns.push(pending);
-      const replies=new Map(turns.map((t,i)=>[t.version,i]));
-      const timeline=pending?[...versions,pending]:versions;
-      thread.innerHTML='<div class="messages-inner">'+timeline.map((v,index)=>{
-        if(!v.ai&&v!==pending){
-          const action=v.restored?'你从 V'+v.restored+' 恢复了文档':'你编辑并保存了文档';
-          return `<div class="manual-version">
-            <div class="manual-meta">${action}<button class="manual" data-manual="${index}">查看更改</button></div>
-            ${artifactCard({version:index+1})}
-          </div>`;
-        }
-        const i=v===pending?turns.length-1:replies.get(index+1),t=turns[i];
+      thread.innerHTML='<div class="messages-inner">'+turns.map((t,i)=>{
         const user=`<div class="msg user" data-uidx="${i}">${esc(t.text)}</div><div class="msg-actions user-actions"><span class="msg-time">${feedTime(t.at)}</span>
           <button class="msg-act" data-copy="${i}" aria-label="复制">${iconSvg('copy')}</button>
-          <button class="msg-act" data-edit="${i}" aria-label="编辑" ${job||selected>=0?'disabled':''}>${iconSvg('edit')}</button></div>`;
+          <button class="msg-act" ${t.manual?"hidden":""} data-edit="${i}" aria-label="编辑" ${job||selected>=0?'disabled':''}>${iconSvg('edit')}</button></div>`;
         return user+routeThinkHtml(t,i)+(t.ready?replyHtml(t,i):'');
       }).join('')+'</div>';
       mountAiFaces();paintOutline();syncHeader();
