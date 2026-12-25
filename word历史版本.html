@@ -589,7 +589,7 @@
     #workspace button:not(:disabled):hover,.tool:hover{background:var(--chip);color:var(--brand)}
     .tool{width:30px;display:grid;place-items:center}
     .tool svg,#historyBtn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-    #historyBtn{gap:5px}
+    #historyBtn{display:grid;place-items:center;width:28px;height:28px;padding:0}
     #historyBtn[aria-expanded=true],#expandDoc[aria-pressed=true]{background:var(--brand-soft);color:var(--brand)}
     .docbar{padding:6px 12px;border-bottom:1px solid var(--secondary);flex:none;gap:5px}
     .spacer{flex:1}
@@ -604,18 +604,44 @@
     #paper textarea,#reading{width:100%;display:block;box-sizing:border-box;margin:0;padding:0;overflow:hidden;resize:none;border:none;outline:none;background:transparent;color:var(--ink);font:16px/1.95 "Songti SC",SimSun,serif;white-space:pre-wrap;overflow-wrap:anywhere;caret-color:var(--brand)}
     #paper #docTitle,#reading h1{font:700 24px/1.5 "PingFang SC",sans-serif;text-align:center;margin:0 0 20px;color:var(--ink)}
     #paper textarea:focus{background:color-mix(in srgb,var(--brand) 1.5%,transparent)}
-    #versions{display:flex;flex-direction:column;align-self:flex-start;flex:none;width:280px;background:var(--card);max-height:calc(100% - 12px);border-radius:16px;border:1px solid var(--secondary);box-shadow:0 6px 26px #1324411c;z-index:5;overflow:hidden}
+    /* Figma 7:4367，历史记录在文档上方浮动，正文不参与宽度分配。 */
+    #versions{
+      --paper-ink:var(--rt-text-1);--selected:#e6eefe;--row-hover:rgba(9,11,14,.04);
+      position:absolute;top:0;right:0;z-index:5;display:flex;flex-direction:column;
+      width:min(280px,100%);max-height:calc(100% - 12px);overflow:hidden;
+      border:1px solid #f1f5f9;border-radius:16px;background:var(--card);
+      color:var(--paper-ink);box-shadow:-8px 0 24px #0f172a14;font:400 14px/22px var(--font)
+    }
+    html.theme-dark #versions{
+      --paper-ink:var(--ink);--selected:var(--brand-soft);--row-hover:var(--chip);
+      border-color:var(--border);box-shadow:-8px 0 24px #0003
+    }
     #versions header,#versions footer{justify-content:space-between;flex:none;height:48px;padding:0 12px}
-    #records{position:relative;padding:0 8px;overflow:auto;overscroll-behavior:contain}
-    .record{display:block;text-align:left;border-radius:9px;min-height:64px;padding:9px 12px;width:100%;margin-bottom:3px}
-    .record time,.record small{font-size:12px;color:var(--sub);line-height:20px}
-    .record small{margin-left:auto}
-    .record[aria-current=true]{background:color-mix(in srgb,var(--brand) 10%,var(--card))}
+    #versions strong{font-weight:500}
+    #versions #hideHistory{width:24px;height:24px;min-height:0;padding:0;border-radius:6px;display:grid;place-items:center}
+    #records,#detailList{position:relative;min-height:0;padding:0 8px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--border) transparent}
+    #records{display:flex;flex-direction:column;gap:4px}
+    #records::-webkit-scrollbar,#detailList::-webkit-scrollbar{width:4px}
+    #records::-webkit-scrollbar-thumb,#detailList::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+    #versions .record{
+      display:flex;flex-direction:column;align-items:stretch;gap:2px;flex:none;
+      text-align:left;border-radius:8px;height:64px;padding:10px 12px;width:100%;font:inherit
+    }
+    #versions .record time{font-size:12px;font-weight:500;color:color-mix(in srgb,var(--ink) 60%,transparent);line-height:20px}
+    #workspace #versions .record:hover{background:var(--row-hover);color:inherit}
+    #workspace #versions .record[aria-current=true]{background:var(--selected);color:inherit}
     .rec-title{display:block;line-height:22px}
+    #versions footer{position:relative;height:46px;background:var(--card)}
+    #versions footer.fade::before{content:"";position:absolute;bottom:100%;left:0;right:0;height:36px;pointer-events:none;background:linear-gradient(transparent,var(--card))}
+    #detailBtn{color:var(--brand);font-size:13px;white-space:nowrap;border-radius:6px;padding:4px}
+    #detailBtn[aria-expanded=true],#historyBtn[aria-expanded=true]{background:var(--chip);color:var(--sub)}
+    #detailList .summary{font-size:13px;line-height:21px;padding:0 6px 8px}
+    #detailList .delta{font-size:13px}
+    #detailList{padding-bottom:6px}
+    #versions footer label{cursor:pointer}
     .ai{--author:#8545ed}
     .human{--author:var(--brand)}
     html.theme-dark .ai{--author:#bb97ff}
-    .record small{color:var(--author)}
     .changes{padding:5px 5px 10px;font-size:12px;line-height:19px}
     .summary{color:var(--sub);padding:2px 6px 6px}
     .delta{display:block;text-align:left;width:100%;padding:6px;border-radius:6px;overflow-wrap:anywhere;white-space:pre-wrap;line-height:19px;color:var(--ink)}
@@ -627,7 +653,6 @@
     #reading .mark{cursor:pointer;scroll-margin:72px 0;position:relative;border-radius:3px}
     #reading .mark:focus-visible,#reading .mark.focused,.delta.focused{outline:1px solid var(--author);outline-offset:2px}
     #reading .mark:hover::after,#reading .mark:focus-visible::after{content:attr(data-author);position:absolute;bottom:calc(100% + 3px);left:0;border-radius:5px;background:var(--author);color:white;padding:2px 8px;font:12px/18px var(--font);white-space:nowrap}
-    #versions footer{border-top:1px solid var(--secondary);height:46px}
     #showChanges{appearance:none;width:36px;height:21px;background:var(--border);border-radius:16px;padding:2px;margin:0;cursor:pointer}
     #showChanges:checked{background:var(--brand)}
     #showChanges::before{content:"";display:block;width:17px;height:17px;border-radius:50%;background:white;transition:transform .18s}
@@ -647,9 +672,9 @@
     #stage.no-doc #openDoc{display:inline-block;color:var(--brand);font-size:13px;margin-left:auto}
     .toast{z-index:100}
     @container(max-width:830px){#paper{padding:45px 8% 60px}#scrollPage{padding:12px}}
-    @container(max-width:620px){
-      .desk #versions{position:absolute;right:4px;top:0;max-height:54%;width:min(280px,94%)}
-      .desk:has(#versions:not([hidden])) #scrollPage{margin-top:55cqh;padding-top:8px}
+    @media(max-width:480px){
+      #workspace .docbar:has(#detailBtn:not([hidden])){gap:2px}
+      #workspace .docbar #detailBtn{font-size:12px}
     }
     @media(max-width:1060px){.sidebar{display:none}}
     @media(max-width:880px){
@@ -766,9 +791,10 @@
         <button id="back" hidden>← 返回最新</button>
         <div class="spacer"></div>
         <button id="save" class="lined">保存版本</button>
+        <button id="detailBtn" aria-controls="versions" aria-expanded="false" hidden>编辑详情</button>
         <button id="restore" class="lined" hidden>恢复此版本</button>
         <button id="download" class="tool" aria-label="下载 Word"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg></button>
-        <button id="historyBtn" aria-label="历史版本" aria-expanded="false" aria-controls="versions"><svg viewBox="0 0 24 24"><path d="M3 4v5h5M3 9a9 9 0 1 1 0 6M12 7v5l3 2"/></svg>历史版本</button>
+        <button id="historyBtn" aria-label="历史版本" aria-expanded="false" aria-controls="versions"><svg viewBox="0 0 24 24"><path d="M3 4v5h5M3 9a9 9 0 1 1 0 6M12 7v5l3 2"/></svg></button>
       </div>
       <div class="desk">
         <div id="scrollPage">
@@ -780,9 +806,12 @@
             <div id="reading" hidden></div>
           </article>
         </div>
-        <aside id="versions" hidden aria-label="历史记录">
-          <header><strong>历史记录</strong><button aria-label="关闭历史记录" id="hideHistory">×</button></header>
+        <aside id="versions" hidden aria-labelledby="popoverTitle">
+          <header><strong id="popoverTitle">历史记录</strong>
+            <button aria-label="关闭历史记录" id="hideHistory"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.67 4.67l6.66 6.66m0-6.66-6.66 6.66" fill="none" stroke="currentColor" stroke-width="1.33" stroke-linecap="round"/></svg></button>
+          </header>
           <div id="records"></div>
+          <div id="detailList" hidden></div>
           <footer><label for="showChanges">显示更改</label><input type="checkbox" role="switch" id="showChanges" checked></footer>
         </aside>
       </div>
@@ -1183,12 +1212,14 @@
       document.querySelectorAll('[data-version]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.version===i+1&&!stage.classList.contains('no-doc'))));
       document.querySelectorAll('[data-edit]').forEach(b=>b.disabled=selected>=0||!!job);
       el('historyBtn').disabled=!!job;
-      el('historyBtn').setAttribute('aria-expanded',String(!el('versions').hidden));
+      el('historyBtn').setAttribute('aria-expanded',String(!el('versions').hidden&&!el('records').hidden));
+      el('detailBtn').setAttribute('aria-expanded',String(!el('versions').hidden&&!el('detailList').hidden));
       document.querySelectorAll('[data-manual]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.manual===selected)));
       document.querySelectorAll('[data-version],[data-manual]').forEach(b=>b.disabled=!!job);
       const preview=selected>=0;
       el('writing').hidden=preview;el('reading').hidden=!preview;
-      el('back').hidden=el('versions').hidden&&i===versions.length-1;
+      el('back').hidden=el('detailBtn').hidden=!preview;
+      el('back').textContent=i===versions.length-1?'← 返回编辑':'← 返回最新';
       el('save').hidden=el('saveState').hidden=preview;
       el('restore').hidden=!preview||i===versions.length-1;
       el('restore').disabled=!!job;
@@ -1230,16 +1261,48 @@
       editLatest();persist();renderChat(false);thread.scrollTop=0;
     });
     function hideHistory(){
-      if(selected===versions.length-1)editLatest();
-      else{el('versions').hidden=true;syncHeader()}
+      el('versions').hidden=true;
+      syncHeader();
+    }
+    function updateFade(){
+      const list=el('records').hidden?el('detailList'):el('records');
+      el('versions').querySelector('footer').classList.toggle('fade',list.scrollTop+list.clientHeight<list.scrollHeight-1);
+    }
+    for(const list of [el('records'),el('detailList')]){
+      list.addEventListener('scroll',updateFade);
+      new ResizeObserver(updateFade).observe(list);
+    }
+    function openPanel(detail){
+      const label=detail?'编辑详情':'历史记录';
+      el('popoverTitle').textContent=label;
+      el('hideHistory').setAttribute('aria-label','关闭'+label);
+      el('records').hidden=detail;
+      el('detailList').hidden=!detail;
+      el('versions').hidden=false;
+      syncHeader();
+      if(!detail)el('records').querySelector('[aria-current=true]')?.scrollIntoView({block:'nearest'});
+      updateFade();
     }
     el('hideHistory').onclick=hideHistory;
     el('back').onclick=()=>editLatest();
     el('historyBtn').onclick=()=>{
-      if(!el('versions').hidden)return hideHistory();
+      if(!el('versions').hidden&&!el('records').hidden)return hideHistory();
       if(selected<0)saveDraft();
-      showVersion(selected<0?versions.length-1:selected);
+      const i=selected<0?versions.length-1:selected;
+      el('records').innerHTML=versions.map((v,k)=>
+        `<button class="record" data-index="${k}" aria-current="${k===i}">
+          <time datetime="${new Date(v.at).toISOString()}">${clock(v.at)}</time>
+          <span class="rec-title">${filename(k)}</span>
+        </button>`).reverse().join('');
+      openPanel(false);
     };
+    el('detailBtn').onclick=()=>{
+      if(!el('versions').hidden&&!el('detailList').hidden)hideHistory();
+      else openPanel(true);
+    };
+    document.addEventListener('pointerdown',e=>{
+      if(!el('versions').hidden&&!e.target.closest('#versions,#historyBtn,#detailBtn'))hideHistory();
+    });
     el('expandDoc').onclick=()=>el('expandDoc').setAttribute('aria-pressed',stage.classList.toggle('wide'));
     function closeDoc(){
       stage.classList.remove('wide');el('expandDoc').setAttribute('aria-pressed','false');
@@ -1305,28 +1368,21 @@
       const v=versions[selected];
       const intro=v.restored?'恢复自 V'+v.restored+' · ':'';
       const summary=!selected?'创建文档 · '+Array.from(v.body).length+' 字':intro+'相比 V'+selected+' · '+details.length+' 处更改';
-      return '<div class="changes '+kind(v)+'"><div class="summary">'+summary+'</div>'+details.map((d,i)=>{
+      return '<div class="changes '+kind(v)+'"><div class="summary">'+author(v)+' · '+clock(v.at)+'<br>'+summary+'</div>'+details.map((d,i)=>{
         const type=d.del&&d.add?'修改':d.del?'删除':'添加';
         const show=text=>esc(text.replace(/\n/g,'↵\n'));
         return `<button class="delta" data-locate="${i}"><b>${d.at} · ${type}</b>${d.del?'<del>'+show(d.del)+'</del>':''}${d.add?'<ins>'+show(d.add)+'</ins>':''}</button>`;
       }).join('')+'</div>';
     }
     function showVersion(i,focus=true){
-      stage.classList.remove('no-doc');selected=i;el('versions').hidden=false;syncHeader();
+      stage.classList.remove('no-doc');selected=i;if(focus)hideHistory();else syncHeader();
       const v=versions[i];details=[];
       el('reading').className=kind(v);
       el('reading').innerHTML='<h1>'+annotated('title')+'</h1>'+annotated('body');
-      const list=el('records'),top=list.scrollTop;
-      list.innerHTML=versions.map((item,k)=>`<div>
-        <button class="record ${kind(item)}" data-index="${k}" aria-current="${k===i}">
-          <span class="toolbar-line"><time>${clock(item.at)}</time><small>${author(item)}</small></span>
-          <span class="rec-title">${filename(k)}${k===versions.length-1?' · 最新':''}</span>
-        </button>${i===k?detailRows():''}</div>`).reverse().join('');
-      list.scrollTop=top;
+      const top=el('detailList').scrollTop;
+      el('detailList').innerHTML=detailRows();
+      el('detailList').scrollTop=focus?0:top;
       if(focus){
-        const row=list.querySelector('[aria-current=true]');
-        if(row.offsetTop+row.offsetHeight+120>list.scrollTop+list.clientHeight||row.offsetTop<list.scrollTop)
-          list.scrollTop=row.getBoundingClientRect().top-list.getBoundingClientRect().top+list.scrollTop;
         page.scrollTop=0;
         const mark=el('reading').querySelector('.mark');
         if(mark&&mark.getBoundingClientRect().top>page.getBoundingClientRect().bottom-90)mark.scrollIntoView({block:'center'});
@@ -1336,19 +1392,23 @@
       if(!el('showChanges').checked){el('showChanges').checked=true;showVersion(selected,false)}
       document.querySelectorAll('.focused').forEach(e=>e.classList.remove('focused'));
       const marks=el('reading').querySelectorAll('[data-change="'+n+'"]');
-      const row=el('records').querySelector('[data-locate="'+n+'"]');
+      const row=el('detailList').querySelector('[data-locate="'+n+'"]');
       if(!marks.length||!row)return;
+      if(fromPage)openPanel(true);else hideHistory();
       marks.forEach(m=>m.classList.add('focused'));row.classList.add('focused');
       (fromPage?row:marks[0]).scrollIntoView({block:'center',behavior:faceReduced?'instant':'smooth'});
     }
     el('records').onclick=e=>{
-      const row=e.target.closest('[data-index]'),change=e.target.closest('[data-locate]');
+      const row=e.target.closest('[data-index]');
       if(row)showVersion(+row.dataset.index);
+    };
+    el('detailList').onclick=e=>{
+      const change=e.target.closest('[data-locate]');
       if(change)locate(change.dataset.locate,false);
     };
     el('reading').onclick=e=>{if(e.target.matches('.mark'))locate(e.target.dataset.change,true)};
     el('reading').onkeydown=e=>{if(e.key==='Enter')e.target.click()};
-    el('showChanges').onchange=()=>showVersion(selected,false);
+    el('showChanges').onchange=()=>showVersion(selected<0?versions.length-1:selected,false);
     // 用未压缩 ZIP 封装最小的 WordprocessingML 文档，演示页无需联网。
     function docx(v){
       const xml=text=>esc(text.replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,''));
@@ -1416,7 +1476,7 @@
       const d=b.dataset,t=turns[+d.rtI];
       if(d.manual!==undefined&&!job){
         if(selected<0)saveDraft();
-        showVersion(+d.manual);
+        showVersion(+d.manual);openPanel(true);
       }else if(d.version&&!job){
         if(selected<0)saveDraft();
         const i=+d.version-1;
@@ -1520,8 +1580,8 @@
     function dnPad(n){return String(n).padStart(2,'0')}
     const DN_DEFAULTS=[
       ["编辑 Word","直接编辑右侧标题和正文。点击保存版本或按 ⌘ / Ctrl + S 生成新版本。打开历史记录前自动保存修改。","#writing"],
-      ["历史版本","默认选中最新版本。列表按时间倒序显示作者、时间和版本。每个版本保留独立内容，初稿显示创建记录。","#historyBtn"],
-      ["编辑详情","选中版本后展开与上一版的差异。蓝色为人工修改，紫色为 AI 修改。删除带删除线，新增带底色。点击条目可定位，点击正文标记可反查。","#records"],
+      ["历史版本","默认选中最新版本。浮层按时间倒序显示保存时间和文件名。点击版本进入只读预览，正文宽度保持不变。","#historyBtn"],
+      ["编辑详情","选中版本后，点击编辑详情查看作者和与上一版的差异。蓝色为人工修改，紫色为 AI 修改。删除带删除线，新增带底色。点击条目可定位，点击正文标记可反查。","#detailBtn"],
       ["显示更改","关闭后查看当前版本的干净正文，打开后显示增删。恢复旧版会新建一个版本，保留其后的修改。","#showChanges"],
       ["人工修改","把正文中的「十二小时」改为「六小时」，打开历史版本查看新记录。按段落定位改动，点击返回最新继续编辑。","#docTitle"],
       ["AI 修改","点击对话下方的快捷指令，或输入「把“林砚”改成“陈澈”」。演示使用本地文本规则，支持引号替换、追加、精简和续写，其他输入按示例续写。",".quick"],
