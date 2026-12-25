@@ -660,10 +660,35 @@
     #showChanges:checked{background:var(--brand)}
     #showChanges::before{content:"";display:block;width:17px;height:17px;border-radius:50%;background:white;transition:transform .18s}
     #showChanges:checked::before{transform:translateX(15px)}
-    #confirmWord{background:var(--card);color:var(--ink);padding:24px;width:min(92vw,390px);border:none;border-radius:16px}
-    #confirmWord::backdrop{background:#1116}
-    #confirmWord p{font-size:14px;color:var(--sub);line-height:1.7}
-    #confirmWord form{display:flex;gap:18px;justify-content:flex-end}
+    /* 对齐 MoreAI Dialog、DialogHeader、DialogFooter 和默认尺寸 Button。 */
+    #confirmWord{
+      width:min(400px,calc(100% - 32px));max-width:none;min-width:0;padding:16px;
+      background:var(--card);color:var(--ink);border:.5px solid var(--component-border);
+      border-radius:8px;box-shadow:0 8px 10px -5px #00000014,0 16px 24px 2px #0000000a,0 6px 30px 5px #0000000d;
+    }
+    #confirmWord[open]{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+    #confirmWord::backdrop{background:rgb(0 0 0 / 50%)}
+    #confirmWord header{display:grid;gap:8px;text-align:left}
+    #confirmWord h2{margin:0;padding-right:32px;font:600 16px/24px var(--font)}
+    #confirmWord p{margin:0;font:400 14px/22px var(--font);color:var(--sub)}
+    #confirmWord form{display:flex;gap:8px;justify-content:flex-end}
+    #confirmWord button{display:inline-flex;align-items:center;justify-content:center;border-radius:8px;transition:background-color .15s,color .15s,border-color .15s}
+    #confirmWord form button{height:32px;padding:0 16px;font:400 14px/22px var(--font)}
+    #confirmWord button:focus-visible{outline:1px solid var(--brand);outline-offset:2px}
+    #cancelWord{border:1px solid var(--component-border)}
+    #cancelWord:hover{border-color:var(--brand);color:var(--brand);background:var(--chip)}
+    #confirmBtn{background:var(--brand);color:white}
+    #confirmBtn:hover{background:color-mix(in srgb,var(--brand) 80%,var(--brand-color-hover))}
+    #confirmBtn:active{background:var(--brand-color-hover)}
+    #dismissWord{position:absolute;top:16px;right:16px;width:24px;height:24px;color:var(--sub)}
+    #dismissWord:hover{background:var(--chip)}
+    @media(max-width:639px){#confirmWord form{flex-direction:column-reverse}}
+    @media(prefers-reduced-motion:no-preference){
+      #confirmWord[open]{animation:word-dialog-in .2s ease-out}
+      #confirmWord[open]::backdrop{animation:word-overlay-in .2s ease-out}
+      @keyframes word-dialog-in{from{opacity:0;transform:scale(.95)}}
+      @keyframes word-overlay-in{from{opacity:0}}
+    }
     .quick{display:flex;gap:6px;margin:8px 20px 12px;flex-wrap:wrap}
     .quick button{font-size:12px;line-height:20px;border:1px solid var(--border);border-radius:15px;padding:3px 10px;color:var(--sub)}
     .quick button:hover{color:var(--brand);border-color:var(--brand)}
@@ -808,9 +833,13 @@
         </aside>
       </div>
     </section>
-    <dialog id="confirmWord">
-      <strong id="question"></strong><p id="explain"></p>
-      <form method="dialog"><button value="cancel">取消</button><button value="ok" class="lined" id="confirmBtn"></button></form>
+    <dialog id="confirmWord" aria-labelledby="question" aria-describedby="explain">
+      <header><h2 id="question"></h2><p id="explain"></p></header>
+      <form method="dialog">
+        <button id="cancelWord" value="cancel" autofocus>取消</button>
+        <button id="confirmBtn" value="ok"></button>
+      </form>
+      <button id="dismissWord" type="button" aria-label="关闭"><svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><path d="M9.50391 3.6709C9.73171 3.44309 10.1013 3.44309 10.3291 3.6709C10.5568 3.89871 10.5569 4.26833 10.3291 4.49609L7.8252 7L10.3291 9.50391C10.5569 9.73171 10.5569 10.1013 10.3291 10.3291C10.1013 10.5569 9.73171 10.5569 9.50391 10.3291L7 7.8252L4.49609 10.3291C4.26833 10.5569 3.89871 10.5568 3.6709 10.3291C3.44309 10.1013 3.44309 9.73171 3.6709 9.50391L6.1748 7L3.6709 4.49609C3.4431 4.26829 3.4431 3.89871 3.6709 3.6709C3.8987 3.44309 4.26829 3.44309 4.49609 3.6709L7 6.1748L9.50391 3.6709Z"/></svg></button>
     </dialog>
     <div class="toast" id="toast" role="status"></div>
   <script type="application/json" id="dnData">{"exportId":"word-history-v1","edits":{}}</script>
@@ -1217,6 +1246,13 @@
     }
     document.addEventListener('keydown',e=>{
       if(e.key==='Escape'&&!el('confirmWord').open&&!el('versions').hidden)hideHistory();
+    });
+    el('dismissWord').onclick=()=>el('confirmWord').close('cancel');
+    el('confirmWord').addEventListener('click',event=>{
+      const box=event.currentTarget;
+      if(event.target!==box)return;
+      const r=box.getBoundingClientRect();
+      if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)box.close('cancel');
     });
     function ask(title,message,ok,fn){
       const box=el('confirmWord');
