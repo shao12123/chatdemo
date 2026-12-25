@@ -5,7 +5,7 @@
       "title": "word历史版本",
       "file": "word历史版本.html",
       "owner": "共同维护",
-      "summary": "直接编辑右侧 Word，打开历史版本逐条查看人工与 AI 的修改，定位改动并恢复旧版。",
+      "summary": "只读预览 Word，切换历史版本，查看人工与 AI 的修改、定位改动并恢复旧版。",
       "kind": "demo"
     },
     {

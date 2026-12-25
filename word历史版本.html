@@ -591,7 +591,7 @@
     #workspace .tool,#closeDoc{width:28px;height:28px;padding:0;display:grid;place-items:center}
     #closeDoc{margin-left:auto;width:24px;height:24px;color:#5e6063}
     #showChat{font-size:13px;height:28px;padding:0 4px}
-    #expandDoc[aria-pressed=true],#visualEdit[aria-pressed=true]{background:var(--brand-soft);color:var(--brand)}
+    #expandDoc[aria-pressed=true]{background:var(--brand-soft);color:var(--brand)}
     .docbar{height:38px;border-block:1px solid #f1f5f9}
     .spacer{flex:1}
     #saveState{color:rgba(0,0,0,.6);font:400 12px/20px var(--font)}
@@ -606,9 +606,8 @@
     .desk{display:flex;min-height:0;flex:1;background:color-mix(in srgb,var(--secondary) 50%,var(--card));position:relative;container-type:size}
     #scrollPage{flex:1;min-width:0;overflow:auto;padding:20px;scroll-padding:70px 0}
     #paper{max-width:900px;min-height:1080px;margin:auto;background:var(--card);padding:clamp(36px,7cqi,86px) 13% 96px;box-shadow:0 2px 16px #18224408}
-    #paper textarea,#reading{width:100%;display:block;box-sizing:border-box;margin:0;padding:0;overflow:hidden;resize:none;border:none;outline:none;background:transparent;color:var(--ink);font:16px/1.95 "Songti SC",SimSun,serif;white-space:pre-wrap;overflow-wrap:anywhere;caret-color:var(--brand)}
-    #paper #docTitle,#reading h1{font:700 24px/1.5 "PingFang SC",sans-serif;text-align:center;margin:0 0 20px;color:var(--ink)}
-    #paper textarea:focus{background:color-mix(in srgb,var(--brand) 1.5%,transparent)}
+    #reading{width:100%;display:block;box-sizing:border-box;margin:0;padding:0;overflow:hidden;border:none;outline:none;background:transparent;color:var(--ink);font:16px/1.95 "Songti SC",SimSun,serif;white-space:pre-wrap;overflow-wrap:anywhere}
+    #reading h1{font:700 24px/1.5 "PingFang SC",sans-serif;text-align:center;margin:0 0 20px;color:var(--ink)}
     /* Figma 7:4367，历史记录在文档上方浮动，正文不参与宽度分配。 */
     #versions{
       --paper-ink:var(--rt-text-1);--selected:#e6eefe;--row-hover:rgba(9,11,14,.04);
@@ -775,11 +774,11 @@
             </div>
           </form>
     </section>
-    <section id="workspace" aria-label="Word 编辑区">
+    <section id="workspace" aria-label="Word 只读预览区">
       <header class="tabs">
         <button id="showChat" aria-label="返回对话">‹ 对话</button>
         <div class="filetab"><span class="result-icon"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><g><path d="M7 0.499998C7.00671 0.499998 7.01338 0.500225 7.02002 0.500487C7.23717 0.502764 7.4521 0.546225 7.65283 0.629393C7.85967 0.71511 8.04746 0.840989 8.20557 0.99951L9.99854 2.79248L10.0566 2.85303C10.1887 2.99792 10.2948 3.16476 10.3701 3.34619C10.4561 3.55335 10.5003 3.77571 10.5 4V10C10.5 10.3978 10.3419 10.7792 10.0605 11.0605C9.77924 11.3418 9.39783 11.5 9 11.5H3C2.60217 11.5 2.22076 11.3418 1.93945 11.0605C1.65815 10.7792 1.5 10.3978 1.5 10V2C1.5 1.60217 1.65815 1.22076 1.93945 0.939452C2.22076 0.658147 2.60218 0.499998 3 0.499998H7ZM3 1.5C2.86739 1.5 2.74025 1.55272 2.64648 1.64648C2.55272 1.74025 2.5 1.86739 2.5 2V10C2.5 10.1326 2.55272 10.2597 2.64648 10.3535C2.74025 10.4473 2.86739 10.5 3 10.5H9C9.13261 10.5 9.25975 10.4473 9.35352 10.3535C9.44728 10.2597 9.5 10.1326 9.5 10V4.5H7.5C7.23478 4.5 6.9805 4.39457 6.79297 4.20703C6.60543 4.01949 6.5 3.76522 6.5 3.5V1.5H3ZM8 8C8.27614 8 8.5 8.22386 8.5 8.5C8.5 8.77614 8.27614 9 8 9H4C3.72386 9 3.5 8.77614 3.5 8.5C3.5 8.22386 3.72386 8 4 8H8ZM8 6C8.27614 6 8.5 6.22386 8.5 6.5C8.5 6.77614 8.27614 7 8 7H4C3.72386 7 3.5 6.77614 3.5 6.5C3.5 6.22386 3.72386 6 4 6H8ZM5 4C5.27614 4 5.5 4.22386 5.5 4.5C5.5 4.77614 5.27614 5 5 5H4C3.72386 5 3.5 4.77614 3.5 4.5C3.5 4.22386 3.72386 4 4 4H5ZM7.5 3.5H9.29199L7.5 1.70801V3.5Z" fill="currentColor"/></g></svg></span><span id="filename"></span><button id="closeDoc" aria-label="关闭文档"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><g><path d="M9.50405 3.67103C9.73186 3.44322 10.1014 3.44322 10.3292 3.67103C10.5569 3.89884 10.557 4.26846 10.3292 4.49622L7.82534 7.00013L10.3292 9.50403C10.5571 9.73184 10.5571 10.1014 10.3292 10.3292C10.1014 10.557 9.73185 10.557 9.50405 10.3292L7.00014 7.82532L4.49624 10.3292C4.26847 10.557 3.89886 10.5569 3.67104 10.3292C3.44324 10.1014 3.44324 9.73184 3.67104 9.50403L6.17495 7.00013L3.67104 4.49622C3.44324 4.26842 3.44325 3.89883 3.67104 3.67103C3.89885 3.44322 4.26843 3.44322 4.49624 3.67103L7.00014 6.17493L9.50405 3.67103Z" fill="currentColor" /></g></svg></button></div>
-        <button class="tool" id="visualEdit" aria-label="标注编辑" aria-pressed="false"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><g><path d="M6.79004 7.70117C6.57278 6.84735 7.34223 6.06923 8.19824 6.27734L12.5098 7.32715C13.531 7.57583 13.7307 8.94133 12.8232 9.47168L10.9434 10.5693C10.9121 10.5876 10.8882 10.6161 10.874 10.6494L10.1436 12.3701C9.7064 13.3996 8.2118 13.2859 7.93555 12.2021L6.79004 7.70117ZM1.75 8.16699C2.07217 8.16699 2.33301 8.42783 2.33301 8.75V10.5C2.33301 11.1443 2.85567 11.667 3.5 11.667H5.25C5.57217 11.667 5.83301 11.9278 5.83301 12.25C5.83301 12.5722 5.57217 12.833 5.25 12.833H3.5C2.21134 12.833 1.16699 11.7887 1.16699 10.5V8.75C1.16699 8.42783 1.42783 8.16699 1.75 8.16699ZM7.96191 7.24902C7.83855 7.21917 7.72762 7.33105 7.75879 7.4541L8.9043 11.9551C8.94412 12.1115 9.16059 12.1281 9.22363 11.9795L9.95312 10.2588C10.0514 10.0273 10.2223 9.83398 10.4395 9.70703L12.3184 8.6084C12.4493 8.5319 12.4207 8.33475 12.2734 8.29883L7.96191 7.24902ZM5.25 1.16699C5.57217 1.16699 5.83301 1.42783 5.83301 1.75C5.83301 2.07217 5.57217 2.33301 5.25 2.33301H3.5C2.85567 2.33301 2.33301 2.85567 2.33301 3.5V5.25C2.33301 5.57217 2.07217 5.83301 1.75 5.83301C1.42783 5.83301 1.16699 5.57217 1.16699 5.25V3.5C1.16699 2.21134 2.21134 1.16699 3.5 1.16699H5.25ZM10.5 1.16699C11.7887 1.16699 12.833 2.21134 12.833 3.5V5.25C12.833 5.57217 12.5722 5.83301 12.25 5.83301C11.9278 5.83301 11.667 5.57217 11.667 5.25V3.5C11.667 2.85567 11.1443 2.33301 10.5 2.33301H8.75C8.42783 2.33301 8.16699 2.07217 8.16699 1.75C8.16699 1.42783 8.42783 1.16699 8.75 1.16699H10.5Z" fill="currentColor" /></g></svg></button>
+        <button class="tool" id="visualEdit" aria-label="标注编辑（只读）" disabled><svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><g><path d="M6.79004 7.70117C6.57278 6.84735 7.34223 6.06923 8.19824 6.27734L12.5098 7.32715C13.531 7.57583 13.7307 8.94133 12.8232 9.47168L10.9434 10.5693C10.9121 10.5876 10.8882 10.6161 10.874 10.6494L10.1436 12.3701C9.7064 13.3996 8.2118 13.2859 7.93555 12.2021L6.79004 7.70117ZM1.75 8.16699C2.07217 8.16699 2.33301 8.42783 2.33301 8.75V10.5C2.33301 11.1443 2.85567 11.667 3.5 11.667H5.25C5.57217 11.667 5.83301 11.9278 5.83301 12.25C5.83301 12.5722 5.57217 12.833 5.25 12.833H3.5C2.21134 12.833 1.16699 11.7887 1.16699 10.5V8.75C1.16699 8.42783 1.42783 8.16699 1.75 8.16699ZM7.96191 7.24902C7.83855 7.21917 7.72762 7.33105 7.75879 7.4541L8.9043 11.9551C8.94412 12.1115 9.16059 12.1281 9.22363 11.9795L9.95312 10.2588C10.0514 10.0273 10.2223 9.83398 10.4395 9.70703L12.3184 8.6084C12.4493 8.5319 12.4207 8.33475 12.2734 8.29883L7.96191 7.24902ZM5.25 1.16699C5.57217 1.16699 5.83301 1.42783 5.83301 1.75C5.83301 2.07217 5.57217 2.33301 5.25 2.33301H3.5C2.85567 2.33301 2.33301 2.85567 2.33301 3.5V5.25C2.33301 5.57217 2.07217 5.83301 1.75 5.83301C1.42783 5.83301 1.16699 5.57217 1.16699 5.25V3.5C1.16699 2.21134 2.21134 1.16699 3.5 1.16699H5.25ZM10.5 1.16699C11.7887 1.16699 12.833 2.21134 12.833 3.5V5.25C12.833 5.57217 12.5722 5.83301 12.25 5.83301C11.9278 5.83301 11.667 5.57217 11.667 5.25V3.5C11.667 2.85567 11.1443 2.33301 10.5 2.33301H8.75C8.42783 2.33301 8.16699 2.07217 8.16699 1.75C8.16699 1.42783 8.42783 1.16699 8.75 1.16699H10.5Z" fill="currentColor" /></g></svg></button>
         <button class="tool" id="expandDoc" aria-label="展开文档" aria-pressed="false"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><g><path d="M5.71289 7.46289C5.94069 7.23509 6.3093 7.23509 6.53711 7.46289C6.76491 7.6907 6.76492 8.0593 6.53711 8.28711L3.15723 11.667H5.25C5.57217 11.667 5.83301 11.9278 5.83301 12.25C5.83301 12.5722 5.57217 12.833 5.25 12.833H1.75C1.71167 12.833 1.67348 12.8288 1.63574 12.8213C1.62303 12.8188 1.61104 12.8139 1.59863 12.8105C1.50327 12.7849 1.41274 12.737 1.33789 12.6621C1.26273 12.587 1.21404 12.4962 1.18848 12.4004C1.17561 12.3522 1.16699 12.3022 1.16699 12.25V8.75C1.16699 8.42783 1.42783 8.16699 1.75 8.16699C2.07217 8.16699 2.33301 8.42783 2.33301 8.75V10.8428L5.71289 7.46289ZM12.25 1.16699C12.288 1.16699 12.3259 1.17037 12.3633 1.17773C12.376 1.18023 12.388 1.18517 12.4004 1.18848C12.4962 1.21404 12.5869 1.26273 12.6621 1.33789C12.737 1.41275 12.7849 1.50327 12.8105 1.59863C12.8236 1.64713 12.833 1.69738 12.833 1.75V5.25C12.833 5.57217 12.5722 5.83301 12.25 5.83301C11.9278 5.83301 11.667 5.57217 11.667 5.25V3.15723L8.28711 6.53711C8.0593 6.76491 7.69069 6.76491 7.46289 6.53711C7.23509 6.3093 7.23509 5.9407 7.46289 5.71289L10.8428 2.33301H8.75C8.42783 2.33301 8.16699 2.07217 8.16699 1.75C8.16699 1.42783 8.42783 1.16699 8.75 1.16699H12.25Z" fill="currentColor" /></g></svg></button>
         <button class="tool" id="hideDoc" aria-label="收起文档"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><g><path d="M11.375 1.16699C12.1804 1.16699 12.833 1.81959 12.833 2.625V11.375C12.833 12.1804 12.1804 12.833 11.375 12.833H2.625C1.81959 12.833 1.16699 12.1804 1.16699 11.375V2.625C1.16699 1.81959 1.81959 1.16699 2.625 1.16699H11.375ZM2.625 2.33301C2.46392 2.33301 2.33301 2.46392 2.33301 2.625V11.375C2.33301 11.5361 2.46391 11.667 2.625 11.667H11.375C11.5361 11.667 11.667 11.5361 11.667 11.375V2.625C11.667 2.46391 11.5361 2.33301 11.375 2.33301H2.625ZM4.08301 3.5C4.40507 3.5 4.66682 3.76099 4.66699 4.08301V9.91699C4.66682 10.239 4.40507 10.5 4.08301 10.5C3.7611 10.4998 3.50018 10.2389 3.5 9.91699V4.08301C3.50018 3.7611 3.7611 3.50018 4.08301 3.5Z" fill="currentColor" /></g></svg></button>
       </header>
@@ -796,11 +795,7 @@
       <div class="desk">
         <div id="scrollPage">
           <article id="paper">
-            <div id="writing">
-              <textarea id="docTitle" rows="1" aria-label="文档标题" placeholder="输入标题" spellcheck="false"></textarea>
-              <textarea id="bodyText" rows="1" aria-label="文档正文" placeholder="在此输入正文" spellcheck="false"></textarea>
-            </div>
-            <div id="reading" hidden></div>
+            <div id="reading"></div>
           </article>
         </div>
         <aside id="versions" hidden aria-labelledby="popoverTitle">
@@ -1142,8 +1137,8 @@
         (turn.ready?`<div class="msg-actions">${acts}<span class="msg-time">${feedTime(turn.answerAt)}</span></div>`:'');
     }
     const activeId="word-history",storageKey="chatdemo.word-history.1";
-    const titleBox=el('docTitle'),bodyBox=el('bodyText'),page=el('scrollPage'),stage=el('stage');
-    let versions=[],turns=[],selected=-1,toastTimer,dirty=false,job=0,pending=null;
+    const page=el('scrollPage'),stage=el('stage');
+    let versions=[],turns=[],selected=-1,toastTimer,legacyDraft=null,job=0,pending=null;
     const latest=()=>versions.at(-1);
     const author=v=>v.ai?'MoreAI':'张宏尧';
     const kind=v=>v.ai?'ai':'human';
@@ -1179,42 +1174,14 @@
     }
     function persist(){
       try{
-        localStorage.setItem(storageKey,JSON.stringify({versions,draft:dirty?fields():null}));
+        localStorage.setItem(storageKey,JSON.stringify({versions,draft:legacyDraft}));
       }catch{el('saveState').textContent='仅本页保存';notify('浏览器存储不可用，请及时下载文档')}
-    }
-    function fields(){return {title:titleBox.value,body:bodyBox.value}}
-    function fit(){
-      if(el('writing').hidden||!bodyBox.clientWidth)return;
-      const scroll=page.scrollTop;
-      for(const box of [titleBox,bodyBox]){
-        box.style.height='1px';
-        box.style.height=box.scrollHeight+'px';
-      }
-      page.scrollTop=scroll;
-    }
-    function status(){
-      dirty=titleBox.value!==latest().title||bodyBox.value!==latest().body;
-      syncFileTools();
     }
     function syncFileTools(){
       const name=filename(selected<0?versions.length-1:selected);
       el('filename').textContent=name;
       el('saveState').textContent=name;
       el('saveState').hidden=selected>=0;
-      el('visualEdit').disabled=!!job;
-      if(selected>=0||job)exitVisualEdit();
-    }
-    const autoSaveDelay=1500;
-    let autoSaveTimer,composing=false;
-    function scheduleSave(){
-      clearTimeout(autoSaveTimer);
-      if(dirty&&!composing)autoSaveTimer=setTimeout(saveDraft,autoSaveDelay);
-    }
-    function saveDraft(){
-      clearTimeout(autoSaveTimer);
-      if(!dirty||composing||selected>=0||job)return;
-      versions.push({...fields(),ai:false,at:Date.now()});
-      status();persist();renderChat(true);
     }
     function syncHeader(){
       const i=selected<0?versions.length-1:selected;
@@ -1225,40 +1192,24 @@
       el('historyBtn').setAttribute('aria-expanded',String(!el('versions').hidden&&!el('records').hidden));
       document.querySelectorAll('[data-version]').forEach(b=>b.disabled=!!job);
       const preview=selected>=0;
-      el('writing').hidden=preview;el('reading').hidden=!preview;
       el('back').hidden=!preview;
-      el('back').querySelector('span').textContent=i===versions.length-1?'返回编辑':'返回最新';
+      el('back').querySelector('span').textContent=i===versions.length-1?'返回正文':'返回最新';
       el('restore').hidden=!preview||i===versions.length-1;
       el('restore').disabled=!!job;
       input.disabled=preview||!!job;
       send.disabled=!job&&(preview||!input.value.trim());
       document.querySelectorAll('.quick button,[data-rt-act=redo]').forEach(b=>b.disabled=preview||!!job);
     }
-    function editLatest(snapshot=latest()){
-      exitVisualEdit();
-      clearTimeout(autoSaveTimer);
-      composing=false;
+    function viewLatest(){
       selected=-1;
       el('versions').hidden=true;
-      titleBox.value=snapshot.title;bodyBox.value=snapshot.body;
-      status();syncHeader();fit();page.scrollTop=0;
+      const v=latest(),title=document.createElement('h1');
+      title.textContent=v.title;
+      el('reading').className='';
+      el('reading').replaceChildren(title,document.createTextNode(v.body));
+      syncHeader();page.scrollTop=0;
     }
-    function onDocumentInput(){
-      status();persist();fit();scheduleSave();
-    }
-    for(const box of [titleBox,bodyBox]){
-      box.oncompositionstart=()=>{composing=true;clearTimeout(autoSaveTimer)};
-      box.oncompositionend=()=>{composing=false;onDocumentInput()};
-      box.oninput=onDocumentInput;
-    }
-    window.addEventListener('pagehide',saveDraft);
-    document.addEventListener('visibilitychange',()=>{if(document.hidden)saveDraft()});
-    new ResizeObserver(fit).observe(page);
     document.addEventListener('keydown',e=>{
-      if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='s'){
-        e.preventDefault();saveDraft();
-      }
-      if(e.key==='Escape')exitVisualEdit();
       if(e.key==='Escape'&&!el('confirmWord').open&&!el('versions').hidden)hideHistory();
     });
     function ask(title,message,ok,fn){
@@ -1271,12 +1222,12 @@
       ask('恢复 V'+(i+1)+'？','恢复后将新增 V'+(versions.length+1)+'，已保存的版本都将保留。','确认恢复',()=>{
         const {title,body}=versions[i];
         versions.push({title,body,at:Date.now(),ai:false,restored:i+1});
-        editLatest();persist();renderChat(true);notify('已恢复为 V'+versions.length);
+        viewLatest();persist();renderChat(true);notify('已恢复为 V'+versions.length);
       });
     };
     el('reset').onclick=()=>ask('重置演示？','将清除本机的编辑记录和草稿，重新载入三版示例。','重置',()=>{
-      clearTimeout(job);job=0;pending=null;titleBox.readOnly=bodyBox.readOnly=false;el('expandDoc').setAttribute('aria-pressed','false');versions=seed();input.value='';stage.classList.remove('no-doc','wide');
-      editLatest();persist();renderChat(false);thread.scrollTop=0;
+      clearTimeout(job);job=0;pending=null;el('expandDoc').setAttribute('aria-pressed','false');versions=seed();legacyDraft=null;input.value='';stage.classList.remove('no-doc','wide');
+      viewLatest();persist();renderChat(false);thread.scrollTop=0;
     });
     function hideHistory(){
       el('versions').hidden=true;
@@ -1302,10 +1253,9 @@
       updateFade();
     }
     el('hideHistory').onclick=hideHistory;
-    el('back').onclick=()=>editLatest();
+    el('back').onclick=()=>viewLatest();
     el('historyBtn').onclick=()=>{
       if(!el('versions').hidden&&!el('records').hidden)return hideHistory();
-      if(selected<0)saveDraft();
       const i=selected<0?versions.length-1:selected;
       el('records').innerHTML=versions.map((v,k)=>
         `<button class="record" data-index="${k}" aria-current="${k===i}">
@@ -1319,12 +1269,11 @@
     });
     el('expandDoc').onclick=()=>el('expandDoc').setAttribute('aria-pressed',stage.classList.toggle('wide'));
     function closeDoc(){
-      saveDraft();
       stage.classList.remove('wide');el('expandDoc').setAttribute('aria-pressed','false');
-      stage.classList.add('no-doc');if(selected>=0)editLatest();syncHeader();
+      stage.classList.add('no-doc');if(selected>=0)viewLatest();syncHeader();
     }
     el('hideDoc').onclick=el('closeDoc').onclick=el('showChat').onclick=closeDoc;
-    el('openDoc').onclick=()=>{stage.classList.remove('no-doc');fit();syncHeader()};
+    el('openDoc').onclick=()=>{stage.classList.remove('no-doc');syncHeader()};
     // 比较相邻快照。先去除相同前后缀，再按最长公共子序列合并连续增删。
     function compare(a,b){
       const x=Array.from(a),y=Array.from(b);
@@ -1453,22 +1402,6 @@
       a.href=URL.createObjectURL(docx(versions[i]));a.download=filename(i);a.click();
       setTimeout(()=>URL.revokeObjectURL(a.href),10000);
     }
-    function exitVisualEdit(){
-      el('visualEdit').setAttribute('aria-pressed','false');
-    }
-    el('visualEdit').onclick=()=>{
-      if(el('visualEdit').getAttribute('aria-pressed')==='true')return exitVisualEdit();
-      if(selected>=0)editLatest();
-      el('visualEdit').setAttribute('aria-pressed','true');
-      bodyBox.focus({preventScroll:true});
-      page.scrollTop=0;bodyBox.setSelectionRange(0,0);
-    };
-    el('writing').onfocusout=e=>{
-      if(e.relatedTarget!==el('visualEdit')&&!el('writing').contains(e.relatedTarget))exitVisualEdit();
-    };
-    el('visualEdit').onblur=e=>{
-      if(!el('writing').contains(e.relatedTarget))exitVisualEdit();
-    };
     const starKey=storageKey+'.favorite';
     try{el('favorite').setAttribute('aria-pressed',String(localStorage.getItem(starKey)==='true'))}catch{}
     el('favorite').onclick=()=>{
@@ -1479,14 +1412,14 @@
     };
     el('shareWord').onclick=async()=>{
       const i=selected<0?versions.length-1:selected;
-      const v=selected<0?fields():versions[i];
+      const v=versions[i];
       const file=new File([docx(v)],filename(i),{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
       try{
         if(navigator.canShare?.({files:[file]}))await navigator.share({files:[file]});
         else{await navigator.clipboard.writeText(v.title+'\n'+v.body);notify('已复制文档内容，可粘贴分享')}
       }catch(e){if(e.name!=='AbortError')notify('当前浏览器无法分享，请下载后分享')}
     };
-    el('download').onclick=()=>{if(selected<0)saveDraft();download(selected<0?versions.length-1:selected)};
+    el('download').onclick=()=>{download(selected<0?versions.length-1:selected)};
     function artifactName(turn){return filename(turn.version-1)}
     function artifactFile(turn){return docx(versions[turn.version-1])}
     // 从版本快照构建对话，兼容之前没有 prompt 和 lead 的人工保存记录。
@@ -1523,10 +1456,9 @@
       const b=e.target.closest('button');if(!b)return;
       const d=b.dataset,t=turns[+d.rtI];
       if(d.version&&!job){
-        if(selected<0)saveDraft();
         const i=+d.version-1;
         stage.classList.remove('no-doc');
-        if(i===versions.length-1)editLatest();else showVersion(i);
+        if(i===versions.length-1)viewLatest();else showVersion(i);
       }else if(d.download)download(+d.download-1);
       else if(d.rtThink!==undefined){const a=turns[+d.rtThink];a.open=!a.open;renderChat()}
       else if(d.copy!==undefined)copyText(turns[+d.copy].text);
@@ -1545,10 +1477,9 @@
     };
     function askAI(value){
       const prompt=value.trim();if(!prompt||job||selected>=0)return;
-      saveDraft();
       const at=Date.now();
       pending={text:prompt,at,started:at,open:true,shown:1,steps:[{t:'阅读最新版本',n:filename(versions.length-1)},{t:'调整正文',n:prompt}]};
-      input.value='';titleBox.readOnly=bodyBox.readOnly=true;
+      input.value='';
       job=setTimeout(()=>{
         pending.shown=2;renderChat(true);
         job=setTimeout(()=>{
@@ -1556,7 +1487,7 @@
           let body=base.body,title=base.title,lead='已补充一段结尾。';
           const pair=prompt.match(/(?:把|将)?[“「"](.+?)[”」"](?:改为|改成|换成|替换为)[“「"](.+?)[”」"]/);
           if(pair&&!(body.includes(pair[1])||title.includes(pair[1]))){
-            job=0;pending=null;input.value=prompt;titleBox.readOnly=bodyBox.readOnly=false;
+            job=0;pending=null;input.value=prompt;
             renderChat();notify('未找到要替换的文字，未创建新版本');return;
           }
           if(pair){
@@ -1567,7 +1498,7 @@
             body=body.replace(/，[^，。\n]{2,36}。/,'。');lead='已精简一处叙述。';
           }
           if(pair&&body===base.body&&title===base.title){
-            job=0;pending=null;input.value=prompt;titleBox.readOnly=bodyBox.readOnly=false;
+            job=0;pending=null;input.value=prompt;
             renderChat();notify('替换前后相同，未创建新版本');return;
           }
           if(body===base.body&&title===base.title){
@@ -1575,8 +1506,8 @@
             body+='\n　　'+endings.find(line=>!body.endsWith(line));lead='已按示例续写结尾。';
           }
           versions.push({title,body,at:Date.now(),ai:true,prompt,lead});
-          job=0;pending=null;titleBox.readOnly=bodyBox.readOnly=false;
-          stage.classList.remove('no-doc');editLatest();persist();renderChat(true);
+          job=0;pending=null;
+          stage.classList.remove('no-doc');viewLatest();persist();renderChat(true);
           if(body.startsWith(base.body))page.scrollTop=page.scrollHeight;
         },850);
       },700);renderChat(true);
@@ -1584,7 +1515,7 @@
     input.oninput=()=>{send.disabled=!input.value.trim()};
     el('composer').onsubmit=e=>{
       e.preventDefault();
-      if(job){clearTimeout(job);job=0;input.value=pending.text;pending=null;titleBox.readOnly=bodyBox.readOnly=false;renderChat();notify('已停止，未创建新版本')}
+      if(job){clearTimeout(job);job=0;input.value=pending.text;pending=null;renderChat();notify('已停止，未创建新版本')}
       else askAI(input.value);
     };
     document.querySelectorAll('.quick button').forEach(b=>b.onclick=()=>askAI(b.textContent));
@@ -1592,7 +1523,9 @@
       let stored;
       try{stored=JSON.parse(localStorage.getItem(storageKey))}catch{}
       versions=stored?.versions?.length?stored.versions:seed();
-      editLatest(stored?.draft||latest());renderChat(versions.length>3);persist();scheduleSave();
+      // 保留旧版尚未提交的本地草稿，预览只读取已保存的版本。
+      legacyDraft=stored?.draft??null;
+      viewLatest();renderChat(versions.length>3);persist();
     }
     el("collapse").onclick=()=>{
       const collapsed=el("sidebar").classList.toggle("collapsed");
@@ -1624,13 +1557,13 @@
     document.querySelector(".session-title").onclick=()=>el('openDoc').click();
     function dnPad(n){return String(n).padStart(2,'0')}
     const DN_DEFAULTS=[
-      ["编辑 Word","直接编辑右侧标题和正文。连续输入会合并为一次修改，停止输入 1.5 秒后自动保存为新版本。打开历史记录或关闭文档时立即保存。","#writing"],
+      ["只读预览","右侧标题和正文仅供阅读和复制。点击对话区的 Word 文件卡或使用历史记录切换版本。","#paper"],
       ["历史版本","默认选中最新版本。浮层按时间倒序显示保存时间和文件名。点击版本进入只读预览，正文宽度保持不变。","#historyBtn"],
       ["编辑详情","选中版本后，点击正文中的修改标记，查看作者和与上一版的差异。蓝色为人工修改，紫色为 AI 修改。删除带删除线，新增带底色。点击条目可定位。","#reading .mark"],
       ["显示更改","关闭后查看当前版本的干净正文，打开后显示增删。恢复旧版会新建一个版本，保留其后的修改。","#showChanges"],
-      ["人工修改","把正文中的「十二小时」改为「六小时」，打开历史版本查看新记录。按段落定位改动，点击返回最新继续编辑。","#docTitle"],
+      ["人工修改","选择 V2 查看蓝色人工修改标记，点击标记查看详情，点击返回最新查看当前正文。","#reading"],
       ["AI 修改","点击对话下方的快捷指令，或输入「把“林砚”改成“陈澈”」。演示使用本地文本规则，支持引号替换、追加、精简和续写，其他输入按示例续写。",".quick"],
-      ["本地保存","编辑内容和版本记录仅保存在本机浏览器。可下载所选版本的 DOCX，重置后回到三版示例。演示支持纯文本编辑。","#download"]
+      ["本地保存","版本记录仅保存在本机浏览器。可下载所选版本的 DOCX，重置后回到三版示例。","#download"]
     ].map(([title,body,anchor],i)=>({title,body,anchor,id:"word-"+i,cat:i<4?"feature":"scene",scenes:["word-history"],status:i===5?"模拟演示":"已实现"}));
     const DN_STATUS = ["已实现", "已实现（部分路径）", "模拟演示", "待补充", "待确认", "不纳入本期"];
     const dn = { mode: "preview", open: false, tab: "feature", notes: [], embedded: null, key: "", saveError: false, savedAt: 0, lastActive: undefined, raf: 0, snapshot: "", flash: "" };
