@@ -633,8 +633,7 @@
     .rec-title{display:block;line-height:22px}
     #versions footer{position:relative;height:46px;background:var(--card)}
     #versions footer.fade::before{content:"";position:absolute;bottom:100%;left:0;right:0;height:36px;pointer-events:none;background:linear-gradient(transparent,var(--card))}
-    #detailBtn{color:var(--brand);font-size:13px;white-space:nowrap;border-radius:6px;padding:4px}
-    #detailBtn[aria-expanded=true],#historyBtn[aria-expanded=true]{background:var(--chip);color:var(--sub)}
+    #historyBtn[aria-expanded=true]{background:var(--chip);color:var(--sub)}
     #detailList .summary{font-size:13px;line-height:21px;padding:0 6px 8px}
     #detailList .delta{font-size:13px}
     #detailList{padding-bottom:6px}
@@ -672,10 +671,6 @@
     #stage.no-doc #openDoc{display:inline-block;color:var(--brand);font-size:13px;margin-left:auto}
     .toast{z-index:100}
     @container(max-width:830px){#paper{padding:45px 8% 60px}#scrollPage{padding:12px}}
-    @media(max-width:480px){
-      #workspace .docbar:has(#detailBtn:not([hidden])){gap:2px}
-      #workspace .docbar #detailBtn{font-size:12px}
-    }
     @media(max-width:1060px){.sidebar{display:none}}
     @media(max-width:880px){
       #stage:not(.no-doc) #main{display:none}
@@ -791,7 +786,6 @@
         <button id="back" hidden>← 返回最新</button>
         <div class="spacer"></div>
         <button id="save" class="lined">保存版本</button>
-        <button id="detailBtn" aria-controls="versions" aria-expanded="false" hidden>编辑详情</button>
         <button id="restore" class="lined" hidden>恢复此版本</button>
         <button id="download" class="tool" aria-label="下载 Word"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg></button>
         <button id="historyBtn" aria-label="历史版本" aria-expanded="false" aria-controls="versions"><svg viewBox="0 0 24 24"><path d="M3 4v5h5M3 9a9 9 0 1 1 0 6M12 7v5l3 2"/></svg></button>
@@ -1213,12 +1207,11 @@
       document.querySelectorAll('[data-edit]').forEach(b=>b.disabled=selected>=0||!!job);
       el('historyBtn').disabled=!!job;
       el('historyBtn').setAttribute('aria-expanded',String(!el('versions').hidden&&!el('records').hidden));
-      el('detailBtn').setAttribute('aria-expanded',String(!el('versions').hidden&&!el('detailList').hidden));
       document.querySelectorAll('[data-manual]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.manual===selected)));
       document.querySelectorAll('[data-version],[data-manual]').forEach(b=>b.disabled=!!job);
       const preview=selected>=0;
       el('writing').hidden=preview;el('reading').hidden=!preview;
-      el('back').hidden=el('detailBtn').hidden=!preview;
+      el('back').hidden=!preview;
       el('back').textContent=i===versions.length-1?'← 返回编辑':'← 返回最新';
       el('save').hidden=el('saveState').hidden=preview;
       el('restore').hidden=!preview||i===versions.length-1;
@@ -1296,12 +1289,8 @@
         </button>`).reverse().join('');
       openPanel(false);
     };
-    el('detailBtn').onclick=()=>{
-      if(!el('versions').hidden&&!el('detailList').hidden)hideHistory();
-      else openPanel(true);
-    };
     document.addEventListener('pointerdown',e=>{
-      if(!el('versions').hidden&&!e.target.closest('#versions,#historyBtn,#detailBtn'))hideHistory();
+      if(!el('versions').hidden&&!e.target.closest('#versions,#historyBtn'))hideHistory();
     });
     el('expandDoc').onclick=()=>el('expandDoc').setAttribute('aria-pressed',stage.classList.toggle('wide'));
     function closeDoc(){
@@ -1581,7 +1570,7 @@
     const DN_DEFAULTS=[
       ["编辑 Word","直接编辑右侧标题和正文。点击保存版本或按 ⌘ / Ctrl + S 生成新版本。打开历史记录前自动保存修改。","#writing"],
       ["历史版本","默认选中最新版本。浮层按时间倒序显示保存时间和文件名。点击版本进入只读预览，正文宽度保持不变。","#historyBtn"],
-      ["编辑详情","选中版本后，点击编辑详情查看作者和与上一版的差异。蓝色为人工修改，紫色为 AI 修改。删除带删除线，新增带底色。点击条目可定位，点击正文标记可反查。","#detailBtn"],
+      ["编辑详情","选中版本后，点击正文中的修改标记，查看作者和与上一版的差异。蓝色为人工修改，紫色为 AI 修改。删除带删除线，新增带底色。点击条目可定位。","#reading .mark"],
       ["显示更改","关闭后查看当前版本的干净正文，打开后显示增删。恢复旧版会新建一个版本，保留其后的修改。","#showChanges"],
       ["人工修改","把正文中的「十二小时」改为「六小时」，打开历史版本查看新记录。按段落定位改动，点击返回最新继续编辑。","#docTitle"],
       ["AI 修改","点击对话下方的快捷指令，或输入「把“林砚”改成“陈澈”」。演示使用本地文本规则，支持引号替换、追加、精简和续写，其他输入按示例续写。",".quick"],
