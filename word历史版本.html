@@ -632,7 +632,8 @@
       text-align:left;border-radius:8px;height:64px;padding:10px 12px;width:100%;font:inherit
     }
     #versions .record time{font-size:12px;font-weight:500;color:color-mix(in srgb,var(--ink) 60%,transparent);line-height:20px}
-    #workspace #versions .record:hover{background:var(--row-hover);color:inherit}
+    #versions .record:disabled{opacity:1;cursor:default}
+    #workspace #versions .record:not(:disabled):hover{background:var(--row-hover);color:inherit}
     #workspace #versions .record[aria-current=true]{background:var(--selected);color:inherit}
     .rec-title{display:block;line-height:22px}
     #versions footer{position:relative;height:46px;background:var(--card)}
@@ -1256,9 +1257,11 @@
     el('back').onclick=()=>viewLatest();
     el('historyBtn').onclick=()=>{
       if(!el('versions').hidden&&!el('records').hidden)return hideHistory();
-      const i=selected<0?versions.length-1:selected;
+      if(selected>=0)viewLatest();
+      const i=versions.length-1;
+      el('records').scrollTop=0;
       el('records').innerHTML=versions.map((v,k)=>
-        `<button class="record" data-index="${k}" aria-current="${k===i}">
+        `<button class="record" data-index="${k}" aria-current="${k===i}" ${k===i?"disabled":""}>
           <time datetime="${new Date(v.at).toISOString()}">${clock(v.at)}</time>
           <span class="rec-title">${filename(k)}</span>
         </button>`).reverse().join('');
@@ -1379,7 +1382,7 @@
     };
     el('records').onclick=e=>{
       const row=e.target.closest('[data-index]');
-      if(row)showVersion(+row.dataset.index);
+      if(row&&!row.disabled)showVersion(+row.dataset.index);
     };
     el('detailList').onclick=e=>{
       const change=e.target.closest('[data-locate]');
@@ -1573,7 +1576,7 @@
     function dnPad(n){return String(n).padStart(2,'0')}
     const DN_DEFAULTS=[
       ["只读预览","右侧标题和正文仅供阅读和复制。点击对话区的 Word 文件卡或使用历史记录切换版本。","#paper"],
-      ["历史版本","默认选中最新版本。浮层按时间倒序显示保存时间和文件名。切换版本时保持浮层打开，点击外部或关闭按钮收起。历史预览中可刷新当前版本，保留阅读位置和显示更改设置。","#historyBtn"],
+      ["历史版本","每次打开默认选中最新版本，最新一行不可点击。查看旧版时可点击「返回最新」。浮层按时间倒序显示保存时间和文件名。切换版本时保持浮层打开，点击外部或关闭按钮收起。历史预览中可刷新当前版本，保留阅读位置和显示更改设置。","#historyBtn"],
       ["编辑详情","选中版本后，点击正文中的修改标记，查看作者和与上一版的差异。蓝色为人工修改，紫色为 AI 修改。删除文字仅加删除线，不加底色。新增文字带底色。点击条目可定位。","#reading .mark"],
       ["显示更改","关闭后查看当前版本的干净正文，打开后显示增删。恢复旧版会新建一个版本，保留其后的修改。","#showChanges"],
       ["人工修改","选择 V2 查看蓝色人工修改标记，点击标记查看详情，点击返回最新查看当前正文。","#reading"],
