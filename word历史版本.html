@@ -650,9 +650,8 @@
     .delta{display:block;text-align:left;width:100%;padding:6px;border-radius:6px;overflow-wrap:anywhere;white-space:pre-wrap;line-height:19px;color:var(--ink)}
     .delta b{display:block;color:var(--sub);font-size:11px;font-weight:500}
     .delta del,.delta ins{display:block;max-height:58px;overflow:auto}
-    #reading ins,#reading del,.delta ins,.delta del{background:color-mix(in srgb,var(--author) 11%,transparent);color:var(--author)}
-    ins{text-decoration:none}
-    del{text-decoration:line-through}
+    #reading ins,.delta ins{color:var(--author);background:color-mix(in srgb,var(--author) 11%,transparent);text-decoration:none}
+    #reading del,.delta del{color:var(--author);background:transparent;text-decoration:line-through}
     #reading .mark{cursor:pointer;scroll-margin:72px 0;position:relative;border-radius:3px}
     #reading .mark:focus-visible,#reading .mark.focused,.delta.focused{outline:1px solid var(--author);outline-offset:2px}
     #reading .mark:hover::after,#reading .mark:focus-visible::after{content:attr(data-author);position:absolute;bottom:calc(100% + 3px);left:0;border-radius:5px;background:var(--author);color:white;padding:2px 8px;font:12px/18px var(--font);white-space:nowrap}
@@ -1575,7 +1574,7 @@
     const DN_DEFAULTS=[
       ["只读预览","右侧标题和正文仅供阅读和复制。点击对话区的 Word 文件卡或使用历史记录切换版本。","#paper"],
       ["历史版本","默认选中最新版本。浮层按时间倒序显示保存时间和文件名。切换版本时保持浮层打开，点击外部或关闭按钮收起。历史预览中可刷新当前版本，保留阅读位置和显示更改设置。","#historyBtn"],
-      ["编辑详情","选中版本后，点击正文中的修改标记，查看作者和与上一版的差异。蓝色为人工修改，紫色为 AI 修改。删除带删除线，新增带底色。点击条目可定位。","#reading .mark"],
+      ["编辑详情","选中版本后，点击正文中的修改标记，查看作者和与上一版的差异。蓝色为人工修改，紫色为 AI 修改。删除文字仅加删除线，不加底色。新增文字带底色。点击条目可定位。","#reading .mark"],
       ["显示更改","关闭后查看当前版本的干净正文，打开后显示增删。恢复旧版会新建一个版本，保留其后的修改。","#showChanges"],
       ["人工修改","选择 V2 查看蓝色人工修改标记，点击标记查看详情，点击返回最新查看当前正文。","#reading"],
       ["AI 修改","点击对话下方的快捷指令，或输入「把“林砚”改成“陈澈”」。演示使用本地文本规则，支持引号替换、追加、精简和续写，其他输入按示例续写。",".quick"],
