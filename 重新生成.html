@@ -459,12 +459,38 @@
     .reference { display:grid; gap:5px }
     .reference b { display:flex; align-items:center; gap:5px; color:var(--brand); font-size:13px }
     .reference span { border-left:2px solid var(--brand-color-hover-line); padding-left:10px; color:var(--sub) }
-    .reference:hover,.result:hover { box-shadow:0 0 0 1px var(--brand-color-hover-line) }
-    .result { display:flex; align-items:center; gap:14px; width:min(100%,420px); padding:10px; border:1px solid var(--border); border-radius:12px; text-align:left; background:var(--card) }
-    .result>svg { width:34%; border-radius:6px }
-    .result small { display:block; margin-top:4px; color:var(--sub) }
-    .result b { font-weight:600 }
-    .result em { margin-left:auto; padding:1px 7px; border-radius:5px; color:var(--brand); background:var(--brand-soft); font:600 12px/20px var(--font) }
+    .reference:hover { box-shadow:0 0 0 1px var(--brand-color-hover-line) }
+    /* MoreAI FileArtifactCardShell / FileCard — HTML 文件。 */
+    .result {
+      position:relative; display:flex; align-items:center; flex:none; width:min(300px,100%);
+      padding:7px 12px; border:1px solid #eef0f3; border-radius:12px; background:#fff;
+    }
+    .result:hover { background:rgba(9,11,14,.04) }
+    .result:has([aria-pressed=true]) { border-color:#3370ff; background:#f3f7ff }
+    .result-open { display:flex; flex:1; min-width:0; align-items:center; gap:12px; text-align:left }
+    .result-icon,.result-download { display:grid; place-items:center; flex:none; width:32px; height:32px; border-radius:8px }
+    .result-icon { color:#7c4dff; background:#f3ebff }
+    .result svg { fill:currentColor }
+    .result-copy { min-width:0; flex:1 }
+    .result-copy span { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+    .result-title { font-size:14px; line-height:20px; font-weight:500; color:#1e293b }
+    .result-size { font-size:12px; line-height:18px; font-weight:400; color:rgba(0,0,0,.4) }
+    .result-download { position:absolute; right:4px; color:#5e6063; opacity:0; pointer-events:none; transition:opacity .15s }
+    .result-download:hover { background:rgba(9,11,14,.04) }
+    .result:is(:hover,:focus-within) .result-download { opacity:1; pointer-events:auto }
+    .result:is(:hover,:focus-within) .result-copy { mask-image:linear-gradient(to right,black calc(100% - 44px),transparent) }
+    html.theme-dark .result { background:#191a1d; border-color:#2a2d33 }
+    html.theme-dark .result:hover { background:#24262c }
+    html.theme-dark .result:has([aria-pressed=true]) { background:#0a1831; border-color:var(--brand-color) }
+    html.theme-dark .result-icon { background:#2a1848 }
+    html.theme-dark .result-title { color:white }
+    html.theme-dark .result-size { color:var(--text-color-secondary) }
+    html.theme-dark .result-download { color:rgba(255,255,255,.6) }
+    html.theme-dark .result-download:hover { background:#292b2e; color:white }
+    @media(hover:none) {
+      .result-download { opacity:1; pointer-events:auto }
+      .result-copy { padding-right:24px }
+    }
     .msg-edit>div:empty { display:none }
     .msg-edit { background:var(--card); border-radius:20px }
     .msg-edit textarea { min-height:22px; max-height:176px; line-height:22px; resize:none; color:var(--ink) }
@@ -500,13 +526,12 @@
       .demo-toolbar-actions { gap:5px }
       .demo-toolbar .dn-switch button,.demo-toolbar .theme-switch button { padding:4px 6px }
       .demo-version { display:none }
-      .result { gap:8px }
-      .result>svg { width:28% }
       .dn-panel { max-width:94vw }
     }
   </style>
 </head>
 <body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="file-daima-wenjian" viewBox="0 0 1024 1024"><path d="M599.04 42.709333a145.066667 145.066667 0 0 1 101.162667 42.581334l153.002666 153.002666 4.949334 5.162667A145.066667 145.066667 0 0 1 896 341.333333v512a128 128 0 0 1-128 128H256a128 128 0 0 1-128-128V170.666667a128 128 0 0 1 128-128h341.333333l1.706667 0.042666zM256 128a42.666667 42.666667 0 0 0-42.666667 42.666667v682.666666a42.666667 42.666667 0 0 0 42.666667 42.666667h512a42.666667 42.666667 0 0 0 42.666667-42.666667V384h-170.666667a85.333333 85.333333 0 0 1-85.333333-85.333333V128H256z m161.834667 353.834667a42.666667 42.666667 0 1 1 60.330666 60.330666L401.664 618.666667l76.501333 76.501333a42.666667 42.666667 0 1 1-60.330666 60.330667l-106.666667-106.666667a42.666667 42.666667 0 0 1 0-60.330667l106.666667-106.666666z m128 0a42.666667 42.666667 0 0 1 60.330666 0l106.666667 106.666666a42.666667 42.666667 0 0 1 0 60.330667l-106.666667 106.666667a42.666667 42.666667 0 1 1-60.330666-60.330667l76.501333-76.501333-76.501333-76.501334a42.666667 42.666667 0 0 1 0-60.330666zM640 298.666667h152.917333L640 145.749333V298.666667z"  ></path></symbol><symbol id="file-xiazai" viewBox="0 0 1024 1024"><path d="M896 469.333333a42.666667 42.666667 0 0 1 42.666667 42.666667v384a42.666667 42.666667 0 0 1-42.666667 42.666667H128a42.666667 42.666667 0 0 1-42.666667-42.666667v-383.829333a42.666667 42.666667 0 0 1 85.333334 0V853.333333h682.666666v-341.333333a42.666667 42.666667 0 0 1 42.666667-42.666667z m-384.170667-384a42.666667 42.666667 0 0 1 42.666667 42.666667v451.84l119.338667-119.338667a42.666667 42.666667 0 1 1 60.330666 60.330667l-192 192a42.368 42.368 0 0 1-27.477333 12.373333l-2.773333 0.085334-0.085334 0.042666a42.496 42.496 0 0 1-31.744-14.250666l-190.250666-190.250667a42.666667 42.666667 0 1 1 60.330666-60.330667l119.04 118.997334V128a42.666667 42.666667 0 0 1 42.666667-42.666667z"  ></path></symbol></defs></svg>
   <header class="demo-toolbar" aria-label="演示工具栏">
     <div class="demo-toolbar-title">重新生成</div>
     <div class="demo-toolbar-actions">
@@ -1077,6 +1102,31 @@
         steps:[{t:source?'读取原始需求':'梳理设计需求',n:source?'复用 V'+source+' 对应的需求。':text||attachments.join('、')},
           {t:'生成首页设计',n:'绘制山景，调整首屏的配色与布局。'}],shown:1,open:true};
     }
+    function artifactName(turn){
+      return 'V'+turn.version+'-山野旅行官网.html';
+    }
+    function artifactFile(turn){
+      const html=`<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+        <meta name="viewport" content="width=device-width,initial-scale=1">
+        <title>${artifactName(turn)}</title>
+        <style>body{margin:0}svg{display:block;width:100%}</style>
+        <body>${landscape(turn)}</body></html>`;
+      return new Blob([html],{type:'text/html;charset=utf-8'});
+    }
+    function artifactCard(turn){
+      const name=artifactName(turn);
+      const bytes=artifactFile(turn).size;
+      const size=bytes<1024?bytes+' B':(bytes/1024).toFixed(1)+' KB';
+      return `<div class="result" data-artifact-card>
+        <button class="result-open" type="button" data-version="${turn.version}" aria-pressed="false" title="${name}">
+          <span class="result-icon"><svg width="16" height="16" aria-hidden="true"><use href="#file-daima-wenjian"/></svg></span>
+          <span class="result-copy"><span class="result-title">${name}</span><span class="result-size">${size}</span></span>
+        </button>
+        <button class="result-download" type="button" data-download="${turn.version}" aria-label="下载文件" data-tip="下载文件">
+          <svg width="14" height="14" aria-hidden="true"><use href="#file-xiazai"/></svg>
+        </button>
+      </div>`;
+    }
     function fileHtml(items,removable=false){
       return items.map((name,i)=>removable?`<button type="button" class="file" data-remove="${i}" aria-label="移除 ${esc(name)}">${esc(name)} ×</button>`:`<span class="file">${esc(name)}</span>`).join('');
     }
@@ -1094,7 +1144,7 @@
       const acts = routeActBtn("copy", "复制", iconSvg("copy"), i) + routeActBtn("redo", "重新生成", iconSvg("refresh"), i) + routeActBtn("like", "赞", THUMB_UP, i, turn.feedback === "like") + routeActBtn("dislike", "踩", THUMB_DOWN, i, turn.feedback === "dislike") + routeActBtn("share", "分享", iconSvg("share"), i);
 
       return `<div class="msg rt-reply"><p class="rt-lead">${esc(turn.lead.slice(0,turn.length))}</p>
-        ${turn.ready?`<button class="result" data-version="${turn.version}">${landscape(turn)}<span><b>山野旅行官网</b><small>首页设计稿</small></span><em>V${turn.version}</em></button>`:''}</div>`+
+        ${turn.ready?artifactCard(turn):''}</div>`+
         (turn.ready?`<div class="msg-actions">${acts}<span class="msg-time">${feedTime(turn.answerAt)}</span></div>`:'');
     }
     function render(scroll=false){
@@ -1180,9 +1230,20 @@
         target.scrollIntoView({block:'center',behavior:'smooth'});
         target.animate([{outline:'2px solid var(--brand)'},{outline:'2px solid transparent'}],2000);return;
       }
+      if(d.download){
+        const turn=turns.find(x=>x.ready&&x.version===+d.download);
+        const link=document.createElement('a');
+        link.href=URL.createObjectURL(artifactFile(turn));
+        link.download=artifactName(turn);
+        link.click();
+        setTimeout(()=>URL.revokeObjectURL(link.href),10000);
+        return;
+      }
       if(d.version){
+        b.setAttribute('aria-pressed','true');
+        el('preview').onclose=()=>b.setAttribute('aria-pressed','false');
         const v=turns.find(x=>x.version===+d.version&&x.ready);
-        el('preview').querySelector('div').innerHTML='<b>山野旅行官网 · V'+v.version+'</b><p>'+esc(v.text)+'</p>'+landscape(v);
+        el('preview').querySelector('div').innerHTML='<b>'+artifactName(v)+'</b><p>'+esc(v.text)+'</p>'+landscape(v);
         el('preview').showModal();return;
       }
       if(d.rtThink!==undefined){t.open=!t.open;render();return}
@@ -1279,7 +1340,7 @@
       ["编辑用户消息","悬停用户消息，点击编辑，在原位修改文字或添加附件。Enter 发送，Shift + Enter 换行，Esc 取消。发送后保留原消息和后续对话，修改后的需求追加到底部。","[data-action=edit]"],
       ["重新生成","点击 AI 回复下方的重新生成按钮。保留原回复，复用该轮需求，在对话底部生成新版本。","[data-rt-act=redo]"],
       ["引用原需求","右侧气泡标出重新生成的来源版本和原指令。点击可定位原回复。引用消息仅支持复制。",".reference"],
-      ["版本递增","同一产物按成功生成顺序编号。点击卡片可预览，停止生成不占用版本号。",".result"],
+      ["版本递增","同一产物按成功生成顺序编号。版本号显示在文件名前。点击卡片可预览，悬停后可下载该版本的 HTML 样例。停止生成不占用版本号。",".result"],
       ["编辑后重发","试着把 V2 的冰川蓝改成森林绿并发送，检查 V2、V3 是否仍在，查看底部 V4。",""],
       ["重新生成历史回复","点击 V2 下的重新生成，查看底部的来源气泡与 V4。再点 V4 下的重新生成得到 V5。演示使用本地样例，附件只显示文件名。",""]
     ].map(([title,body,anchor],i)=>({title,body,anchor,id:"regen-"+i,cat:i<4?"feature":"scene",scenes:["regen"],status:i<4?"已实现":"模拟演示"}))
