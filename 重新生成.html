@@ -307,8 +307,8 @@
     .think-list { margin: 0; padding: 0; list-style: none; color: var(--sub); font-size: 14px; line-height: 22px; }
     .think:not(.open):not(.done) .think-list { display: none; }
     .think-head { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; border: 0; background: transparent; padding: 0; text-align: left; cursor: pointer; }
-    .paper-think .think-row { display: flex; align-items: center; gap: 12px; margin-left: -8px; }
-    .think-name { color: var(--ink); font-size: 15px; line-height: 22px; font-weight: 600; }
+    .paper-think .think-row { display: flex; align-items: center; gap: 8px; margin-left: 0; }
+    .think-name { color: #1c2330; font-size: 16px; line-height: 24px; font-weight: 600; }
     .think-status { display: flex; align-items: center; gap: 4px; min-height: 20px; color: var(--muted); font-size: 13px; line-height: 20px; }
     .think-status b { font-weight: 400; }
     .think-time { color: var(--muted); font-size: 13px; line-height: 20px; }
@@ -358,42 +358,104 @@
     .msg-act.on .thumb path { fill: currentColor; fill-opacity: .14; }
     @keyframes think-dot { 0%, 70%, 100% { transform: translateY(0); opacity: .28; } 35% { transform: translateY(-3px); opacity: 1; } }
     @keyframes spin { to { transform: rotate(360deg); } }
-    .ai-face { position: relative; width: 38.86px; height: 50px; flex: none; pointer-events: none; }
-    .ai-face-rig { position: absolute; inset: 0; transform-origin: 24px 29px; }
-    .ai-face-art { position: absolute; left: 8.83px; top: 9.83px; width: 50.0452px; height: 50.0452px; transform: scale(0.6, 0.6071); transform-origin: top left; }
-    .ai-face-orb { position: absolute; left: 0; top: 0; display: block; }
-    .ai-gaze { position: absolute; left: 13.5px; top: 19.57px; }
-    .ai-face-features { display: block; clip-path: inset(64% 0 0 0); }
-    .ai-blink { position: absolute; left: 0; top: 0; transform-origin: 50% 21.5%; }
-    .ai-face-eyes { display: block; clip-path: inset(0 0 52% 0); }
-    .ai-dizzy { visibility: hidden; }
-    .ai-face[data-state="error"] .ai-dizzy { visibility: visible; }
-    .ai-spin { transform-origin: 0 0; animation: ai-spin 2.4s linear infinite; }
-    .ai-spin.back { animation-direction: reverse; }
-    .ai-face[data-state="done"] .ai-face-rig { animation: ai-hop .85s cubic-bezier(.23,1,.32,1); }
-    .ai-face[data-state="error"] .ai-face-rig { animation: ai-wobble 1.05s cubic-bezier(.45,0,.55,1); }
-    @keyframes ai-hop {
-      0% { transform: none; }
-      12% { transform: translateY(2px) scale(1.08, .9); }
-      40% { transform: translateY(-6px) scale(.94, 1.08); }
-      62% { transform: translateY(0) scale(1.04, .96); }
-      82% { transform: translateY(-2px) scale(.99, 1.02); }
-      100% { transform: none; }
-    }
-    @keyframes ai-wobble {
-      0% { transform: none; }
-      16% { transform: translateX(-4px) rotate(-8deg); }
-      32% { transform: translateX(3px) rotate(6deg); }
-      48% { transform: translateX(-2px) rotate(-4deg); }
-      64% { transform: translateX(2px) rotate(2deg); }
-      80% { transform: translateX(-1px) rotate(-1deg); }
-      100% { transform: none; }
-    }
-    @keyframes ai-spin { to { transform: rotate(360deg); } }
-    @media (prefers-reduced-motion: reduce) {
-      .ai-face-rig, .ai-spin { animation: none; }
-      .ai-face-features { transition: none; }
-    }
+/* 消息头 think-row — demo `.think-row .ai-face` 36×36 */
+.ai-face {
+  position: relative;
+  display: block;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  pointer-events: none;
+}
+
+.ai-face-rig {
+  position: absolute;
+  inset: 0;
+  transform-origin: 18px 18.7px;
+}
+
+.ai-face-art {
+  position: absolute;
+  left: 1.15px;
+  top: 1.82px;
+  width: 50.0452px;
+  height: 50.0452px;
+  transform: scale(0.6733, 0.6731);
+  transform-origin: top left;
+}
+
+.ai-face-orb,
+.ai-blob-eyes {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+  overflow: visible;
+}
+.ai-blink,
+.ai-shut,
+.ai-fail {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 50.0452px;
+  height: 50.0452px;
+}
+
+.ai-blink {
+  transform-origin: 50% 46.6%;
+}
+
+.ai-sclera,
+.ai-pupil {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+
+.ai-shut,
+.ai-fail {
+  opacity: 0;
+  pointer-events: none;
+}
+.ai-face[data-state='done'] .ai-blink,
+.ai-face[data-state='drag'] .ai-blink {
+  opacity: 0;
+}
+
+.ai-face[data-state='done'] .ai-shut,
+.ai-face[data-state='drag'] .ai-shut {
+  opacity: 1;
+}
+.ai-face[data-state='done'] .ai-face-rig {
+  animation: ai-face-hop 0.85s cubic-bezier(0.23, 1, 0.32, 1);
+}
+@keyframes ai-face-hop {
+  0% {
+    transform: none;
+  }
+  12% {
+    transform: translateY(2px) scale(1.08, 0.9);
+  }
+  40% {
+    transform: translateY(-6px) scale(0.94, 1.08);
+  }
+  62% {
+    transform: translateY(0) scale(1.04, 0.96);
+  }
+  82% {
+    transform: translateY(-2px) scale(0.99, 1.02);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+    .ai-blob-defs { position:absolute; width:0; height:0; overflow:hidden }
+    .ai-pupil { transform:translateX(1.925px) }
+    html.theme-dark .ai-face-orb g { filter:url(#ai-blob-shade-dark) }
+    html.theme-dark .ai-face-orb path { fill:#978eff }
+    @media(prefers-reduced-motion:reduce){.ai-face[data-state="done"] .ai-face-rig {animation:none}}
     .qnav { position: absolute; top: 0; right: 14px; bottom: 0; width: 28px; z-index: 6; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .2s ease, visibility 0s linear .2s; }
     .qnav.show { opacity: 1; visibility: visible; transition: opacity .2s ease; }
     .qnav-rail { position: absolute; top: 50%; right: 0; padding: 6px 0 6px 12px; transform: translateY(-50%); pointer-events: auto; cursor: pointer; transition: opacity .16s ease; }
@@ -543,6 +605,7 @@
   </style>
 </head>
 <body>
+  <svg class="ai-blob-defs" width="0" height="0" aria-hidden="true"><defs><filter id="ai-blob-shade" x="27.9938" y="36.9991" width="104.012" height="85.0068" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/><feOffset/><feGaussianBlur stdDeviation="16"/><feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1"/><feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0"/><feBlend mode="normal" in2="shape" result="effect1_innerShadow_0_4"/><feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/><feOffset/><feGaussianBlur stdDeviation="5.5"/><feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1"/><feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0"/><feBlend mode="normal" in2="effect1_innerShadow_0_4" result="effect2_innerShadow_0_4"/></filter><filter id="ai-blob-shade-dark" x="27.9938" y="36.9991" width="104.012" height="85.0068" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/><feOffset/><feGaussianBlur stdDeviation="16"/><feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1"/><feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0"/><feBlend mode="normal" in2="shape" result="effect1_innerShadow_0_4"/><feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/><feOffset/><feGaussianBlur stdDeviation="5.5"/><feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1"/><feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0"/><feBlend mode="normal" in2="effect1_innerShadow_0_4" result="effect2_innerShadow_0_4"/></filter></defs></svg>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="file-daima-wenjian" viewBox="0 0 1024 1024"><path d="M599.04 42.709333a145.066667 145.066667 0 0 1 101.162667 42.581334l153.002666 153.002666 4.949334 5.162667A145.066667 145.066667 0 0 1 896 341.333333v512a128 128 0 0 1-128 128H256a128 128 0 0 1-128-128V170.666667a128 128 0 0 1 128-128h341.333333l1.706667 0.042666zM256 128a42.666667 42.666667 0 0 0-42.666667 42.666667v682.666666a42.666667 42.666667 0 0 0 42.666667 42.666667h512a42.666667 42.666667 0 0 0 42.666667-42.666667V384h-170.666667a85.333333 85.333333 0 0 1-85.333333-85.333333V128H256z m161.834667 353.834667a42.666667 42.666667 0 1 1 60.330666 60.330666L401.664 618.666667l76.501333 76.501333a42.666667 42.666667 0 1 1-60.330666 60.330667l-106.666667-106.666667a42.666667 42.666667 0 0 1 0-60.330667l106.666667-106.666666z m128 0a42.666667 42.666667 0 0 1 60.330666 0l106.666667 106.666666a42.666667 42.666667 0 0 1 0 60.330667l-106.666667 106.666667a42.666667 42.666667 0 1 1-60.330666-60.330667l76.501333-76.501333-76.501333-76.501334a42.666667 42.666667 0 0 1 0-60.330666zM640 298.666667h152.917333L640 145.749333V298.666667z"  ></path></symbol><symbol id="file-xiazai" viewBox="0 0 1024 1024"><path d="M896 469.333333a42.666667 42.666667 0 0 1 42.666667 42.666667v384a42.666667 42.666667 0 0 1-42.666667 42.666667H128a42.666667 42.666667 0 0 1-42.666667-42.666667v-383.829333a42.666667 42.666667 0 0 1 85.333334 0V853.333333h682.666666v-341.333333a42.666667 42.666667 0 0 1 42.666667-42.666667z m-384.170667-384a42.666667 42.666667 0 0 1 42.666667 42.666667v451.84l119.338667-119.338667a42.666667 42.666667 0 1 1 60.330666 60.330667l-192 192a42.368 42.368 0 0 1-27.477333 12.373333l-2.773333 0.085334-0.085334 0.042666a42.496 42.496 0 0 1-31.744-14.250666l-190.250666-190.250667a42.666667 42.666667 0 1 1 60.330666-60.330667l119.04 118.997334V128a42.666667 42.666667 0 0 1 42.666667-42.666667z"  ></path></symbol></defs></svg>
   <header class="demo-toolbar" aria-label="演示工具栏">
     <div class="demo-toolbar-title">重新生成</div>
@@ -669,190 +732,76 @@
     const THUMB_PATH = "M7 10v11M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z";
     const THUMB_UP = `<svg class="ico thumb" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${THUMB_PATH}"/></svg>`;
     const THUMB_DOWN = `<svg class="ico thumb" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path transform="rotate(180 12 12)" d="${THUMB_PATH}"/></svg>`;
-    const DESIGN_MOUTH = "M6.61285 13.736C7.26704 14.5537 9.06605 16.1892 11.0286 16.1892C13.4818 16.1892 15.1173 14.5537 15.935 13.736";
-    const FACE_MOUTH = { idle: DESIGN_MOUTH, thinking: DESIGN_MOUTH, streaming: DESIGN_MOUTH, done: DESIGN_MOUTH, error: DESIGN_MOUTH };
-    const FACE_EXPR = {
-      idle: { l: [1, 1, 0], r: [1, 1, 0] },
-      thinking: { l: [1, 1, 0], r: [1, 1, 0] },
-      streaming: { l: [1.05, 0.55, 0], r: [1.05, 0.55, 0] },
-      done: { l: [1.25, 1, 0], r: [1.25, 1, 0] },
-      error: { l: [1, 1, 0], r: [1, 1, 0] }
-    };
-    const FACE_EYE = { l: [2.453, 3.434], r: [20.116, 4.416] };
-    const thinkLook = { x: -5.2, y: -6.6, next: 0, step: 0, blinkAt: 0 };
-    const THINK_POSES = [
-      { x: -5.2, y: -6.6, hold: 1200 },
-      { x: 5.2, y: -6.6, hold: 1200 },
-      { x: 0, y: 0, hold: 980, blink: true }
-    ];
-    const faceScheme = "1";
-    const faceReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const faceSprings = new WeakMap();
-    const facePointer = { x: 0, y: 0, on: false };
-    const faceBlink = { phase: "wait", t0: 0, dur: 0, double: false, next: 0 };
-    let faceRaf = 0;
     function aiFaceHtml(state) {
-      return `<span class="ai-face" data-scheme="1" data-state="${state}"><span class="ai-face-rig"><span class="ai-face-art"><img class="ai-face-orb" src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjUwLjA0NTIiIGhlaWdodD0iNTAuMDQ1MiIgdmlld0JveD0iMCAwIDUwLjA0NTIgNTAuMDQ1MiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGcgaWQ9Ikdyb3VwIDE3MDc0ODEzODYiPgo8bWFzayBpZD0ibWFzazBfMF84IiBzdHlsZT0ibWFzay10eXBlOmFscGhhIiBtYXNrVW5pdHM9InVzZXJTcGFjZU9uVXNlIiB4PSIwIiB5PSIwIiB3aWR0aD0iNTEiIGhlaWdodD0iNTEiPgo8ZyBpZD0iRWxsaXBzZSAxNTQwIj4KPGNpcmNsZSBjeD0iMjUuMDIyNiIgY3k9IjI1LjAyMjYiIHI9IjI1LjAyMjYiIGZpbGw9InVybCgjcGFpbnQwX2xpbmVhcl8wXzgpIi8+CjxjaXJjbGUgY3g9IjI1LjAyMjYiIGN5PSIyNS4wMjI2IiByPSIyNS4wMjI2IiBmaWxsPSJ1cmwoI3BhaW50MV9yYWRpYWxfMF84KSIvPgo8Y2lyY2xlIGN4PSIyNS4wMjI2IiBjeT0iMjUuMDIyNiIgcj0iMjUuMDIyNiIgZmlsbD0idXJsKCNwYWludDJfcmFkaWFsXzBfOCkiLz4KPC9nPgo8L21hc2s+CjxnIG1hc2s9InVybCgjbWFzazBfMF84KSI+CjxnIGlkPSJFbGxpcHNlIDE1NDMiPgo8Y2lyY2xlIGN4PSIyNS4wMjI2IiBjeT0iMjUuMDIyNiIgcj0iMjUuMDIyNiIgZmlsbD0idXJsKCNwYWludDNfbGluZWFyXzBfOCkiLz4KPGNpcmNsZSBjeD0iMjUuMDIyNiIgY3k9IjI1LjAyMjYiIHI9IjI1LjAyMjYiIGZpbGw9InVybCgjcGFpbnQ0X3JhZGlhbF8wXzgpIiBmaWxsLW9wYWNpdHk9IjAuNCIvPgo8Y2lyY2xlIGN4PSIyNS4wMjI2IiBjeT0iMjUuMDIyNiIgcj0iMjUuMDIyNiIgZmlsbD0idXJsKCNwYWludDVfcmFkaWFsXzBfOCkiLz4KPC9nPgo8ZyBpZD0iRWxsaXBzZSAxNTQyIiBvcGFjaXR5PSIwLjUiIGZpbHRlcj0idXJsKCNmaWx0ZXIwX2ZfMF84KSI+CjxlbGxpcHNlIGN4PSIzOC4yOTkiIGN5PSIzNi4xNTYyIiByeD0iMjQuMTg2OSIgcnk9IjguOTMzNzMiIHRyYW5zZm9ybT0icm90YXRlKDIuMjA2MjEgMzguMjk5IDM2LjE1NjIpIiBmaWxsPSJ1cmwoI3BhaW50Nl9saW5lYXJfMF84KSIvPgo8L2c+CjxnIGlkPSJFbGxpcHNlIDE1NDEiIG9wYWNpdHk9IjAuNCIgZmlsdGVyPSJ1cmwoI2ZpbHRlcjFfZl8wXzgpIj4KPGVsbGlwc2UgY3g9IjI0LjQxNDMiIGN5PSIyNS42NDQxIiByeD0iMjQuODg5MyIgcnk9IjEzLjE1NjQiIHRyYW5zZm9ybT0icm90YXRlKDMwIDI0LjQxNDMgMjUuNjQ0MSkiIGZpbGw9InVybCgjcGFpbnQ3X3JhZGlhbF8wXzgpIi8+CjwvZz4KPC9nPgo8L2c+CjxkZWZzPgo8ZmlsdGVyIGlkPSJmaWx0ZXIwX2ZfMF84IiB4PSI0LjQzNDA3IiB5PSIxNy40ODY0IiB3aWR0aD0iNjcuNzI5OSIgaGVpZ2h0PSIzNy4zMzk1IiBmaWx0ZXJVbml0cz0idXNlclNwYWNlT25Vc2UiIGNvbG9yLWludGVycG9sYXRpb24tZmlsdGVycz0ic1JHQiI+CjxmZUZsb29kIGZsb29kLW9wYWNpdHk9IjAiIHJlc3VsdD0iQmFja2dyb3VuZEltYWdlRml4Ii8+CjxmZUJsZW5kIG1vZGU9Im5vcm1hbCIgaW49IlNvdXJjZUdyYXBoaWMiIGluMj0iQmFja2dyb3VuZEltYWdlRml4IiByZXN1bHQ9InNoYXBlIi8+CjxmZUdhdXNzaWFuQmx1ciBzdGREZXZpYXRpb249IjQuODQ2NzQiIHJlc3VsdD0iZWZmZWN0MV9mb3JlZ3JvdW5kQmx1cl8wXzgiLz4KPC9maWx0ZXI+CjxmaWx0ZXIgaWQ9ImZpbHRlcjFfZl8wXzgiIHg9Ii02LjEyNzk1IiB5PSIwLjc3MTI2NSIgd2lkdGg9IjYxLjA4NDQiIGhlaWdodD0iNDkuNzQ1NiIgZmlsdGVyVW5pdHM9InVzZXJTcGFjZU9uVXNlIiBjb2xvci1pbnRlcnBvbGF0aW9uLWZpbHRlcnM9InNSR0IiPgo8ZmVGbG9vZCBmbG9vZC1vcGFjaXR5PSIwIiByZXN1bHQ9IkJhY2tncm91bmRJbWFnZUZpeCIvPgo8ZmVCbGVuZCBtb2RlPSJub3JtYWwiIGluPSJTb3VyY2VHcmFwaGljIiBpbjI9IkJhY2tncm91bmRJbWFnZUZpeCIgcmVzdWx0PSJzaGFwZSIvPgo8ZmVHYXVzc2lhbkJsdXIgc3RkRGV2aWF0aW9uPSI0IiByZXN1bHQ9ImVmZmVjdDFfZm9yZWdyb3VuZEJsdXJfMF84Ii8+CjwvZmlsdGVyPgo8bGluZWFyR3JhZGllbnQgaWQ9InBhaW50MF9saW5lYXJfMF84IiB4MT0iNDAuOTM3NyIgeTE9IjMuNzcxNzkiIHgyPSIxMS45NTkzIiB5Mj0iNDUuMTY5NSIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgo8c3RvcCBzdG9wLWNvbG9yPSIjNjRGNUZGIi8+CjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzBBNTlGNyIvPgo8L2xpbmVhckdyYWRpZW50Pgo8cmFkaWFsR3JhZGllbnQgaWQ9InBhaW50MV9yYWRpYWxfMF84IiBjeD0iMCIgY3k9IjAiIHI9IjEiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIiBncmFkaWVudFRyYW5zZm9ybT0idHJhbnNsYXRlKDMzLjAyNjIgNy41NDM1OCkgcm90YXRlKDEyMy44NzkpIHNjYWxlKDQ2LjUzOTIpIj4KPHN0b3Agc3RvcC1jb2xvcj0id2hpdGUiLz4KPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSJ3aGl0ZSIgc3RvcC1vcGFjaXR5PSIwIi8+CjwvcmFkaWFsR3JhZGllbnQ+CjxyYWRpYWxHcmFkaWVudCBpZD0icGFpbnQyX3JhZGlhbF8wXzgiIGN4PSIwIiBjeT0iMCIgcj0iMSIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiIGdyYWRpZW50VHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzguMTc3OSA2Ljg5OTYyKSByb3RhdGUoMTIzLjk4MSkgc2NhbGUoNjUuMzQ0MikiPgo8c3RvcCBvZmZzZXQ9IjAuNTgzNDM2IiBzdG9wLWNvbG9yPSJ3aGl0ZSIgc3RvcC1vcGFjaXR5PSIwIi8+CjxzdG9wIG9mZnNldD0iMC44NTYzNzIiIHN0b3AtY29sb3I9IiM4QzNCRkUiLz4KPC9yYWRpYWxHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJwYWludDNfbGluZWFyXzBfOCIgeDE9IjQwLjkzNzciIHkxPSIzLjc3MTc5IiB4Mj0iMTEuOTU5MyIgeTI9IjQ1LjE2OTUiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj4KPHN0b3Agc3RvcC1jb2xvcj0iI0ZBRDhGRiIvPgo8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNCMEE5RkYiLz4KPC9saW5lYXJHcmFkaWVudD4KPHJhZGlhbEdyYWRpZW50IGlkPSJwYWludDRfcmFkaWFsXzBfOCIgY3g9IjAiIGN5PSIwIiByPSIxIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgZ3JhZGllbnRUcmFuc2Zvcm09InRyYW5zbGF0ZSgzMy4wMjYyIDcuNTQzNTgpIHJvdGF0ZSgxMjMuODc5KSBzY2FsZSg0Ni41MzkyKSI+CjxzdG9wIHN0b3AtY29sb3I9IndoaXRlIi8+CjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0id2hpdGUiIHN0b3Atb3BhY2l0eT0iMCIvPgo8L3JhZGlhbEdyYWRpZW50Pgo8cmFkaWFsR3JhZGllbnQgaWQ9InBhaW50NV9yYWRpYWxfMF84IiBjeD0iMCIgY3k9IjAiIHI9IjEiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIiBncmFkaWVudFRyYW5zZm9ybT0idHJhbnNsYXRlKDM4LjE3NzkgNi44OTk2Mikgcm90YXRlKDEyMy45ODEpIHNjYWxlKDY1LjM0NDIpIj4KPHN0b3Agb2Zmc2V0PSIwLjU1NzY5MiIgc3RvcC1jb2xvcj0iI0VDQjhGRiIgc3RvcC1vcGFjaXR5PSIwIi8+CjxzdG9wIG9mZnNldD0iMC44MzI4MjUiIHN0b3AtY29sb3I9IiNGMEM4RkYiLz4KPC9yYWRpYWxHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJwYWludDZfbGluZWFyXzBfOCIgeDE9IjM4LjI5OSIgeTE9IjI3LjIyMjQiIHgyPSIzOC4yOTkiIHkyPSI0NS4wODk5IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CjxzdG9wIHN0b3AtY29sb3I9IiNFQ0UxRkYiLz4KPHN0b3Agb2Zmc2V0PSIwLjg2OTc2OCIgc3RvcC1jb2xvcj0iI0JBNDNGRiIvPgo8L2xpbmVhckdyYWRpZW50Pgo8cmFkaWFsR3JhZGllbnQgaWQ9InBhaW50N19yYWRpYWxfMF84IiBjeD0iMCIgY3k9IjAiIHI9IjEiIGdyYWRpZW50VHJhbnNmb3JtPSJtYXRyaXgoMzIuNzc3NiAtMi4xMTcxNiAwLjQ3MzE3NSAyMy40MTA3IDIwLjc3NjYgMTQuNDgwNykiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj4KPHN0b3Agb2Zmc2V0PSIwLjU1MjEyMSIgc3RvcC1jb2xvcj0id2hpdGUiIHN0b3Atb3BhY2l0eT0iMCIvPgo8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IndoaXRlIi8+CjwvcmFkaWFsR3JhZGllbnQ+CjwvZGVmcz4KPC9zdmc+Cg==" alt="" width="50.0452" height="50.0452" draggable="false"><span class="ai-gaze"><img class="ai-face-features" src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjIyLjU2OTYiIGhlaWdodD0iMTYuMTg4OCIgdmlld0JveD0iMCAwIDIyLjU2OTYgMTYuMTg4OCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGcgaWQ9Ikdyb3VwIDE3MDc0ODE0MjQiPgo8cGF0aCBpZD0iUmVjdGFuZ2xlIDM0NjI0MDk1IiBkPSJNMi40NTMyIDAuODg2ODI3QzMuNDUyNTIgMC44ODY4MjcgNC4yNjI2MyAxLjY5Njk0IDQuMjYyNjMgMi42OTYyNlY0LjY1ODgyQzQuMjYyNjMgNS42NTgxNCAzLjQ1MjUyIDYuNDY4MjUgMi40NTMyIDYuNDY4MjVDMS40NTM4OCA2LjQ2ODI1IDAuNjQzNzc0IDUuNjU4MTQgMC42NDM3NzQgNC42NTg4MlYyLjY5NjI2QzAuNjQzNzc0IDEuNjk2OTQgMS40NTM4OCAwLjg4NjgyNyAyLjQ1MzIgMC44ODY4MjdaIiBmaWxsPSIjMTExMTExIiBzdHJva2Utd2lkdGg9IjEuMjg3NTUiIHN0cm9rZT0iIzExMTExMSIvPgo8cGF0aCBpZD0iUmVjdGFuZ2xlIDM0NjI0MDk2IiBkPSJNMjAuMTE2NCAwLjQ5MDY0MUMyMS4yMDAzIDAuNDkwNjQxIDIyLjA3OSAxLjM2OTMxIDIyLjA3OSAyLjQ1MzJWNC40MTU3N0MyMi4wNzkgNS40OTk2NiAyMS4yMDAzIDYuMzc4MzMgMjAuMTE2NCA2LjM3ODMzQzE5LjAzMjUgNi4zNzgzMyAxOC4xNTM4IDUuNDk5NjYgMTguMTUzOCA0LjQxNTc3VjIuNDUzMkMxOC4xNTM4IDEuMzY5MzEgMTkuMDMyNSAwLjQ5MDY0MSAyMC4xMTY0IDAuNDkwNjQxWiIgZmlsbD0iIzExMTExMSIgc3Ryb2tlLXdpZHRoPSIwLjk4MTI4MSIgc3Ryb2tlPSIjMTExMTExIi8+CjxwYXRoIGlkPSJWZWN0b3IgMTQzIiBkPSJNNi42MTI4NSAxMi43NTQzQzcuMjY3MDQgMTMuNTcyMSA5LjA2NjA1IDE1LjIwNzUgMTEuMDI4NiAxNS4yMDc1QzEzLjQ4MTggMTUuMjA3NSAxNS4xMTczIDEzLjU3MjEgMTUuOTM1IDEyLjc1NDMiIHN0cm9rZS13aWR0aD0iMS45NjI1NiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2U9IiMxMTExMTEiLz4KPC9nPgo8L3N2Zz4K" alt="" width="22.5696" height="16.1888" draggable="false"><span class="ai-blink"><img class="ai-face-eyes" src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjIyLjU2OTYiIGhlaWdodD0iMTYuMTg4OCIgdmlld0JveD0iMCAwIDIyLjU2OTYgMTYuMTg4OCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGcgaWQ9Ikdyb3VwIDE3MDc0ODE0MjQiPgo8cGF0aCBpZD0iUmVjdGFuZ2xlIDM0NjI0MDk1IiBkPSJNMi40NTMyIDAuODg2ODI3QzMuNDUyNTIgMC44ODY4MjcgNC4yNjI2MyAxLjY5Njk0IDQuMjYyNjMgMi42OTYyNlY0LjY1ODgyQzQuMjYyNjMgNS42NTgxNCAzLjQ1MjUyIDYuNDY4MjUgMi40NTMyIDYuNDY4MjVDMS40NTM4OCA2LjQ2ODI1IDAuNjQzNzc0IDUuNjU4MTQgMC42NDM3NzQgNC42NTg4MlYyLjY5NjI2QzAuNjQzNzc0IDEuNjk2OTQgMS40NTM4OCAwLjg4NjgyNyAyLjQ1MzIgMC44ODY4MjdaIiBmaWxsPSIjMTExMTExIiBzdHJva2Utd2lkdGg9IjEuMjg3NTUiIHN0cm9rZT0iIzExMTExMSIvPgo8cGF0aCBpZD0iUmVjdGFuZ2xlIDM0NjI0MDk2IiBkPSJNMjAuMTE2NCAwLjQ5MDY0MUMyMS4yMDAzIDAuNDkwNjQxIDIyLjA3OSAxLjM2OTMxIDIyLjA3OSAyLjQ1MzJWNC40MTU3N0MyMi4wNzkgNS40OTk2NiAyMS4yMDAzIDYuMzc4MzMgMjAuMTE2NCA2LjM3ODMzQzE5LjAzMjUgNi4zNzgzMyAxOC4xNTM4IDUuNDk5NjYgMTguMTUzOCA0LjQxNTc3VjIuNDUzMkMxOC4xNTM4IDEuMzY5MzEgMTkuMDMyNSAwLjQ5MDY0MSAyMC4xMTY0IDAuNDkwNjQxWiIgZmlsbD0iIzExMTExMSIgc3Ryb2tlLXdpZHRoPSIwLjk4MTI4MSIgc3Ryb2tlPSIjMTExMTExIi8+CjxwYXRoIGlkPSJWZWN0b3IgMTQzIiBkPSJNNi42MTI4NSAxMi43NTQzQzcuMjY3MDQgMTMuNTcyMSA5LjA2NjA1IDE1LjIwNzUgMTEuMDI4NiAxNS4yMDc1QzEzLjQ4MTggMTUuMjA3NSAxNS4xMTczIDEzLjU3MjEgMTUuOTM1IDEyLjc1NDMiIHN0cm9rZS13aWR0aD0iMS45NjI1NiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2U9IiMxMTExMTEiLz4KPC9nPgo8L3N2Zz4K" alt="" width="22.5696" height="16.1888" draggable="false"></span></span></span></span></span>`;
+      const box = `viewBox="28 27.5 104 104" width="50.0452" height="50.0452"`;
+      return `<span class="ai-face" data-scheme="more" aria-hidden="true" data-state="${state || "idle"}"><span class="ai-face-rig"><span class="ai-face-art"><svg class="ai-face-orb" ${box} aria-hidden="true"><g filter="url(#ai-blob-shade)"><path d="M80 45.125C84.9976 39.4588 92.4898 36.3704 100.263 37.1064C110.226 38.0499 118.558 45.0772 121.169 54.7383L131.169 91.7383C134.627 104.534 127.057 117.711 114.262 121.169C107.018 123.127 99.6536 121.549 93.998 117.491C89.9933 120.367 85.1229 122 80 122C74.8769 122 70.0058 120.367 66.001 117.491C60.3456 121.549 52.9815 123.127 45.7383 121.169C32.9426 117.711 25.3728 104.534 28.8311 91.7383L38.8311 54.7383L38.958 54.2871C41.7034 44.859 49.9299 38.0352 59.7373 37.1064C67.5102 36.3704 75.0024 39.4588 80 45.125Z" fill="#8479FF"/></g></svg><span class="ai-blink"><span class="ai-sclera"><svg class="ai-blob-eyes" ${box} aria-hidden="true"><ellipse cx="65" cy="76" rx="12" ry="14" fill="#F7F7F8"/><ellipse cx="95" cy="76" rx="12" ry="14" fill="#F7F7F8"/></svg></span><span class="ai-pupil"><svg class="ai-blob-eyes" ${box} aria-hidden="true"><ellipse cx="65" cy="76" rx="6" ry="7" fill="#1C1B24"/><ellipse cx="95" cy="76" rx="6" ry="7" fill="#1C1B24"/></svg></span></span><span class="ai-shut"><svg class="ai-blob-eyes" ${box} aria-hidden="true"><g transform="translate(27.9938 36.9991)"><path d="M25.5388 31.0228C26.0094 29.6824 27.5046 28.9721 28.8789 29.4362L47.1257 35.5978C47.6505 35.7751 48.0813 36.0987 48.3876 36.5048C48.6637 36.8272 48.8637 37.2195 48.9523 37.6606C49.2318 39.0535 48.3022 40.4006 46.8767 40.6689L27.9499 44.2311C26.5244 44.4994 25.1426 43.588 24.8631 42.1951C24.5837 40.8022 25.5124 39.4558 26.9378 39.1875L36.4013 37.4056L27.1747 34.2899C25.8005 33.8258 25.0682 32.3633 25.5388 31.0228Z" fill="#fff"/><path d="M79.5195 31.0235C79.0489 29.6831 77.5528 28.9721 76.1785 29.4362L57.9316 35.5984C57.4055 35.7761 56.9738 36.1006 56.6673 36.5081C56.3926 36.8299 56.1942 37.2213 56.1059 37.661C55.8264 39.0538 56.7552 40.401 58.1806 40.6693L77.1075 44.2312C78.533 44.4995 79.9156 43.588 80.1951 42.1952C80.4746 40.8024 79.545 39.4561 78.1196 39.1878L68.6561 37.406L77.8828 34.2905C79.2568 33.8264 79.9899 32.3638 79.5195 31.0235Z" fill="#fff"/></g></svg></span></span></span></span>`;
     }
-    function faceEase(t, out) {
-      return out ? 1 - Math.pow(1 - t, 3) : t * t;
+    // MoreaiFace 的消息头模式。跟随距离和扫视轨迹使用组件内的设计坐标。
+    const faceReduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const poses=[
+  { x: -5.2, y: -4.6, hold: 1200, blink: false },
+  { x: 4.8, y: -3.2, hold: 1100, blink: false },
+  { x: -1.4, y: 4.2, hold: 1000, blink: false },
+  { x: 0, y: 0, hold: 920, blink: true },
+];
+    const cycle=poses.reduce((total,pose)=>total+pose.hold,0);
+    let faces=[], pointer=null, frame=0;
+    function wakeFaces(){
+      if(!frame&&!faceReduced&&faces.length)frame=requestAnimationFrame(moveEyes);
     }
-    function faceBlinkScale(now, thinking) {
-      if (faceReduced) return 1;
-      if (!faceBlink.next) faceBlink.next = now + (thinking ? Infinity : 900);
-      if (faceBlink.phase === "wait") {
-        if (now < faceBlink.next) return 1;
-        faceBlink.phase = "close";
-        faceBlink.t0 = now;
-        faceBlink.dur = thinking ? 80 : 70;
-        faceBlink.thinking = thinking;
-      }
-      const p = Math.min(1, (now - faceBlink.t0) / faceBlink.dur);
-      const slow = !!faceBlink.thinking;
-      if (faceBlink.phase === "close") {
-        if (p >= 1) {
-          faceBlink.phase = "open";
-          faceBlink.t0 = now;
-          faceBlink.dur = faceBlink.double ? 70 : (slow ? 130 : 160);
-          return 0.08;
+    function pointAt(event){
+      pointer=event?{x:event.clientX,y:event.clientY}:null;
+      wakeFaces();
+    }
+    window.addEventListener('pointermove',pointAt);
+    window.addEventListener('blur',()=>pointAt(null));
+    document.documentElement.addEventListener('pointerleave',()=>pointAt(null));
+    function mountAiFaces(){
+      faces=Array.from(thread.querySelectorAll('.ai-face'),(node,i)=>{
+        const turn=turns[i];
+        if(node.dataset.state==='done'){
+          setTimeout(()=>{node.dataset.state='idle';wakeFaces()},900);
         }
-        return 1 + (0.08 - 1) * faceEase(p, false);
-      }
-      if (p >= 1) {
-        if (faceBlink.double && !slow) {
-          faceBlink.double = false;
-          faceBlink.phase = "close";
-          faceBlink.t0 = now;
-          faceBlink.dur = 70;
-          return 1;
-        }
-        faceBlink.phase = "wait";
-        faceBlink.double = !slow && Math.random() < 0.25;
-        faceBlink.next = slow ? Infinity : now + 2800 + Math.random() * 2800;
-        return 1;
-      }
-      return 0.08 + 0.92 * faceEase(p, true);
-    }
-    function armHop(el) {
-      if (el.dataset.state !== "done" || el.dataset.hop === "1") return;
-      el.dataset.hop = "1";
-      let settled = false;
-      const finish = () => {
-        if (settled || el.dataset.state !== "done") return;
-        settled = true;
-        el.dataset.state = "idle";
-        const next = el.querySelector(".ai-mouth");
-        if (next) next.setAttribute("d", FACE_MOUTH.idle);
-      };
-      el.addEventListener("animationend", finish, { once: true });
-      setTimeout(finish, 980);
-    }
-    function mountAiFaces() {
-      document.querySelectorAll(".ai-face").forEach(el => {
-        const mouth = el.querySelector(".ai-mouth");
-        if (mouth) mouth.setAttribute("d", FACE_MOUTH[el.dataset.state] || FACE_MOUTH.idle);
-        if (el.dataset.state === "thinking") delete el.dataset.hop;
-        armHop(el);
+        const eyes=turn.eyes??={x:0,y:0,time:performance.now()};
+        return {node,turn,eyes,blink:node.querySelector('.ai-blink'),
+          whites:node.querySelector('.ai-sclera'),pupils:node.querySelector('.ai-pupil')};
       });
-      if (!facePointer.bound) {
-        facePointer.bound = true;
-        window.addEventListener("pointermove", event => {
-          facePointer.x = event.clientX;
-          facePointer.y = event.clientY;
-          facePointer.on = true;
-        });
-        window.addEventListener("pointerleave", () => { facePointer.on = false; });
-      }
-      if (!faceRaf && document.querySelector(".ai-face")) faceRaf = requestAnimationFrame(tickAiFaces);
+      wakeFaces();
     }
-    function tickAiFaces(now) {
-      const faces = [...document.querySelectorAll(".ai-face")];
-      if (!faces.length) { faceRaf = 0; return; }
-      const blink = faceBlinkScale(now, faces.some(el => el.dataset.state === "thinking"));
-      faces.forEach(el => {
-        const state = el.dataset.state || "idle";
-        const expr = FACE_EXPR[state] || FACE_EXPR.idle;
-        const spring = faceSprings.get(el) || { x: 0, y: 0, t: now, state, shut: state === "done" ? 0.36 : 1 };
-        if (spring.state !== state) {
-          if (spring.state === "thinking") {
-            spring.settle = now + 780;
-            if (faceBlink.phase === "wait") faceBlink.next = now + 1400 + Math.random() * 1800;
-          }
-          if (state === "thinking") {
-            thinkLook.step = 1;
-            thinkLook.x = THINK_POSES[0].x;
-            thinkLook.y = THINK_POSES[0].y;
-            thinkLook.next = now + THINK_POSES[0].hold;
-            thinkLook.blinkAt = 0;
-            if (faceBlink.phase === "wait") faceBlink.next = Infinity;
-          }
-          spring.state = state;
-        }
-        let tx = 0;
-        let ty = 0;
-        let tracked = false;
-        if (!faceReduced && state !== "error" && state !== "thinking" && facePointer.on) {
-          const rect = el.getBoundingClientRect();
-          const dx = facePointer.x - (rect.left + rect.width / 2);
-          const dy = facePointer.y - (rect.top + rect.height / 2);
-          const dist = Math.hypot(dx, dy);
-          const near = 112;
-          if (dist < near) {
-            const edge = dist > near - 36 ? (near - dist) / 36 : 1;
-            const reach = Math.min(1, dist / 72) * 4.5 * edge;
-            const angle = Math.atan2(dy, dx);
-            tx = Math.cos(angle) * reach;
-            ty = Math.sin(angle) * reach;
-            if (ty < 0) ty = Math.max(-7.4, ty * 1.65);
-            tracked = true;
+    function moveEyes(now){
+      frame=0;
+      let moving=false;
+      for(const {node,turn,eyes,blink,whites,pupils} of faces){
+        const thinking=node.dataset.state==='thinking';
+        let x=0,y=0,open=1,tracked=false;
+        if(thinking){
+          moving=true;
+          let elapsed=Math.max(0,Date.now()-turn.started)%cycle;
+          const pose=poses.find(p=>{if(elapsed<p.hold)return true;elapsed-=p.hold;return false});
+          const scale=Math.min(1,4.5/Math.hypot(pose.x,pose.y));
+          x=pose.x*scale;y=pose.y*scale;
+          const t=elapsed-360;
+          if(pose.blink&&t>=0&&t<210)open=1-.92*(t<80?(t/80)**2:((210-t)/130)**3);
+        }else if(pointer&&node.dataset.state==='idle'){
+          const box=node.getBoundingClientRect();
+          const dx=pointer.x-box.left-box.width/2,dy=pointer.y-box.top-box.height/2;
+          const dist=Math.hypot(dx,dy);
+          if(dist>.5&&dist<112){
+            const reach=4.5*Math.min(1,dist/72)*Math.min(1,(112-dist)/36);
+            x=dx/dist*reach;y=dy/dist*reach;tracked=true;
           }
         }
-        if (!tracked && !faceReduced && state === "thinking") {
-          if (!thinkLook.next || now >= thinkLook.next) {
-            const pose = THINK_POSES[thinkLook.step % THINK_POSES.length];
-            thinkLook.x = pose.x;
-            thinkLook.y = pose.y;
-            thinkLook.step += 1;
-            thinkLook.next = now + pose.hold;
-            thinkLook.blinkAt = pose.blink ? now + 360 : 0;
-          }
-          if (thinkLook.blinkAt && now >= thinkLook.blinkAt && faceBlink.phase === "wait") {
-            faceBlink.next = now;
-            faceBlink.thinking = true;
-            thinkLook.blinkAt = 0;
-          }
-          tx = thinkLook.x;
-          ty = thinkLook.y;
-        }
-        const dt = Math.min(48, Math.max(0, now - (spring.t || now)));
-        spring.t = now;
-        const settling = spring.settle && now < spring.settle;
-        const thinkingHome = state === "thinking" && !tx && !ty;
-        const k = 1 - Math.exp(-dt / (thinkingHome ? 180 : state === "thinking" ? 320 : (settling ? 460 : 110)));
-        spring.x += (tx - spring.x) * (dt ? k : 0);
-        spring.y += (ty - spring.y) * (dt ? k : 0);
-        const shutTarget = state === "done" ? 0.36 : 1;
-        if (spring.shut == null) spring.shut = shutTarget;
-        const shutK = 1 - Math.exp(-dt / (state === "done" ? 180 : 280));
-        spring.shut += (shutTarget - spring.shut) * (dt ? shutK : 0);
-        faceSprings.set(el, spring);
-        const gazeTf = `translate(${spring.x.toFixed(3)}px, ${spring.y.toFixed(3)}px)`;
-        el.querySelectorAll(".ai-gaze").forEach(gaze => { gaze.style.transform = gazeTf; });
-        const open = state === "error" ? 1 : spring.shut * (state === "done" ? 1 : blink);
-        el.querySelectorAll(".ai-blink").forEach(layer => { layer.style.transform = `scaleY(${open.toFixed(3)})`; });
-        el.querySelectorAll(".ai-eye").forEach(eye => {
-          const side = eye.dataset.side === "r" ? "r" : "l";
-          const exprNow = eye.closest(".expr") ? FACE_EXPR.thinking : expr;
-          const [sx, sy, rot] = exprNow[side];
-          const fallback = FACE_EYE[side];
-          const cx = Number(eye.dataset.cx) || fallback[0];
-          const cy = Number(eye.dataset.cy) || fallback[1];
-          const holdWink = eye.closest(".expr") && side === "r";
-          const open = holdWink || state === "error" ? 1 : (eye.closest(".expr") ? blink : spring.shut * (state === "done" ? 1 : blink));
-          eye.setAttribute("transform", `translate(${cx} ${cy}) rotate(${rot}) scale(${sx} ${sy * open}) translate(${-cx} ${-cy})`);
-        });
-      });
-      faceRaf = requestAnimationFrame(tickAiFaces);
+        const dt=Math.max(1,Math.min(48,now-eyes.time));
+        eyes.time=now;
+        const k=1-Math.exp(-dt/(thinking?(x||y?320:180):110));
+        eyes.x+=(x-eyes.x)*k;eyes.y+=(y-eyes.y)*k;
+        if(Math.hypot(eyes.x-x,eyes.y-y)>.005)moving=true;
+        const home=tracked||thinking?0:4*50.0452/104;
+        whites.style.transform=`translate(${eyes.x}px,${eyes.y}px)`;
+        pupils.style.transform=`translate(${eyes.x*1.45+home}px,${eyes.y*1.45}px)`;
+        blink.style.transform=`scaleY(${open})`;
+      }
+      if(moving)wakeFaces();
     }
     const OUTLINE_MIN = 2;
     const OUTLINE_MAX = 30;
@@ -1020,7 +969,7 @@
       return `<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="#12b76a" stroke-width="1.5"/><path d="M5.2 8.1 7.1 10 10.8 6.1" fill="none" stroke="#12b76a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
     }
     function routeFace(turn) {
-      if (!turn.done) return "thinking";
+      if (!turn.ready) return "thinking";
       if (!turn.hopped && !faceReduced) return "done";
       return "idle";
     }
@@ -1057,7 +1006,8 @@
       outline.paint(turns.map((t,i)=>({key:i,title:t.source?'重新生成 · 引用 MoreAI V'+t.source:(t.text||t.attachments.join('、')),
         answer:t.ready?t.lead:t.paused?'已停止':'生成中…'})),turns.length>=2 && thread.clientWidth>=800,activeId);
     }
-    new ResizeObserver(paintOutline).observe(thread);
+    thread.addEventListener("scroll",wakeFaces,{passive:true});
+    new ResizeObserver(()=>{paintOutline();wakeFaces()}).observe(thread);
     // 本地示例只记录文件名，不读取附件内容，也不调用生成服务。
     function landscape(t){
       const n=t.version;
@@ -1138,7 +1088,7 @@
     }
     function render(scroll=false){
       thread.innerHTML='<div class="messages-inner">'+turns.map((t,i)=>userHtml(t,i)+
-        (t.paused?`<div class="paused">${aiFaceHtml('idle')} MoreAI · 已停止生成 ${i===turns.length-1?'<button class="resume">继续生成</button>':''}</div>`:
+        (t.paused?`<div class="paused"><span class="think-row">${aiFaceHtml('idle')}<span class="think-name">MoreAI</span></span> 已停止生成 ${i===turns.length-1?'<button class="resume">继续生成</button>':''}</div>`:
           routeThinkHtml(t,i)+(t.done?replyHtml(t,i):''))).join('')+'</div>';
       for(const b of thread.querySelectorAll('[data-rt-act=redo]'))b.disabled=busy||!!draft;
       mountAiFaces();
