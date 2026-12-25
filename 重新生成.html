@@ -456,26 +456,23 @@
     @media (prefers-reduced-motion: reduce) { .stream-caret { animation: none; } }
     #reset { color:var(--sub); font-size:13px; padding:6px }
     .msg.user { white-space:pre-wrap; overflow-wrap:anywhere; text-align:left }
+    .msg.user.with-quote {
+      display:flex; flex-direction:column; gap:6px; min-width:0;
+      max-width:min(86%,380px); align-items:flex-start;
+    }
     .reference {
-      align-self:flex-end; max-width:min(86%,360px); min-width:0; margin-bottom:-6px;
-      display:flex; flex-direction:column; gap:2px; padding:6px 10px; position:relative;
-      background:var(--chip); border-radius:8px; text-align:left; color:var(--sub);
-      font-size:12px; line-height:18px;
+      display:flex; align-items:center; gap:5px; max-width:100%; min-width:0;
+      color:var(--text-color-secondary); font:400 12px/18px var(--font);
+      text-align:left; white-space:nowrap;
     }
     .reference::before {
-      content:""; position:absolute; inset:7px auto 7px 0; width:3px;
-      border-radius:3px; background:var(--brand-color-hover-line);
+      content:""; width:2px; height:14px; border-radius:1px; flex:none;
+      background:var(--text-color-disabled);
     }
-    .reference:hover,.reference:focus-visible { background:var(--secondary) }
-    .reference:hover::before,.reference:focus-visible::before { background:var(--brand) }
-    .reference-meta { display:flex; align-items:center; max-width:100%; gap:6px }
-    .reference-meta b { color:var(--brand); font-weight:600 }
-    .reference-meta svg { fill:#7c4dff; flex:none }
-    .reference-file { overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
-    .reference-excerpt {
-      display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical;
-      overflow:hidden; overflow-wrap:anywhere; max-width:100%;
-    }
+    .reference-meta { flex:none }
+    .reference-excerpt { min-width:0; overflow:hidden; text-overflow:ellipsis }
+    .reference:hover,.reference:focus-visible { color:var(--brand) }
+    .reference:hover::before,.reference:focus-visible::before { background:currentColor }
     .rt-reply:focus { outline:none }
     .rt-reply { border-radius:8px }
     /* MoreAI FileArtifactCardShell / FileCard — HTML 文件。 */
@@ -1155,11 +1152,11 @@
       // 保留 t.text 作为重跑输入，引用取自用户实际点击的那一条 AI 回复。
       const original=t.source&&turns.find(item=>item.ready&&item.version===t.source);
       const quote=original?`<button type="button" class="reference" data-source="${t.source}" data-tip="查看原回复" aria-label="查看 MoreAI 的 V${t.source} 原回复">
-        <span class="reference-meta"><b>MoreAI</b><svg width="14" height="14" aria-hidden="true"><use href="#file-daima-wenjian"/></svg><span class="reference-file">${esc(artifactName(original))}</span></span>
+        <span class="reference-meta">回复 MoreAI · V${t.source}</span>
         <span class="reference-excerpt">${esc(original.lead)}</span>
       </button>`:'';
-      const content=t.source?'重新生成':esc(t.text)+fileHtml(t.attachments);
-      const bubble=quote+`<div class="msg user" data-uidx="${i}">${content}</div>`;
+      const content=t.source?'<span class="reply-text">重新生成</span>':esc(t.text)+fileHtml(t.attachments);
+      const bubble=`<div class="msg user${quote?' with-quote':''}" data-uidx="${i}">${quote}${content}</div>`;
       const action=(key,label)=>`<button class="msg-act" data-action="${key}" data-index="${i}" data-tip="${label}" aria-label="${label}">${iconSvg(key)}</button>`;
       return bubble+`<div class="msg-actions user-actions"><span class="msg-time">${feedTime(t.at)}</span>${action('copy','复制')}${busy||t.source||!t.text?'':action('edit','编辑')}</div>`;
     }
@@ -1365,7 +1362,7 @@
     const DN_DEFAULTS = [
       ["编辑用户消息","悬停用户消息，点击编辑，在原位修改文字或添加附件。Enter 发送，Shift + Enter 换行，Esc 取消。发送后保留原消息和后续对话，修改后的需求追加到底部。","[data-action=edit]"],
       ["重新生成","点击 AI 回复下方的重新生成按钮。保留原回复，复用该轮需求，在对话底部生成新版本。","[data-rt-act=redo]"],
-      ["引用 AI 回复","用户气泡上方展示 MoreAI 的回复摘要及版本文件名。点击引用定位原回复。气泡正文为「重新生成」，复制仅包含正文。",".reference"],
+      ["引用 AI 回复","同一个气泡内，上方以灰色竖线标出 MoreAI、来源版本与单行摘要，下方显示用户正文。点击引用定位原回复。气泡正文为「重新生成」，复制仅包含正文。",".reference"],
       ["版本递增","同一产物按成功生成顺序编号。版本号显示在文件名前。点击卡片可预览，悬停后可下载该版本的 HTML 样例。停止生成不占用版本号。",".result"],
       ["编辑后重发","试着把 V2 的冰川蓝改成森林绿并发送，检查 V2、V3 是否仍在，查看底部 V4。",""],
       ["重新生成历史回复","点击 V2 下的重新生成，查看底部引用的 V2 回复、「重新生成」消息与 V4。再点 V4 下的重新生成得到 V5。演示使用本地样例，附件只显示文件名。",""]
