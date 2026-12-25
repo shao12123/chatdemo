@@ -1,0 +1,1795 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>重新生成 · MoreAI</title>
+  <link rel="stylesheet" href="shared/moreai-tokens.css" />
+  <style>
+    :root {
+      /* 色：shared/moreai-tokens.css；壳只留字体 */
+      --font: "HarmonyOS Sans SC", "HarmonyOS Sans", "PingFang SC", "Noto Sans SC", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body {
+      height: 100%;
+      background: var(--page);
+      color: var(--ink);
+      font-family: var(--font);
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+    }
+    button { font-family: inherit; padding: 0; border: 0; background: transparent; color: inherit; cursor: pointer; }
+    img { display: block; }
+
+    .stage {
+      width: 100%;
+      height: 100dvh;
+      display: grid;
+      grid-template-columns: 50px 8px minmax(200px, 300px) 8px minmax(0, 1fr) 8px;
+      grid-template-rows: 8px minmax(0, 1fr) 8px;
+      overflow: hidden;
+      background: var(--page);
+    }
+
+    .rail {
+      grid-column: 1;
+      grid-row: 1 / -1;
+      position: relative;
+      width: 50px;
+      height: 100%;
+      overflow: hidden;
+      background:
+        linear-gradient(180deg, rgba(248, 250, 255, 0.8) 0%, rgba(234, 242, 255, 0.8) 53.846%, rgba(234, 242, 255, 0.8) 60.577%, rgba(243, 243, 255, 0.8) 100%),
+        var(--card);
+    }
+    .mark {
+      position: absolute;
+      left: 8px;
+      top: 16px;
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: var(--mark);
+      color: var(--card);
+      font-size: 16px;
+      font-weight: 500;
+      line-height: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .nav {
+      position: absolute;
+      left: 8px;
+      top: 70px;
+      width: 34px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .stack { display: flex; flex-direction: column; align-items: center; width: 34px; }
+    .stack.loose { gap: 10px; }
+    .stack.tight { gap: 4px; }
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .icon-btn img { width: 14px; height: 14px; }
+    .icon-btn.on-gray {
+      background: var(--chip);
+      border: 1px solid var(--chip-line);
+    }
+    .icon-btn.on-blue { background: var(--file-on); }
+    .icon-btn:hover { background: rgba(9, 11, 14, 0.04); }
+    .icon-btn.on-gray:hover { background: rgba(9, 11, 14, 0.08); }
+    .icon-btn.on-blue:hover { background: var(--file-on); }
+    .rail-tick {
+      position: absolute;
+      left: 0;
+      top: 327px;
+      width: 2px;
+      height: 20px;
+    }
+    .avatar {
+      position: absolute;
+      left: 8px;
+      bottom: 18px;
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      background: var(--avatar);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .avatar img { width: 20px; height: 20px; }
+
+    .history,
+    .chat {
+      position: relative;
+      min-width: 0;
+      min-height: 0;
+      height: 100%;
+      background: var(--card);
+      border: 1px solid var(--card-line);
+      border-radius: 24px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    }
+    .history { grid-column: 3; grid-row: 2; }
+    .chat { grid-column: 5; grid-row: 2; }
+
+    .panel-title {
+      position: absolute;
+      left: 20px;
+      top: 16px;
+      margin: 0;
+      height: 24px;
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 24px;
+      white-space: nowrap;
+    }
+    .hist-fold {
+      position: absolute;
+      top: 11px;
+      right: 8px;
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+    }
+    .hist-fold img { width: 14px; height: 14px; }
+    .hist-fold:hover { background: rgba(9, 11, 14, 0.04); }
+    .stage.history-collapsed .hist-fold { display: none; }
+    .history-body {
+      position: absolute;
+      left: 8px;
+      right: 8px;
+      top: 56px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .new-chat {
+      height: 34px;
+      width: 100%;
+      border: 1px solid var(--chip-line);
+      border-radius: 8px;
+      background: var(--chip);
+      color: var(--sub);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 0 12px;
+      font-size: 14px;
+      font-weight: 400;
+      line-height: 22px;
+      text-align: left;
+    }
+    .new-chat img { width: 14px; height: 14px; }
+    .new-chat:hover { background: rgba(9, 11, 14, 0.08); }
+    .history-list { display: flex; flex-direction: column; gap: 4px; }
+    .section-label {
+      height: 30px;
+      margin: 0;
+      padding: 6px 12px;
+      color: var(--label);
+      font-size: 12px;
+      font-weight: 400;
+      line-height: 18px;
+    }
+    .conv {
+      width: 100%;
+      min-height: 34px;
+      border-radius: 8px;
+      padding: 6px 12px;
+      color: var(--sub);
+      font-size: 14px;
+      font-weight: 400;
+      line-height: 22px;
+      text-align: left;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .conv:hover { background: rgba(9, 11, 14, 0.04); }
+    .conv.current,
+    .conv.current:hover {
+      background: var(--brand-soft);
+      color: var(--brand);
+      padding-right: 6px;
+    }
+
+    .chat-head {
+      height: 60px;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .chat-head h2 {
+      margin: 0;
+      min-width: 0;
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 24px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .more {
+      width: 30px;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .more img { width: 20px; height: 20px; }
+    .more { border-radius: 8px; }
+    .more:hover { background: rgba(9, 11, 14, 0.04); }
+
+    .chat { display: flex; overflow: hidden; }
+    .chat-split { display: flex; flex: 1; width: 100%; min-width: 0; min-height: 0; }
+    .chat-pane { position: relative; display: flex; flex-direction: column; flex: 1; min-width: 0; min-height: 0; }
+    .thread { flex: 1; min-height: 0; overflow: auto; padding: 8px 0 12px; }
+    .history-collapsed-tools { display: none; }
+    .stage.history-collapsed .panel-title,
+    .stage.history-collapsed .history-body { display: none; }
+    .stage.history-collapsed .history { border-radius: 12px; }
+    .stage.history-collapsed .history-collapsed-tools {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-top: 8px;
+    }
+    .strip-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .strip-btn img { width: 14px; height: 14px; }
+    .strip-collapse { background: rgba(9, 11, 14, 0.04); }
+    .strip-plus {
+      margin-top: 20px;
+      background: rgba(9, 11, 14, 0.04);
+      border: 1px solid #e9ebee;
+    }
+    .strip-clock-wrap { position: relative; margin-top: 10px; }
+    .strip-btn:hover { background: rgba(9, 11, 14, 0.04); }
+    .strip-collapse:hover,
+    .strip-plus:hover { background: rgba(9, 11, 14, 0.08); }
+    .strip-clock-wrap:hover .strip-clock,
+    .strip-clock-wrap.is-open .strip-clock,
+    .strip-clock-wrap:focus-within .strip-clock { background: rgba(9, 11, 14, 0.04); }
+    .strip-clock-wrap.is-open::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 100%;
+      width: 20px;
+      height: 220px;
+    }
+    .hist-pop {
+      display: none;
+      position: absolute;
+      z-index: 5;
+      top: 0;
+      left: calc(100% + 14px);
+      width: 260px;
+      padding: 10px;
+      border: 0.5px solid #dcdcdc;
+      border-radius: 12px;
+      background: var(--card);
+      box-shadow: 0 5px 5px -3px rgba(0, 0, 0, 0.1), 0 8px 10px 1px rgba(0, 0, 0, 0.06), 0 3px 14px 2px rgba(0, 0, 0, 0.05);
+    }
+    .strip-clock-wrap.is-open .hist-pop,
+    .strip-clock-wrap:focus-within .hist-pop { display: block; }
+    .stage.history-collapsed .history { z-index: 4; }
+    .stage.history-collapsed:not(.with-doc) {
+      grid-template-columns: 50px 8px 50px 8px minmax(0, 1fr) 8px;
+    }
+    .composer {
+      position: relative;
+      width: min(736px, calc(100% - 40px));
+      margin: 0 auto 16px;
+      flex: none;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      gap: 1px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
+    }
+    .composer input {
+      flex: 1;
+      min-width: 0;
+      height: 22px;
+      margin: 0;
+      padding: 0 8px;
+      border: 0;
+      outline: none;
+      background: transparent;
+      color: var(--ink);
+      font: 400 14px/22px var(--font);
+    }
+    .composer input::placeholder { color: var(--placeholder); }
+    .composer-tools {
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      flex: none;
+    }
+    .add {
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .add { border-radius: 8px; }
+    .add:hover { background: rgba(9, 11, 14, 0.04); }
+    .add img { width: 16px; height: 16px; }
+    .send {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--send);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .send:disabled { opacity: 0.5; cursor: default; }
+    .send img { width: 16px; height: 16px; }
+
+    @media (max-width: 980px) {
+      .pane-resize { display: none !important; }
+      .stage.with-doc,
+      .stage.with-doc.history-collapsed,
+      .stage.doc-max.with-doc,
+      .stage.doc-max.with-doc.history-collapsed {
+        grid-template-columns: 50px 8px 50px 8px minmax(0, 1fr) 8px;
+        grid-template-rows: 8px minmax(240px, 1fr) 8px minmax(280px, .9fr) 8px;
+      }
+      .stage.with-doc:not(.history-collapsed),
+      .stage.doc-max.with-doc:not(.history-collapsed) {
+        grid-template-columns: 50px 8px minmax(168px, 220px) 8px minmax(0, 1fr) 8px;
+      }
+      .stage.with-doc .plan-doc { grid-column: 5; grid-row: 4; }
+      .stage.doc-max.with-doc { grid-template-rows: 8px minmax(0, 1fr) 8px; }
+      .stage.doc-max .plan-doc { grid-row: 2; }
+    }
+    @media (max-width: 860px) {
+      .stage { grid-template-columns: 50px 8px minmax(168px, 220px) 8px minmax(0, 1fr) 8px; }
+    }
+    @media (max-width: 560px) {
+      .chat-head { padding: 0 12px; }
+      .composer, .messages-inner { width: calc(100% - 24px); }
+    }
+    @media (max-height: 680px) {
+      .nav { top: 58px; gap: 12px; }
+      .avatar { bottom: 10px; }
+    }
+
+    .messages-inner { width: min(736px, calc(100% - 40px)); margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+    .msg { max-width: 86%; font-size: 14px; line-height: 22px; }
+    .msg.user { align-self: flex-end; background: var(--brand-soft); color: var(--ink); border-radius: 8px; padding: 10px 14px; }
+    .toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); background: var(--ink); color: var(--card); border-radius: 8px; padding: 8px 12px; font-size: 13px; line-height: 20px; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 20; }
+    .toast.show { opacity: 1; }
+    .demo-version { margin-right: 10px; color: var(--muted); font-size: 12px; font-weight: 500; line-height: 20px; white-space: nowrap; }
+    .demo-version b { color: var(--sub); font-weight: 600; }
+    .demo-version a { color: var(--brand); text-decoration: none; margin-left: 8px; }
+    .demo-version a:hover { text-decoration: underline; }
+    .dn-switch { display: inline-flex; margin-right: 8px; padding: 2px; border: 1px solid #e4e8f1; border-radius: 8px; background: #f5f6f8; }
+    .dn-switch button { height: 24px; padding: 0 10px; border: 0; border-radius: 6px; background: transparent; color: var(--sub); font-size: 12px; font-weight: 500; }
+    .dn-switch button[aria-pressed="true"] { background: var(--card); color: var(--ink); box-shadow: 0 1px 2px rgba(0, 0, 0, .06); }
+    .dn-switch button:focus-visible, .dn-marker:focus-visible, .dn-num:focus-visible, .dn-tabs button:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
+    .dn-markers { position: fixed; inset: 0; z-index: 80; pointer-events: none; }
+    .dn-marker { position: fixed; width: 20px; height: 20px; padding: 0; border: 2px solid var(--card); border-radius: 50%; background: var(--brand); color: var(--card); font-size: 11px; font-weight: 600; line-height: 16px; text-align: center; box-shadow: 0 1px 4px rgba(0, 0, 0, .18); pointer-events: auto; cursor: pointer; }
+    .dn-marker[hidden], .dn-highlight[hidden], .dn-panel[hidden], .dn-backup[hidden], .dn-export-hint[hidden] { display: none; }
+    .dn-highlight { position: fixed; z-index: 79; border: 2px solid var(--brand); border-radius: 8px; background: rgba(51, 112, 255, .08); pointer-events: none; }
+    .dn-panel { position: fixed; top: 12px; right: 12px; bottom: 12px; z-index: 85; width: min(380px, calc(100vw - 24px)); display: flex; flex-direction: column; border: 1px solid #e4e7ec; border-radius: 16px; background: var(--card); box-shadow: 0 12px 32px rgba(0, 0, 0, .12); overflow: hidden; }
+    .dn-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 14px 16px 6px; }
+    .dn-panel-head b { color: var(--ink); font-size: 16px; line-height: 24px; }
+    .dn-panel-tools { display: flex; align-items: center; gap: 8px; padding: 0 16px 8px; }
+    .dn-panel-tools button { white-space: nowrap; }
+    .dn-close { width: 28px; height: 28px; border: 0; border-radius: 6px; background: transparent; color: var(--sub); display: inline-flex; align-items: center; justify-content: center; }
+    .dn-close:hover { background: rgba(9, 11, 14, .06); color: var(--ink); }
+    .dn-save { margin: 0 16px 10px; color: var(--muted); font-size: 12px; line-height: 18px; }
+    .dn-save.is-error { color: #e84026; }
+    .dn-tabs { display: flex; gap: 4px; margin: 0 16px; border-bottom: 1px solid #eef0f3; }
+    .dn-tabs button { height: 34px; padding: 0 8px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--sub); font-size: 13px; }
+    .dn-tabs button[aria-selected="true"] { color: var(--ink); font-weight: 600; border-bottom-color: var(--brand); }
+    .dn-list { flex: 1; min-height: 0; overflow: auto; padding: 12px 16px 16px; display: flex; flex-direction: column; gap: 12px; }
+    .dn-empty { margin: 0; color: var(--muted); font-size: 12px; }
+    .dn-entry { padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--card); transition: border-color .2s, box-shadow .2s; }
+    .dn-entry.is-current { border-color: #b9cdfb; background: #f7f9ff; }
+    .dn-entry.is-flash { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(51, 112, 255, .15); }
+    .dn-entry-head { display: flex; align-items: center; gap: 8px; }
+    .dn-num { flex: none; min-width: 22px; height: 22px; padding: 0 6px; border: 0; border-radius: 11px; background: var(--brand); color: var(--card); font-size: 11px; font-weight: 600; }
+    .dn-title { flex: 1; min-width: 0; padding: 2px 4px; border: 0; border-radius: 4px; background: transparent; color: var(--ink); font: inherit; font-size: 14px; font-weight: 600; }
+    .dn-title:focus, .dn-body:focus { outline: 2px solid #b9cdfb; background: var(--card); }
+    .dn-status, .dn-current { flex: none; padding: 0 6px; border-radius: 6px; font-size: 11px; line-height: 18px; white-space: nowrap; }
+    .dn-status { background: #eef1f6; color: #475467; }
+    .dn-current { background: #dae6fe; color: var(--brand); }
+    .dn-body { width: 100%; margin-top: 6px; padding: 4px; border: 0; border-radius: 4px; background: transparent; color: #475467; font: inherit; font-size: 12px; line-height: 20px; resize: none; overflow: hidden; white-space: pre-wrap; }
+    .dn-body, .dn-backup textarea { flex: none; min-height: 0; max-height: none; }
+    .dn-reset { margin-top: 4px; padding: 0; border: 0; background: transparent; color: var(--brand); font-size: 12px; }
+    .dn-backup { display: flex; flex-direction: column; gap: 8px; padding: 12px 16px; border-top: 1px solid #eef0f3; }
+    .dn-backup p, .dn-export-hint { margin: 0; color: var(--sub); font-size: 12px; line-height: 18px; }
+    .dn-backup textarea { height: 160px; padding: 8px; border: 1px solid #e4e7ec; border-radius: 8px; font: inherit; font-size: 12px; line-height: 18px; resize: vertical; }
+    .dn-backup-foot { display: flex; justify-content: flex-end; gap: 8px; }
+    .dn-export-hint { padding: 8px 16px 12px; border-top: 1px solid #eef0f3; }
+    .chat-head-tools { display: flex; align-items: center; flex: none; margin-left: auto; }
+    .chat-head-tools .dn-switch button { white-space: nowrap; }
+    .stage.with-doc .chat-head-tools .demo-version { display: none; }
+    .think { align-self: flex-start; display: flex; flex-direction: column; gap: 8px; max-width: min(560px, 100%); color: var(--sub); }
+    .think-row { display: flex; align-items: center; gap: 8px; border: 0; background: transparent; padding: 0; color: inherit; font-size: 14px; line-height: 22px; text-align: left; }
+    .dot-ring { width: 14px; height: 14px; flex: none; border: 1.5px solid #d8dee8; border-top-color: var(--brand); border-radius: 50%; animation: spin .7s linear infinite; }
+    .think.done .dot-ring { animation: none; border-color: #c5cad6; border-top-color: #c5cad6; }
+    .think-tag { display: inline-flex; align-items: center; width: fit-content; background: #eceff5; color: var(--sub); border-radius: 8px; padding: 4px 8px; font-size: 12px; line-height: 18px; }
+    .dots { display: flex; gap: 4px; padding: 2px 10px; }
+    .dots i { width: 4px; height: 4px; border-radius: 50%; background: #b0b7c6; animation: blink 1.2s infinite; }
+    .dots i:nth-child(2) { animation-delay: .15s; }
+    .dots i:nth-child(3) { animation-delay: .3s; }
+    @keyframes blink { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }
+    .think-list { margin: 0; padding: 0; list-style: none; color: var(--sub); font-size: 14px; line-height: 22px; }
+    .think:not(.open):not(.done) .think-list { display: none; }
+    .think-head { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; border: 0; background: transparent; padding: 0; text-align: left; cursor: pointer; }
+    .paper-think .think-row { display: flex; align-items: center; gap: 12px; margin-left: -8px; }
+    .think-name { color: var(--ink); font-size: 15px; line-height: 22px; font-weight: 600; }
+    .think-status { display: flex; align-items: center; gap: 4px; min-height: 20px; color: var(--muted); font-size: 13px; line-height: 20px; }
+    .think-status b { font-weight: 400; }
+    .think-time { color: var(--muted); font-size: 13px; line-height: 20px; }
+    .think-shine { color: var(--muted); }
+    @supports ((-webkit-background-clip: text) or (background-clip: text)) {
+      .think-shine { background-image: linear-gradient(100deg, var(--muted) 0%, var(--muted) 36%, var(--card) 50%, var(--muted) 64%, var(--muted) 100%); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: think-shine 1.6s linear infinite; }
+    }
+    @keyframes think-shine { from { background-position: 100% 0; } to { background-position: -80% 0; } }
+    .think-chev { flex: none; color: var(--muted); transition: transform .2s ease; }
+    .think.open .think-chev { transform: rotate(90deg); }
+    .think-body { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; width: 100%; }
+    .exec { width: min(520px, 100%); border: 1px solid #e7e9ee; border-radius: 12px; background: var(--card); overflow: hidden; }
+    .exec-bar { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 8px 12px; color: var(--sub); font-size: 12px; line-height: 20px; }
+    .exec-title { font-weight: 500; }
+    .exec-chev { flex: none; color: var(--muted); }
+    .exec-list { list-style: none; margin: 0 10px 10px; padding: 8px 10px; border-radius: 8px; background: #f6f7f9; display: flex; flex-direction: column; gap: 8px; }
+    .exec-item { position: relative; display: flex; align-items: center; gap: 8px; min-height: 20px; color: var(--sub); font-size: 12px; line-height: 20px; }
+    .exec-item:not(:last-child)::before { content: ""; position: absolute; left: 3px; top: 50%; width: 1px; height: calc(100% + 8px); background: #d0d5dd; transform: translateX(-50%); }
+    .exec-dot { position: relative; z-index: 1; width: 6px; height: 6px; border-radius: 50%; flex: none; background: var(--muted); }
+    .exec-item.done .exec-dot { background: var(--muted); }
+    .exec-item.fail { color: var(--sub); }
+    .exec-item.fail .exec-dot { background: var(--muted); }
+    .exec-item span { min-width: 0; }
+    .exec-spin { display: block; flex: none; transform-origin: center; transform-box: fill-box; animation: spin .8s linear infinite; will-change: transform; }
+    .think-wait { display: flex; align-items: center; gap: 5px; height: 22px; padding-left: 4px; }
+    .think-wait i { width: 6px; height: 6px; border-radius: 50%; background: var(--muted); animation: think-dot 1.05s infinite ease-in-out; }
+    .think-wait i:nth-child(2) { animation-delay: .16s; }
+    .think-wait i:nth-child(3) { animation-delay: .32s; }
+    #stage .paper-think { gap: 8px; max-width: min(660px, 100%); color: inherit; }
+    #stage .messages-inner > .paper-think { align-self: stretch; width: 100%; }
+    .paper-exec .exec-item { align-items: flex-start; }
+    .paper-exec .exec-dot { margin-top: 7px; }
+    .paper-exec .exec-item:not(:last-child)::before { top: 10px; }
+    .exec-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; }
+    .exec-item.run .exec-copy > span { color: var(--ink); }
+    .exec-note { color: var(--muted); font-size: 12px; line-height: 18px; }
+    .msg-actions { display: flex; align-items: center; gap: 2px; margin-top: -10px; color: var(--muted); }
+    .msg-act, .msg-pager button { width: 28px; height: 28px; border: 0; border-radius: 6px; background: transparent; color: inherit; display: inline-flex; align-items: center; justify-content: center; }
+    .msg-act:hover, .msg-pager button:not(:disabled):hover { background: rgba(9, 11, 14, .06); color: var(--ink); }
+    .msg-act.on { color: var(--brand); }
+    .user-actions { align-self: flex-end; }
+    .msg-time { padding: 0 6px; color: var(--muted); font-size: 12px; line-height: 18px; white-space: nowrap; opacity: 0; transition: opacity .15s ease; }
+    .msg:hover + .msg-actions .msg-time, .msg-actions:hover .msg-time { opacity: 1; }
+    .msg-edit { align-self: stretch; display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px solid var(--brand); border-radius: 16px; background: var(--card); }
+    .msg-edit textarea { width: 100%; min-height: 66px; border: 0; outline: 0; resize: vertical; background: transparent; color: var(--ink); font: inherit; font-size: 14px; line-height: 22px; }
+    .msg-edit-foot { display: flex; justify-content: flex-end; gap: 8px; }
+    .msg-act.on .thumb path { fill: currentColor; fill-opacity: .14; }
+    @keyframes think-dot { 0%, 70%, 100% { transform: translateY(0); opacity: .28; } 35% { transform: translateY(-3px); opacity: 1; } }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .ai-face { position: relative; width: 38.86px; height: 50px; flex: none; pointer-events: none; }
+    .ai-face-rig { position: absolute; inset: 0; transform-origin: 24px 29px; }
+    .ai-face-art { position: absolute; left: 8.83px; top: 9.83px; width: 50.0452px; height: 50.0452px; transform: scale(0.6, 0.6071); transform-origin: top left; }
+    .ai-face-orb { position: absolute; left: 0; top: 0; display: block; }
+    .ai-gaze { position: absolute; left: 13.5px; top: 19.57px; }
+    .ai-face-features { display: block; clip-path: inset(64% 0 0 0); }
+    .ai-blink { position: absolute; left: 0; top: 0; transform-origin: 50% 21.5%; }
+    .ai-face-eyes { display: block; clip-path: inset(0 0 52% 0); }
+    .ai-dizzy { visibility: hidden; }
+    .ai-face[data-state="error"] .ai-dizzy { visibility: visible; }
+    .ai-spin { transform-origin: 0 0; animation: ai-spin 2.4s linear infinite; }
+    .ai-spin.back { animation-direction: reverse; }
+    .ai-face[data-state="done"] .ai-face-rig { animation: ai-hop .85s cubic-bezier(.23,1,.32,1); }
+    .ai-face[data-state="error"] .ai-face-rig { animation: ai-wobble 1.05s cubic-bezier(.45,0,.55,1); }
+    @keyframes ai-hop {
+      0% { transform: none; }
+      12% { transform: translateY(2px) scale(1.08, .9); }
+      40% { transform: translateY(-6px) scale(.94, 1.08); }
+      62% { transform: translateY(0) scale(1.04, .96); }
+      82% { transform: translateY(-2px) scale(.99, 1.02); }
+      100% { transform: none; }
+    }
+    @keyframes ai-wobble {
+      0% { transform: none; }
+      16% { transform: translateX(-4px) rotate(-8deg); }
+      32% { transform: translateX(3px) rotate(6deg); }
+      48% { transform: translateX(-2px) rotate(-4deg); }
+      64% { transform: translateX(2px) rotate(2deg); }
+      80% { transform: translateX(-1px) rotate(-1deg); }
+      100% { transform: none; }
+    }
+    @keyframes ai-spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) {
+      .ai-face-rig, .ai-spin { animation: none; }
+      .ai-face-features { transition: none; }
+    }
+    .hover-tip { position: fixed; z-index: 90; display: none; max-width: 220px; padding: 2px 12px; border: 1px solid #e3e4e7; border-radius: 8px; background: var(--card); color: #000; font-size: 12px; line-height: 20px; box-shadow: 0 2px 2px rgba(0, 0, 0, .02), 0 4px 8px rgba(0, 0, 0, .08); pointer-events: none; white-space: nowrap; }
+    .hover-tip.show { display: block; }
+    .qnav { position: absolute; top: 0; right: 14px; bottom: 0; width: 28px; z-index: 6; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .2s ease, visibility 0s linear .2s; }
+    .qnav.show { opacity: 1; visibility: visible; transition: opacity .2s ease; }
+    .qnav-rail { position: absolute; top: 50%; right: 0; padding: 6px 0 6px 12px; transform: translateY(-50%); pointer-events: auto; cursor: pointer; transition: opacity .16s ease; }
+    .qnav-view { width: 16px; overflow: hidden; }
+    .qnav-track { transition: transform .25s ease; }
+    .qnav-rail i { display: block; width: 8px; height: 2px; margin: 4px 0 4px auto; border-radius: 1px; background: var(--text-color-placeholder); transition: width .2s ease, background-color .2s ease; }
+    .qnav-rail i.is-current { width: 16px; background: var(--text-color-primary); }
+    .qnav-rail i.is-new { animation: qnav-dash-in .32s cubic-bezier(.2, .8, .2, 1); }
+    @keyframes qnav-dash-in { from { width: 0; opacity: 0; } }
+    .qnav.open .qnav-rail { opacity: 0; }
+    .qnav-card { position: absolute; right: -13px; width: 280px; max-height: calc(100% - 24px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; padding: 6px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 8px 28px rgba(31, 35, 41, .08), 0 1px 3px rgba(31, 35, 41, .06); pointer-events: none; opacity: 0; clip-path: inset(0 0 0 calc(100% - 24px) round 12px); transition: opacity .2s ease, clip-path .2s cubic-bezier(.2, .8, .2, 1); }
+    .qnav-card::-webkit-scrollbar { display: none; }
+    .qnav.open .qnav-card { pointer-events: auto; opacity: 1; clip-path: inset(0 round 12px); }
+    .qnav-row { display: grid; grid-template-columns: minmax(0, 1fr) 16px; align-items: start; column-gap: 10px; width: 100%; padding: 5px 6px 5px 10px; border: 0; border-radius: 8px; background: transparent; color: var(--text-color-secondary); font: inherit; font-size: 12px; line-height: 20px; text-align: right; cursor: pointer; transition: background-color .16s ease, color .16s ease; }
+    .qnav-row:hover, .qnav-row:focus-visible { color: var(--text-color-primary); outline: 0; }
+    .qnav-row.is-peek { background: var(--secondary); text-align: left; }
+    .qnav-row.is-current { color: var(--text-color-primary); font-weight: 600; }
+    .qnav-text { min-width: 0; }
+    .qnav-q { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    .qnav-a-wrap { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .18s ease; }
+    .qnav-row.is-peek .qnav-a-wrap { grid-template-rows: 1fr; }
+    .qnav-a { min-height: 0; overflow: hidden; }
+    .qnav-a span { display: -webkit-box; margin-top: 2px; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; color: var(--text-color-placeholder); font-weight: 400; opacity: 0; transform: translateY(4px); transition: opacity .18s ease, transform .18s ease; }
+    .qnav-row.is-peek .qnav-a span { opacity: 1; transform: none; }
+    .qnav-dash { justify-self: end; width: 8px; height: 2px; margin-top: 9px; border-radius: 1px; background: var(--text-color-placeholder); transition: width .2s ease, background-color .2s ease; }
+    .qnav-row.is-current .qnav-dash { width: 16px; background: var(--text-color-primary); }
+    .qnav-row:hover .qnav-dash, .qnav-row.is-peek .qnav-dash { background: var(--text-color-primary); }
+    .qnav.no-peek .qnav-q { white-space: normal; overflow: visible; text-overflow: clip; }
+    @keyframes qnav-flash { 0%, 100% { box-shadow: 0 0 0 0 rgba(10, 89, 247, 0); } 25% { box-shadow: 0 0 0 4px rgba(10, 89, 247, .16); } }
+    .msg.user.qnav-flash { animation: qnav-flash 1s ease; }
+    @media (prefers-reduced-motion: reduce) {
+      .qnav, .qnav-card, .qnav-track, .qnav-rail i, .qnav-a-wrap, .qnav-a span { transition: none; }
+      .qnav-rail i.is-new, .msg.user.qnav-flash, .think-shine, .exec-spin { animation: none; }
+    }
+    .thread-host { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }
+    .thread-host > .thread { flex: 1; min-height: 0; }
+    .paper-think { align-self: stretch; gap: 8px; max-width: min(660px, 100%); color: inherit; }
+    .msg.rt-reply { align-self: stretch; max-width: 100%; display: flex; flex-direction: column; gap: 12px; }
+    .rt-lead { margin: 0; color: var(--rt-text-1); font-size: 15px; line-height: 24px; }
+    .rt-lead b { font-weight: 700; }
+    /* Demo 外壳深色：跟 shared/moreai-tokens.css */
+    html.theme-dark .rail { background: var(--bg-color-container); }
+    html.theme-dark .plan-doc { background: var(--card); }
+    html.theme-dark .composer { background: var(--bg-color-secondarycontainer); border-color: var(--component-border); box-shadow: none; }
+    html.theme-dark .composer input { color: var(--ink); }
+    html.theme-dark .msg.user { background: var(--brand-color-soft); }
+    html.theme-dark .think-name, html.theme-dark .chat-head h2, html.theme-dark .exec-item.run .exec-copy > span { color: var(--ink); }
+    html.theme-dark .exec { background: var(--card); border-color: var(--bg-color-secondarycontainer); }
+    html.theme-dark .exec-list { background: var(--bg-color-secondarycontainer); }
+    html.theme-dark .exec-item:not(:last-child)::before { background: var(--component-border); }
+    html.theme-dark .msg-act:hover, html.theme-dark .conv:hover, html.theme-dark .hist-fold:hover, html.theme-dark .new-chat:hover { background: var(--bg-color-secondarycontainer); color: var(--ink); }
+    html.theme-dark .hover-tip { background: var(--bg-color-secondarycontainer); border-color: var(--component-border); color: var(--ink); }
+    html.theme-dark .qnav-card { background: var(--bg-color-secondarycontainer); border-color: var(--component-border); }
+    html.theme-dark .qnav-row.is-peek { background: var(--bg-color-secondarycontainer); }
+    html.theme-dark .qnav-row:hover, html.theme-dark .qnav-row.is-current { color: var(--ink); }
+    html.theme-dark .qnav-rail i, html.theme-dark .qnav-dash { background: var(--component-border); }
+    html.theme-dark .qnav-rail i.is-current, html.theme-dark .qnav-row.is-current .qnav-dash, html.theme-dark .qnav-row:hover .qnav-dash { background: var(--ink); }
+    html.theme-dark .dn-switch { background: var(--bg-color-secondarycontainer); border-color: var(--component-border); }
+    html.theme-dark .dn-switch button[aria-pressed="true"] { background: var(--bg-color-secondarycontainer); color: var(--ink); box-shadow: none; }
+    html.theme-dark .act-secondary { background: var(--bg-color-secondarycontainer); border-color: var(--component-border); color: var(--ink); }
+    html.theme-dark .rail img, html.theme-dark .icon-btn img, html.theme-dark .strip-btn img, html.theme-dark .hist-fold img, html.theme-dark .new-chat img, html.theme-dark .more img, html.theme-dark .add img, html.theme-dark .doc-chrome img, html.theme-dark .tool img, html.theme-dark .doc-tab img { filter: invert(.86) hue-rotate(180deg); }
+    html.theme-dark .rm-mini, html.theme-dark .rm-big { filter: brightness(.82) contrast(1.05); }
+    .chat-head-tools .theme-switch { margin-right: 8px; }
+    .stream-caret { display: inline-block; width: 2px; height: 1em; margin-left: 2px; vertical-align: -2px; background: currentColor; animation: stream-caret 1s steps(1) infinite; }
+    @keyframes stream-caret { 50% { opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { .stream-caret { animation: none; } }
+    #reset { color:var(--sub); font-size:13px; padding:6px }
+    .msg.user { white-space:pre-wrap; overflow-wrap:anywhere; text-align:left }
+    .reference { display:grid; gap:5px }
+    .reference b { display:flex; align-items:center; gap:5px; color:var(--brand); font-size:13px }
+    .reference span { border-left:2px solid var(--brand-color-hover-line); padding-left:10px; color:var(--sub) }
+    .reference:hover,.result:hover { box-shadow:0 0 0 1px var(--brand-color-hover-line) }
+    .result { display:flex; align-items:center; gap:14px; width:min(100%,420px); padding:10px; border:1px solid var(--border); border-radius:12px; text-align:left; background:var(--card) }
+    .result>svg { width:34%; border-radius:6px }
+    .result small { display:block; margin-top:4px; color:var(--sub) }
+    .result b { font-weight:600 }
+    .result em { margin-left:auto; padding:1px 7px; border-radius:5px; color:var(--brand); background:var(--brand-soft); font:600 12px/20px var(--font) }
+    .msg-edit>div:empty { display:none }
+    .msg-edit { background:var(--card); border-radius:20px }
+    .msg-edit textarea { min-height:22px; max-height:176px; line-height:22px; resize:none; color:var(--ink) }
+    .msg-edit-foot button,.resume { padding:0 12px; height:28px; border-radius:20px; font-size:14px }
+    .msg-edit-foot button:hover { background:var(--secondary) }
+    .msg-edit-foot .confirm,.msg-edit-foot .confirm:hover,.resume { background:var(--brand); color:white }
+    .msg-edit-foot .attach { margin-right:auto; font-size:20px; color:var(--sub) }
+    button:disabled { cursor:default; opacity:.45 }
+    .composer { flex-wrap:wrap }
+    .composer:focus-within { border-color:var(--brand) }
+    .composer input { min-width:0; flex:1 }
+    #chips { width:100% }
+    .file { display:inline-block; max-width:100%; overflow-wrap:anywhere; border-radius:8px; padding:4px 8px; margin:2px; font-size:12px; background:var(--secondary); color:var(--sub) }
+    .paused { display:flex; align-items:center; gap:14px; color:var(--sub); font-size:14px }
+    #preview { width:min(760px,94vw); background:var(--card); color:var(--ink); border:none; border-radius:18px; padding:24px; overflow-wrap:anywhere }
+    #preview::backdrop { background:rgba(0,0,0,.38) }
+    #preview svg { width:100%; border-radius:10px }
+    #dismiss { float:right; font-size:22px }
+    .send { background:var(--brand) }
+    .send span { color:white }
+    .dn-num,.dn-marker,.toast { color:white }
+    .toast { background:var(--sub) }
+    .dn-status { background:var(--secondary);color:var(--sub) }
+    .dn-panel,.dn-body,.dn-title { color:var(--ink) }
+    @media(max-width:1120px){.demo-version {font-size:0}.demo-version a{font-size:12px}}
+    @media(max-width:850px){#stage.stage {display:flex;padding:0}.rail,.history{display:none}.chat{width:100%}.chat-head{padding:0 10px}}
+    @media(max-width:550px){.chat-head h2{font-size:14px}.chat-head-tools .dn-switch button{padding:0 5px}.demo-version{display:none}.result{gap:8px}.result>svg{width:28%}.dn-panel{max-width:94vw}}
+  </style>
+</head>
+<body>
+  <div class="stage" id="stage">
+    <aside class="rail">
+      <div class="mark">产</div>
+      <nav class="nav" aria-label="主导航">
+        <div class="stack loose">
+          <button class="icon-btn on-gray" type="button" aria-label="搜索">
+            <img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjE0IiBoZWlnaHQ9IjE0IiB2aWV3Qm94PSIwIDAgMTQgMTQiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSImIzIzMDsmIzE0NDsmIzE1NjsmIzIzMTsmIzE4MDsmIzE2Mjtfc2VhcmNoIDIiPgo8cGF0aCBpZD0iVmVjdG9yIChTdHJva2UpIiBkPSJNMTAuNSA2LjEyNUMxMC41IDMuNzA4NzcgOC41NDEyMyAxLjc1IDYuMTI1IDEuNzVDMy43MDg3NyAxLjc1IDEuNzUgMy43MDg3NyAxLjc1IDYuMTI1QzEuNzUgOC41NDEyMyAzLjcwODc3IDEwLjUgNi4xMjUgMTAuNUM4LjU0MTIzIDEwLjUgMTAuNSA4LjU0MTIzIDEwLjUgNi4xMjVaTTExLjY2NjcgNi4xMjVDMTEuNjY2NyA5LjE4NTU3IDkuMTg1NTcgMTEuNjY2NyA2LjEyNSAxMS42NjY3QzMuMDY0NDMgMTEuNjY2NyAwLjU4MzMzMyA5LjE4NTU3IDAuNTgzMzMzIDYuMTI1QzAuNTgzMzMzIDMuMDY0NDMgMy4wNjQ0MyAwLjU4MzMzMyA2LjEyNSAwLjU4MzMzM0M5LjE4NTU3IDAuNTgzMzMzIDExLjY2NjcgMy4wNjQ0MyAxMS42NjY3IDYuMTI1WiIgZmlsbD0iIzVFNjA2MyIvPgo8cGF0aCBpZD0iVmVjdG9yIChTdHJva2UpXzIiIGQ9Ik05LjI3NzIgOS4yNzcyM0M5LjUwNSA5LjA0OTQyIDkuODc0MjYgOS4wNDk0MiAxMC4xMDIxIDkuMjc3MjNMMTIuNTc3MiAxMS43NTE4QzEyLjgwNSAxMS45Nzk2IDEyLjgwNSAxMi4zNDk1IDEyLjU3NzIgMTIuNTc3M0MxMi4zNDk0IDEyLjgwNTEgMTEuOTc5NiAxMi44MDUxIDExLjc1MTggMTIuNTc3M0w5LjI3NzIgMTAuMTAyMUM5LjA0OTM5IDkuODc0MjkgOS4wNDkzOSA5LjUwNTAzIDkuMjc3MiA5LjI3NzIzWiIgZmlsbD0iIzVFNjA2MyIvPgo8L2c+Cjwvc3ZnPgo=" width="14" height="14" alt="" />
+          </button>
+          <div class="stack tight">
+            <button class="icon-btn" type="button" aria-label="概述">
+              <img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjE0IiBoZWlnaHQ9IjE0IiB2aWV3Qm94PSIwIDAgMTQgMTQiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSImIzIzMDsmIzE2NjsmIzEzMDsmIzIzMjsmIzE5MTsmIzE3Njtfb3ZlcnZpZXciPgo8cGF0aCBpZD0iVW5pb24iIGQ9Ik01LjI1IDYuNzA4MDFDNS44OTQzMyA2LjcwODAxIDYuNDE2OTkgNy4yMzA2NyA2LjQxNjk5IDcuODc1VjExLjY2N0M2LjQxNjgyIDEyLjMxMTIgNS44OTQyMiAxMi44MzMgNS4yNSAxMi44MzNIMi4zMzMwMUMxLjY4ODkzIDEyLjgzMjggMS4xNjcxNyAxMi4zMTExIDEuMTY2OTkgMTEuNjY3VjcuODc1QzEuMTY2OTkgNy4yMzA3OCAxLjY4ODgzIDYuNzA4MTggMi4zMzMwMSA2LjcwODAxSDUuMjVaTTExLjY2NyA4LjQ1ODAxQzEyLjMxMTIgOC40NTgxOCAxMi44MzMgOC45ODA3OCAxMi44MzMgOS42MjVWMTEuNjY3QzEyLjgzMjggMTIuMzExMSAxMi4zMTExIDEyLjgzMjggMTEuNjY3IDEyLjgzM0g4Ljc1QzguMTA1NzggMTIuODMzIDcuNTgzMTggMTIuMzExMiA3LjU4MzAxIDExLjY2N1Y5LjYyNUM3LjU4MzAxIDguOTgwNjcgOC4xMDU2NyA4LjQ1ODAxIDguNzUgOC40NTgwMUgxMS42NjdaTTIuMzMzMDEgMTEuNjY3SDUuMjVWNy44NzVIMi4zMzMwMVYxMS42NjdaTTguNzUgMTEuNjY3SDExLjY2N1Y5LjYyNUg4Ljc1VjExLjY2N1pNMTEuNjY3IDEuMTY2OTlDMTIuMzExMSAxLjE2NzE3IDEyLjgzMjggMS42ODg5MyAxMi44MzMgMi4zMzMwMVY2LjEyNUMxMi44MzMgNi43NjkyMiAxMi4zMTEyIDcuMjkxODIgMTEuNjY3IDcuMjkxOTlIOC43NUM4LjEwNTY3IDcuMjkxOTkgNy41ODMwMSA2Ljc2OTMzIDcuNTgzMDEgNi4xMjVWMi4zMzMwMUM3LjU4MzE4IDEuNjg4ODMgOC4xMDU3OCAxLjE2Njk5IDguNzUgMS4xNjY5OUgxMS42NjdaTTguNzUgNi4xMjVIMTEuNjY3VjIuMzMzMDFIOC43NVY2LjEyNVpNNS4yNSAxLjE2Njk5QzUuODk0MjIgMS4xNjY5OSA2LjQxNjgyIDEuNjg4ODMgNi40MTY5OSAyLjMzMzAxVjQuMzc1QzYuNDE2OTkgNS4wMTkzMyA1Ljg5NDMzIDUuNTQxOTkgNS4yNSA1LjU0MTk5SDIuMzMzMDFDMS42ODg4MyA1LjU0MTgyIDEuMTY2OTkgNS4wMTkyMiAxLjE2Njk5IDQuMzc1VjIuMzMzMDFDMS4xNjcxNyAxLjY4ODkzIDEuNjg4OTMgMS4xNjcxNyAyLjMzMzAxIDEuMTY2OTlINS4yNVpNMi4zMzMwMSA0LjM3NUg1LjI1VjIuMzMzMDFIMi4zMzMwMVY0LjM3NVoiIGZpbGw9IiM1RTYwNjMiLz4KPC9nPgo8L3N2Zz4K" width="14" height="14" alt="" />
+            </button>
+            <button class="icon-btn" type="button" aria-label="AI助手">
+              <img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjE0IiBoZWlnaHQ9IjE0IiB2aWV3Qm94PSIwIDAgMTQgMTQiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJBSSYjMjI5OyYjMTM4OyYjMTY5OyYjMjMwOyYjMTM3OyYjMTM5OyI+CjxwYXRoIGlkPSJVbmlvbiIgZD0iTTcgMi4wNDE2OEM3LjMyMjE3IDIuMDQxNjggNy41ODMzMyAyLjMwMjg1IDcuNTgzMzMgMi42MjUwMUM3LjU4MzMyIDIuOTQ3MTYgNy4zMjIxNiAzLjIwODM0IDcgMy4yMDgzNEgxLjc1VjExLjY2NjdIMTIuMjVWNi44MzU5NEMxMi4yNSA2LjUxMzc4IDEyLjUxMTIgNi4yNTI2MSAxMi44MzMzIDYuMjUyNjFDMTMuMTU1NSA2LjI1MjYxIDEzLjQxNjcgNi41MTM3OCAxMy40MTY3IDYuODM1OTRWMTEuNjY2N0MxMy40MTY3IDEyLjMxMSAxMi44OTQzIDEyLjgzMzMgMTIuMjUgMTIuODMzM0gxLjc1QzEuMTA1NjggMTIuODMzMyAwLjU4MzM0OCAxMi4zMTEgMC41ODMzMzMgMTEuNjY2N1YzLjIwODM0QzAuNTgzMzMzIDIuNTY0MDEgMS4xMDU2NyAyLjA0MTY4IDEuNzUgMi4wNDE2OEg3Wk04Ljk5MTU0IDYuMDA0MjRDOS4yMTkzMyA1Ljc3NjQ3IDkuNTg4NjEgNS43NzY0NyA5LjgxNjQxIDYuMDA0MjRDMTAuMDQ0MiA2LjIzMjA0IDEwLjA0NDIgNi42MDEzIDkuODE2NDEgNi44MjkxMUw4Ljk5MTU0IDcuNjUzOThMOS44MTY0MSA4LjQ3ODg1QzEwLjA0NDIgOC43MDY2NSAxMC4wNDQyIDkuMDc2NDggOS44MTY0MSA5LjMwNDI4QzkuNTg4NjMgOS41MzE5MyA5LjIxOTMxIDkuNTMxOTMgOC45OTE1NCA5LjMwNDI4TDcuNzU0MjMgOC4wNjY0MUM3LjUyNjQ2IDcuODM4NiA3LjUyNjQ0IDcuNDY5MzQgNy43NTQyMyA3LjI0MTU0TDguOTkxNTQgNi4wMDQyNFpNNC42NjY2NyA1LjgzMzM0QzQuOTg4ODMgNS44MzMzNCA1LjI1IDYuMDk0NTEgNS4yNSA2LjQxNjY3VjguNzVDNS4yNDk5OSA5LjA3MjE2IDQuOTg4ODIgOS4zMzMzNCA0LjY2NjY3IDkuMzMzMzRDNC4zNDQ1MSA5LjMzMzM0IDQuMDgzMzUgOS4wNzIxNiA0LjA4MzMzIDguNzVWNi40MTY2N0M0LjA4MzMzIDYuMDk0NTEgNC4zNDQ1IDUuODMzMzQgNC42NjY2NyA1LjgzMzM0Wk0xMC45ODg4IDAuNzkwNzAzQzExLjA2MTMgMC41MTQyNTYgMTEuNDU1OCAwLjUxNDIzOCAxMS41MjgyIDAuNzkwNzAzVjAuNzkxODQyQzExLjY2OTggMS4zMzQ2NyAxMS45MDgyIDEuNzcwNTQgMTIuMjQzNyAyLjEwNzE5QzEyLjU3ODEgMi40NDE2IDEzLjAxNTEgMi42ODA1MyAxMy41NTkxIDIuODIyMTFDMTMuODM1NiAyLjg5NDU4IDEzLjgzNTYgMy4yODkxMiAxMy41NTkxIDMuMzYxNThDMTMuMDE1MiAzLjUwMzE3IDEyLjU3ODEgMy43NDE1NyAxMi4yNDM3IDQuMDc3MDhDMTEuOTA5MyA0LjQxMTQ3IDExLjY2OTggNC44NDg1IDExLjUyODIgNS4zOTI0MkMxMS40NTU4IDUuNjY4OSAxMS4wNjEyIDUuNjY4OSAxMC45ODg4IDUuMzkyNDJDMTAuODQ3MiA0Ljg0ODQ2IDEwLjYwODIgNC40MTE0OSAxMC4yNzI3IDQuMDc3MDhDOS45MzgyOCAzLjc0MjY5IDkuNTAxMzIgMy41MDMxNSA4Ljk1NzM2IDMuMzYxNThDOC42ODA5IDMuMjg5MTIgOC42ODA5NCAyLjg5NDYyIDguOTU3MzYgMi44MjIxMUM5LjUwMTM4IDIuNjgwNTMgOS45MzgyNiAyLjQ0MTYgMTAuMjcyNyAyLjEwNjA1QzEwLjYwNzIgMS43NzE2MSAxMC44NDcyIDEuMzM0NzMgMTAuOTg4OCAwLjc5MDcwM1oiIGZpbGw9IiM1RTYwNjMiLz4KPC9nPgo8L3N2Zz4K" width="14" height="14" alt="" />
+            </button>
+            <button class="icon-btn" type="button" aria-label="任务列表">
+              <img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjE0IiBoZWlnaHQ9IjE0IiB2aWV3Qm94PSIwIDAgMTQgMTQiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSImIzIyODsmIzE4NzsmIzE4NzsmIzIyOTsmIzEzODsmIzE2MTsmIzIyOTsmIzEzNjsmIzE1MTsmIzIzMjsmIzE2MTsmIzE2ODtfdGFzayBsaXN0Ij4KPHBhdGggaWQ9IlZlY3RvciAoU3Ryb2tlKSIgZD0iTTMuNjcwOSAxLjYyOTIzQzMuODk4NyAxLjQwMTQzIDQuMjY3OTYgMS40MDE0MyA0LjQ5NTc3IDEuNjI5MjNDNC43MjM1NyAxLjg1NzA0IDQuNzIzNTcgMi4yMjYzIDQuNDk1NzcgMi40NTQxTDIuNzQ1NzcgNC4yMDQxQzIuNTE3OTYgNC40MzE5MSAyLjE0ODcgNC40MzE5MSAxLjkyMDkgNC4yMDQxTDEuMDQ1OSAzLjMyOTFDMC44MTgwOTMgMy4xMDEzIDAuODE4MDkzIDIuNzMyMDQgMS4wNDU5IDIuNTA0MjNDMS4yNzM3IDIuMjc2NDMgMS42NDI5NiAyLjI3NjQzIDEuODcwNzcgMi41MDQyM0wyLjMzMzMzIDIuOTY2OEwzLjY3MDkgMS42MjkyM1oiIGZpbGw9IiM1RTYwNjMiLz4KPHBhdGggaWQ9IlZlY3RvciAoU3Ryb2tlKV8yIiBkPSJNMy42NzA5IDUuNzEyNTdDMy44OTg3IDUuNDg0NzYgNC4yNjc5NiA1LjQ4NDc2IDQuNDk1NzcgNS43MTI1N0M0LjcyMzU3IDUuOTQwMzcgNC43MjM1NyA2LjMwOTYzIDQuNDk1NzcgNi41Mzc0NEwyLjc0NTc3IDguMjg3NDRDMi41MTc5NiA4LjUxNTI0IDIuMTQ4NyA4LjUxNTI0IDEuOTIwOSA4LjI4NzQ0TDEuMDQ1OSA3LjQxMjQzQzAuODE4MDkzIDcuMTg0NjMgMC44MTgwOTMgNi44MTUzNyAxLjA0NTkgNi41ODc1N0MxLjI3MzcgNi4zNTk3NiAxLjY0Mjk2IDYuMzU5NzYgMS44NzA3NyA2LjU4NzU3TDIuMzMzMzMgNy4wNTAxM0wzLjY3MDkgNS43MTI1N1oiIGZpbGw9IiM1RTYwNjMiLz4KPHBhdGggaWQ9IlZlY3RvciAoU3Ryb2tlKV8zIiBkPSJNMy42NzA5IDkuNzk1OUMzLjg5ODcgOS41NjgwOSA0LjI2Nzk2IDkuNTY4MDkgNC40OTU3NyA5Ljc5NTlDNC43MjM1NyAxMC4wMjM3IDQuNzIzNTcgMTAuMzkzIDQuNDk1NzcgMTAuNjIwOEwyLjc0NTc3IDEyLjM3MDhDMi41MTc5NiAxMi41OTg2IDIuMTQ4NyAxMi41OTg2IDEuOTIwOSAxMi4zNzA4TDEuMDQ1OSAxMS40OTU4QzAuODE4MDkzIDExLjI2OCAwLjgxODA5MyAxMC44OTg3IDEuMDQ1OSAxMC42NzA5QzEuMjczNyAxMC40NDMxIDEuNjQyOTYgMTAuNDQzMSAxLjg3MDc3IDEwLjY3MDlMMi4zMzMzMyAxMS4xMzM1TDMuNjcwOSA5Ljc5NTlaIiBmaWxsPSIjNUU2MDYzIi8+CjxwYXRoIGlkPSJWZWN0b3IgKFN0cm9rZSlfNCIgZD0iTTEyLjU0MTcgNi40MTY2N0MxMi44NjM4IDYuNDE2NjcgMTMuMTI1IDYuNjc3ODMgMTMuMTI1IDdDMTMuMTI1IDcuMzIyMTcgMTIuODYzOCA3LjU4MzMzIDEyLjU0MTcgNy41ODMzM0g2LjEyNUM1LjgwMjgzIDcuNTgzMzMgNS41NDE2NyA3LjMyMjE3IDUuNTQxNjcgN0M1LjU0MTY3IDYuNjc3ODMgNS44MDI4MyA2LjQxNjY3IDYuMTI1IDYuNDE2NjdIMTIuNTQxN1oiIGZpbGw9IiM1RTYwNjMiLz4KPHBhdGggaWQ9IlZlY3RvciAoU3Ryb2tlKV81IiBkPSJNMTIuNTQxNyAxMC41QzEyLjg2MzggMTAuNSAxMy4xMjUgMTAuNzYxMiAxMy4xMjUgMTEuMDgzM0MxMy4xMjUgMTEuNDA1NSAxMi44NjM4IDExLjY2NjcgMTIuNTQxNyAxMS42NjY3SDYuMTI1QzUuODAyODMgMTEuNjY2NyA1LjU0MTY3IDExLjQwNTUgNS41NDE2NyAxMS4wODMzQzUuNTQxNjcgMTAuNzYxMiA1LjgwMjgzIDEwLjUgNi4xMjUgMTAuNUgxMi41NDE3WiIgZmlsbD0iIzVFNjA2MyIvPgo8cGF0aCBpZD0iVmVjdG9yIChTdHJva2UpXzYiIGQ9Ik0xMi41NDE3IDIuMzMzMzNDMTIuODYzOCAyLjMzMzMzIDEzLjEyNSAyLjU5NDUgMTMuMTI1IDIuOTE2NjdDMTMuMTI1IDMuMjM4ODMgMTIuODYzOCAzLjUgMTIuNTQxNyAzLjVINi4xMjVDNS44MDI4MyAzLjUgNS41NDE2NyAzLjIzODgzIDUuNTQxNjcgMi45MTY2N0M1LjU0MTY3IDIuNTk0NSA1LjgwMjgzIDIuMzMzMzMgNi4xMjUgMi4zMzMzM0gxMi41NDE3WiIgZmlsbD0iIzVFNjA2MyIvPgo8L2c+Cjwvc3ZnPgo=" width="14" height="14" alt="" />
+            </button>
+            <button class="icon-btn" type="button" aria-label="图层">
+              <img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjE0IiBoZWlnaHQ9IjE0IiB2aWV3Qm94PSIwIDAgMTQgMTQiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJGcmFtZSI+CjxwYXRoIGlkPSJVbmlvbiIgZD0iTTEwLjUgMS4xNjY5OUMxMC44MjE5IDEuMTY3MTcgMTEuMDgyOCAxLjQyODA5IDExLjA4MyAxLjc1VjUuODMzMDFIMTIuODMzQzEzLjE1NTEgNS44MzMwMSAxMy40MTU4IDYuMDk0IDEzLjQxNiA2LjQxNjAyVjExLjA4M0MxMy40MTYgMTEuNDA1MiAxMy4xNTUyIDExLjY2NiAxMi44MzMgMTEuNjY2SDExLjYxNjJMMTAuOTEyMSAxMi4zNzAxQzEwLjY4NDMgMTIuNTk3OSAxMC4zMTQ3IDEyLjU5NzkgMTAuMDg2OSAxMi4zNzAxTDkuMzgyODEgMTEuNjY2SDYuNDE2MDJDNi4wOTQgMTEuNjY1OCA1LjgzMzAxIDExLjQwNTEgNS44MzMwMSAxMS4wODNWOS4zMzM5OEg1LjE5OTIyTDQuMjA0MSAxMC4zMjkxQzMuOTc2MyAxMC41NTY5IDMuNjA2NzEgMTAuNTU2OSAzLjM3ODkxIDEwLjMyOTFMMi4zODI4MSA5LjMzMzk4SDEuMTY2MDJDMC44NDM5OTkgOS4zMzM4MSAwLjU4MzAwOCA5LjA3MjA2IDAuNTgzMDA4IDguNzVWMS43NUMwLjU4MzE4NCAxLjQyODA5IDAuODQ0MTA4IDEuMTY3MTcgMS4xNjYwMiAxLjE2Njk5SDEwLjVaTTExLjA4MyA4Ljc1QzExLjA4MyA4Ljc5MDM2IDExLjA3OTEgOC44MzAxMiAxMS4wNzEzIDguODY4MTZDMTEuMDYzNSA4LjkwNjA4IDExLjA1MTkgOC45NDI3IDExLjAzNzEgOC45Nzc1NEMxMC45NDg2IDkuMTg2NzMgMTAuNzQxNCA5LjMzMzg1IDEwLjUgOS4zMzM5OEg3VjEwLjVIOS42MjVDOS43Nzk1OSAxMC41MDAxIDkuOTI3NzkgMTAuNTYxNiAxMC4wMzcxIDEwLjY3MDlMMTAuNSAxMS4xMzI4TDEwLjk2MTkgMTAuNjcwOUwxMS4wMDQ5IDEwLjYzMThDMTEuMTA4NyAxMC41NDY4IDExLjIzOTYgMTAuNSAxMS4zNzUgMTAuNUgxMi4yNVY3SDExLjA4M1Y4Ljc1Wk0xLjc1IDguMTY2OTlIMi42MjVDMi43Nzk1OSA4LjE2NzA4IDIuOTI3NzkgOC4yMjg1NyAzLjAzNzExIDguMzM3ODlMMy43OTEwMiA5LjA5MThMNC41NDU5IDguMzM3ODlMNC41ODc4OSA4LjI5ODgzQzQuNjkxNyA4LjIxMzc2IDQuODIyNjIgOC4xNjY5OSA0Ljk1ODAxIDguMTY2OTlINi40MDYyNUM2LjQwOTUgOC4xNjY5NCA2LjQxMjc1IDguMTY2MDIgNi40MTYwMiA4LjE2NjAySDkuOTE2MDJWMi4zMzM5OEgxLjc1VjguMTY2OTlaTTMuNzkxOTkgNC42NjY5OUM0LjExNDA1IDQuNjY2OTkgNC4zNzQ4MiA0LjkyNzk4IDQuMzc1IDUuMjVDNC4zNzUgNS41NzIxNyA0LjExNDE2IDUuODMzOTggMy43OTE5OSA1LjgzMzk4SDMuNUMzLjE3Nzk4IDUuODMzODEgMi45MTY5OSA1LjU3MjA2IDIuOTE2OTkgNS4yNUMyLjkxNzE3IDQuOTI4MDkgMy4xNzgwOSA0LjY2NzE3IDMuNSA0LjY2Njk5SDMuNzkxOTlaTTUuODMzMDEgNC42NjY5OUM2LjE1NTA3IDQuNjY2OTkgNi40MTU4NCA0LjkyNzk4IDYuNDE2MDIgNS4yNUM2LjQxNjAyIDUuNTcyMTcgNi4xNTUxNyA1LjgzMzk4IDUuODMzMDEgNS44MzM5OEg1LjU0MTAyQzUuMjE5IDUuODMzODEgNC45NTgwMSA1LjU3MjA2IDQuOTU4MDEgNS4yNUM0Ljk1ODE4IDQuOTI4MDkgNS4yMTkxMSA0LjY2NzE3IDUuNTQxMDIgNC42NjY5OUg1LjgzMzAxWk03Ljg3NSA0LjY2Njk5QzguMTk3MTcgNC42NjY5OSA4LjQ1ODAxIDQuOTI3ODMgOC40NTgwMSA1LjI1QzguNDU4MDEgNS41NzIxNyA4LjE5NzE3IDUuODMzMDEgNy44NzUgNS44MzMwMUg3LjU4MzAxQzcuMjYwOTkgNS44MzI4MyA3IDUuNTcyMDYgNyA1LjI1QzcgNC45Mjc5NCA3LjI2MDk5IDQuNjY3MTcgNy41ODMwMSA0LjY2Njk5SDcuODc1WiIgZmlsbD0iIzZENkY3MiIvPgo8L2c+Cjwvc3ZnPgo=" width="14" height="14" alt="" />
+            </button>
+            <button class="icon-btn" type="button" aria-label="人群">
+              <img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjE0IiBoZWlnaHQ9IjE0IiB2aWV3Qm94PSIwIDAgMTQgMTQiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSImIzIyODsmIzE4NjsmIzE4NjsmIzIzMTsmIzE5MDsmIzE2NDtfcGVvcGxlcyI+CjxwYXRoIGlkPSJWZWN0b3IiIGQ9Ik01LjU0MTY3IDUuODMzMzNDNi42NjkyNSA1LjgzMzMzIDcuNTgzMzMgNC45MTkyNSA3LjU4MzMzIDMuNzkxNjdDNy41ODMzMyAyLjY2NDA5IDYuNjY5MjUgMS43NSA1LjU0MTY3IDEuNzVDNC40MTQwOCAxLjc1IDMuNSAyLjY2NDA5IDMuNSAzLjc5MTY3QzMuNSA0LjkxOTI1IDQuNDE0MDggNS44MzMzMyA1LjU0MTY3IDUuODMzMzNaIiBzdHJva2Utd2lkdGg9IjEuMTY2NjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlPSIjNjQ2QTczIi8+CjxwYXRoIGlkPSJWZWN0b3JfMiIgZD0iTTkuNTEwNzQgMi4wNDE1QzEwLjEwMzYgMi4zOTg3NyAxMC41MDAyIDMuMDQ4ODMgMTAuNTAwMiAzLjc5MTVDMTAuNTAwMiA0LjUzNDE3IDEwLjEwMzYgNS4xODQyNCA5LjUxMDc0IDUuNTQxNSIgc3Ryb2tlLXdpZHRoPSIxLjE2NjY3IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZT0iIzY0NkE3MyIvPgo8cGF0aCBpZD0iVmVjdG9yXzMiIGQ9Ik0xLjE2Njk5IDExLjg5OThWMTIuMjQ5OEg5LjkxNjk5VjExLjg5OThDOS45MTY5OSAxMC41OTMxIDkuOTE2OTkgOS45Mzk2NiA5LjY2MjY5IDkuNDQwNTNDOS40Mzg5OCA5LjAwMTQ5IDkuMDgyMDEgOC42NDQ1MiA4LjY0Mjk2IDguNDIwODFDOC4xNDM4MyA4LjE2NjUgNy40OTA0NCA4LjE2NjUgNi4xODM2NiA4LjE2NjVINC45MDAzM0MzLjU5MzU0IDguMTY2NSAyLjk0MDE1IDguMTY2NSAyLjQ0MTAyIDguNDIwODFDMi4wMDE5NyA4LjY0NDUyIDEuNjQ1MDEgOS4wMDE0OSAxLjQyMTMxIDkuNDQwNTNDMS4xNjY5OSA5LjkzOTY2IDEuMTY2OTkgMTAuNTkzMSAxLjE2Njk5IDExLjg5OThaIiBzdHJva2Utd2lkdGg9IjEuMTY2NjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlPSIjNjQ2QTczIi8+CjxwYXRoIGlkPSJWZWN0b3JfNCIgZD0iTTEyLjgzMjYgMTIuMjQ5OVYxMS44OTk5QzEyLjgzMjYgMTAuNTkzMSAxMi44MzI2IDkuOTM5NzIgMTIuNTc4MyA5LjQ0MDU5QzEyLjM1NDYgOS4wMDE1NSAxMS45OTc2IDguNjQ0NjEgMTEuNTU4NiA4LjQyMDkiIHN0cm9rZS13aWR0aD0iMS4xNjY2NyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2U9IiM2NDZBNzMiLz4KPC9nPgo8L3N2Zz4K" width="14" height="14" alt="" />
+            </button>
+          </div>
+        </div>
+        <div class="stack tight">
+          <button class="icon-btn on-blue" type="button" aria-label="文件">
+            <img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjE0IiBoZWlnaHQ9IjE0IiB2aWV3Qm94PSIwIDAgMTQgMTQiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSImIzIzMDsmIzE1MDsmIzEzNTsmIzIyODsmIzE4NzsmIzE4MjtfZmlsZSI+CjxwYXRoIGlkPSJWZWN0b3IiIGQ9Ik0yLjMzMzAxIDEuNzQ5ODRDMi4zMzMwMSAxLjQyNzY3IDIuNTk0MTcgMS4xNjY1IDIuOTE2MzQgMS4xNjY1SDguNzQ5NjdMMTEuNjY2MyA0LjA4MzE3VjEyLjI0OThDMTEuNjY2MyAxMi41NzIgMTEuNDA1MiAxMi44MzMyIDExLjA4MyAxMi44MzMySDIuOTE2MzRDMi41OTQxNyAxMi44MzMyIDIuMzMzMDEgMTIuNTcyIDIuMzMzMDEgMTIuMjQ5OFYxLjc0OTg0WiIgc3Ryb2tlLXdpZHRoPSIxLjE2NjY3IiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2U9IiMwQTU5RjciLz4KPHBhdGggaWQ9IlZlY3Rvcl8yIiBkPSJNNC42NjY5OSA1LjgzMzVIOS4zMzM2NiIgc3Ryb2tlLXdpZHRoPSIxLjE2NjY3IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZT0iIzBBNTlGNyIvPgo8cGF0aCBpZD0iVmVjdG9yXzMiIGQ9Ik00LjY2Njk5IDguMTY2NUg5LjMzMzY2IiBzdHJva2Utd2lkdGg9IjEuMTY2NjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlPSIjMEE1OUY3Ii8+CjwvZz4KPC9zdmc+Cg==" width="14" height="14" alt="" />
+          </button>
+          <button class="icon-btn" type="button" aria-label="文件夹">
+            <img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjE0IiBoZWlnaHQ9IjE0IiB2aWV3Qm94PSIwIDAgMTQgMTQiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSImIzIzMDsmIzE1MDsmIzEzNTsmIzIyODsmIzE4NzsmIzE4MjsmIzIyOTsmIzE2NDsmIzE4NTtfc2VvLWZvbGRlciAoMSkgMSI+CjxwYXRoIGlkPSJWZWN0b3IiIGQ9Ik0xLjQ1ODAxIDIuMzMzMzNDMS40NTgwMSAyLjAxMTE3IDEuNzE5MTcgMS43NSAyLjA0MTM0IDEuNzVINS41NDEzNEw2Ljk5OTY3IDMuNUgxMS45NThDMTIuMjgwMiAzLjUgMTIuNTQxMyAzLjc2MTE2IDEyLjU0MTMgNC4wODMzM1YxMS42NjY3QzEyLjU0MTMgMTEuOTg4OCAxMi4yODAyIDEyLjI1IDExLjk1OCAxMi4yNUgyLjA0MTM0QzEuNzE5MTcgMTIuMjUgMS40NTgwMSAxMS45ODg4IDEuNDU4MDEgMTEuNjY2N1YyLjMzMzMzWiIgc3Ryb2tlLXdpZHRoPSIxLjE2NjY3IiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2U9IiM1RTYwNjMiLz4KPHBhdGggaWQ9IlZlY3Rvcl8yIiBkPSJNNC4wODMwMSA2LjQxNjVMNS41NDEzNCA3Ljg3NDg0TDQuMDgzMDEgOS4zMzMxNyIgc3Ryb2tlLXdpZHRoPSIxLjE2NjY3IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZT0iIzVFNjA2MyIvPgo8cGF0aCBpZD0iVmVjdG9yXzMiIGQ9Ik03LjU4MzAxIDkuMzMzNUg5LjkxNjM0IiBzdHJva2Utd2lkdGg9IjEuMTY2NjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlPSIjNUU2MDYzIi8+CjwvZz4KPC9zdmc+Cg==" width="14" height="14" alt="" />
+          </button>
+          <button class="icon-btn" type="button" aria-label="AI助手">
+            <img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjE0IiBoZWlnaHQ9IjE0IiB2aWV3Qm94PSIwIDAgMTQgMTQiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJBSSYjMjI5OyYjMTM4OyYjMTY5OyYjMjMwOyYjMTM3OyYjMTM5OyI+CjxwYXRoIGlkPSJVbmlvbiIgZD0iTTcgMi4wNDE2OEM3LjMyMjE3IDIuMDQxNjggNy41ODMzMyAyLjMwMjg1IDcuNTgzMzMgMi42MjUwMUM3LjU4MzMyIDIuOTQ3MTYgNy4zMjIxNiAzLjIwODM0IDcgMy4yMDgzNEgxLjc1VjExLjY2NjdIMTIuMjVWNi44MzU5NEMxMi4yNSA2LjUxMzc4IDEyLjUxMTIgNi4yNTI2MSAxMi44MzMzIDYuMjUyNjFDMTMuMTU1NSA2LjI1MjYxIDEzLjQxNjcgNi41MTM3OCAxMy40MTY3IDYuODM1OTRWMTEuNjY2N0MxMy40MTY3IDEyLjMxMSAxMi44OTQzIDEyLjgzMzMgMTIuMjUgMTIuODMzM0gxLjc1QzEuMTA1NjggMTIuODMzMyAwLjU4MzM0OCAxMi4zMTEgMC41ODMzMzMgMTEuNjY2N1YzLjIwODM0QzAuNTgzMzMzIDIuNTY0MDEgMS4xMDU2NyAyLjA0MTY4IDEuNzUgMi4wNDE2OEg3Wk04Ljk5MTU0IDYuMDA0MjRDOS4yMTkzMyA1Ljc3NjQ3IDkuNTg4NjEgNS43NzY0NyA5LjgxNjQxIDYuMDA0MjRDMTAuMDQ0MiA2LjIzMjA0IDEwLjA0NDIgNi42MDEzIDkuODE2NDEgNi44MjkxMUw4Ljk5MTU0IDcuNjUzOThMOS44MTY0MSA4LjQ3ODg1QzEwLjA0NDIgOC43MDY2NSAxMC4wNDQyIDkuMDc2NDggOS44MTY0MSA5LjMwNDI4QzkuNTg4NjMgOS41MzE5MyA5LjIxOTMxIDkuNTMxOTMgOC45OTE1NCA5LjMwNDI4TDcuNzU0MjMgOC4wNjY0MUM3LjUyNjQ2IDcuODM4NiA3LjUyNjQ0IDcuNDY5MzQgNy43NTQyMyA3LjI0MTU0TDguOTkxNTQgNi4wMDQyNFpNNC42NjY2NyA1LjgzMzM0QzQuOTg4ODMgNS44MzMzNCA1LjI1IDYuMDk0NTEgNS4yNSA2LjQxNjY3VjguNzVDNS4yNDk5OSA5LjA3MjE2IDQuOTg4ODIgOS4zMzMzNCA0LjY2NjY3IDkuMzMzMzRDNC4zNDQ1MSA5LjMzMzM0IDQuMDgzMzUgOS4wNzIxNiA0LjA4MzMzIDguNzVWNi40MTY2N0M0LjA4MzMzIDYuMDk0NTEgNC4zNDQ1IDUuODMzMzQgNC42NjY2NyA1LjgzMzM0Wk0xMC45ODg4IDAuNzkwNzAzQzExLjA2MTMgMC41MTQyNTYgMTEuNDU1OCAwLjUxNDIzOCAxMS41MjgyIDAuNzkwNzAzVjAuNzkxODQyQzExLjY2OTggMS4zMzQ2NyAxMS45MDgyIDEuNzcwNTQgMTIuMjQzNyAyLjEwNzE5QzEyLjU3ODEgMi40NDE2IDEzLjAxNTEgMi42ODA1MyAxMy41NTkxIDIuODIyMTFDMTMuODM1NiAyLjg5NDU4IDEzLjgzNTYgMy4yODkxMiAxMy41NTkxIDMuMzYxNThDMTMuMDE1MiAzLjUwMzE3IDEyLjU3ODEgMy43NDE1NyAxMi4yNDM3IDQuMDc3MDhDMTEuOTA5MyA0LjQxMTQ3IDExLjY2OTggNC44NDg1IDExLjUyODIgNS4zOTI0MkMxMS40NTU4IDUuNjY4OSAxMS4wNjEyIDUuNjY4OSAxMC45ODg4IDUuMzkyNDJDMTAuODQ3MiA0Ljg0ODQ2IDEwLjYwODIgNC40MTE0OSAxMC4yNzI3IDQuMDc3MDhDOS45MzgyOCAzLjc0MjY5IDkuNTAxMzIgMy41MDMxNSA4Ljk1NzM2IDMuMzYxNThDOC42ODA5IDMuMjg5MTIgOC42ODA5NCAyLjg5NDYyIDguOTU3MzYgMi44MjIxMUM5LjUwMTM4IDIuNjgwNTMgOS45MzgyNiAyLjQ0MTYgMTAuMjcyNyAyLjEwNjA1QzEwLjYwNzIgMS43NzE2MSAxMC44NDcyIDEuMzM0NzMgMTAuOTg4OCAwLjc5MDcwM1oiIGZpbGw9IiM1RTYwNjMiLz4KPC9nPgo8L3N2Zz4K" width="14" height="14" alt="" />
+          </button>
+        </div>
+        <button class="icon-btn" type="button" aria-label="时间">
+          <img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjE0IiBoZWlnaHQ9IjE0IiB2aWV3Qm94PSIwIDAgMTQgMTQiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSImIzIzMDsmIzE1MTsmIzE4MjsmIzIzMzsmIzE1MTsmIzE4MDtfdGltZSAoMSkgMiIgY2xpcC1wYXRoPSJ1cmwoI2NsaXAwXzBfMTYzKSI+CjxwYXRoIGlkPSJWZXJ0aWNhbCBjb250YWluZXIiIGQ9Ik03IDAuNTgzMDA4QzEwLjU0MzYgMC41ODMxODQgMTMuNDE1OSAzLjQ1NjM1IDEzLjQxNiA3QzEzLjQxNiAxMC41NDM3IDEwLjU0MzcgMTMuNDE2OCA3IDEzLjQxN0MzLjQ1NjE3IDEzLjQxNyAwLjU4MzAwOCAxMC41NDM4IDAuNTgzMDA4IDdDMC41ODMwOTYgMy40NTYyNSAzLjQ1NjIzIDAuNTgzMDA4IDcgMC41ODMwMDhaTTcgMS43NUM0LjEwMDU2IDEuNzUgMS43NTAwOSA0LjEwMDU4IDEuNzUgN0MxLjc1IDkuODk5NSA0LjEwMDUgMTIuMjUgNyAxMi4yNUM5Ljg5OTM1IDEyLjI0OTggMTIuMjUgOS44OTkzOSAxMi4yNSA3QzEyLjI0OTkgNC4xMDA2OSA5Ljg5OTI5IDEuNzUwMTggNyAxLjc1Wk03LjAwMjkzIDIuOTE2OTlDNy4zMjQ5NiAyLjkxNzE2IDcuNTg1OTQgMy4xNzc5NCA3LjU4NTk0IDMuNVY2LjQxODk1SDEwLjVDMTAuODIyMiA2LjQxODk1IDExLjA4MyA2LjY4MDc2IDExLjA4MyA3LjAwMjkzQzExLjA4MjcgNy4zMjQ4NSAxMC44MjIgNy41ODU5NCAxMC41IDcuNTg1OTRINy4wMDE5NUM2Ljg0NzQzIDcuNTg1ODUgNi42OTkxNSA3LjUyNDI3IDYuNTg5ODQgNy40MTUwNEM2LjQ4MDQ3IDcuMzA1NjMgNi40MTg5MyA3LjE1NjY1IDYuNDE4OTUgNy4wMDE5NUw2LjQxOTkyIDMuNUM2LjQxOTk1IDMuMTc3ODMgNi42ODA3NiAyLjkxNjk2IDcuMDAyOTMgMi45MTY5OVoiIGZpbGw9IiM1RTYwNjMiLz4KPC9nPgo8ZGVmcz4KPGNsaXBQYXRoIGlkPSJjbGlwMF8wXzE2MyI+CjxyZWN0IHdpZHRoPSIxNCIgaGVpZ2h0PSIxNCIgZmlsbD0id2hpdGUiLz4KPC9jbGlwUGF0aD4KPC9kZWZzPgo8L3N2Zz4K" width="14" height="14" alt="" />
+        </button>
+      </nav>
+      <img class="rail-tick" src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjIiIGhlaWdodD0iMjAiIHZpZXdCb3g9IjAgMCAyIDIwIiBmaWxsPSJub25lIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPgo8cGF0aCBpZD0iVmVjdG9yIDE2IiBkPSJNMSAxVjE5IiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlPSIjMTY1REZGIi8+Cjwvc3ZnPgo=" width="2" height="20" alt="" />
+      <div class="avatar">
+        <img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjIwIiBoZWlnaHQ9IjIwIiB2aWV3Qm94PSIwIDAgMjAgMjAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJWZXJ0aWNhbCBjb250YWluZXIiPgo8cGF0aCBpZD0iVmVydGljYWwgY29udGFpbmVyXzIiIGQ9Ik0xMCAxMEMxNC42MDIzIDEwIDE4LjMzMzggMTMuNzMwOCAxOC4zMzQgMTguMzMzQzE4LjMzNCAxOC43OTMyIDE3Ljk2MDIgMTkuMTY3IDE3LjUgMTkuMTY3QzE3LjAzOTkgMTkuMTY2OCAxNi42NjcgMTguNzkzMSAxNi42NjcgMTguMzMzQzE2LjY2NjggMTQuNjUxMyAxMy42ODE4IDExLjY2NyAxMCAxMS42NjdDNi4zMTgzNyAxMS42NjcyIDMuMzM0MTYgMTQuNjUxNCAzLjMzMzk4IDE4LjMzM0MzLjMzMzk4IDE4Ljc5MzIgMi45NjAyNCAxOS4xNjcgMi41IDE5LjE2N0MyLjAzOTkxIDE5LjE2NjggMS42NjY5OSAxOC43OTMxIDEuNjY2OTkgMTguMzMzQzEuNjY3MTcgMTMuNzMwOSA1LjM5NzkgMTAuMDAwMiAxMCAxMFpNMTAgMC44MzMwMDhDMTIuMzAxIDAuODMzMTg0IDE0LjE2NiAyLjY5ODkyIDE0LjE2NiA1QzE0LjE2NTggNy4zMDA5MyAxMi4zMDA5IDkuMTY1ODQgMTAgOS4xNjYwMkM3LjY5ODkyIDkuMTY2MDIgNS44MzMxOCA3LjMwMTA0IDUuODMzMDEgNUM1LjgzMzAxIDIuNjk4ODEgNy42OTg4MSAwLjgzMzAwOCAxMCAwLjgzMzAwOFpNMTAgMi41QzguNjE5MjkgMi41IDcuNSAzLjYxOTI5IDcuNSA1QzcuNTAwMTggNi4zODA1NiA4LjYxOTQgNy41IDEwIDcuNUMxMS4zODA1IDcuNDk5ODIgMTIuNDk5OCA2LjM4MDQ1IDEyLjUgNUMxMi41IDMuNjE5NCAxMS4zODA2IDIuNTAwMTggMTAgMi41WiIgZmlsbD0iIzBBNTlGNyIvPgo8L2c+Cjwvc3ZnPgo=" width="20" height="20" alt="" />
+      </div>
+    </aside>
+
+    <section class="history" aria-label="AI对话">
+      <div class="history-collapsed-tools">
+        <button class="strip-btn strip-collapse" id="histOpen" type="button" aria-label="展开历史对话">
+          <img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjE0IiBoZWlnaHQ9IjE0IiB2aWV3Qm94PSIwIDAgMTQgMTQiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSImIzIzMDsmIzE0ODsmIzE4MjsmIzIzMjsmIzE4MTsmIzE4MzsiPgo8cGF0aCBpZD0iVW5pb24iIGQ9Ik0xMS4zNzUgMS4xNjY2N0MxMi4xODA0IDEuMTY2NjcgMTIuODMzMyAxLjgxOTU5IDEyLjgzMzMgMi42MjVWMTEuMzc1QzEyLjgzMzMgMTIuMTgwNCAxMi4xODA0IDEyLjgzMzMgMTEuMzc1IDEyLjgzMzNIMi42MjVDMS44MTk1OSAxMi44MzMzIDEuMTY2NjcgMTIuMTgwNCAxLjE2NjY3IDExLjM3NVYyLjYyNUMxLjE2NjY3IDEuODE5NTkgMS44MTk1OSAxLjE2NjY3IDIuNjI1IDEuMTY2NjdIMTEuMzc1Wk0yLjYyNSAyLjMzMzMzQzIuNDYzOTIgMi4zMzMzMyAyLjMzMzMzIDIuNDYzOTIgMi4zMzMzMyAyLjYyNVYxMS4zNzVDMi4zMzMzMyAxMS41MzYxIDIuNDYzOTEgMTEuNjY2NyAyLjYyNSAxMS42NjY3SDExLjM3NUMxMS41MzYxIDExLjY2NjcgMTEuNjY2NyAxMS41MzYxIDExLjY2NjcgMTEuMzc1VjIuNjI1QzExLjY2NjcgMi40NjM5MSAxMS41MzYxIDIuMzMzMzMgMTEuMzc1IDIuMzMzMzNIMi42MjVaTTYuNDE2NjcgMy41QzYuNzM4ODMgMy41IDcgMy43NjExNyA3IDQuMDgzMzNWOS45MTY2N0M3IDEwLjIzODggNi43Mzg4MyAxMC41IDYuNDE2NjcgMTAuNUg0LjA4MzMzQzMuNzYxMTcgMTAuNSAzLjUgMTAuMjM4OCAzLjUgOS45MTY2N1Y0LjA4MzMzQzMuNSAzLjc2MTE3IDMuNzYxMTcgMy41IDQuMDgzMzMgMy41SDYuNDE2NjdaIiBmaWxsPSJibGFjayIgZmlsbC1vcGFjaXR5PSIwLjYiLz4KPC9nPgo8L3N2Zz4K" width="14" height="14" alt="" />
+        </button>
+        <button class="strip-btn strip-plus" id="histNew" type="button" aria-label="新建对话">
+          <img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjE0IiBoZWlnaHQ9IjE0IiB2aWV3Qm94PSIwIDAgMTQgMTQiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSImIzIyOTsmIzEzODsmIzE2MDtfcGx1cyI+CjxwYXRoIGlkPSJVbmlvbiIgZD0iTTcuMDE4NTUgMi4zMzMwMUM3LjM0MDQ5IDIuMzMzNTMgNy42MDE3NSAyLjU5NTA5IDcuNjAxNTYgMi45MTY5OUw3LjU5NjY4IDYuNDE2OTlIMTEuMDgzQzExLjQwNTIgNi40MTY5OSAxMS42NjcgNi42Nzc4MyAxMS42NjcgN0MxMS42NjcgNy4zMjIxNyAxMS40MDUyIDcuNTgzMDEgMTEuMDgzIDcuNTgzMDFINy41OTQ3M0w3LjU4OTg0IDExLjA4NEM3LjU4OTM4IDExLjQwNTkgNy4zMjg2OSAxMS42NjcxIDcuMDA2ODQgMTEuNjY3QzYuNjg0ODIgMTEuNjY2NiA2LjQyMzY0IDExLjQwNSA2LjQyMzgzIDExLjA4M0w2LjQyODcxIDcuNTgzMDFIMi45MTY5OUMyLjU5NDgzIDcuNTgzMDEgMi4zMzMwMSA3LjMyMjE3IDIuMzMzMDEgN0MyLjMzMzAxIDYuNjc3ODMgMi41OTQ4MyA2LjQxNjk5IDIuOTE2OTkgNi40MTY5OUg2LjQyOTY5TDYuNDM0NTcgMi45MTYwMUM2LjQzNTA0IDIuNTkzOSA2LjY5NjQ0IDIuMzMyNjEgNy4wMTg1NSAyLjMzMzAxWiIgZmlsbD0iIzVFNjA2MyIvPgo8L2c+Cjwvc3ZnPgo=" width="14" height="14" alt="" />
+        </button>
+        <div class="strip-clock-wrap">
+          <button class="strip-btn strip-clock" id="histClock" type="button" aria-label="历史对话">
+            <img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjE0IiBoZWlnaHQ9IjE0IiB2aWV3Qm94PSIwIDAgMTQgMTQiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSImIzIzMDsmIzE1MTsmIzE4MjsmIzIzMzsmIzE1MTsmIzE4MDtfdGltZSAoMSkgMiIgY2xpcC1wYXRoPSJ1cmwoI2NsaXAwXzBfMTYzKSI+CjxwYXRoIGlkPSJWZXJ0aWNhbCBjb250YWluZXIiIGQ9Ik03IDAuNTgzMDA4QzEwLjU0MzYgMC41ODMxODQgMTMuNDE1OSAzLjQ1NjM1IDEzLjQxNiA3QzEzLjQxNiAxMC41NDM3IDEwLjU0MzcgMTMuNDE2OCA3IDEzLjQxN0MzLjQ1NjE3IDEzLjQxNyAwLjU4MzAwOCAxMC41NDM4IDAuNTgzMDA4IDdDMC41ODMwOTYgMy40NTYyNSAzLjQ1NjIzIDAuNTgzMDA4IDcgMC41ODMwMDhaTTcgMS43NUM0LjEwMDU2IDEuNzUgMS43NTAwOSA0LjEwMDU4IDEuNzUgN0MxLjc1IDkuODk5NSA0LjEwMDUgMTIuMjUgNyAxMi4yNUM5Ljg5OTM1IDEyLjI0OTggMTIuMjUgOS44OTkzOSAxMi4yNSA3QzEyLjI0OTkgNC4xMDA2OSA5Ljg5OTI5IDEuNzUwMTggNyAxLjc1Wk03LjAwMjkzIDIuOTE2OTlDNy4zMjQ5NiAyLjkxNzE2IDcuNTg1OTQgMy4xNzc5NCA3LjU4NTk0IDMuNVY2LjQxODk1SDEwLjVDMTAuODIyMiA2LjQxODk1IDExLjA4MyA2LjY4MDc2IDExLjA4MyA3LjAwMjkzQzExLjA4MjcgNy4zMjQ4NSAxMC44MjIgNy41ODU5NCAxMC41IDcuNTg1OTRINy4wMDE5NUM2Ljg0NzQzIDcuNTg1ODUgNi42OTkxNSA3LjUyNDI3IDYuNTg5ODQgNy40MTUwNEM2LjQ4MDQ3IDcuMzA1NjMgNi40MTg5MyA3LjE1NjY1IDYuNDE4OTUgNy4wMDE5NUw2LjQxOTkyIDMuNUM2LjQxOTk1IDMuMTc3ODMgNi42ODA3NiAyLjkxNjk2IDcuMDAyOTMgMi45MTY5OVoiIGZpbGw9IiM1RTYwNjMiLz4KPC9nPgo8ZGVmcz4KPGNsaXBQYXRoIGlkPSJjbGlwMF8wXzE2MyI+CjxyZWN0IHdpZHRoPSIxNCIgaGVpZ2h0PSIxNCIgZmlsbD0id2hpdGUiLz4KPC9jbGlwUGF0aD4KPC9kZWZzPgo8L3N2Zz4K" width="14" height="14" alt="" />
+          </button>
+          <div class="hist-pop" id="histPop">
+            <div class="history-list">
+              <p class="section-label">历史对话</p>
+              <button class="conv current" data-conv="regen">山野旅行官网设计</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <h1 class="panel-title">AI对话</h1>
+      <button class="hist-fold" id="histClose" type="button" aria-label="收起历史对话">
+        <img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjE0IiBoZWlnaHQ9IjE0IiB2aWV3Qm94PSIwIDAgMTQgMTQiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSImIzIzMDsmIzE0ODsmIzE4MjsmIzIzMjsmIzE4MTsmIzE4MzsiPgo8cGF0aCBpZD0iVW5pb24iIGQ9Ik0xMS4zNzUgMS4xNjY2N0MxMi4xODA0IDEuMTY2NjcgMTIuODMzMyAxLjgxOTU5IDEyLjgzMzMgMi42MjVWMTEuMzc1QzEyLjgzMzMgMTIuMTgwNCAxMi4xODA0IDEyLjgzMzMgMTEuMzc1IDEyLjgzMzNIMi42MjVDMS44MTk1OSAxMi44MzMzIDEuMTY2NjcgMTIuMTgwNCAxLjE2NjY3IDExLjM3NVYyLjYyNUMxLjE2NjY3IDEuODE5NTkgMS44MTk1OSAxLjE2NjY3IDIuNjI1IDEuMTY2NjdIMTEuMzc1Wk0yLjYyNSAyLjMzMzMzQzIuNDYzOTIgMi4zMzMzMyAyLjMzMzMzIDIuNDYzOTIgMi4zMzMzMyAyLjYyNVYxMS4zNzVDMi4zMzMzMyAxMS41MzYxIDIuNDYzOTEgMTEuNjY2NyAyLjYyNSAxMS42NjY3SDExLjM3NUMxMS41MzYxIDExLjY2NjcgMTEuNjY2NyAxMS41MzYxIDExLjY2NjcgMTEuMzc1VjIuNjI1QzExLjY2NjcgMi40NjM5MSAxMS41MzYxIDIuMzMzMzMgMTEuMzc1IDIuMzMzMzNIMi42MjVaTTYuNDE2NjcgMy41QzYuNzM4ODMgMy41IDcgMy43NjExNyA3IDQuMDgzMzNWOS45MTY2N0M3IDEwLjIzODggNi43Mzg4MyAxMC41IDYuNDE2NjcgMTAuNUg0LjA4MzMzQzMuNzYxMTcgMTAuNSAzLjUgMTAuMjM4OCAzLjUgOS45MTY2N1Y0LjA4MzMzQzMuNSAzLjc2MTE3IDMuNzYxMTcgMy41IDQuMDgzMzMgMy41SDYuNDE2NjdaIiBmaWxsPSJibGFjayIgZmlsbC1vcGFjaXR5PSIwLjYiLz4KPC9nPgo8L3N2Zz4K" width="14" height="14" alt="" />
+      </button>
+      <div class="history-body">
+        <button class="new-chat" type="button">
+          <img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjE0IiBoZWlnaHQ9IjE0IiB2aWV3Qm94PSIwIDAgMTQgMTQiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSImIzIyOTsmIzEzODsmIzE2MDtfcGx1cyI+CjxwYXRoIGlkPSJVbmlvbiIgZD0iTTcuMDE4NTUgMi4zMzMwMUM3LjM0MDQ5IDIuMzMzNTMgNy42MDE3NSAyLjU5NTA5IDcuNjAxNTYgMi45MTY5OUw3LjU5NjY4IDYuNDE2OTlIMTEuMDgzQzExLjQwNTIgNi40MTY5OSAxMS42NjcgNi42Nzc4MyAxMS42NjcgN0MxMS42NjcgNy4zMjIxNyAxMS40MDUyIDcuNTgzMDEgMTEuMDgzIDcuNTgzMDFINy41OTQ3M0w3LjU4OTg0IDExLjA4NEM3LjU4OTM4IDExLjQwNTkgNy4zMjg2OSAxMS42NjcxIDcuMDA2ODQgMTEuNjY3QzYuNjg0ODIgMTEuNjY2NiA2LjQyMzY0IDExLjQwNSA2LjQyMzgzIDExLjA4M0w2LjQyODcxIDcuNTgzMDFIMi45MTY5OUMyLjU5NDgzIDcuNTgzMDEgMi4zMzMwMSA3LjMyMjE3IDIuMzMzMDEgN0MyLjMzMzAxIDYuNjc3ODMgMi41OTQ4MyA2LjQxNjk5IDIuOTE2OTkgNi40MTY5OUg2LjQyOTY5TDYuNDM0NTcgMi45MTYwMUM2LjQzNTA0IDIuNTkzOSA2LjY5NjQ0IDIuMzMyNjEgNy4wMTg1NSAyLjMzMzAxWiIgZmlsbD0iIzVFNjA2MyIvPgo8L2c+Cjwvc3ZnPgo=" width="14" height="14" alt="" />
+          新建对话
+        </button>
+        <div class="history-list">
+          <p class="section-label">历史对话</p>
+          <button class="conv current" data-conv="regen">山野旅行官网设计</button>
+        </div>
+      </div>
+    </section>
+
+    <main class="chat" id="chat">
+      <div class="chat-split">
+        <section class="chat-pane">
+          <header class="chat-head">
+            <h2 id="convTitle">重新生成</h2>
+            <div class="chat-head-tools">
+              <span class="demo-version" id="demoVersion" title="以仓库 version.json 为准">版本读取中…</span>
+              <div class="dn-switch theme-switch" id="themeSwitch" role="group" aria-label="浅色或深色"><button type="button" data-theme-mode="light" aria-pressed="true">浅色</button><button type="button" data-theme-mode="dark" aria-pressed="false">深色</button></div>
+              <div class="dn-switch" id="dnSwitch" role="group" aria-label="预览或说明模式"><button type="button" data-dn-mode="preview" aria-pressed="true">预览</button><button type="button" data-dn-mode="notes" aria-pressed="false">说明</button></div>
+            </div>
+            <button type="button" id="reset" data-tip="恢复初始对话">重置</button>
+          </header>
+          <div class="thread-host"><div class="thread" id="thread"></div></div>
+          <form class="composer" id="composer"><div id="chips" hidden></div>
+            <input id="prompt" type="text" placeholder="输入新的设计需求" aria-label="输入新的设计需求" />
+            <div class="composer-tools">
+              <button class="add" type="button" aria-label="添加">
+                <img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjE2IiBoZWlnaHQ9IjE2IiB2aWV3Qm94PSIwIDAgMTYgMTYiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSImIzIyOTsmIzEzODsmIzE2MDtfcGx1cyAoMSkgMSI+CjxwYXRoIGlkPSJWZWN0b3IiIGQ9Ik04LjAyMDAxIDMuMzMyMDNMOC4wMDc4MSAxMi42NjU0IiBzdHJva2Utd2lkdGg9IjEuMzMzMzMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlPSIjMzMzMzMzIi8+CjxwYXRoIGlkPSJWZWN0b3JfMiIgZD0iTTMuMzMyMDMgOEgxMi42NjU0IiBzdHJva2Utd2lkdGg9IjEuMzMzMzMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlPSIjMzMzMzMzIi8+CjwvZz4KPC9zdmc+Cg==" width="16" height="16" alt="" />
+              </button>
+              <button class="send" id="send" type="submit" aria-label="发送" disabled>
+                <img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjE2IiBoZWlnaHQ9IjE2IiB2aWV3Qm94PSIwIDAgMTYgMTYiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJDb21wb25lbnQgMSI+CjxwYXRoIGlkPSJWZWN0b3IiIGQ9Ik0xMi4yODU3IDcuMjg1NTNMOCAzTDMuNzE0MjkgNy4yODU3M004IDNWMTMiIHN0cm9rZS13aWR0aD0iMS4zMzMzMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2U9IndoaXRlIi8+CjwvZz4KPC9zdmc+Cg==" width="16" height="16" alt="" />
+              </button>
+            </div>
+          </form>
+        </section>
+      </div>
+    </main>
+    <div class="toast" id="toast" role="status"></div>
+  <script type="application/json" id="dnData">{"exportId":"regenerate-v1","edits":{}}</script>
+  </div>
+  <input type="file" multiple hidden id="pick">
+  <dialog id="preview"><button id="dismiss" aria-label="关闭">×</button><div></div></dialog>
+  <script>
+    function esc(value) {
+      return String(value).replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
+    }
+    function notify(text) {
+      const toast = document.getElementById("toast");
+      toast.textContent = text;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 1600);
+    }
+    const ICONS = {
+      copy: "M857.344 64A102.656 102.656 0 0 1 960 166.656v520.021333a102.656 102.656 0 0 1-102.656 102.656H789.333333v68.010667a102.656 102.656 0 0 1-102.656 102.656H166.656A102.656 102.656 0 0 1 64 857.344V337.322667A102.656 102.656 0 0 1 166.656 234.666667H234.666667V166.656A102.656 102.656 0 0 1 337.322667 64h520.021333z m-690.688 256a17.322667 17.322667 0 0 0-17.322667 17.322667v520.021333c0 9.557333 7.765333 17.322667 17.322667 17.322667h520.021333a17.322667 17.322667 0 0 0 17.322667-17.322667V337.322667a17.322667 17.322667 0 0 0-17.322667-17.322667H166.656z m170.666667-170.666667a17.322667 17.322667 0 0 0-17.322667 17.322667V234.666667h366.677333A102.656 102.656 0 0 1 789.333333 337.322667V704h68.010667a17.322667 17.322667 0 0 0 17.322667-17.322667V166.656a17.322667 17.322667 0 0 0-17.322667-17.322667H337.322667z",
+      refresh: "M127.957333 874.496v-192a42.666667 42.666667 0 0 1 42.666667-42.666667h173.568a42.666667 42.666667 0 0 1 0 85.333334H257.92c9.642667 10.453333 20.48 21.504 32.597333 32.426666C345.301333 807.381333 420.821333 853.333333 512 853.333333c188.416 0 341.333333-152.917333 341.333333-341.333333a42.666667 42.666667 0 1 1 85.333334 0c0 235.52-191.146667 426.666667-426.666667 426.666667-120.789333 0-215.936-60.8-278.826667-117.845334a587.946667 587.946667 0 0 1-19.882666-18.944v72.618667a42.666667 42.666667 0 0 1-85.333334 0zM85.333333 512A425.813333 425.813333 0 0 1 512 85.333333c140.714667 0 246.058667 58.88 315.392 116.650667 9.258667 7.765333 17.92 15.488 25.941333 23.082667V149.504a42.666667 42.666667 0 0 1 85.333334 0v192a42.666667 42.666667 0 0 1-42.666667 42.666667h-170.496a42.666667 42.666667 0 0 1 0-85.333334h81.152a473.514667 473.514667 0 0 0-33.962667-31.317333C714.026667 218.581333 627.370667 170.666667 512 170.666667c-189.866667 0-341.333333 152.832-341.333333 341.333333a42.666667 42.666667 0 1 1-85.333334 0z",
+      left: "M631.168 225.834667a42.666667 42.666667 0 1 1 60.330667 60.330666L465.664 512l225.834667 225.834667a42.666667 42.666667 0 1 1-60.330667 60.330666l-256-256a42.666667 42.666667 0 0 1 0-60.330666l256-256z",
+      right: "M375.168 225.834667a42.666667 42.666667 0 0 1 60.330667 0l256 256a42.666667 42.666667 0 0 1 0 60.330666l-256 256a42.666667 42.666667 0 1 1-60.330667-60.330666L601.002667 512 375.168 286.165333a42.666667 42.666667 0 0 1 0-60.330666z",
+      pause: "M298.666667 128a42.666667 42.666667 0 0 1 42.666666 42.666667v682.666666a42.666667 42.666667 0 1 1-85.333333 0V170.666667a42.666667 42.666667 0 0 1 42.666667-42.666667z m426.666666 0a42.666667 42.666667 0 0 1 42.666667 42.666667v682.666666a42.666667 42.666667 0 1 1-85.333333 0V170.666667a42.666667 42.666667 0 0 1 42.666666-42.666667z",
+      error: "M512.042 42.667C771.226 42.689 981.357 252.85 981.357 512.042C981.331 771.213 771.213 981.331 512.042 981.357C252.85 981.357 42.689 771.226 42.667 512.042C42.667 252.836 252.836 42.667 512.042 42.667ZM662.854 361.167C646.195 344.513 619.204 344.523 602.541 361.167L511.979 451.667L421.479 361.167C404.818 344.515 377.827 344.513 361.167 361.167C344.516 377.827 344.516 404.819 361.167 421.479L451.667 511.979L361.167 602.541C344.523 619.204 344.513 646.195 361.167 662.854C377.825 679.488 404.824 679.488 421.479 662.854L511.979 572.292L602.541 662.854C619.204 679.482 646.202 679.494 662.854 662.854C679.501 646.202 679.482 619.205 662.854 602.541L572.292 511.979L662.854 421.479C679.488 404.824 679.488 377.825 662.854 361.167Z",
+      doc: "M597.333333 42.666667l1.706667 0.042666a145.066667 145.066667 0 0 1 101.162667 42.581334l153.002666 153.002666 4.949334 5.162667A145.066667 145.066667 0 0 1 896 341.333333v512a128 128 0 0 1-128 128H256a128 128 0 0 1-128-128V170.666667a128 128 0 0 1 128-128h341.333333zM256 128a42.666667 42.666667 0 0 0-42.666667 42.666667v682.666666a42.666667 42.666667 0 0 0 42.666667 42.666667h512a42.666667 42.666667 0 0 0 42.666667-42.666667V384h-170.666667a85.333333 85.333333 0 0 1-85.333333-85.333333V128H256z m426.666667 554.666667a42.666667 42.666667 0 1 1 0 85.333333H341.333333a42.666667 42.666667 0 1 1 0-85.333333h341.333334z m0-170.666667a42.666667 42.666667 0 1 1 0 85.333333H341.333333a42.666667 42.666667 0 1 1 0-85.333333h341.333334z m-256-170.666667a42.666667 42.666667 0 1 1 0 85.333334H341.333333a42.666667 42.666667 0 0 1 0-85.333334h85.333334z m213.333333-42.666666h152.917333L640 145.749333V298.666667z",
+      pdf: "M599.04 42.709333a145.066667 145.066667 0 0 1 101.162667 42.581334l153.002666 153.002666 4.949334 5.162667A145.066667 145.066667 0 0 1 896 341.333333v512a128 128 0 0 1-128 128H256a128 128 0 0 1-128-128V170.666667a128 128 0 0 1 128-128h341.333333l1.706667 0.042666zM256 128a42.666667 42.666667 0 0 0-42.666667 42.666667v682.666666a42.666667 42.666667 0 0 0 42.666667 42.666667h512a42.666667 42.666667 0 0 0 42.666667-42.666667V384h-170.666667a85.333333 85.333333 0 0 1-85.333333-85.333333V128H256z m298.709333 298.666667a128 128 0 0 1 0.128 255.872L426.666667 682.666667V768a42.666667 42.666667 0 1 1-85.333334 0v-298.666667c0-13.226667 5.973333-25.088 15.445334-32.896 0.469333-0.426667 0.981333-0.725333 1.450666-1.109333a42.538667 42.538667 0 0 1 13.226667-6.826667c0.64-0.213333 1.322667-0.341333 2.005333-0.512l2.048-0.469333 1.109334-0.170667c2.389333-0.426667 4.864-0.682667 7.381333-0.682666h170.709333z m-127.914666 170.624l127.957333-0.085334A42.624 42.624 0 0 0 554.709333 512h-128l0.085334 85.290667zM640 298.666667h152.917333L640 145.749333V298.666667z",
+      md: "M599.04 42.709333a145.066667 145.066667 0 0 1 101.162667 42.581334l153.002666 153.002666 4.949334 5.162667A145.066667 145.066667 0 0 1 896 341.333333v512a128 128 0 0 1-128 128H256a128 128 0 0 1-128-128V170.666667a128 128 0 0 1 128-128h341.333333l1.706667 0.042666zM256 128a42.666667 42.666667 0 0 0-42.666667 42.666667v682.666666a42.666667 42.666667 0 0 0 42.666667 42.666667h512a42.666667 42.666667 0 0 0 42.666667-42.666667V384h-170.666667a85.333333 85.333333 0 0 1-85.333333-85.333333V128H256z m64 354.858667c0-45.866667 59.050667-64.512 85.376-26.88L512 608.256l106.624-152.32 2.56-3.370667c27.392-33.024 82.816-14.165333 82.816 30.293334V768a42.666667 42.666667 0 1 1-85.333333 0v-163.328l-68.224 97.450667a46.933333 46.933333 0 0 1-76.885334 0L405.333333 604.672V768a42.666667 42.666667 0 1 1-85.333333 0v-285.141333zM640 298.666667h152.917333L640 145.749333V298.666667z",
+      edit: "M741.12 52.266667a42.666667 42.666667 0 0 1 57.045333 2.901333l170.666667 170.666667a42.752 42.752 0 0 1 0 60.330666l-597.333333 597.333334c-5.973333 5.973333-13.525333 10.026667-21.76 11.690666l-213.333334 42.666667a42.752 42.752 0 0 1-50.218666-50.218667l42.666666-213.333333 1.664-6.101333c2.133333-5.888 5.546667-11.264 9.984-15.744l597.333334-597.290667 3.242666-2.901333zM209.92 703.701333l-27.562667 137.856 137.898667-27.562666 451.328-451.413334L661.333333 252.288 209.962667 703.701333zM721.664 192L832 302.250667 878.293333 256 768 145.664 721.664 192z",
+      share: "M896 768a42.666667 42.666667 0 0 1 42.666667 42.666667v85.333333l-0.213334 4.394667A42.666667 42.666667 0 0 1 896 938.666667H128a42.666667 42.666667 0 0 1-42.666667-42.666667v-85.333333a42.666667 42.666667 0 1 1 85.333334 0v42.666666h682.666666v-42.666666a42.666667 42.666667 0 0 1 42.666667-42.666667zM609.834667 97.834667a42.666667 42.666667 0 0 1 60.330666 0l213.333334 213.333333a42.837333 42.837333 0 0 1 10.666666 17.664l0.64 2.645333c0.725333 3.157333 1.194667 6.442667 1.194667 9.856 0 3.541333-0.512 6.954667-1.322667 10.24l-0.554666 2.176a42.282667 42.282667 0 0 1-7.04 13.525334 43.093333 43.093333 0 0 1-3.584 4.266666l-213.333334 213.333334a42.666667 42.666667 0 1 1-60.330666-60.373334l139.008-139.050666c-165.674667 4.906667-302.848 22.784-402.474667 62.208-59.221333 23.466667-102.613333 53.546667-131.242667 90.709333C186.965333 574.976 170.666667 621.525333 170.666667 682.666667a42.666667 42.666667 0 0 1-85.333334 0c0-77.482667 21.077333-142.976 62.208-196.352 40.704-52.864 98.645333-90.752 167.424-117.973334 114.090667-45.184 264.96-63.530667 436.736-68.266666l-141.866666-141.909334a42.666667 42.666667 0 0 1 0-60.330666z",
+      closeSm: "M695.168 268.501333a42.666667 42.666667 0 1 1 60.330667 60.330667L572.330667 512l183.168 183.168a42.666667 42.666667 0 0 1-60.330667 60.330667L512 572.330667l-183.168 183.168a42.666667 42.666667 0 0 1-60.330667-60.330667L451.669333 512 268.501333 328.832a42.666667 42.666667 0 1 1 60.330667-60.330667L512 451.669333l183.168-183.168z"
+    };
+    function iconSvg(name, size = 14) {
+      return `<svg class="ico" width="${size}" height="${size}" viewBox="0 0 1024 1024" fill="currentColor" aria-hidden="true"><path d="${ICONS[name]}"/></svg>`;
+    }
+    const THUMB_PATH = "M7 10v11M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z";
+    const THUMB_UP = `<svg class="ico thumb" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${THUMB_PATH}"/></svg>`;
+    const THUMB_DOWN = `<svg class="ico thumb" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path transform="rotate(180 12 12)" d="${THUMB_PATH}"/></svg>`;
+    const DESIGN_MOUTH = "M6.61285 13.736C7.26704 14.5537 9.06605 16.1892 11.0286 16.1892C13.4818 16.1892 15.1173 14.5537 15.935 13.736";
+    const FACE_MOUTH = { idle: DESIGN_MOUTH, thinking: DESIGN_MOUTH, streaming: DESIGN_MOUTH, done: DESIGN_MOUTH, error: DESIGN_MOUTH };
+    const FACE_EXPR = {
+      idle: { l: [1, 1, 0], r: [1, 1, 0] },
+      thinking: { l: [1, 1, 0], r: [1, 1, 0] },
+      streaming: { l: [1.05, 0.55, 0], r: [1.05, 0.55, 0] },
+      done: { l: [1.25, 1, 0], r: [1.25, 1, 0] },
+      error: { l: [1, 1, 0], r: [1, 1, 0] }
+    };
+    const FACE_EYE = { l: [2.453, 3.434], r: [20.116, 4.416] };
+    const thinkLook = { x: -5.2, y: -6.6, next: 0, step: 0, blinkAt: 0 };
+    const THINK_POSES = [
+      { x: -5.2, y: -6.6, hold: 1200 },
+      { x: 5.2, y: -6.6, hold: 1200 },
+      { x: 0, y: 0, hold: 980, blink: true }
+    ];
+    const faceScheme = "1";
+    const faceReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const faceSprings = new WeakMap();
+    const facePointer = { x: 0, y: 0, on: false };
+    const faceBlink = { phase: "wait", t0: 0, dur: 0, double: false, next: 0 };
+    let faceRaf = 0;
+    function aiFaceHtml(state) {
+      return `<span class="ai-face" data-scheme="1" data-state="${state}"><span class="ai-face-rig"><span class="ai-face-art"><img class="ai-face-orb" src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjUwLjA0NTIiIGhlaWdodD0iNTAuMDQ1MiIgdmlld0JveD0iMCAwIDUwLjA0NTIgNTAuMDQ1MiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGcgaWQ9Ikdyb3VwIDE3MDc0ODEzODYiPgo8bWFzayBpZD0ibWFzazBfMF84IiBzdHlsZT0ibWFzay10eXBlOmFscGhhIiBtYXNrVW5pdHM9InVzZXJTcGFjZU9uVXNlIiB4PSIwIiB5PSIwIiB3aWR0aD0iNTEiIGhlaWdodD0iNTEiPgo8ZyBpZD0iRWxsaXBzZSAxNTQwIj4KPGNpcmNsZSBjeD0iMjUuMDIyNiIgY3k9IjI1LjAyMjYiIHI9IjI1LjAyMjYiIGZpbGw9InVybCgjcGFpbnQwX2xpbmVhcl8wXzgpIi8+CjxjaXJjbGUgY3g9IjI1LjAyMjYiIGN5PSIyNS4wMjI2IiByPSIyNS4wMjI2IiBmaWxsPSJ1cmwoI3BhaW50MV9yYWRpYWxfMF84KSIvPgo8Y2lyY2xlIGN4PSIyNS4wMjI2IiBjeT0iMjUuMDIyNiIgcj0iMjUuMDIyNiIgZmlsbD0idXJsKCNwYWludDJfcmFkaWFsXzBfOCkiLz4KPC9nPgo8L21hc2s+CjxnIG1hc2s9InVybCgjbWFzazBfMF84KSI+CjxnIGlkPSJFbGxpcHNlIDE1NDMiPgo8Y2lyY2xlIGN4PSIyNS4wMjI2IiBjeT0iMjUuMDIyNiIgcj0iMjUuMDIyNiIgZmlsbD0idXJsKCNwYWludDNfbGluZWFyXzBfOCkiLz4KPGNpcmNsZSBjeD0iMjUuMDIyNiIgY3k9IjI1LjAyMjYiIHI9IjI1LjAyMjYiIGZpbGw9InVybCgjcGFpbnQ0X3JhZGlhbF8wXzgpIiBmaWxsLW9wYWNpdHk9IjAuNCIvPgo8Y2lyY2xlIGN4PSIyNS4wMjI2IiBjeT0iMjUuMDIyNiIgcj0iMjUuMDIyNiIgZmlsbD0idXJsKCNwYWludDVfcmFkaWFsXzBfOCkiLz4KPC9nPgo8ZyBpZD0iRWxsaXBzZSAxNTQyIiBvcGFjaXR5PSIwLjUiIGZpbHRlcj0idXJsKCNmaWx0ZXIwX2ZfMF84KSI+CjxlbGxpcHNlIGN4PSIzOC4yOTkiIGN5PSIzNi4xNTYyIiByeD0iMjQuMTg2OSIgcnk9IjguOTMzNzMiIHRyYW5zZm9ybT0icm90YXRlKDIuMjA2MjEgMzguMjk5IDM2LjE1NjIpIiBmaWxsPSJ1cmwoI3BhaW50Nl9saW5lYXJfMF84KSIvPgo8L2c+CjxnIGlkPSJFbGxpcHNlIDE1NDEiIG9wYWNpdHk9IjAuNCIgZmlsdGVyPSJ1cmwoI2ZpbHRlcjFfZl8wXzgpIj4KPGVsbGlwc2UgY3g9IjI0LjQxNDMiIGN5PSIyNS42NDQxIiByeD0iMjQuODg5MyIgcnk9IjEzLjE1NjQiIHRyYW5zZm9ybT0icm90YXRlKDMwIDI0LjQxNDMgMjUuNjQ0MSkiIGZpbGw9InVybCgjcGFpbnQ3X3JhZGlhbF8wXzgpIi8+CjwvZz4KPC9nPgo8L2c+CjxkZWZzPgo8ZmlsdGVyIGlkPSJmaWx0ZXIwX2ZfMF84IiB4PSI0LjQzNDA3IiB5PSIxNy40ODY0IiB3aWR0aD0iNjcuNzI5OSIgaGVpZ2h0PSIzNy4zMzk1IiBmaWx0ZXJVbml0cz0idXNlclNwYWNlT25Vc2UiIGNvbG9yLWludGVycG9sYXRpb24tZmlsdGVycz0ic1JHQiI+CjxmZUZsb29kIGZsb29kLW9wYWNpdHk9IjAiIHJlc3VsdD0iQmFja2dyb3VuZEltYWdlRml4Ii8+CjxmZUJsZW5kIG1vZGU9Im5vcm1hbCIgaW49IlNvdXJjZUdyYXBoaWMiIGluMj0iQmFja2dyb3VuZEltYWdlRml4IiByZXN1bHQ9InNoYXBlIi8+CjxmZUdhdXNzaWFuQmx1ciBzdGREZXZpYXRpb249IjQuODQ2NzQiIHJlc3VsdD0iZWZmZWN0MV9mb3JlZ3JvdW5kQmx1cl8wXzgiLz4KPC9maWx0ZXI+CjxmaWx0ZXIgaWQ9ImZpbHRlcjFfZl8wXzgiIHg9Ii02LjEyNzk1IiB5PSIwLjc3MTI2NSIgd2lkdGg9IjYxLjA4NDQiIGhlaWdodD0iNDkuNzQ1NiIgZmlsdGVyVW5pdHM9InVzZXJTcGFjZU9uVXNlIiBjb2xvci1pbnRlcnBvbGF0aW9uLWZpbHRlcnM9InNSR0IiPgo8ZmVGbG9vZCBmbG9vZC1vcGFjaXR5PSIwIiByZXN1bHQ9IkJhY2tncm91bmRJbWFnZUZpeCIvPgo8ZmVCbGVuZCBtb2RlPSJub3JtYWwiIGluPSJTb3VyY2VHcmFwaGljIiBpbjI9IkJhY2tncm91bmRJbWFnZUZpeCIgcmVzdWx0PSJzaGFwZSIvPgo8ZmVHYXVzc2lhbkJsdXIgc3RkRGV2aWF0aW9uPSI0IiByZXN1bHQ9ImVmZmVjdDFfZm9yZWdyb3VuZEJsdXJfMF84Ii8+CjwvZmlsdGVyPgo8bGluZWFyR3JhZGllbnQgaWQ9InBhaW50MF9saW5lYXJfMF84IiB4MT0iNDAuOTM3NyIgeTE9IjMuNzcxNzkiIHgyPSIxMS45NTkzIiB5Mj0iNDUuMTY5NSIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgo8c3RvcCBzdG9wLWNvbG9yPSIjNjRGNUZGIi8+CjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzBBNTlGNyIvPgo8L2xpbmVhckdyYWRpZW50Pgo8cmFkaWFsR3JhZGllbnQgaWQ9InBhaW50MV9yYWRpYWxfMF84IiBjeD0iMCIgY3k9IjAiIHI9IjEiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIiBncmFkaWVudFRyYW5zZm9ybT0idHJhbnNsYXRlKDMzLjAyNjIgNy41NDM1OCkgcm90YXRlKDEyMy44NzkpIHNjYWxlKDQ2LjUzOTIpIj4KPHN0b3Agc3RvcC1jb2xvcj0id2hpdGUiLz4KPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSJ3aGl0ZSIgc3RvcC1vcGFjaXR5PSIwIi8+CjwvcmFkaWFsR3JhZGllbnQ+CjxyYWRpYWxHcmFkaWVudCBpZD0icGFpbnQyX3JhZGlhbF8wXzgiIGN4PSIwIiBjeT0iMCIgcj0iMSIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiIGdyYWRpZW50VHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzguMTc3OSA2Ljg5OTYyKSByb3RhdGUoMTIzLjk4MSkgc2NhbGUoNjUuMzQ0MikiPgo8c3RvcCBvZmZzZXQ9IjAuNTgzNDM2IiBzdG9wLWNvbG9yPSJ3aGl0ZSIgc3RvcC1vcGFjaXR5PSIwIi8+CjxzdG9wIG9mZnNldD0iMC44NTYzNzIiIHN0b3AtY29sb3I9IiM4QzNCRkUiLz4KPC9yYWRpYWxHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJwYWludDNfbGluZWFyXzBfOCIgeDE9IjQwLjkzNzciIHkxPSIzLjc3MTc5IiB4Mj0iMTEuOTU5MyIgeTI9IjQ1LjE2OTUiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj4KPHN0b3Agc3RvcC1jb2xvcj0iI0ZBRDhGRiIvPgo8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNCMEE5RkYiLz4KPC9saW5lYXJHcmFkaWVudD4KPHJhZGlhbEdyYWRpZW50IGlkPSJwYWludDRfcmFkaWFsXzBfOCIgY3g9IjAiIGN5PSIwIiByPSIxIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgZ3JhZGllbnRUcmFuc2Zvcm09InRyYW5zbGF0ZSgzMy4wMjYyIDcuNTQzNTgpIHJvdGF0ZSgxMjMuODc5KSBzY2FsZSg0Ni41MzkyKSI+CjxzdG9wIHN0b3AtY29sb3I9IndoaXRlIi8+CjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0id2hpdGUiIHN0b3Atb3BhY2l0eT0iMCIvPgo8L3JhZGlhbEdyYWRpZW50Pgo8cmFkaWFsR3JhZGllbnQgaWQ9InBhaW50NV9yYWRpYWxfMF84IiBjeD0iMCIgY3k9IjAiIHI9IjEiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIiBncmFkaWVudFRyYW5zZm9ybT0idHJhbnNsYXRlKDM4LjE3NzkgNi44OTk2Mikgcm90YXRlKDEyMy45ODEpIHNjYWxlKDY1LjM0NDIpIj4KPHN0b3Agb2Zmc2V0PSIwLjU1NzY5MiIgc3RvcC1jb2xvcj0iI0VDQjhGRiIgc3RvcC1vcGFjaXR5PSIwIi8+CjxzdG9wIG9mZnNldD0iMC44MzI4MjUiIHN0b3AtY29sb3I9IiNGMEM4RkYiLz4KPC9yYWRpYWxHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJwYWludDZfbGluZWFyXzBfOCIgeDE9IjM4LjI5OSIgeTE9IjI3LjIyMjQiIHgyPSIzOC4yOTkiIHkyPSI0NS4wODk5IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CjxzdG9wIHN0b3AtY29sb3I9IiNFQ0UxRkYiLz4KPHN0b3Agb2Zmc2V0PSIwLjg2OTc2OCIgc3RvcC1jb2xvcj0iI0JBNDNGRiIvPgo8L2xpbmVhckdyYWRpZW50Pgo8cmFkaWFsR3JhZGllbnQgaWQ9InBhaW50N19yYWRpYWxfMF84IiBjeD0iMCIgY3k9IjAiIHI9IjEiIGdyYWRpZW50VHJhbnNmb3JtPSJtYXRyaXgoMzIuNzc3NiAtMi4xMTcxNiAwLjQ3MzE3NSAyMy40MTA3IDIwLjc3NjYgMTQuNDgwNykiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj4KPHN0b3Agb2Zmc2V0PSIwLjU1MjEyMSIgc3RvcC1jb2xvcj0id2hpdGUiIHN0b3Atb3BhY2l0eT0iMCIvPgo8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IndoaXRlIi8+CjwvcmFkaWFsR3JhZGllbnQ+CjwvZGVmcz4KPC9zdmc+Cg==" alt="" width="50.0452" height="50.0452" draggable="false"><span class="ai-gaze"><img class="ai-face-features" src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjIyLjU2OTYiIGhlaWdodD0iMTYuMTg4OCIgdmlld0JveD0iMCAwIDIyLjU2OTYgMTYuMTg4OCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGcgaWQ9Ikdyb3VwIDE3MDc0ODE0MjQiPgo8cGF0aCBpZD0iUmVjdGFuZ2xlIDM0NjI0MDk1IiBkPSJNMi40NTMyIDAuODg2ODI3QzMuNDUyNTIgMC44ODY4MjcgNC4yNjI2MyAxLjY5Njk0IDQuMjYyNjMgMi42OTYyNlY0LjY1ODgyQzQuMjYyNjMgNS42NTgxNCAzLjQ1MjUyIDYuNDY4MjUgMi40NTMyIDYuNDY4MjVDMS40NTM4OCA2LjQ2ODI1IDAuNjQzNzc0IDUuNjU4MTQgMC42NDM3NzQgNC42NTg4MlYyLjY5NjI2QzAuNjQzNzc0IDEuNjk2OTQgMS40NTM4OCAwLjg4NjgyNyAyLjQ1MzIgMC44ODY4MjdaIiBmaWxsPSIjMTExMTExIiBzdHJva2Utd2lkdGg9IjEuMjg3NTUiIHN0cm9rZT0iIzExMTExMSIvPgo8cGF0aCBpZD0iUmVjdGFuZ2xlIDM0NjI0MDk2IiBkPSJNMjAuMTE2NCAwLjQ5MDY0MUMyMS4yMDAzIDAuNDkwNjQxIDIyLjA3OSAxLjM2OTMxIDIyLjA3OSAyLjQ1MzJWNC40MTU3N0MyMi4wNzkgNS40OTk2NiAyMS4yMDAzIDYuMzc4MzMgMjAuMTE2NCA2LjM3ODMzQzE5LjAzMjUgNi4zNzgzMyAxOC4xNTM4IDUuNDk5NjYgMTguMTUzOCA0LjQxNTc3VjIuNDUzMkMxOC4xNTM4IDEuMzY5MzEgMTkuMDMyNSAwLjQ5MDY0MSAyMC4xMTY0IDAuNDkwNjQxWiIgZmlsbD0iIzExMTExMSIgc3Ryb2tlLXdpZHRoPSIwLjk4MTI4MSIgc3Ryb2tlPSIjMTExMTExIi8+CjxwYXRoIGlkPSJWZWN0b3IgMTQzIiBkPSJNNi42MTI4NSAxMi43NTQzQzcuMjY3MDQgMTMuNTcyMSA5LjA2NjA1IDE1LjIwNzUgMTEuMDI4NiAxNS4yMDc1QzEzLjQ4MTggMTUuMjA3NSAxNS4xMTczIDEzLjU3MjEgMTUuOTM1IDEyLjc1NDMiIHN0cm9rZS13aWR0aD0iMS45NjI1NiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2U9IiMxMTExMTEiLz4KPC9nPgo8L3N2Zz4K" alt="" width="22.5696" height="16.1888" draggable="false"><span class="ai-blink"><img class="ai-face-eyes" src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjIyLjU2OTYiIGhlaWdodD0iMTYuMTg4OCIgdmlld0JveD0iMCAwIDIyLjU2OTYgMTYuMTg4OCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGcgaWQ9Ikdyb3VwIDE3MDc0ODE0MjQiPgo8cGF0aCBpZD0iUmVjdGFuZ2xlIDM0NjI0MDk1IiBkPSJNMi40NTMyIDAuODg2ODI3QzMuNDUyNTIgMC44ODY4MjcgNC4yNjI2MyAxLjY5Njk0IDQuMjYyNjMgMi42OTYyNlY0LjY1ODgyQzQuMjYyNjMgNS42NTgxNCAzLjQ1MjUyIDYuNDY4MjUgMi40NTMyIDYuNDY4MjVDMS40NTM4OCA2LjQ2ODI1IDAuNjQzNzc0IDUuNjU4MTQgMC42NDM3NzQgNC42NTg4MlYyLjY5NjI2QzAuNjQzNzc0IDEuNjk2OTQgMS40NTM4OCAwLjg4NjgyNyAyLjQ1MzIgMC44ODY4MjdaIiBmaWxsPSIjMTExMTExIiBzdHJva2Utd2lkdGg9IjEuMjg3NTUiIHN0cm9rZT0iIzExMTExMSIvPgo8cGF0aCBpZD0iUmVjdGFuZ2xlIDM0NjI0MDk2IiBkPSJNMjAuMTE2NCAwLjQ5MDY0MUMyMS4yMDAzIDAuNDkwNjQxIDIyLjA3OSAxLjM2OTMxIDIyLjA3OSAyLjQ1MzJWNC40MTU3N0MyMi4wNzkgNS40OTk2NiAyMS4yMDAzIDYuMzc4MzMgMjAuMTE2NCA2LjM3ODMzQzE5LjAzMjUgNi4zNzgzMyAxOC4xNTM4IDUuNDk5NjYgMTguMTUzOCA0LjQxNTc3VjIuNDUzMkMxOC4xNTM4IDEuMzY5MzEgMTkuMDMyNSAwLjQ5MDY0MSAyMC4xMTY0IDAuNDkwNjQxWiIgZmlsbD0iIzExMTExMSIgc3Ryb2tlLXdpZHRoPSIwLjk4MTI4MSIgc3Ryb2tlPSIjMTExMTExIi8+CjxwYXRoIGlkPSJWZWN0b3IgMTQzIiBkPSJNNi42MTI4NSAxMi43NTQzQzcuMjY3MDQgMTMuNTcyMSA5LjA2NjA1IDE1LjIwNzUgMTEuMDI4NiAxNS4yMDc1QzEzLjQ4MTggMTUuMjA3NSAxNS4xMTczIDEzLjU3MjEgMTUuOTM1IDEyLjc1NDMiIHN0cm9rZS13aWR0aD0iMS45NjI1NiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2U9IiMxMTExMTEiLz4KPC9nPgo8L3N2Zz4K" alt="" width="22.5696" height="16.1888" draggable="false"></span></span></span></span></span>`;
+    }
+    function faceEase(t, out) {
+      return out ? 1 - Math.pow(1 - t, 3) : t * t;
+    }
+    function faceBlinkScale(now, thinking) {
+      if (faceReduced) return 1;
+      if (!faceBlink.next) faceBlink.next = now + (thinking ? Infinity : 900);
+      if (faceBlink.phase === "wait") {
+        if (now < faceBlink.next) return 1;
+        faceBlink.phase = "close";
+        faceBlink.t0 = now;
+        faceBlink.dur = thinking ? 80 : 70;
+        faceBlink.thinking = thinking;
+      }
+      const p = Math.min(1, (now - faceBlink.t0) / faceBlink.dur);
+      const slow = !!faceBlink.thinking;
+      if (faceBlink.phase === "close") {
+        if (p >= 1) {
+          faceBlink.phase = "open";
+          faceBlink.t0 = now;
+          faceBlink.dur = faceBlink.double ? 70 : (slow ? 130 : 160);
+          return 0.08;
+        }
+        return 1 + (0.08 - 1) * faceEase(p, false);
+      }
+      if (p >= 1) {
+        if (faceBlink.double && !slow) {
+          faceBlink.double = false;
+          faceBlink.phase = "close";
+          faceBlink.t0 = now;
+          faceBlink.dur = 70;
+          return 1;
+        }
+        faceBlink.phase = "wait";
+        faceBlink.double = !slow && Math.random() < 0.25;
+        faceBlink.next = slow ? Infinity : now + 2800 + Math.random() * 2800;
+        return 1;
+      }
+      return 0.08 + 0.92 * faceEase(p, true);
+    }
+    function armHop(el) {
+      if (el.dataset.state !== "done" || el.dataset.hop === "1") return;
+      el.dataset.hop = "1";
+      let settled = false;
+      const finish = () => {
+        if (settled || el.dataset.state !== "done") return;
+        settled = true;
+        el.dataset.state = "idle";
+        const next = el.querySelector(".ai-mouth");
+        if (next) next.setAttribute("d", FACE_MOUTH.idle);
+      };
+      el.addEventListener("animationend", finish, { once: true });
+      setTimeout(finish, 980);
+    }
+    function mountAiFaces() {
+      document.querySelectorAll(".ai-face").forEach(el => {
+        const mouth = el.querySelector(".ai-mouth");
+        if (mouth) mouth.setAttribute("d", FACE_MOUTH[el.dataset.state] || FACE_MOUTH.idle);
+        if (el.dataset.state === "thinking") delete el.dataset.hop;
+        armHop(el);
+      });
+      if (!facePointer.bound) {
+        facePointer.bound = true;
+        window.addEventListener("pointermove", event => {
+          facePointer.x = event.clientX;
+          facePointer.y = event.clientY;
+          facePointer.on = true;
+        });
+        window.addEventListener("pointerleave", () => { facePointer.on = false; });
+      }
+      if (!faceRaf && document.querySelector(".ai-face")) faceRaf = requestAnimationFrame(tickAiFaces);
+    }
+    function tickAiFaces(now) {
+      const faces = [...document.querySelectorAll(".ai-face")];
+      if (!faces.length) { faceRaf = 0; return; }
+      const blink = faceBlinkScale(now, faces.some(el => el.dataset.state === "thinking"));
+      faces.forEach(el => {
+        const state = el.dataset.state || "idle";
+        const expr = FACE_EXPR[state] || FACE_EXPR.idle;
+        const spring = faceSprings.get(el) || { x: 0, y: 0, t: now, state, shut: state === "done" ? 0.36 : 1 };
+        if (spring.state !== state) {
+          if (spring.state === "thinking") {
+            spring.settle = now + 780;
+            if (faceBlink.phase === "wait") faceBlink.next = now + 1400 + Math.random() * 1800;
+          }
+          if (state === "thinking") {
+            thinkLook.step = 1;
+            thinkLook.x = THINK_POSES[0].x;
+            thinkLook.y = THINK_POSES[0].y;
+            thinkLook.next = now + THINK_POSES[0].hold;
+            thinkLook.blinkAt = 0;
+            if (faceBlink.phase === "wait") faceBlink.next = Infinity;
+          }
+          spring.state = state;
+        }
+        let tx = 0;
+        let ty = 0;
+        let tracked = false;
+        if (!faceReduced && state !== "error" && state !== "thinking" && facePointer.on) {
+          const rect = el.getBoundingClientRect();
+          const dx = facePointer.x - (rect.left + rect.width / 2);
+          const dy = facePointer.y - (rect.top + rect.height / 2);
+          const dist = Math.hypot(dx, dy);
+          const near = 112;
+          if (dist < near) {
+            const edge = dist > near - 36 ? (near - dist) / 36 : 1;
+            const reach = Math.min(1, dist / 72) * 4.5 * edge;
+            const angle = Math.atan2(dy, dx);
+            tx = Math.cos(angle) * reach;
+            ty = Math.sin(angle) * reach;
+            if (ty < 0) ty = Math.max(-7.4, ty * 1.65);
+            tracked = true;
+          }
+        }
+        if (!tracked && !faceReduced && state === "thinking") {
+          if (!thinkLook.next || now >= thinkLook.next) {
+            const pose = THINK_POSES[thinkLook.step % THINK_POSES.length];
+            thinkLook.x = pose.x;
+            thinkLook.y = pose.y;
+            thinkLook.step += 1;
+            thinkLook.next = now + pose.hold;
+            thinkLook.blinkAt = pose.blink ? now + 360 : 0;
+          }
+          if (thinkLook.blinkAt && now >= thinkLook.blinkAt && faceBlink.phase === "wait") {
+            faceBlink.next = now;
+            faceBlink.thinking = true;
+            thinkLook.blinkAt = 0;
+          }
+          tx = thinkLook.x;
+          ty = thinkLook.y;
+        }
+        const dt = Math.min(48, Math.max(0, now - (spring.t || now)));
+        spring.t = now;
+        const settling = spring.settle && now < spring.settle;
+        const thinkingHome = state === "thinking" && !tx && !ty;
+        const k = 1 - Math.exp(-dt / (thinkingHome ? 180 : state === "thinking" ? 320 : (settling ? 460 : 110)));
+        spring.x += (tx - spring.x) * (dt ? k : 0);
+        spring.y += (ty - spring.y) * (dt ? k : 0);
+        const shutTarget = state === "done" ? 0.36 : 1;
+        if (spring.shut == null) spring.shut = shutTarget;
+        const shutK = 1 - Math.exp(-dt / (state === "done" ? 180 : 280));
+        spring.shut += (shutTarget - spring.shut) * (dt ? shutK : 0);
+        faceSprings.set(el, spring);
+        const gazeTf = `translate(${spring.x.toFixed(3)}px, ${spring.y.toFixed(3)}px)`;
+        el.querySelectorAll(".ai-gaze").forEach(gaze => { gaze.style.transform = gazeTf; });
+        const open = state === "error" ? 1 : spring.shut * (state === "done" ? 1 : blink);
+        el.querySelectorAll(".ai-blink").forEach(layer => { layer.style.transform = `scaleY(${open.toFixed(3)})`; });
+        el.querySelectorAll(".ai-eye").forEach(eye => {
+          const side = eye.dataset.side === "r" ? "r" : "l";
+          const exprNow = eye.closest(".expr") ? FACE_EXPR.thinking : expr;
+          const [sx, sy, rot] = exprNow[side];
+          const fallback = FACE_EYE[side];
+          const cx = Number(eye.dataset.cx) || fallback[0];
+          const cy = Number(eye.dataset.cy) || fallback[1];
+          const holdWink = eye.closest(".expr") && side === "r";
+          const open = holdWink || state === "error" ? 1 : (eye.closest(".expr") ? blink : spring.shut * (state === "done" ? 1 : blink));
+          eye.setAttribute("transform", `translate(${cx} ${cy}) rotate(${rot}) scale(${sx} ${sy * open}) translate(${-cx} ${-cy})`);
+        });
+      });
+      faceRaf = requestAnimationFrame(tickAiFaces);
+    }
+    const OUTLINE_MIN = 2;
+    const OUTLINE_MAX = 30;
+    const OUTLINE_PITCH = 10;
+    const outlineReduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    function createOutline(cfg) {
+      const ui = { items: [], open: false, peek: null, current: -1, pinned: null, sig: "", counts: {}, peekTimer: 0, closeTimer: 0, raf: 0 };
+      const el = document.createElement("nav");
+      el.className = "qnav" + (cfg.peek ? "" : " no-peek");
+      el.id = cfg.id;
+      el.setAttribute("aria-label", cfg.label);
+      el.innerHTML = `<div class="qnav-rail" aria-hidden="true"><div class="qnav-view"><div class="qnav-track"></div></div></div><div class="qnav-card"></div>`;
+      cfg.host.appendChild(el);
+      const rail = el.querySelector(".qnav-rail");
+      const view = el.querySelector(".qnav-view");
+      const track = el.querySelector(".qnav-track");
+      const card = el.querySelector(".qnav-card");
+      const scroller = cfg.scroller;
+      const keyOf = node => Number(node.dataset.qi);
+      const markCurrent = () => el.querySelectorAll("[data-qi]").forEach(node => node.classList.toggle("is-current", keyOf(node) === ui.current));
+      function placeTrack() {
+        const n = ui.items.length;
+        const room = Math.max(OUTLINE_PITCH, el.clientHeight - 48);
+        const visible = Math.max(1, Math.min(n, OUTLINE_MAX, Math.floor(room / OUTLINE_PITCH)));
+        view.style.height = visible * OUTLINE_PITCH + "px";
+        const at = Math.max(0, ui.items.findIndex(item => item.key === ui.current));
+        const max = (n - visible) * OUTLINE_PITCH;
+        const offset = Math.max(0, Math.min(max, at * OUTLINE_PITCH - (visible * OUTLINE_PITCH) / 2 + OUTLINE_PITCH / 2));
+        track.style.transform = `translateY(${-offset}px)`;
+      }
+      function centerRow(smooth) {
+        const row = card.querySelector(".qnav-row.is-current");
+        if (!row) return;
+        const top = row.offsetTop - (card.clientHeight - row.offsetHeight) / 2;
+        card.scrollTo({ top: Math.max(0, top), behavior: smooth && !outlineReduced() ? "smooth" : "auto" });
+      }
+      function setCurrent(key) {
+        if (key === ui.current) return;
+        ui.current = key;
+        markCurrent();
+        placeTrack();
+      }
+      function sync() {
+        if (!el.classList.contains("show")) return;
+        if (ui.pinned != null && ui.items.some(item => item.key === ui.pinned)) { setCurrent(ui.pinned); return; }
+        const box = scroller.getBoundingClientRect();
+        const atEnd = scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 4;
+        const line = atEnd ? box.bottom - 1 : box.top + cfg.line;
+        let pick = ui.items[0]?.key ?? -1;
+        ui.items.forEach(item => {
+          const node = cfg.nodeFor(item.key);
+          if (node && node.getBoundingClientRect().top <= line) pick = item.key;
+        });
+        setCurrent(pick);
+      }
+      function setPeek(key) {
+        ui.peek = key;
+        card.querySelectorAll(".qnav-row").forEach(row => row.classList.toggle("is-peek", keyOf(row) === key));
+      }
+      function open() {
+        if (ui.open || !el.classList.contains("show")) return;
+        ui.open = true;
+        const host = el.clientHeight;
+        const r = rail.getBoundingClientRect();
+        const center = r.top + r.height / 2 - el.getBoundingClientRect().top;
+        card.style.maxHeight = "";
+        const height = Math.min(card.scrollHeight, host - 24);
+        const top = Math.max(12, Math.min(host - height - (cfg.peek ? 60 : 12), center - height / 2));
+        card.style.top = top + "px";
+        card.style.maxHeight = (host - top - 12) + "px";
+        el.classList.add("open");
+        centerRow(false);
+      }
+      function close(now) {
+        clearTimeout(ui.peekTimer);
+        if (!ui.open && !now) return;
+        ui.open = false;
+        setPeek(null);
+        el.classList.remove("open");
+      }
+      function jump(key) {
+        const node = cfg.nodeFor(key);
+        if (!node) return;
+        ui.pinned = key;
+        setCurrent(key);
+        centerRow(true);
+        const top = node.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop - cfg.offset;
+        scroller.scrollTo({ top: Math.max(0, top), behavior: outlineReduced() ? "auto" : "smooth" });
+        node.classList.remove("qnav-flash");
+        void node.offsetWidth;
+        node.classList.add("qnav-flash");
+        setTimeout(() => node.classList.remove("qnav-flash"), 1000);
+      }
+      function paint(items, show, countKey) {
+        ui.items = items;
+        const prev = countKey ? (ui.counts[countKey] ?? items.length) : items.length;
+        if (countKey) ui.counts[countKey] = items.length;
+        el.classList.toggle("show", show);
+        if (!show) { close(true); return; }
+        const sig = countKey + "\u0003" + items.map(item => `${item.key}\u0001${item.title}\u0001${item.answer || ""}`).join("\u0002");
+        if (sig !== ui.sig) {
+          ui.sig = sig;
+          if (cfg.unpinOnChange) ui.pinned = null;
+          track.innerHTML = items.map((item, i) => `<i data-qi="${item.key}"${i >= prev ? ` class="is-new"` : ""}></i>`).join("");
+          const keepScroll = card.scrollTop;
+          card.innerHTML = items.map(item => `<button class="qnav-row${item.key === ui.peek ? " is-peek" : ""}" type="button" data-qi="${item.key}" aria-label="${esc(item.title)}"><span class="qnav-text"><span class="qnav-q">${esc(item.title)}</span>${cfg.peek && item.answer ? `<span class="qnav-a-wrap"><span class="qnav-a"><span>${esc(item.answer)}</span></span></span>` : ""}</span><i class="qnav-dash"></i></button>`).join("");
+          card.scrollTop = keepScroll;
+          ui.current = -1;
+        }
+        placeTrack();
+        sync();
+      }
+      const enter = () => { clearTimeout(ui.closeTimer); open(); };
+      const leave = () => { clearTimeout(ui.closeTimer); ui.closeTimer = setTimeout(close, 150); };
+      [rail, card].forEach(node => {
+        node.addEventListener("pointerenter", enter);
+        node.addEventListener("pointerleave", leave);
+      });
+      card.addEventListener("focusin", enter);
+      card.addEventListener("focusout", event => { if (!card.contains(event.relatedTarget)) leave(); });
+      if (cfg.peek) {
+        card.addEventListener("pointerover", event => {
+          const row = event.target.closest(".qnav-row");
+          if (!row || keyOf(row) === ui.peek) return;
+          clearTimeout(ui.peekTimer);
+          ui.peekTimer = setTimeout(() => setPeek(keyOf(row)), 80);
+        });
+        card.addEventListener("pointerleave", () => { clearTimeout(ui.peekTimer); setPeek(null); });
+      }
+      card.addEventListener("click", event => {
+        const row = event.target.closest(".qnav-row");
+        if (row) jump(keyOf(row));
+      });
+      const unpin = () => { ui.pinned = null; };
+      ["wheel", "touchstart", "pointerdown"].forEach(type => scroller.addEventListener(type, unpin, { passive: true }));
+      scroller.addEventListener("scroll", () => {
+        if (ui.raf) return;
+        ui.raf = requestAnimationFrame(() => { ui.raf = 0; sync(); });
+      }, { passive: true });
+      return { el, ui, paint, sync, close };
+    }
+    function feedPad(n) { return String(n).padStart(2, "0"); }
+    const FEED_WEEKDAY = "日一二三四五六";
+    function feedTime(at, now = Date.now()) {
+      const d = new Date(at);
+      const n = new Date(now);
+      const hm = feedPad(d.getHours()) + ":" + feedPad(d.getMinutes());
+      if (now - at < 60000) return "刚刚";
+      const day = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+      const days = Math.round((day(n) - day(d)) / 86400000);
+      if (days === 0) return now - at < 60000 ? "刚刚" : "今天 " + hm;
+      if (days === 1) return `昨天 ${hm}`;
+      if (days < 7) return `周${FEED_WEEKDAY[d.getDay()]} ${hm}`;
+      if (d.getFullYear() === n.getFullYear()) return `${d.getMonth() + 1}月${d.getDate()}日 ${hm}`;
+      return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日 ${hm}`;
+    }
+    const ROUTE_CHEV = `<svg class="think-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>`;
+    function routeClock(turn) {
+      if (!turn.started) return "";
+      const ms = turn.done ? turn.elapsed : Date.now() - turn.started;
+      return Math.max(1, Math.round(ms / 1000)) + " 秒";
+    }
+    function routeExecIcon(working) {
+      if (working) return `<svg class="exec-spin" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="#d8f3e4" stroke-width="1.5"/><path d="M8 1.8a6.2 6.2 0 0 1 6.2 6.2" fill="none" stroke="#12b76a" stroke-width="1.5" stroke-linecap="round"/></svg>`;
+      return `<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="#12b76a" stroke-width="1.5"/><path d="M5.2 8.1 7.1 10 10.8 6.1" fill="none" stroke="#12b76a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    }
+    function routeFace(turn) {
+      if (!turn.done) return "thinking";
+      if (!turn.hopped && !faceReduced) return "done";
+      return "idle";
+    }
+    function routeThinkHtml(turn, i) {
+      const working = !turn.done;
+      const label = working ? `<b class="think-shine">${esc(turn.steps[Math.max(0, turn.shown - 1)].t)}</b>` : `<b>已完成</b>`;
+      const head = `<button class="think-head" type="button" data-rt-think="${i}" aria-expanded="${turn.open}"><span class="think-row">${aiFaceHtml(routeFace(turn))}<span class="think-name">MoreAI</span></span><span class="think-status">${label}<span class="think-time" data-rt-clock="${i}">${routeClock(turn)}</span>${ROUTE_CHEV}</span></button>`;
+      const rows = turn.steps.slice(0, turn.shown).map((step, k) => {
+        const state = working && k === turn.shown - 1 ? "run" : "done";
+        return `<li class="exec-item ${state}"><i class="exec-dot"></i><div class="exec-copy"><span>${esc(step.t)}</span><small class="exec-note">${esc(step.n)}</small></div></li>`;
+      }).join("");
+      const finished = working ? turn.shown - 1 : turn.steps.length;
+      const bar = `<div class="exec-bar">${routeExecIcon(working)}<span class="exec-title">${finished ? `已执行 ${finished} 个步骤` : "正在执行"}</span></div>`;
+      const body = turn.open ? `<div class="think-body"><div class="exec paper-exec">${bar}<ul class="exec-list">${rows}</ul></div></div>` : "";
+      return `<div class="think paper-think${working ? "" : " done"}${turn.open ? " open" : ""}">${head}${body}</div>`;
+    }
+    function routeActBtn(act, label, icon, i, on) {
+      return `<button class="msg-act${on ? " on" : ""}" type="button" data-rt-act="${act}" data-rt-i="${i}" data-tip="${label}" aria-label="${label}"${on === undefined ? "" : ` aria-pressed="${on ? "true" : "false"}"`}>${icon}</button>`;
+    }
+    const hoverTip = document.createElement("div");
+    hoverTip.className = "hover-tip";
+    document.body.appendChild(hoverTip);
+    function placeTip(host) {
+      const text = host.dataset.tip;
+      if (!text) { hoverTip.classList.remove("show"); return; }
+      hoverTip.textContent = text;
+      hoverTip.classList.add("show");
+      const rect = host.getBoundingClientRect();
+      const width = hoverTip.offsetWidth;
+      const height = hoverTip.offsetHeight;
+      let left = rect.left + rect.width / 2 - width / 2;
+      left = Math.max(8, Math.min(left, window.innerWidth - width - 8));
+      let top = rect.bottom + 4;
+      if (top + height > window.innerHeight - 8) top = rect.top - height - 4;
+      hoverTip.style.left = left + "px";
+      hoverTip.style.top = top + "px";
+    }
+    document.addEventListener("mouseover", event => {
+      const host = event.target.closest("[data-tip]");
+      if (host) placeTip(host);
+    });
+    document.addEventListener("mouseout", event => {
+      const host = event.target.closest("[data-tip]");
+      if (!host || host.contains(event.relatedTarget)) return;
+      hoverTip.classList.remove("show");
+    });
+    document.addEventListener("scroll", () => hoverTip.classList.remove("show"), true);
+    const el = id => document.getElementById(id);
+    const thread = el("thread"), input = el("prompt"), send = el("send");
+    const sendIcon = send.innerHTML;
+    let activeId = "regen", toastTimer, timer, draft, files = [], busy = false;
+    const sessions = {regen:[], blank:[]};
+    let turns = sessions.regen;
+    const samples = [
+      ["帮我设计一个山野旅行官网首页。","首页以落日和山峰为主视觉，采用暖色调。"],
+      ["把主色调换成冰川蓝，保留山景。","已将天空和山脊调整为冰川蓝，保留落日构图。"],
+      ["在顶部加一组导航入口。","已在右上角加入目的地、路线和关于我们三个入口。"]
+    ];
+    const outline = createOutline({id:"qnav",label:"提问目录",host:thread.parentElement,
+      scroller:thread,peek:true,line:48,offset:24,nodeFor:i=>thread.querySelector('[data-uidx="'+i+'"]')});
+    function paintOutline(){
+      outline.paint(turns.map((t,i)=>({key:i,title:(t.source?'重新生成 V'+t.source+' · ':'')+(t.text||t.attachments.join('、')),
+        answer:t.ready?t.lead:t.paused?'已停止':'生成中…'})),turns.length>=2 && thread.clientWidth>=800,activeId);
+    }
+    new ResizeObserver(paintOutline).observe(thread);
+    // 本地示例只记录文件名，不读取附件内容，也不调用生成服务。
+    function landscape(t){
+      const n=t.version;
+      const palettes=[
+        ['#ffce8e','#ad6954','#4e3639'],['#b1d9fb','#4579ae','#152e52'],
+        ['#b8e7d6','#528d7b','#174237'],['#dbc9ff','#8870ba','#382967']
+      ];
+      const [sky,mid,front]=palettes[t.palette];
+      return `<svg viewBox="0 0 320 162" role="img" aria-label="山野旅行官网预览">
+        <rect width="320" height="162" fill="${sky}"/>
+        <circle cx="${270-(n*31)%134}" cy="62" r="26" fill="#fff6db"/>
+        <path fill="${mid}" d="M0 104L73 61L132 98L${155+n*17%100} 45L320 115V162H0"/>
+        <path fill="${front}" d="M0 90L${95+13*n%110} 131L320 73V162H0"/>
+        <text x="16" y="29" font-family="Georgia" font-size="15" letter-spacing="3" fill="${front}">ALPINE</text>
+        ${t.nav?'<text x="296" y="27" text-anchor="end" font-size="10" fill="'+front+'">目的地　路线　关于我们</text>':''}
+      </svg>`;
+    }
+    // 来源决定复用的需求，版本号始终跟随本会话成功产出的顺序。
+    function makeTurn(text,source=0,attachments=[]){
+      const base=source?turns.find(t=>t.version===source):turns.filter(t=>t.ready).at(-1);
+      const version=turns.filter(t=>t.ready).length+1;
+      const palette=/绿/.test(text)?2:/紫/.test(text)?3:/暖|橙/.test(text)?0:/蓝/.test(text)?1:base?.palette??0;
+      const nav=/导航/.test(text)?!/移除|删|取消/.test(text):base?.nav??false;
+      return {text,source,attachments,version,nav,palette,at:Date.now(),started:Date.now(),
+        lead:source?'已按 V'+source+' 的原始需求重新排布山峰与落日，生成另一版首页。':'已根据新需求调整山野旅行官网首页。',
+        steps:[{t:source?'读取原始需求':'梳理设计需求',n:source?'复用 V'+source+' 对应的需求。':text||attachments.join('、')},
+          {t:'生成首页设计',n:'绘制山景，调整首屏的配色与布局。'}],shown:1,open:true};
+    }
+    function fileHtml(items,removable=false){
+      return items.map((name,i)=>removable?`<button type="button" class="file" data-remove="${i}" aria-label="移除 ${esc(name)}">${esc(name)} ×</button>`:`<span class="file">${esc(name)}</span>`).join('');
+    }
+    function userHtml(t,i){
+      if(draft?.i===i)return `<div class="msg-edit" data-uidx="${i}"><div>${fileHtml(draft.files,true)}</div>
+        <textarea rows="1" aria-label="编辑消息">${esc(draft.text)}</textarea>
+        <div class="msg-edit-foot"><button class="attach" aria-label="添加附件">＋</button><button class="cancel">取消</button><button class="confirm">发送</button></div></div>`;
+      const content=esc(t.text)+fileHtml(t.attachments);
+      const bubble=t.source?`<button class="msg user reference" data-uidx="${i}" data-source="${t.source}" data-tip="定位原回复"><b>${iconSvg("refresh")} 重新生成 V${t.source}　↗</b><span>${content}</span></button>`:
+        `<div class="msg user" data-uidx="${i}">${content}</div>`;
+      const action=(key,label)=>`<button class="msg-act" data-action="${key}" data-index="${i}" data-tip="${label}" aria-label="${label}">${iconSvg(key)}</button>`;
+      return bubble+`<div class="msg-actions user-actions"><span class="msg-time">${feedTime(t.at)}</span>${action('copy','复制')}${busy||t.source||!t.text?'':action('edit','编辑')}</div>`;
+    }
+    function replyHtml(turn,i){
+      const acts = routeActBtn("copy", "复制", iconSvg("copy"), i) + routeActBtn("redo", "重新生成", iconSvg("refresh"), i) + routeActBtn("like", "赞", THUMB_UP, i, turn.feedback === "like") + routeActBtn("dislike", "踩", THUMB_DOWN, i, turn.feedback === "dislike") + routeActBtn("share", "分享", iconSvg("share"), i);
+
+      return `<div class="msg rt-reply"><p class="rt-lead">${esc(turn.lead.slice(0,turn.length))}</p>
+        ${turn.ready?`<button class="result" data-version="${turn.version}">${landscape(turn)}<span><b>山野旅行官网</b><small>首页设计稿</small></span><em>V${turn.version}</em></button>`:''}</div>`+
+        (turn.ready?`<div class="msg-actions">${acts}<span class="msg-time">${feedTime(turn.answerAt)}</span></div>`:'');
+    }
+    function render(scroll=false){
+      hoverTip.classList.remove('show');
+      thread.innerHTML='<div class="messages-inner">'+turns.map((t,i)=>userHtml(t,i)+
+        (t.paused?`<div class="paused">${aiFaceHtml('idle')} MoreAI · 已停止生成 ${i===turns.length-1?'<button class="resume">继续生成</button>':''}</div>`:
+          routeThinkHtml(t,i)+(t.done?replyHtml(t,i):''))).join('')+'</div>';
+      for(const b of thread.querySelectorAll('[data-rt-act=redo]'))b.disabled=busy||!!draft;
+      mountAiFaces();
+      turns.forEach(t=>{if(t.ready)t.hopped=true});
+      if(draft)resizeEditor();
+      if(scroll)thread.scrollTop=thread.scrollHeight;
+      paintOutline();
+      syncSend();
+    }
+    function syncSend(){
+      const resume=turns.at(-1)?.paused&&!input.value.trim()&&!files.length;
+      send.disabled=!!draft||(!busy&&!resume&&!input.value.trim()&&!files.length);
+      send.dataset.tip=busy?'停止':resume?'继续生成':'发送';
+      send.setAttribute('aria-label',send.dataset.tip);
+      send.innerHTML=busy?'<span>■</span>':resume?'<span>▶</span>':sendIcon;
+      el('chips').hidden=!files.length;
+      el('chips').innerHTML=fileHtml(files,true);
+    }
+    function resizeEditor(){
+      const box=thread.querySelector('textarea');
+      box.style.height='auto';box.style.height=box.scrollHeight+'px';
+      thread.querySelector('.confirm').disabled=!draft.text.trim()&&!draft.files.length;
+    }
+    function generate(t){
+      if(busy)return;
+      draft=null;busy=true;
+      turns.push(t);
+      render(true);
+      function tick(){
+        if(t.shown<t.steps.length)t.shown++;
+        else if(!t.done)Object.assign(t,{done:true,open:false,elapsed:Date.now()-t.started,length:0,hopped:true});
+        else if(t.length<t.lead.length){
+          t.length+=3;
+          thread.querySelector('.rt-reply:last-child .rt-lead').textContent=t.lead.slice(0,t.length);
+          timer=setTimeout(tick,65);return;
+        }else{
+          Object.assign(t,{ready:true,hopped:false,answerAt:Date.now()});
+          busy=false;
+        }
+        const stick=thread.scrollHeight-thread.scrollTop-thread.clientHeight<90;
+        render(stick);
+        if(busy)timer=setTimeout(tick,t.done?65:750);
+      }
+      timer=setTimeout(tick,750);
+    }
+    function resume(){
+      const t=turns.pop();
+      generate(makeTurn(t.text,t.source,t.attachments));
+    }
+    function finishEdit(save){
+      if(!draft)return;
+      if(save){
+        if(draft.text.trim()||draft.files.length)generate(makeTurn(draft.text.trim(),0,draft.files));
+      }else{draft=null;render()}
+    }
+    thread.oninput=e=>{if(e.target.matches('textarea')){draft.text=e.target.value;resizeEditor()}};
+    thread.onkeydown=e=>{
+      if(!draft||e.isComposing||!e.target.matches('textarea'))return;
+      if(e.key==='Escape'||(e.key==='Enter'&&!e.shiftKey)){e.preventDefault();finishEdit(e.key==='Enter')}
+    };
+    async function copy(value){
+      try{await navigator.clipboard.writeText(value);notify('已复制')}catch{notify('浏览器未允许复制')}
+    }
+    thread.onclick=e=>{
+      const b=e.target.closest('button');if(!b)return;
+      const d=b.dataset,i=Number(d.rtI??d.index??d.rtThink),t=turns[i];
+      if(b.matches('.confirm,.cancel'))return finishEdit(b.matches('.confirm'));
+      if(b.matches('.resume'))return resume();
+      if(d.action==='edit'){
+        draft={i,text:t.text,files:[...t.attachments]};render();
+        const box=thread.querySelector('textarea');box.focus();box.setSelectionRange(box.value.length,box.value.length);
+        box.closest('.msg-edit').scrollIntoView({block:'nearest'});return;
+      }
+      if(d.action==='copy')return copy(t.text||t.attachments.join(', '));
+      if(d.source){
+        const target=thread.querySelector('[data-version="'+d.source+'"]');
+        target.scrollIntoView({block:'center',behavior:'smooth'});
+        target.animate([{outline:'2px solid var(--brand)'},{outline:'2px solid transparent'}],2000);return;
+      }
+      if(d.version){
+        const v=turns.find(x=>x.version===+d.version&&x.ready);
+        el('preview').querySelector('div').innerHTML='<b>山野旅行官网 · V'+v.version+'</b><p>'+esc(v.text)+'</p>'+landscape(v);
+        el('preview').showModal();return;
+      }
+      if(d.rtThink!==undefined){t.open=!t.open;render();return}
+      switch(d.rtAct){
+        case 'redo':generate(makeTurn(t.text,t.version,t.attachments));break;
+        case 'like':case 'dislike':t.feedback=t.feedback===d.rtAct?'':d.rtAct;render();break;
+        case 'copy':copy(t.lead+'\n山野旅行官网 V'+t.version);break;
+        case 'share':copy(t.lead+'\n'+location.href.split('#')[0]);break;
+      }
+    };
+    el('dismiss').onclick=()=>el('preview').close();
+    input.oninput=syncSend;
+    el('composer').onsubmit=e=>{
+      e.preventDefault();
+      if(send.disabled)return;
+      if(busy){clearTimeout(timer);busy=false;turns.at(-1).paused=true;render(true);return}
+      if(turns.at(-1)?.paused&&!input.value.trim()&&!files.length)return resume();
+      const next=makeTurn(input.value.trim(),0,files);
+      files=[];input.value='';generate(next);
+    };
+    document.addEventListener('click',e=>{
+      const b=e.target.closest('button');if(!b)return;
+      const editing=b.closest('.msg-edit');
+      if(b.matches('.add,.attach')){
+        el('pick').onchange=()=>{
+          (editing?draft.files:files).push(...Array.from(el('pick').files,f=>f.name));
+          el('pick').value='';if(editing)render();else syncSend();
+        };
+        el('pick').click();
+      }
+      if(b.dataset.remove!==undefined){
+        (editing?draft.files:files).splice(+b.dataset.remove,1);
+        if(editing)render();else syncSend();
+      }
+    });
+    function selectSession(key){
+      if(busy){notify('请先停止当前生成');return}
+      activeId=key;turns=sessions[key];draft=null;input.value='';files=[];
+      document.querySelectorAll('[data-conv]').forEach(b=>b.classList.toggle('current',key==='regen'));
+      el('convTitle').textContent=key==='regen'?'重新生成':'新建对话';
+      render(true);
+    }
+    function resetDemo(){
+      clearTimeout(timer);busy=false;turns=sessions.regen;turns.length=0;
+      samples.forEach(([text,lead],i)=>{
+        const at=Date.now()-(3-i)*120000;
+        turns.push({...makeTurn(text),lead,at,answerAt:at+2000,elapsed:2000,shown:2,open:false,ready:true,done:true,hopped:true});
+      });
+      selectSession('regen');
+    }
+    el('reset').onclick=resetDemo;
+    el('histClose').onclick=()=>el('stage').classList.add('history-collapsed');
+    el('histClock').onclick=el('histOpen').onclick=()=>el('stage').classList.remove('history-collapsed');
+    document.querySelectorAll('[data-conv]').forEach(b=>b.onclick=()=>selectSession('regen'));
+    el('histNew').onclick=document.querySelector('.new-chat').onclick=()=>selectSession('blank');
+    // 说明模式：条目在 DN_DEFAULTS 里维护。
+    function dnPad(n) { return String(n).padStart(2, "0"); }
+    const DN_DEFAULTS = [
+      ["编辑用户消息","悬停用户消息，点击编辑，在原位修改文字或添加附件。Enter 发送，Shift + Enter 换行，Esc 取消。发送后保留原消息和后续对话，修改后的需求追加到底部。","[data-action=edit]"],
+      ["重新生成","点击 AI 回复下方的重新生成按钮。保留原回复，复用该轮需求，在对话底部生成新版本。","[data-rt-act=redo]"],
+      ["引用原需求","右侧气泡标出重新生成的来源版本和原指令。点击可定位原回复。引用消息仅支持复制。",".reference"],
+      ["版本递增","同一产物按成功生成顺序编号。点击卡片可预览，停止生成不占用版本号。",".result"],
+      ["编辑后重发","试着把 V2 的冰川蓝改成森林绿并发送，检查 V2、V3 是否仍在，查看底部 V4。",""],
+      ["重新生成历史回复","点击 V2 下的重新生成，查看底部的来源气泡与 V4。再点 V4 下的重新生成得到 V5。演示使用本地样例，附件只显示文件名。",""]
+    ].map(([title,body,anchor],i)=>({title,body,anchor,id:"regen-"+i,cat:i<4?"feature":"scene",scenes:["regen"],status:i<4?"已实现":"模拟演示"}))
+    const DN_STATUS = ["已实现", "已实现（部分路径）", "模拟演示", "待补充", "待确认", "不纳入本期"];
+    const dn = { mode: "preview", open: false, tab: "feature", notes: [], embedded: null, key: "", saveError: false, savedAt: 0, lastActive: undefined, raf: 0, snapshot: "", flash: "" };
+    function dnLoadEmbedded() {
+      const node = document.getElementById("dnData");
+      if (!node || !node.textContent.trim()) return null;
+      try { return JSON.parse(node.textContent); } catch (err) { return null; }
+    }
+    function dnInit() {
+      dn.embedded = dnLoadEmbedded();
+      dn.key = "moreai-regen-notes:" + (dn.embedded?.exportId || "base");
+      const fileEdits = dn.embedded?.edits || Object.fromEntries((dn.embedded?.notes || []).map(note => [note.id, { title: note.title, body: note.body }]));
+      let saved = null;
+      try { saved = JSON.parse(localStorage.getItem(dn.key) || "null"); } catch (err) { saved = null; }
+      const edits = saved?.edits || {};
+      dn.notes = DN_DEFAULTS.map(note => {
+        const fileTitle = fileEdits[note.id]?.title ?? note.title;
+        const fileBody = fileEdits[note.id]?.body ?? note.body;
+        return { ...note, title: edits[note.id]?.title ?? fileTitle, body: edits[note.id]?.body ?? fileBody, defaultTitle: fileTitle, defaultBody: fileBody, codeTitle: note.title, codeBody: note.body };
+      });
+      dn.snapshot = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+      document.getElementById("dnSwitch")?.addEventListener("click", event => {
+        const btn = event.target.closest("[data-dn-mode]");
+        if (btn) dnSetMode(btn.dataset.dnMode);
+      });
+    }
+    function dnSave() {
+      const edits = {};
+      dn.notes.forEach(note => {
+        if (note.title !== note.defaultTitle || note.body !== note.defaultBody) edits[note.id] = { title: note.title, body: note.body };
+      });
+      try {
+        localStorage.setItem(dn.key, JSON.stringify({ version: 1, edits }));
+        dn.saveError = false;
+        dn.savedAt = Date.now();
+      } catch (err) {
+        dn.saveError = true;
+      }
+      dnPaintSaveState();
+    }
+    function dnPaintSaveState() {
+      const el = document.getElementById("dnSaveState");
+      if (!el) return;
+      el.classList.toggle("is-error", dn.saveError);
+      el.textContent = dn.saveError
+        ? "保存失败：当前浏览器不允许本地存储。请用「复制备份」把内容另存。"
+        : dn.savedAt ? `已保存在当前浏览器 ${dnPad(new Date(dn.savedAt).getHours())}:${dnPad(new Date(dn.savedAt).getMinutes())}，不会同步给别人。` : "修改会保存在当前浏览器，不会同步给别人。";
+    }
+    function dnSetMode(mode) {
+      dn.mode = mode === "notes" ? "notes" : "preview";
+      document.querySelectorAll("#dnSwitch [data-dn-mode]").forEach(btn => btn.setAttribute("aria-pressed", btn.dataset.dnMode === dn.mode ? "true" : "false"));
+      document.body.classList.toggle("dn-on", dn.mode === "notes");
+      if (dn.mode === "notes") {
+        dn.open = true;
+        dnRenderPanel();
+        dnLoop();
+      } else {
+        dn.open = false;
+        cancelAnimationFrame(dn.raf);
+        dn.raf = 0;
+        document.getElementById("dnMarkers")?.replaceChildren();
+      }
+      dnPaintPanelOpen();
+    }
+    function dnPaintPanelOpen() {
+      const panel = document.getElementById("dnPanel");
+      if (panel) panel.hidden = !(dn.mode === "notes" && dn.open);
+    }
+    function dnFeatureNotes() {
+      return dn.notes.filter(note => note.cat === "feature");
+    }
+    function dnNumber(note) {
+      return dnFeatureNotes().indexOf(note) + 1;
+    }
+    function dnSceneNotes() {
+      const list = dn.notes.filter(note => note.cat === "scene");
+      const currentScene = typeof activeId === "string" ? activeId : "";
+      const isCurrent = note => (note.scenes || []).includes(currentScene);
+      return [...list.filter(isCurrent), ...list.filter(note => !isCurrent(note))].map(note => ({ note, current: isCurrent(note) }));
+    }
+    function dnEntryHtml(note, label, current) {
+      const changed = note.title !== note.defaultTitle || note.body !== note.defaultBody;
+      return `<article class="dn-entry${current ? " is-current" : ""}${dn.flash === note.id ? " is-flash" : ""}" data-dn-entry="${esc(note.id)}">
+        <div class="dn-entry-head">
+          <button class="dn-num" type="button" data-dn-locate="${esc(note.id)}" aria-label="在页面上定位：${esc(note.title)}">${esc(label)}</button>
+          <input class="dn-title" type="text" value="${esc(note.title)}" data-dn-title="${esc(note.id)}" aria-label="说明标题" />
+          <span class="dn-status">${esc(note.status)}</span>
+          ${current ? `<span class="dn-current">当前</span>` : ""}
+        </div>
+        <textarea class="dn-body" data-dn-body="${esc(note.id)}" aria-label="说明正文">${esc(note.body)}</textarea>
+        ${changed ? `<button class="dn-reset" type="button" data-dn-reset="${esc(note.id)}">恢复默认</button>` : ""}
+      </article>`;
+    }
+    function dnRenderPanel() {
+      let panel = document.getElementById("dnPanel");
+      if (!panel) {
+        panel = document.createElement("aside");
+        panel.id = "dnPanel";
+        panel.className = "dn-panel";
+        panel.setAttribute("aria-label", "说明面板");
+        document.body.appendChild(panel);
+        panel.addEventListener("click", dnPanelClick);
+        panel.addEventListener("input", dnPanelInput);
+      }
+      const features = dnFeatureNotes().map(note => dnEntryHtml(note, String(dnNumber(note)), false)).join("");
+      const scenes = dnSceneNotes().map(({ note, current }, i) => dnEntryHtml(note, "S" + (dn.notes.filter(n => n.cat === "scene").indexOf(note) + 1), current)).join("");
+      const list = dn.tab === "feature" ? features : (scenes || `<p class="dn-empty">暂无场景说明。</p>`);
+      panel.innerHTML = `<div class="dn-panel-head">
+          <b>说明</b>
+          <button class="dn-close" type="button" data-dn-close aria-label="关闭说明面板"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="m4 4 8 8m0-8-8 8"/></svg></button>
+        </div>
+        <div class="dn-panel-tools">
+          <button class="act-primary" type="button" data-dn-file data-tip="选择当前这个 HTML 文件，把修改写进去">保存到文件</button>
+          <button class="act-secondary" type="button" data-dn-export>导出 HTML</button>
+          <button class="act-secondary" type="button" data-dn-backup>复制备份</button>
+        </div>
+        <p class="dn-save" id="dnSaveState"></p>
+        <div class="dn-tabs" role="tablist">
+          <button type="button" role="tab" data-dn-tab="feature" aria-selected="${dn.tab === "feature"}">功能说明</button>
+          <button type="button" role="tab" data-dn-tab="scene" aria-selected="${dn.tab === "scene"}">场景与状态</button>
+        </div>
+        <div class="dn-list">${list}</div>
+        <div class="dn-backup" id="dnBackup" hidden>
+          <p>备份内容包含每条说明的编号、标题、分类、状态和正文，可以全选复制后另存。</p>
+          <textarea readonly id="dnBackupText"></textarea>
+          <div class="dn-backup-foot"><button class="act-secondary" type="button" data-dn-backup-close>收起</button><button class="act-primary" type="button" data-dn-backup-copy>复制全部</button></div>
+        </div>
+        <p class="dn-export-hint" id="dnExportHint" hidden></p>`;
+      dnPaintSaveState();
+      dnPaintPanelOpen();
+      panel.querySelectorAll(".dn-body").forEach(dnFitTextarea);
+      if (dn.panelKeepHint) { dnHint(dn.panelKeepHint); dn.panelKeepHint = ""; }
+    }
+    function dnFitTextarea(area) {
+      area.style.height = "auto";
+      area.style.height = area.scrollHeight + 2 + "px";
+    }
+    function dnPanelInput(event) {
+      const title = event.target.closest("[data-dn-title]");
+      const body = event.target.closest("[data-dn-body]");
+      const note = dn.notes.find(item => item.id === (title?.dataset.dnTitle || body?.dataset.dnBody));
+      if (!note) return;
+      if (title) note.title = title.value;
+      if (body) { note.body = body.value; dnFitTextarea(body); }
+      const entry = event.target.closest("[data-dn-entry]");
+      const changed = note.title !== note.defaultTitle || note.body !== note.defaultBody;
+      const reset = entry?.querySelector(".dn-reset");
+      if (changed && !reset) entry.insertAdjacentHTML("beforeend", `<button class="dn-reset" type="button" data-dn-reset="${esc(note.id)}">恢复默认</button>`);
+      if (!changed && reset) reset.remove();
+      dnSave();
+    }
+    function dnPanelClick(event) {
+      if (event.target.closest("[data-dn-close]")) { dn.open = false; dnPaintPanelOpen(); return; }
+      const tab = event.target.closest("[data-dn-tab]");
+      if (tab) { dn.tab = tab.dataset.dnTab; dnRenderPanel(); return; }
+      const locate = event.target.closest("[data-dn-locate]");
+      if (locate) { dnLocate(locate.dataset.dnLocate); return; }
+      const reset = event.target.closest("[data-dn-reset]");
+      if (reset) {
+        const note = dn.notes.find(item => item.id === reset.dataset.dnReset);
+        if (note) { note.title = note.defaultTitle; note.body = note.defaultBody; dnSave(); dnRenderPanel(); }
+        return;
+      }
+      if (event.target.closest("[data-dn-file]")) { dnSaveToFile(); return; }
+      if (event.target.closest("[data-dn-export]")) { dnExport(); return; }
+      if (event.target.closest("[data-dn-backup]")) {
+        const box = document.getElementById("dnBackup");
+        const text = document.getElementById("dnBackupText");
+        text.value = dnBackupText();
+        box.hidden = false;
+        text.focus();
+        text.select();
+        return;
+      }
+      if (event.target.closest("[data-dn-backup-close]")) { document.getElementById("dnBackup").hidden = true; return; }
+      if (event.target.closest("[data-dn-backup-copy]")) {
+        const text = document.getElementById("dnBackupText");
+        text.select();
+        copyText(text.value, "已复制全部说明", "复制失败，请手动全选复制");
+      }
+    }
+    function dnBackupText() {
+      const catName = { feature: "功能说明", scene: "场景与状态" };
+      return dn.notes.map(note => `[${note.id}] ${catName[note.cat] || note.cat} · ${note.status}\n${note.title}\n${note.body}`).join("\n\n---\n\n");
+    }
+    function dnTarget(note) {
+      if (!note.anchor) return null;
+      const list = [...document.querySelectorAll(note.anchor)];
+      return list.find(el => dnVisible(el)) || null;
+    }
+    function dnVisible(el) {
+      if (!el || !el.isConnected) return false;
+      const rect = el.getBoundingClientRect();
+      if (rect.width < 2 || rect.height < 2) return false;
+      const x = Math.min(window.innerWidth - 1, Math.max(0, rect.left + rect.width / 2));
+      const y = Math.min(window.innerHeight - 1, Math.max(0, rect.top + Math.min(rect.height / 2, 12)));
+      if (x <= 0 || y <= 0 || rect.bottom <= 0 || rect.top >= window.innerHeight) return false;
+      const hit = document.elementFromPoint(x, y);
+      return !!hit && (hit === el || el.contains(hit) || (hit.contains(el) && !hit.matches("body, html, #stage, .panel")));
+    }
+    function dnLoop() {
+      if (dn.mode !== "notes") return;
+      dnPlaceMarkers();
+      if (dn.lastActive !== activeId) {
+        dn.lastActive = activeId;
+        if (dn.open && dn.tab === "scene" && !document.getElementById("dnPanel")?.contains(document.activeElement)) dnRenderPanel();
+      }
+      dn.raf = requestAnimationFrame(dnLoop);
+    }
+    function dnPlaceMarkers() {
+      let layer = document.getElementById("dnMarkers");
+      if (!layer) {
+        layer = document.createElement("div");
+        layer.id = "dnMarkers";
+        layer.className = "dn-markers";
+        document.body.appendChild(layer);
+        layer.addEventListener("click", event => {
+          const marker = event.target.closest("[data-dn-marker]");
+          if (!marker) return;
+          dn.open = true;
+          dn.tab = "feature";
+          dn.flash = marker.dataset.dnMarker;
+          dnRenderPanel();
+          document.querySelector(`[data-dn-entry="${marker.dataset.dnMarker}"]`)?.scrollIntoView({ block: "center" });
+          setTimeout(() => { dn.flash = ""; document.querySelector(".dn-entry.is-flash")?.classList.remove("is-flash"); }, 1600);
+        });
+      }
+      dnFeatureNotes().forEach(note => {
+        let marker = layer.querySelector(`[data-dn-marker="${note.id}"]`);
+        const target = dnTarget(note);
+        if (!target) { if (marker) marker.hidden = true; return; }
+        if (!marker) {
+          marker = document.createElement("button");
+          marker.type = "button";
+          marker.className = "dn-marker";
+          marker.dataset.dnMarker = note.id;
+          layer.appendChild(marker);
+        }
+        marker.textContent = String(dnNumber(note));
+        marker.setAttribute("aria-label", `说明 ${dnNumber(note)}：${note.title}`);
+        const rect = target.getBoundingClientRect();
+        marker.hidden = false;
+        marker.style.left = Math.min(window.innerWidth - 22, Math.max(2, rect.right - 10)) + "px";
+        marker.style.top = Math.min(window.innerHeight - 22, Math.max(2, rect.top - 10)) + "px";
+      });
+    }
+    function dnLocate(id) {
+      const note = dn.notes.find(item => item.id === id);
+      if (!note) return;
+      if (!note.anchor) { notify("这条是通用规范，没有单独对应的页面元素"); return; }
+      let target = dnTarget(note);
+      if (!target) {
+        const candidate = document.querySelector(note.anchor);
+        if (candidate && candidate.getBoundingClientRect().width > 1) {
+          candidate.scrollIntoView({ block: "center" });
+          target = candidate;
+        }
+      }
+      if (!target) { notify("当前页面没有这个元素，切到对应场景后再定位"); return; }
+      let box = document.getElementById("dnHighlight");
+      if (!box) {
+        box = document.createElement("div");
+        box.id = "dnHighlight";
+        box.className = "dn-highlight";
+        document.body.appendChild(box);
+      }
+      const rect = target.getBoundingClientRect();
+      Object.assign(box.style, { left: rect.left - 4 + "px", top: rect.top - 4 + "px", width: rect.width + 8 + "px", height: rect.height + 8 + "px" });
+      box.hidden = false;
+      clearTimeout(box.timer);
+      box.timer = setTimeout(() => { box.hidden = true; }, 1600);
+    }
+    function dnEditsPayload(exportId) {
+      const edits = {};
+      dn.notes.forEach(note => {
+        if (note.title !== note.codeTitle || note.body !== note.codeBody) edits[note.id] = { title: note.title, body: note.body };
+      });
+      return { exportId, exportedAt: new Date().toISOString(), edits };
+    }
+    function dnHint(text) {
+      const hint = document.getElementById("dnExportHint");
+      if (!hint) return;
+      hint.textContent = text;
+      hint.hidden = false;
+    }
+    async function dnSaveToFile() {
+      if (!window.showOpenFilePicker) {
+        dnExport();
+        dnHint("当前浏览器不支持直接写入本地文件，已改为下载新文件「重新生成-说明版.html」。Chrome 或 Edge 可以直接写入。");
+        return;
+      }
+      try {
+        if (!dn.fileHandle) {
+          const [handle] = await window.showOpenFilePicker({ multiple: false, types: [{ description: "HTML", accept: { "text/html": [".html", ".htm"] } }] });
+          dn.fileHandle = handle;
+        }
+        const handle = dn.fileHandle;
+        if (handle.requestPermission && (await handle.requestPermission({ mode: "readwrite" })) !== "granted") {
+          dnHint("没有获得写入权限，文件没有改动。可以用「导出 HTML」或「复制备份」保存。");
+          return;
+        }
+        const source = await (await handle.getFile()).text();
+        const pattern = /<script type="application\/json" id="dnData">[\s\S]*?<\/script>/;
+        if (!pattern.test(source)) {
+          dn.fileHandle = null;
+          dnHint("选的文件不是这个页面，没有写入。请重新点「保存到文件」，选择当前打开的这个 HTML。");
+          return;
+        }
+        const exportId = dn.embedded?.exportId || "x" + Date.now().toString(36);
+        const payload = dnEditsPayload(exportId);
+        const json = JSON.stringify(payload).replace(/</g, "\\u003c");
+        const writable = await handle.createWritable();
+        await writable.write(source.replace(pattern, `<script type="application/json" id="dnData">${json}<\/script>`));
+        await writable.close();
+        dn.embedded = payload;
+        dn.key = "moreai-regen-notes:" + exportId;
+        dn.notes.forEach(note => { note.defaultTitle = note.title; note.defaultBody = note.body; });
+        dnSave();
+        dn.panelKeepHint = `已写入「${handle.name}」，下次打开这个文件就是现在的内容。`;
+        dnRenderPanel();
+      } catch (err) {
+        if (err && err.name === "AbortError") { dnHint("已取消，文件没有改动。"); return; }
+        dn.fileHandle = null;
+        dnHint("写入失败，文件没有改动。可以用「导出 HTML」或「复制备份」保存。");
+      }
+    }
+    function dnExport() {
+      const hint = document.getElementById("dnExportHint");
+      try {
+        const doc = new DOMParser().parseFromString(dn.snapshot, "text/html");
+        const data = doc.getElementById("dnData");
+        const edits = {};
+        dn.notes.forEach(note => {
+          if (note.title !== note.codeTitle || note.body !== note.codeBody) edits[note.id] = { title: note.title, body: note.body };
+        });
+        const payload = { exportId: "x" + Date.now().toString(36), exportedAt: new Date().toISOString(), edits };
+        data.textContent = JSON.stringify(payload).replace(/</g, "\\u003c");
+        const html = "<!DOCTYPE html>\n" + doc.documentElement.outerHTML;
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(new Blob([html], { type: "text/html;charset=utf-8" }));
+        link.download = "重新生成-说明版.html";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(link.href), 4000);
+        hint.textContent = "已发起下载「重新生成-说明版.html」。如果浏览器没有弹出下载，请用「复制备份」保存说明内容。";
+      } catch (err) {
+        hint.textContent = "导出失败，请用「复制备份」保存说明内容。";
+      }
+      hint.hidden = false;
+    }
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && dn.mode === "notes" && dn.open) { dn.open = false; dnPaintPanelOpen(); }
+    });
+    window.addEventListener("resize", () => { if (dn.mode === "notes") dnPlaceMarkers(); });
+    async function loadDemoVersion() {
+      const el = document.getElementById("demoVersion");
+      if (!el) return;
+      try {
+        const res = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
+        if (!res.ok) throw new Error(String(res.status));
+        const data = await res.json();
+        el.innerHTML = `版本 <b>${esc(data.version || "")}</b> · ${esc(data.updatedAt || "")}<a href="./#demo">入口</a>`;
+        el.title = data.note ? String(data.note) : "以仓库 version.json 为准";
+      } catch (err) {
+        el.textContent = "本地打开 · 无版本戳";
+        el.title = "请通过入口页的 http(s) 地址打开，才能核对仓库版本";
+      }
+    }
+    function setTheme(mode) {
+      const dark = mode === "dark";
+      document.documentElement.classList.toggle("theme-dark", dark);
+      document.querySelectorAll("[data-theme-mode]").forEach(btn => btn.setAttribute("aria-pressed", String(btn.dataset.themeMode === (dark ? "dark" : "light"))));
+      try { localStorage.setItem("moreai-regen-theme", dark ? "dark" : "light"); } catch (err) {}
+    }
+    document.getElementById("themeSwitch").addEventListener("click", event => {
+      const btn = event.target.closest("[data-theme-mode]");
+      if (btn) setTheme(btn.dataset.themeMode);
+    });
+    try { setTheme(localStorage.getItem("moreai-regen-theme") || "light"); } catch (err) { setTheme("light"); }
+    dnInit();
+    loadDemoVersion();
+    resetDemo();
+  </script>
+</body>
+</html>

@@ -1,6 +1,14 @@
 {
   "demos": [
     {
+      "id": "regenerate",
+      "title": "重新生成",
+      "file": "重新生成.html",
+      "owner": "共同维护",
+      "summary": "编辑用户消息后重发，或从 AI 回复重新生成。对比连续版本，点击需求引用回到原回复。",
+      "kind": "demo"
+    },
+    {
       "id": "conversations",
       "title": "课程论文对话",
       "file": "课程论文-PRD.html",
