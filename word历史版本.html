@@ -663,10 +663,10 @@
     .quick{display:flex;gap:6px;margin:8px 20px 12px;flex-wrap:wrap}
     .quick button{font-size:12px;line-height:20px;border:1px solid var(--border);border-radius:15px;padding:3px 10px;color:var(--sub)}
     .quick button:hover{color:var(--brand);border-color:var(--brand)}
-    .manual {display:flex;align-items:center;justify-content:center;gap:8px;width:100%;color:var(--sub);font-size:12px;line-height:22px}
-    .manual::before,.manual::after{content:"";flex:1;height:1px;background:var(--secondary)}
-    .manual:hover,.manual[aria-pressed=true]{color:var(--brand)}
-    .manual span{color:var(--brand)}
+    .manual-version{display:flex;flex-direction:column;gap:6px;align-items:flex-start;min-width:0;margin:4px 0}
+    .manual-meta{display:flex;align-items:center;gap:10px;font-size:12px;line-height:20px;color:var(--sub)}
+    .manual{color:var(--brand);font-size:inherit}
+    .manual:hover{text-decoration:underline}
     #showChat,#openDoc{display:none}
     #stage.no-doc #openDoc{display:inline-block;color:var(--brand);font-size:13px;margin-left:auto}
     .toast{z-index:100}
@@ -1207,7 +1207,6 @@
       document.querySelectorAll('[data-edit]').forEach(b=>b.disabled=selected>=0||!!job);
       el('historyBtn').disabled=!!job;
       el('historyBtn').setAttribute('aria-expanded',String(!el('versions').hidden&&!el('records').hidden));
-      document.querySelectorAll('[data-manual]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.manual===selected)));
       document.querySelectorAll('[data-version],[data-manual]').forEach(b=>b.disabled=!!job);
       const preview=selected>=0;
       el('writing').hidden=preview;el('reading').hidden=!preview;
@@ -1443,8 +1442,11 @@
       const timeline=pending?[...versions,pending]:versions;
       thread.innerHTML='<div class="messages-inner">'+timeline.map((v,index)=>{
         if(!v.ai&&v!==pending){
-          const action=v.restored?'从 V'+v.restored+' 恢复为':'编辑并保存了';
-          return `<button class="manual" data-manual="${index}">你${action} V${index+1}<span>查看更改</span></button>`;
+          const action=v.restored?'你从 V'+v.restored+' 恢复了文档':'你编辑并保存了文档';
+          return `<div class="manual-version">
+            <div class="manual-meta">${action}<button class="manual" data-manual="${index}">查看更改</button></div>
+            ${artifactCard({version:index+1})}
+          </div>`;
         }
         const i=v===pending?turns.length-1:replies.get(index+1),t=turns[i];
         const user=`<div class="msg user" data-uidx="${i}">${esc(t.text)}</div><div class="msg-actions user-actions"><span class="msg-time">${feedTime(t.at)}</span>
