@@ -1003,7 +1003,7 @@
     const outline = createOutline({id:"qnav",label:"提问目录",host:thread.parentElement,
       scroller:thread,peek:true,line:48,offset:24,nodeFor:i=>thread.querySelector('[data-uidx="'+i+'"]')});
     function paintOutline(){
-      outline.paint(turns.map((t,i)=>({key:i,title:t.source?'重新生成 · 引用 MoreAI V'+t.source:(t.text||t.attachments.join('、')),
+      outline.paint(turns.map((t,i)=>({key:i,title:t.source?'重新生成 · 引用 MoreAI':(t.text||t.attachments.join('、')),
         answer:t.ready?t.lead:t.paused?'已停止':'生成中…'})),turns.length>=2 && thread.clientWidth>=800,activeId);
     }
     thread.addEventListener("scroll",wakeFaces,{passive:true});
@@ -1070,9 +1070,9 @@
         <div class="msg-edit-foot"><button class="attach" aria-label="添加附件">＋</button><button class="cancel">取消</button><button class="confirm">发送</button></div></div>`;
       // 保留 t.text 作为重跑输入，引用取自用户实际点击的那一条 AI 回复。
       const original=t.source&&turns.find(item=>item.ready&&item.version===t.source);
-      const quote=original?`<button type="button" class="reference" data-source="${t.source}" aria-label="查看 MoreAI 的 V${t.source} 原回复">
-        <span class="reference-meta">回复 MoreAI · V${t.source}</span>
-        <span class="reference-excerpt">${esc(original.lead)}</span>
+      const quote=original?`<button type="button" class="reference" data-source="${t.source}" aria-label="查看 MoreAI 原回复">
+        <span class="reference-meta">回复 MoreAI</span>
+        <span class="reference-excerpt">${esc(original.lead.replace(/已按 V\d+ 的原始需求/, "已按原始需求"))}</span>
       </button>`:'';
       const content=t.source?'<span class="reply-text">重新生成</span>':esc(t.text)+fileHtml(t.attachments);
       const bubble=`<div class="msg user${quote?' with-quote':''}" data-uidx="${i}">${quote}${content}</div>`;
@@ -1278,10 +1278,10 @@
     const DN_DEFAULTS = [
       ["编辑用户消息","悬停用户消息，点击编辑，在原位修改文字或添加附件。Enter 发送，Shift + Enter 换行，Esc 取消。发送后保留原消息和后续对话，修改后的需求追加到底部。","[data-action=edit]"],
       ["重新生成","点击 AI 回复下方的重新生成按钮。保留原回复，复用该轮需求，在对话底部生成新版本。","[data-rt-act=redo]"],
-      ["引用 AI 回复","同一个气泡内，上方以灰色竖线标出 MoreAI、来源版本与单行摘要，下方显示用户正文。点击引用定位原回复。气泡正文为「重新生成」，复制仅包含正文。",".reference"],
+      ["引用 AI 回复","同一个气泡内，上方以灰色竖线标出 MoreAI 和单行摘要，下方显示用户正文。点击引用定位原回复。气泡正文为「重新生成」，复制仅包含正文。",".reference"],
       ["版本递增","同一产物按成功生成顺序编号。版本号显示在文件名前。点击卡片可预览，悬停后可下载该版本的 HTML 样例。停止生成不占用版本号。",".result"],
       ["编辑后重发","试着把 V2 的冰川蓝改成森林绿并发送，检查 V2、V3 是否仍在，查看底部 V4。",""],
-      ["重新生成历史回复","点击 V2 下的重新生成，查看底部引用的 V2 回复、「重新生成」消息与 V4。再点 V4 下的重新生成得到 V5。演示使用本地样例，附件只显示文件名。",""]
+      ["重新生成历史回复","点击 V2 下的重新生成，查看底部引用的原回复、「重新生成」消息与 V4。再点 V4 下的重新生成得到 V5。演示使用本地样例，附件只显示文件名。",""]
     ].map(([title,body,anchor],i)=>({title,body,anchor,id:"regen-"+i,cat:i<4?"feature":"scene",scenes:["regen"],status:i<4?"已实现":"模拟演示"}))
     const DN_STATUS = ["已实现", "已实现（部分路径）", "模拟演示", "待补充", "待确认", "不纳入本期"];
     const dn = { mode: "preview", open: false, tab: "feature", notes: [], embedded: null, key: "", saveError: false, savedAt: 0, lastActive: undefined, raf: 0, snapshot: "", flash: "" };
