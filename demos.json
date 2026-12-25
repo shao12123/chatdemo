@@ -1,6 +1,14 @@
 {
   "demos": [
     {
+      "id": "word-history",
+      "title": "word历史版本",
+      "file": "word历史版本.html",
+      "owner": "共同维护",
+      "summary": "直接编辑右侧 Word，打开历史版本逐条查看人工与 AI 的修改，定位改动并恢复旧版。",
+      "kind": "demo"
+    },
+    {
       "id": "regenerate",
       "title": "重新生成",
       "file": "重新生成.html",
