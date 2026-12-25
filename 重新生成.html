@@ -7,298 +7,194 @@
   <link rel="stylesheet" href="shared/moreai-tokens.css" />
   <style>
     :root {
-      /* 色：shared/moreai-tokens.css；壳只留字体 */
+      /* 色：shared/moreai-tokens.css；--secondary 保持公共「次要底」；文字用 --sub/--nav */
+      --sidebar: linear-gradient(180deg, rgba(248,250,255,.8) 0%, rgba(234,242,255,.8) 54%, rgba(234,242,255,.8) 61%, rgba(243,243,255,.8) 100%);
       --font: "HarmonyOS Sans SC", "HarmonyOS Sans", "PingFang SC", "Noto Sans SC", sans-serif;
     }
-
     * { box-sizing: border-box; }
-    html, body { margin: 0; height: 100%; }
-    body {
-      height: 100%;
-      background: var(--page);
-      color: var(--ink);
-      font-family: var(--font);
-      -webkit-font-smoothing: antialiased;
-      overflow: hidden;
-    }
-    button { font-family: inherit; padding: 0; border: 0; background: transparent; color: inherit; cursor: pointer; }
-    img { display: block; }
+    html, body { height: 100%; margin: 0; }
+    body { display: flex; flex-direction: column; height: 100dvh; overflow: hidden; font-family: var(--font); color: var(--ink); background: var(--page); letter-spacing: 0; }
+    button, textarea { font-family: inherit; letter-spacing: 0; }
+    button { cursor: pointer; }
 
-    .stage {
+    .app { display: flex; flex: 1; min-height: 0; width: 100%; overflow: hidden; }
+    .sidebar { width: 210px; flex: none; display: flex; flex-direction: column; background: var(--sidebar); color: var(--nav); border-right: 0; }
+    .sidebar.collapsed { width: 64px; }
+    .sidebar-scroll { flex: 1; min-height: 0; overflow: auto; padding: 0 8px 8px; display: flex; flex-direction: column; gap: 8px; }
+    .sidebar .nav { padding: 8px 0 0; }
+    .sidebar .nav ul { display: flex; flex-direction: column; gap: 4px; }
+    .nav-item { position: relative; }
+    .nav-item .nav-caret { margin-left: auto; opacity: .55; flex: none; }
+    .section-label { display: flex; align-items: center; justify-content: space-between; width: 100%; height: 34px; padding: 6px 12px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); font-size: 12px; line-height: 18px; text-align: left; }
+    .section-label .section-caret { flex: none; opacity: .7; transition: transform .15s ease; }
+    .sidebar-group.is-collapsed .section-caret { transform: rotate(-90deg); }
+    .sidebar-group.is-collapsed #sessionList,
+    .sidebar-group.is-collapsed #projectList,
+    .sidebar-group.is-collapsed .more-history { display: none; }
+    .sidebar-group #sessionList { margin-top: 0; }
+    .more-history { color: var(--brand); font-size: 13px; }
+    .more-history[hidden] { display: none !important; }
+    .project-list .empty-hint { padding: 6px 12px; color: var(--muted); font-size: 13px; line-height: 22px; list-style: none; }
+    .sidebar-foot { flex: none; padding: 8px 8px 22px; display: flex; flex-direction: column; gap: 12px; }
+    .promo { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; padding: 8px 10px; border-radius: 12px; background: linear-gradient(106deg, #fff 0%, #fef4ff 100%); box-shadow: 0 0 0 .5px rgba(119,119,113,.25); }
+    .promo-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .promo-copy strong { font-size: 13px; line-height: 18px; color: var(--ink); font-weight: 600; }
+    .promo-copy span { font-size: 12px; line-height: 16px; color: var(--muted); }
+    .promo-btn { flex: none; height: 28px; padding: 0 12px; border: 0; border-radius: 8px; background: #0a59f7; color: #fff; font-size: 12px; line-height: 28px; }
+    .promo-btn:hover { filter: brightness(1.05); }
+    .sidebar .user { margin: 0; width: 100%; }
+    .sidebar.collapsed .sidebar-scroll .section-label span,
+    .sidebar.collapsed .promo,
+    .sidebar.collapsed .user-meta,
+    .sidebar.collapsed .org-name { display: none; }
+    .sidebar.collapsed .nav-item { width: 36px; height: 36px; justify-content: center; padding: 0; margin: 0 auto; }
+    .sidebar.collapsed .nav-item span,
+    .sidebar.collapsed .nav-item .nav-caret { display: none; }
+    .sidebar.collapsed .sidebar-group { display: none; }
+    .sidebar.collapsed .org { justify-content: center; }
+    .sidebar.collapsed .sidebar-foot { align-items: center; padding-inline: 8px; }
+    .sidebar.collapsed { width: 64px; }
+    .org { display: flex; align-items: center; gap: 8px; min-height: 54px; padding: 16px 8px 8px; }
+    .sidebar.collapsed .org { justify-content: center; padding: 8px 4px; }
+    .org-mark { width: 21px; height: 21px; flex: none; border-radius: 5px; background: #3370ff; color: #fff; font-size: 12px; line-height: 21px; text-align: center; font-weight: 500; }
+    .org-name { min-width: 0; flex: 1; font-size: 14px; line-height: 24px; font-weight: 600; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .icon-btn { width: 28px; height: 28px; border: 0; background: transparent; border-radius: 8px; color: var(--muted); display: inline-flex; align-items: center; justify-content: center; }
+    .icon-btn:hover { background: #e5edff; color: var(--brand); }
+    .nav { padding: 8px; }
+    .nav ul, .projects ul, .history ul { list-style: none; margin: 0; padding: 0; }
+    .nav-item, .row { display: flex; align-items: center; gap: 8px; height: 34px; width: 100%; border: 0; background: transparent; border-radius: 8px; padding: 6px 12px; color: var(--nav); font-size: 14px; line-height: 22px; text-align: left; }
+    .nav-item span, .row span, .session-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .nav-item:hover, .row:hover, .session:hover { background: var(--hover); color: var(--brand); }
+    .nav-item.active { background: var(--chip); color: var(--brand); }
+    .sidebar.collapsed .nav-item { width: 36px; height: 36px; justify-content: center; padding: 0; margin: 0 auto; }
+    .sidebar.collapsed .nav-item span, .sidebar.collapsed .section-label, .sidebar.collapsed .projects, .sidebar.collapsed .user-meta, .sidebar.collapsed .org-name { display: none; }
+    .section-label { padding: 6px 12px; font-size: 12px; line-height: 18px; color: var(--muted); }
+    .projects { min-height: 0; flex: 1; overflow: auto; padding: 0 8px 16px; }
+    .sidebar .user { display: flex; align-items: center; gap: 8px; margin: 0; color:buttontext; padding: 6px; border: 0; background: transparent; border-radius: 8px; text-align: left; }
+    .sidebar .user:hover { background: rgba(10,89,247,.06); }
+    .avatar { width: 28px; height: 28px; flex: none; border-radius: 50%; background: #d6e3ff; color: var(--brand); display: grid; place-items: center; font-size: 12px; font-weight: 600; }
+    .user-meta { min-width: 0; }
+    .user-meta strong, .user-meta small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .user-meta strong { font-size: 13px; line-height: 18px; font-weight: 600; color: var(--ink); }
+    .user-meta small { font-size: 11px; line-height: 16px; color: var(--muted); }
+    .session { position: relative; display: flex; align-items: center; height: 34px; border-radius: 8px; color: var(--muted); }
+    .session.active { background: var(--chip); color: var(--brand); }
+    .session-title { flex: 1; height: 34px; border: 0; background: transparent; color: inherit; text-align: left; padding: 6px 12px; font-size: 14px; line-height: 22px; }
+    .more { display: none; width: 22px; height: 22px; margin-right: 6px; border: 0; border-radius: 4px; background: transparent; color: var(--muted); }
+    .session:hover .more, .session:focus-within .more { display: inline-flex; align-items: center; justify-content: center; }
+    .more:hover { background: rgba(0,0,0,.06); }
+    #sessionList { list-style: none; margin: 0; padding: 0; overflow: auto; display: flex; flex-direction: column; gap: 2px; }
+    .main { position: relative; display: flex; flex-direction: column; overflow: hidden; background: #fff; }
+    .main-head { padding: 16px 20px 8px; font-size: 18px; font-weight: 650; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    #stage.stage {
       width: 100%;
-      height: 100dvh;
+      height: auto;
+      flex: 1;
+      min-height: 0;
       display: grid;
-      grid-template-columns: 50px 8px minmax(200px, 300px) 8px minmax(0, 1fr) 8px;
+      grid-template-columns: 8px minmax(0, 1fr) 8px;
       grid-template-rows: 8px minmax(0, 1fr) 8px;
+      gap: 0;
+      padding: 0;
       overflow: hidden;
       background: var(--page);
     }
-
-    .rail {
-      grid-column: 1;
-      grid-row: 1 / -1;
-      position: relative;
-      width: 50px;
-      height: 100%;
-      overflow: hidden;
-      background:
-        linear-gradient(180deg, rgba(248, 250, 255, 0.8) 0%, rgba(234, 242, 255, 0.8) 53.846%, rgba(234, 242, 255, 0.8) 60.577%, rgba(243, 243, 255, 0.8) 100%),
-        var(--card);
-    }
-    .mark {
-      position: absolute;
-      left: 8px;
-      top: 16px;
-      width: 34px;
-      height: 34px;
-      border-radius: 8px;
-      background: var(--mark);
-      color: var(--card);
-      font-size: 16px;
-      font-weight: 500;
-      line-height: 16px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .nav {
-      position: absolute;
-      left: 8px;
-      top: 70px;
-      width: 34px;
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-    }
-    .stack { display: flex; flex-direction: column; align-items: center; width: 34px; }
-    .stack.loose { gap: 10px; }
-    .stack.tight { gap: 4px; }
-    .icon-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .icon-btn img { width: 14px; height: 14px; }
-    .icon-btn.on-gray {
-      background: var(--chip);
-      border: 1px solid var(--chip-line);
-    }
-    .icon-btn.on-blue { background: var(--file-on); }
-    .icon-btn:hover { background: rgba(9, 11, 14, 0.04); }
-    .icon-btn.on-gray:hover { background: rgba(9, 11, 14, 0.08); }
-    .icon-btn.on-blue:hover { background: var(--file-on); }
-    .rail-tick {
-      position: absolute;
-      left: 0;
-      top: 327px;
-      width: 2px;
-      height: 20px;
-    }
-    .avatar {
-      position: absolute;
-      left: 8px;
-      bottom: 18px;
-      width: 34px;
-      height: 34px;
-      border-radius: 12px;
-      background: var(--avatar);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .avatar img { width: 20px; height: 20px; }
-
-    .history,
-    .chat {
-      position: relative;
+    #stage > .main {
+      grid-column: 2;
+      grid-row: 2;
       min-width: 0;
       min-height: 0;
-      height: 100%;
-      background: var(--card);
+      background: #fff;
       border: 1px solid var(--card-line);
       border-radius: 24px;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+      box-shadow: var(--shadow);
     }
-    .history { grid-column: 3; grid-row: 2; }
-    .chat { grid-column: 5; grid-row: 2; }
-
-    .panel-title {
-      position: absolute;
-      left: 20px;
-      top: 16px;
-      margin: 0;
-      height: 24px;
-      font-size: 16px;
-      font-weight: 600;
-      line-height: 24px;
-      white-space: nowrap;
-    }
-    .hist-fold {
-      position: absolute;
-      top: 11px;
-      right: 8px;
-      width: 34px;
-      height: 34px;
-      border-radius: 8px;
-      display: grid;
-      place-items: center;
-    }
-    .hist-fold img { width: 14px; height: 14px; }
-    .hist-fold:hover { background: rgba(9, 11, 14, 0.04); }
-    .stage.history-collapsed .hist-fold { display: none; }
-    .history-body {
-      position: absolute;
-      left: 8px;
-      right: 8px;
-      top: 56px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .new-chat {
-      height: 34px;
-      width: 100%;
-      border: 1px solid var(--chip-line);
-      border-radius: 8px;
-      background: var(--chip);
-      color: var(--sub);
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      padding: 0 12px;
-      font-size: 14px;
-      font-weight: 400;
-      line-height: 22px;
-      text-align: left;
-    }
-    .new-chat img { width: 14px; height: 14px; }
-    .new-chat:hover { background: rgba(9, 11, 14, 0.08); }
-    .history-list { display: flex; flex-direction: column; gap: 4px; }
-    .section-label {
-      height: 30px;
-      margin: 0;
-      padding: 6px 12px;
-      color: var(--label);
-      font-size: 12px;
-      font-weight: 400;
-      line-height: 18px;
-    }
-    .conv {
-      width: 100%;
+    #sidebar #sessionList,
+    #sessionList { gap: 4px; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+    #sidebar #sessionList .session,
+    #sessionList .session { position: relative; display: flex; align-items: center; min-height: 34px; border-radius: 8px; color: var(--sub); }
+    #sidebar #sessionList .session.active,
+    #sessionList .session.active { background: var(--brand-soft); color: var(--brand); }
+    #sidebar #sessionList .session-title,
+    #sessionList .session-title { flex: 1; border: 0; background: transparent; color: inherit; text-align: left; padding: 6px 12px; font-size: 14px; line-height: 22px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #sessionList { gap: 4px; }
+    #sessionList .session {
+      height: auto;
       min-height: 34px;
       border-radius: 8px;
-      padding: 6px 12px;
       color: var(--sub);
+      background: transparent;
+    }
+    #sessionList .session:hover { background: rgba(9, 11, 14, 0.04); color: var(--sub); }
+    #sessionList .session.active,
+    #sessionList .session.active:hover { background: var(--brand-soft); color: var(--brand); }
+    #sessionList .session-title {
+      height: auto;
+      padding: 6px 12px;
       font-size: 14px;
-      font-weight: 400;
       line-height: 22px;
-      text-align: left;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      font-weight: 400;
+      color: inherit;
     }
-    .conv:hover { background: rgba(9, 11, 14, 0.04); }
-    .conv.current,
-    .conv.current:hover {
-      background: var(--brand-soft);
-      color: var(--brand);
-      padding-right: 6px;
-    }
-
-    .chat-head {
+    #stage .main-head {
       height: 60px;
       padding: 0 20px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .chat-head h2 {
-      margin: 0;
-      min-width: 0;
       font-size: 16px;
-      font-weight: 600;
       line-height: 24px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      font-weight: 600;
+      color: var(--ink);
     }
-    .more {
-      width: 30px;
-      height: 30px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .more img { width: 20px; height: 20px; }
-    .more { border-radius: 8px; }
-    .more:hover { background: rgba(9, 11, 14, 0.04); }
-
-    .chat { display: flex; overflow: hidden; }
-    .chat-split { display: flex; flex: 1; width: 100%; min-width: 0; min-height: 0; }
-    .chat-pane { position: relative; display: flex; flex-direction: column; flex: 1; min-width: 0; min-height: 0; }
+    .demo-version { margin-right: 10px; color: #98a2b3; font-size: 12px; font-weight: 500; line-height: 20px; white-space: nowrap; }
+    .demo-version b { color: #667085; font-weight: 600; }
+    .demo-version a { color: #245bdb; text-decoration: none; margin-left: 8px; }
+    .demo-version a:hover { text-decoration: underline; }
+    /* 顶栏：版本 / 浅色深色 / 预览说明，对齐标注修改页 */
+    .demo-toolbar { height: 54px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 16px 0 18px; background: #fff; border-bottom: 1px solid #e7eaf0; color: #283345; flex: none; }
+    .demo-toolbar-title { min-width: 0; font-size: 14px; font-weight: 650; white-space: nowrap; }
+    .demo-toolbar-actions { display: flex; align-items: center; gap: 10px; flex: none; }
+    .demo-toolbar .demo-version { margin-right: 0; }
+    .demo-toolbar .theme-switch,
+    .demo-toolbar .dn-switch { display: inline-flex; align-items: center; margin: 0; padding: 3px; border: 0; border-radius: 8px; background: #f2f4f7; }
+    .demo-toolbar .theme-switch button,
+    .demo-toolbar .dn-switch button { height: auto; padding: 4px 10px; border: 0; border-radius: 6px; background: transparent; color: #667085; font-size: 12px; line-height: 18px; font-weight: 500; white-space: nowrap; }
+    .demo-toolbar .dn-switch button { padding: 6px 13px; font-size: 13px; line-height: 20px; }
+    .demo-toolbar .theme-switch button[aria-pressed="true"],
+    .demo-toolbar .dn-switch button[aria-pressed="true"] { background: #fff; color: var(--brand); box-shadow: 0 1px 3px rgba(24, 36, 62, .12); font-weight: 600; }
+    .demo-toolbar .theme-switch button:focus-visible,
+    .demo-toolbar .dn-switch button:focus-visible { outline: 2px solid #3370ff; outline-offset: 1px; }
+    html.theme-dark .demo-toolbar { background: var(--bg-color-container); border-bottom-color: #292b2e; color: var(--text-color-primary); }
+    html.theme-dark .demo-toolbar .theme-switch,
+    html.theme-dark .demo-toolbar .dn-switch { background: #191a1d; border-color: transparent; }
+    html.theme-dark .demo-toolbar .theme-switch button[aria-pressed="true"],
+    html.theme-dark .demo-toolbar .dn-switch button[aria-pressed="true"] { background: #292b2e; color: var(--brand-color); box-shadow: none; }
+    /* 深色模式适配（对齐 shared/moreai-tokens.css 现网语义） */
+    html.theme-dark { color-scheme: dark; }
+    html.theme-dark body,
+    html.theme-dark #stage.stage { background: var(--bg-color-page); color: var(--text-color-primary); }
+    html.theme-dark .sidebar { background: #111216; color: var(--text-color-secondary); }
+    html.theme-dark .promo { background: linear-gradient(106deg, #1c1e22 0%, #2a2230 100%); box-shadow: 0 0 0 .5px rgba(255,255,255,.08); }
+    html.theme-dark .promo-copy strong { color: var(--text-color-primary); }
+    html.theme-dark .org-name { color: var(--text-color-primary); }
+    html.theme-dark #stage > .history,
+    html.theme-dark #stage > .main,
+    html.theme-dark #stage > .doc,
+    html.theme-dark .card { background: var(--bg-color-container); border-color: var(--component-border); box-shadow: none; }
+    html.theme-dark #sessionList .session:hover { background: rgba(255, 255, 255, .06); color: var(--text-color-primary); }
+    html.theme-dark #sessionList .session.active,
+    html.theme-dark #sessionList .session.active:hover { background: var(--brand-color-soft); color: var(--brand-color); }
+    html.theme-dark .more:hover { background: rgba(255, 255, 255, .1); color: var(--text-color-primary); }
+    html.theme-dark .demo-version { color: var(--text-color-placeholder); }
+    html.theme-dark .demo-version b { color: var(--text-color-secondary); }
+    html.theme-dark .demo-version a { color: var(--brand-color); }
+    #stage button, #preview button, #sessionActions button, .dn-panel button { cursor:pointer }
+    :where(button:not(.sidebar *)) { padding:0; border:0; background:transparent; color:inherit }
+    img { display:block }
+    #sidebar .sidebar-group.is-collapsed #sessionList { display:none }
+    .main-head { flex:none }
+    #sessionActions { position:fixed; z-index:50; margin:0; padding:5px; border:1px solid var(--border); border-radius:10px; background:var(--card); color:var(--ink); box-shadow:var(--shadow) }
+    #sessionActions button { display:block; font-size:13px; padding:7px 14px; border-radius:6px; width:100% }
+    #sessionActions button:hover { background:var(--secondary) }
     .thread { flex: 1; min-height: 0; overflow: auto; padding: 8px 0 12px; }
-    .history-collapsed-tools { display: none; }
-    .stage.history-collapsed .panel-title,
-    .stage.history-collapsed .history-body { display: none; }
-    .stage.history-collapsed .history { border-radius: 12px; }
-    .stage.history-collapsed .history-collapsed-tools {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding-top: 8px;
-    }
-    .strip-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .strip-btn img { width: 14px; height: 14px; }
-    .strip-collapse { background: rgba(9, 11, 14, 0.04); }
-    .strip-plus {
-      margin-top: 20px;
-      background: rgba(9, 11, 14, 0.04);
-      border: 1px solid #e9ebee;
-    }
-    .strip-clock-wrap { position: relative; margin-top: 10px; }
-    .strip-btn:hover { background: rgba(9, 11, 14, 0.04); }
-    .strip-collapse:hover,
-    .strip-plus:hover { background: rgba(9, 11, 14, 0.08); }
-    .strip-clock-wrap:hover .strip-clock,
-    .strip-clock-wrap.is-open .strip-clock,
-    .strip-clock-wrap:focus-within .strip-clock { background: rgba(9, 11, 14, 0.04); }
-    .strip-clock-wrap.is-open::after {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: 100%;
-      width: 20px;
-      height: 220px;
-    }
-    .hist-pop {
-      display: none;
-      position: absolute;
-      z-index: 5;
-      top: 0;
-      left: calc(100% + 14px);
-      width: 260px;
-      padding: 10px;
-      border: 0.5px solid #dcdcdc;
-      border-radius: 12px;
-      background: var(--card);
-      box-shadow: 0 5px 5px -3px rgba(0, 0, 0, 0.1), 0 8px 10px 1px rgba(0, 0, 0, 0.06), 0 3px 14px 2px rgba(0, 0, 0, 0.05);
-    }
-    .strip-clock-wrap.is-open .hist-pop,
-    .strip-clock-wrap:focus-within .hist-pop { display: block; }
-    .stage.history-collapsed .history { z-index: 4; }
-    .stage.history-collapsed:not(.with-doc) {
-      grid-template-columns: 50px 8px 50px 8px minmax(0, 1fr) 8px;
-    }
     .composer {
       position: relative;
       width: min(736px, calc(100% - 40px));
@@ -356,47 +252,11 @@
     .send:disabled { opacity: 0.5; cursor: default; }
     .send img { width: 16px; height: 16px; }
 
-    @media (max-width: 980px) {
-      .pane-resize { display: none !important; }
-      .stage.with-doc,
-      .stage.with-doc.history-collapsed,
-      .stage.doc-max.with-doc,
-      .stage.doc-max.with-doc.history-collapsed {
-        grid-template-columns: 50px 8px 50px 8px minmax(0, 1fr) 8px;
-        grid-template-rows: 8px minmax(240px, 1fr) 8px minmax(280px, .9fr) 8px;
-      }
-      .stage.with-doc:not(.history-collapsed),
-      .stage.doc-max.with-doc:not(.history-collapsed) {
-        grid-template-columns: 50px 8px minmax(168px, 220px) 8px minmax(0, 1fr) 8px;
-      }
-      .stage.with-doc .plan-doc { grid-column: 5; grid-row: 4; }
-      .stage.doc-max.with-doc { grid-template-rows: 8px minmax(0, 1fr) 8px; }
-      .stage.doc-max .plan-doc { grid-row: 2; }
-    }
-    @media (max-width: 860px) {
-      .stage { grid-template-columns: 50px 8px minmax(168px, 220px) 8px minmax(0, 1fr) 8px; }
-    }
-    @media (max-width: 560px) {
-      .chat-head { padding: 0 12px; }
-      .composer, .messages-inner { width: calc(100% - 24px); }
-    }
-    @media (max-height: 680px) {
-      .nav { top: 58px; gap: 12px; }
-      .avatar { bottom: 10px; }
-    }
-
     .messages-inner { width: min(736px, calc(100% - 40px)); margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
     .msg { max-width: 86%; font-size: 14px; line-height: 22px; }
     .msg.user { align-self: flex-end; background: var(--brand-soft); color: var(--ink); border-radius: 8px; padding: 10px 14px; }
     .toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); background: var(--ink); color: var(--card); border-radius: 8px; padding: 8px 12px; font-size: 13px; line-height: 20px; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 20; }
     .toast.show { opacity: 1; }
-    .demo-version { margin-right: 10px; color: var(--muted); font-size: 12px; font-weight: 500; line-height: 20px; white-space: nowrap; }
-    .demo-version b { color: var(--sub); font-weight: 600; }
-    .demo-version a { color: var(--brand); text-decoration: none; margin-left: 8px; }
-    .demo-version a:hover { text-decoration: underline; }
-    .dn-switch { display: inline-flex; margin-right: 8px; padding: 2px; border: 1px solid #e4e8f1; border-radius: 8px; background: #f5f6f8; }
-    .dn-switch button { height: 24px; padding: 0 10px; border: 0; border-radius: 6px; background: transparent; color: var(--sub); font-size: 12px; font-weight: 500; }
-    .dn-switch button[aria-pressed="true"] { background: var(--card); color: var(--ink); box-shadow: 0 1px 2px rgba(0, 0, 0, .06); }
     .dn-switch button:focus-visible, .dn-marker:focus-visible, .dn-num:focus-visible, .dn-tabs button:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
     .dn-markers { position: fixed; inset: 0; z-index: 80; pointer-events: none; }
     .dn-marker { position: fixed; width: 20px; height: 20px; padding: 0; border: 2px solid var(--card); border-radius: 50%; background: var(--brand); color: var(--card); font-size: 11px; font-weight: 600; line-height: 16px; text-align: center; box-shadow: 0 1px 4px rgba(0, 0, 0, .18); pointer-events: auto; cursor: pointer; }
@@ -434,9 +294,6 @@
     .dn-backup textarea { height: 160px; padding: 8px; border: 1px solid #e4e7ec; border-radius: 8px; font: inherit; font-size: 12px; line-height: 18px; resize: vertical; }
     .dn-backup-foot { display: flex; justify-content: flex-end; gap: 8px; }
     .dn-export-hint { padding: 8px 16px 12px; border-top: 1px solid #eef0f3; }
-    .chat-head-tools { display: flex; align-items: center; flex: none; margin-left: auto; }
-    .chat-head-tools .dn-switch button { white-space: nowrap; }
-    .stage.with-doc .chat-head-tools .demo-version { display: none; }
     .think { align-self: flex-start; display: flex; flex-direction: column; gap: 8px; max-width: min(560px, 100%); color: var(--sub); }
     .think-row { display: flex; align-items: center; gap: 8px; border: 0; background: transparent; padding: 0; color: inherit; font-size: 14px; line-height: 22px; text-align: left; }
     .dot-ring { width: 14px; height: 14px; flex: none; border: 1.5px solid #d8dee8; border-top-color: var(--brand); border-radius: 50%; animation: spin .7s linear infinite; }
@@ -580,8 +437,6 @@
     .rt-lead { margin: 0; color: var(--rt-text-1); font-size: 15px; line-height: 24px; }
     .rt-lead b { font-weight: 700; }
     /* Demo 外壳深色：跟 shared/moreai-tokens.css */
-    html.theme-dark .rail { background: var(--bg-color-container); }
-    html.theme-dark .plan-doc { background: var(--card); }
     html.theme-dark .composer { background: var(--bg-color-secondarycontainer); border-color: var(--component-border); box-shadow: none; }
     html.theme-dark .composer input { color: var(--ink); }
     html.theme-dark .msg.user { background: var(--brand-color-soft); }
@@ -596,12 +451,6 @@
     html.theme-dark .qnav-row:hover, html.theme-dark .qnav-row.is-current { color: var(--ink); }
     html.theme-dark .qnav-rail i, html.theme-dark .qnav-dash { background: var(--component-border); }
     html.theme-dark .qnav-rail i.is-current, html.theme-dark .qnav-row.is-current .qnav-dash, html.theme-dark .qnav-row:hover .qnav-dash { background: var(--ink); }
-    html.theme-dark .dn-switch { background: var(--bg-color-secondarycontainer); border-color: var(--component-border); }
-    html.theme-dark .dn-switch button[aria-pressed="true"] { background: var(--bg-color-secondarycontainer); color: var(--ink); box-shadow: none; }
-    html.theme-dark .act-secondary { background: var(--bg-color-secondarycontainer); border-color: var(--component-border); color: var(--ink); }
-    html.theme-dark .rail img, html.theme-dark .icon-btn img, html.theme-dark .strip-btn img, html.theme-dark .hist-fold img, html.theme-dark .new-chat img, html.theme-dark .more img, html.theme-dark .add img, html.theme-dark .doc-chrome img, html.theme-dark .tool img, html.theme-dark .doc-tab img { filter: invert(.86) hue-rotate(180deg); }
-    html.theme-dark .rm-mini, html.theme-dark .rm-big { filter: brightness(.82) contrast(1.05); }
-    .chat-head-tools .theme-switch { margin-right: 8px; }
     .stream-caret { display: inline-block; width: 2px; height: 1em; margin-left: 2px; vertical-align: -2px; background: currentColor; animation: stream-caret 1s steps(1) infinite; }
     @keyframes stream-caret { 50% { opacity: 0; } }
     @media (prefers-reduced-motion: reduce) { .stream-caret { animation: none; } }
@@ -640,107 +489,95 @@
     .toast { background:var(--sub) }
     .dn-status { background:var(--secondary);color:var(--sub) }
     .dn-panel,.dn-body,.dn-title { color:var(--ink) }
-    @media(max-width:1120px){.demo-version {font-size:0}.demo-version a{font-size:12px}}
-    @media(max-width:850px){#stage.stage {display:flex;padding:0}.rail,.history{display:none}.chat{width:100%}.chat-head{padding:0 10px}}
-    @media(max-width:550px){.chat-head h2{font-size:14px}.chat-head-tools .dn-switch button{padding:0 5px}.demo-version{display:none}.result{gap:8px}.result>svg{width:28%}.dn-panel{max-width:94vw}}
+
+    @media(max-width:850px) {
+      .demo-version { font-size:0 }
+      .demo-version a { font-size:12px }
+    }
+    @media(max-width:640px) {
+      .sidebar { display:none }
+      .demo-toolbar { padding:0 8px; gap:4px }
+      .demo-toolbar-actions { gap:5px }
+      .demo-toolbar .dn-switch button,.demo-toolbar .theme-switch button { padding:4px 6px }
+      .demo-version { display:none }
+      .result { gap:8px }
+      .result>svg { width:28% }
+      .dn-panel { max-width:94vw }
+    }
   </style>
 </head>
 <body>
-  <div class="stage" id="stage">
-    <aside class="rail">
-      <div class="mark">产</div>
-      <nav class="nav" aria-label="主导航">
-        <div class="stack loose">
-          <button class="icon-btn on-gray" type="button" aria-label="搜索">
-            <img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjE0IiBoZWlnaHQ9IjE0IiB2aWV3Qm94PSIwIDAgMTQgMTQiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSImIzIzMDsmIzE0NDsmIzE1NjsmIzIzMTsmIzE4MDsmIzE2Mjtfc2VhcmNoIDIiPgo8cGF0aCBpZD0iVmVjdG9yIChTdHJva2UpIiBkPSJNMTAuNSA2LjEyNUMxMC41IDMuNzA4NzcgOC41NDEyMyAxLjc1IDYuMTI1IDEuNzVDMy43MDg3NyAxLjc1IDEuNzUgMy43MDg3NyAxLjc1IDYuMTI1QzEuNzUgOC41NDEyMyAzLjcwODc3IDEwLjUgNi4xMjUgMTAuNUM4LjU0MTIzIDEwLjUgMTAuNSA4LjU0MTIzIDEwLjUgNi4xMjVaTTExLjY2NjcgNi4xMjVDMTEuNjY2NyA5LjE4NTU3IDkuMTg1NTcgMTEuNjY2NyA2LjEyNSAxMS42NjY3QzMuMDY0NDMgMTEuNjY2NyAwLjU4MzMzMyA5LjE4NTU3IDAuNTgzMzMzIDYuMTI1QzAuNTgzMzMzIDMuMDY0NDMgMy4wNjQ0MyAwLjU4MzMzMyA2LjEyNSAwLjU4MzMzM0M5LjE4NTU3IDAuNTgzMzMzIDExLjY2NjcgMy4wNjQ0MyAxMS42NjY3IDYuMTI1WiIgZmlsbD0iIzVFNjA2MyIvPgo8cGF0aCBpZD0iVmVjdG9yIChTdHJva2UpXzIiIGQ9Ik05LjI3NzIgOS4yNzcyM0M5LjUwNSA5LjA0OTQyIDkuODc0MjYgOS4wNDk0MiAxMC4xMDIxIDkuMjc3MjNMMTIuNTc3MiAxMS43NTE4QzEyLjgwNSAxMS45Nzk2IDEyLjgwNSAxMi4zNDk1IDEyLjU3NzIgMTIuNTc3M0MxMi4zNDk0IDEyLjgwNTEgMTEuOTc5NiAxMi44MDUxIDExLjc1MTggMTIuNTc3M0w5LjI3NzIgMTAuMTAyMUM5LjA0OTM5IDkuODc0MjkgOS4wNDkzOSA5LjUwNTAzIDkuMjc3MiA5LjI3NzIzWiIgZmlsbD0iIzVFNjA2MyIvPgo8L2c+Cjwvc3ZnPgo=" width="14" height="14" alt="" />
-          </button>
-          <div class="stack tight">
-            <button class="icon-btn" type="button" aria-label="概述">
-              <img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjE0IiBoZWlnaHQ9IjE0IiB2aWV3Qm94PSIwIDAgMTQgMTQiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSImIzIzMDsmIzE2NjsmIzEzMDsmIzIzMjsmIzE5MTsmIzE3Njtfb3ZlcnZpZXciPgo8cGF0aCBpZD0iVW5pb24iIGQ9Ik01LjI1IDYuNzA4MDFDNS44OTQzMyA2LjcwODAxIDYuNDE2OTkgNy4yMzA2NyA2LjQxNjk5IDcuODc1VjExLjY2N0M2LjQxNjgyIDEyLjMxMTIgNS44OTQyMiAxMi44MzMgNS4yNSAxMi44MzNIMi4zMzMwMUMxLjY4ODkzIDEyLjgzMjggMS4xNjcxNyAxMi4zMTExIDEuMTY2OTkgMTEuNjY3VjcuODc1QzEuMTY2OTkgNy4yMzA3OCAxLjY4ODgzIDYuNzA4MTggMi4zMzMwMSA2LjcwODAxSDUuMjVaTTExLjY2NyA4LjQ1ODAxQzEyLjMxMTIgOC40NTgxOCAxMi44MzMgOC45ODA3OCAxMi44MzMgOS42MjVWMTEuNjY3QzEyLjgzMjggMTIuMzExMSAxMi4zMTExIDEyLjgzMjggMTEuNjY3IDEyLjgzM0g4Ljc1QzguMTA1NzggMTIuODMzIDcuNTgzMTggMTIuMzExMiA3LjU4MzAxIDExLjY2N1Y5LjYyNUM3LjU4MzAxIDguOTgwNjcgOC4xMDU2NyA4LjQ1ODAxIDguNzUgOC40NTgwMUgxMS42NjdaTTIuMzMzMDEgMTEuNjY3SDUuMjVWNy44NzVIMi4zMzMwMVYxMS42NjdaTTguNzUgMTEuNjY3SDExLjY2N1Y5LjYyNUg4Ljc1VjExLjY2N1pNMTEuNjY3IDEuMTY2OTlDMTIuMzExMSAxLjE2NzE3IDEyLjgzMjggMS42ODg5MyAxMi44MzMgMi4zMzMwMVY2LjEyNUMxMi44MzMgNi43NjkyMiAxMi4zMTEyIDcuMjkxODIgMTEuNjY3IDcuMjkxOTlIOC43NUM4LjEwNTY3IDcuMjkxOTkgNy41ODMwMSA2Ljc2OTMzIDcuNTgzMDEgNi4xMjVWMi4zMzMwMUM3LjU4MzE4IDEuNjg4ODMgOC4xMDU3OCAxLjE2Njk5IDguNzUgMS4xNjY5OUgxMS42NjdaTTguNzUgNi4xMjVIMTEuNjY3VjIuMzMzMDFIOC43NVY2LjEyNVpNNS4yNSAxLjE2Njk5QzUuODk0MjIgMS4xNjY5OSA2LjQxNjgyIDEuNjg4ODMgNi40MTY5OSAyLjMzMzAxVjQuMzc1QzYuNDE2OTkgNS4wMTkzMyA1Ljg5NDMzIDUuNTQxOTkgNS4yNSA1LjU0MTk5SDIuMzMzMDFDMS42ODg4MyA1LjU0MTgyIDEuMTY2OTkgNS4wMTkyMiAxLjE2Njk5IDQuMzc1VjIuMzMzMDFDMS4xNjcxNyAxLjY4ODkzIDEuNjg4OTMgMS4xNjcxNyAyLjMzMzAxIDEuMTY2OTlINS4yNVpNMi4zMzMwMSA0LjM3NUg1LjI1VjIuMzMzMDFIMi4zMzMwMVY0LjM3NVoiIGZpbGw9IiM1RTYwNjMiLz4KPC9nPgo8L3N2Zz4K" width="14" height="14" alt="" />
-            </button>
-            <button class="icon-btn" type="button" aria-label="AI助手">
-              <img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjE0IiBoZWlnaHQ9IjE0IiB2aWV3Qm94PSIwIDAgMTQgMTQiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJBSSYjMjI5OyYjMTM4OyYjMTY5OyYjMjMwOyYjMTM3OyYjMTM5OyI+CjxwYXRoIGlkPSJVbmlvbiIgZD0iTTcgMi4wNDE2OEM3LjMyMjE3IDIuMDQxNjggNy41ODMzMyAyLjMwMjg1IDcuNTgzMzMgMi42MjUwMUM3LjU4MzMyIDIuOTQ3MTYgNy4zMjIxNiAzLjIwODM0IDcgMy4yMDgzNEgxLjc1VjExLjY2NjdIMTIuMjVWNi44MzU5NEMxMi4yNSA2LjUxMzc4IDEyLjUxMTIgNi4yNTI2MSAxMi44MzMzIDYuMjUyNjFDMTMuMTU1NSA2LjI1MjYxIDEzLjQxNjcgNi41MTM3OCAxMy40MTY3IDYuODM1OTRWMTEuNjY2N0MxMy40MTY3IDEyLjMxMSAxMi44OTQzIDEyLjgzMzMgMTIuMjUgMTIuODMzM0gxLjc1QzEuMTA1NjggMTIuODMzMyAwLjU4MzM0OCAxMi4zMTEgMC41ODMzMzMgMTEuNjY2N1YzLjIwODM0QzAuNTgzMzMzIDIuNTY0MDEgMS4xMDU2NyAyLjA0MTY4IDEuNzUgMi4wNDE2OEg3Wk04Ljk5MTU0IDYuMDA0MjRDOS4yMTkzMyA1Ljc3NjQ3IDkuNTg4NjEgNS43NzY0NyA5LjgxNjQxIDYuMDA0MjRDMTAuMDQ0MiA2LjIzMjA0IDEwLjA0NDIgNi42MDEzIDkuODE2NDEgNi44MjkxMUw4Ljk5MTU0IDcuNjUzOThMOS44MTY0MSA4LjQ3ODg1QzEwLjA0NDIgOC43MDY2NSAxMC4wNDQyIDkuMDc2NDggOS44MTY0MSA5LjMwNDI4QzkuNTg4NjMgOS41MzE5MyA5LjIxOTMxIDkuNTMxOTMgOC45OTE1NCA5LjMwNDI4TDcuNzU0MjMgOC4wNjY0MUM3LjUyNjQ2IDcuODM4NiA3LjUyNjQ0IDcuNDY5MzQgNy43NTQyMyA3LjI0MTU0TDguOTkxNTQgNi4wMDQyNFpNNC42NjY2NyA1LjgzMzM0QzQuOTg4ODMgNS44MzMzNCA1LjI1IDYuMDk0NTEgNS4yNSA2LjQxNjY3VjguNzVDNS4yNDk5OSA5LjA3MjE2IDQuOTg4ODIgOS4zMzMzNCA0LjY2NjY3IDkuMzMzMzRDNC4zNDQ1MSA5LjMzMzM0IDQuMDgzMzUgOS4wNzIxNiA0LjA4MzMzIDguNzVWNi40MTY2N0M0LjA4MzMzIDYuMDk0NTEgNC4zNDQ1IDUuODMzMzQgNC42NjY2NyA1LjgzMzM0Wk0xMC45ODg4IDAuNzkwNzAzQzExLjA2MTMgMC41MTQyNTYgMTEuNDU1OCAwLjUxNDIzOCAxMS41MjgyIDAuNzkwNzAzVjAuNzkxODQyQzExLjY2OTggMS4zMzQ2NyAxMS45MDgyIDEuNzcwNTQgMTIuMjQzNyAyLjEwNzE5QzEyLjU3ODEgMi40NDE2IDEzLjAxNTEgMi42ODA1MyAxMy41NTkxIDIuODIyMTFDMTMuODM1NiAyLjg5NDU4IDEzLjgzNTYgMy4yODkxMiAxMy41NTkxIDMuMzYxNThDMTMuMDE1MiAzLjUwMzE3IDEyLjU3ODEgMy43NDE1NyAxMi4yNDM3IDQuMDc3MDhDMTEuOTA5MyA0LjQxMTQ3IDExLjY2OTggNC44NDg1IDExLjUyODIgNS4zOTI0MkMxMS40NTU4IDUuNjY4OSAxMS4wNjEyIDUuNjY4OSAxMC45ODg4IDUuMzkyNDJDMTAuODQ3MiA0Ljg0ODQ2IDEwLjYwODIgNC40MTE0OSAxMC4yNzI3IDQuMDc3MDhDOS45MzgyOCAzLjc0MjY5IDkuNTAxMzIgMy41MDMxNSA4Ljk1NzM2IDMuMzYxNThDOC42ODA5IDMuMjg5MTIgOC42ODA5NCAyLjg5NDYyIDguOTU3MzYgMi44MjIxMUM5LjUwMTM4IDIuNjgwNTMgOS45MzgyNiAyLjQ0MTYgMTAuMjcyNyAyLjEwNjA1QzEwLjYwNzIgMS43NzE2MSAxMC44NDcyIDEuMzM0NzMgMTAuOTg4OCAwLjc5MDcwM1oiIGZpbGw9IiM1RTYwNjMiLz4KPC9nPgo8L3N2Zz4K" width="14" height="14" alt="" />
-            </button>
-            <button class="icon-btn" type="button" aria-label="任务列表">
-              <img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjE0IiBoZWlnaHQ9IjE0IiB2aWV3Qm94PSIwIDAgMTQgMTQiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSImIzIyODsmIzE4NzsmIzE4NzsmIzIyOTsmIzEzODsmIzE2MTsmIzIyOTsmIzEzNjsmIzE1MTsmIzIzMjsmIzE2MTsmIzE2ODtfdGFzayBsaXN0Ij4KPHBhdGggaWQ9IlZlY3RvciAoU3Ryb2tlKSIgZD0iTTMuNjcwOSAxLjYyOTIzQzMuODk4NyAxLjQwMTQzIDQuMjY3OTYgMS40MDE0MyA0LjQ5NTc3IDEuNjI5MjNDNC43MjM1NyAxLjg1NzA0IDQuNzIzNTcgMi4yMjYzIDQuNDk1NzcgMi40NTQxTDIuNzQ1NzcgNC4yMDQxQzIuNTE3OTYgNC40MzE5MSAyLjE0ODcgNC40MzE5MSAxLjkyMDkgNC4yMDQxTDEuMDQ1OSAzLjMyOTFDMC44MTgwOTMgMy4xMDEzIDAuODE4MDkzIDIuNzMyMDQgMS4wNDU5IDIuNTA0MjNDMS4yNzM3IDIuMjc2NDMgMS42NDI5NiAyLjI3NjQzIDEuODcwNzcgMi41MDQyM0wyLjMzMzMzIDIuOTY2OEwzLjY3MDkgMS42MjkyM1oiIGZpbGw9IiM1RTYwNjMiLz4KPHBhdGggaWQ9IlZlY3RvciAoU3Ryb2tlKV8yIiBkPSJNMy42NzA5IDUuNzEyNTdDMy44OTg3IDUuNDg0NzYgNC4yNjc5NiA1LjQ4NDc2IDQuNDk1NzcgNS43MTI1N0M0LjcyMzU3IDUuOTQwMzcgNC43MjM1NyA2LjMwOTYzIDQuNDk1NzcgNi41Mzc0NEwyLjc0NTc3IDguMjg3NDRDMi41MTc5NiA4LjUxNTI0IDIuMTQ4NyA4LjUxNTI0IDEuOTIwOSA4LjI4NzQ0TDEuMDQ1OSA3LjQxMjQzQzAuODE4MDkzIDcuMTg0NjMgMC44MTgwOTMgNi44MTUzNyAxLjA0NTkgNi41ODc1N0MxLjI3MzcgNi4zNTk3NiAxLjY0Mjk2IDYuMzU5NzYgMS44NzA3NyA2LjU4NzU3TDIuMzMzMzMgNy4wNTAxM0wzLjY3MDkgNS43MTI1N1oiIGZpbGw9IiM1RTYwNjMiLz4KPHBhdGggaWQ9IlZlY3RvciAoU3Ryb2tlKV8zIiBkPSJNMy42NzA5IDkuNzk1OUMzLjg5ODcgOS41NjgwOSA0LjI2Nzk2IDkuNTY4MDkgNC40OTU3NyA5Ljc5NTlDNC43MjM1NyAxMC4wMjM3IDQuNzIzNTcgMTAuMzkzIDQuNDk1NzcgMTAuNjIwOEwyLjc0NTc3IDEyLjM3MDhDMi41MTc5NiAxMi41OTg2IDIuMTQ4NyAxMi41OTg2IDEuOTIwOSAxMi4zNzA4TDEuMDQ1OSAxMS40OTU4QzAuODE4MDkzIDExLjI2OCAwLjgxODA5MyAxMC44OTg3IDEuMDQ1OSAxMC42NzA5QzEuMjczNyAxMC40NDMxIDEuNjQyOTYgMTAuNDQzMSAxLjg3MDc3IDEwLjY3MDlMMi4zMzMzMyAxMS4xMzM1TDMuNjcwOSA5Ljc5NTlaIiBmaWxsPSIjNUU2MDYzIi8+CjxwYXRoIGlkPSJWZWN0b3IgKFN0cm9rZSlfNCIgZD0iTTEyLjU0MTcgNi40MTY2N0MxMi44NjM4IDYuNDE2NjcgMTMuMTI1IDYuNjc3ODMgMTMuMTI1IDdDMTMuMTI1IDcuMzIyMTcgMTIuODYzOCA3LjU4MzMzIDEyLjU0MTcgNy41ODMzM0g2LjEyNUM1LjgwMjgzIDcuNTgzMzMgNS41NDE2NyA3LjMyMjE3IDUuNTQxNjcgN0M1LjU0MTY3IDYuNjc3ODMgNS44MDI4MyA2LjQxNjY3IDYuMTI1IDYuNDE2NjdIMTIuNTQxN1oiIGZpbGw9IiM1RTYwNjMiLz4KPHBhdGggaWQ9IlZlY3RvciAoU3Ryb2tlKV81IiBkPSJNMTIuNTQxNyAxMC41QzEyLjg2MzggMTAuNSAxMy4xMjUgMTAuNzYxMiAxMy4xMjUgMTEuMDgzM0MxMy4xMjUgMTEuNDA1NSAxMi44NjM4IDExLjY2NjcgMTIuNTQxNyAxMS42NjY3SDYuMTI1QzUuODAyODMgMTEuNjY2NyA1LjU0MTY3IDExLjQwNTUgNS41NDE2NyAxMS4wODMzQzUuNTQxNjcgMTAuNzYxMiA1LjgwMjgzIDEwLjUgNi4xMjUgMTAuNUgxMi41NDE3WiIgZmlsbD0iIzVFNjA2MyIvPgo8cGF0aCBpZD0iVmVjdG9yIChTdHJva2UpXzYiIGQ9Ik0xMi41NDE3IDIuMzMzMzNDMTIuODYzOCAyLjMzMzMzIDEzLjEyNSAyLjU5NDUgMTMuMTI1IDIuOTE2NjdDMTMuMTI1IDMuMjM4ODMgMTIuODYzOCAzLjUgMTIuNTQxNyAzLjVINi4xMjVDNS44MDI4MyAzLjUgNS41NDE2NyAzLjIzODgzIDUuNTQxNjcgMi45MTY2N0M1LjU0MTY3IDIuNTk0NSA1LjgwMjgzIDIuMzMzMzMgNi4xMjUgMi4zMzMzM0gxMi41NDE3WiIgZmlsbD0iIzVFNjA2MyIvPgo8L2c+Cjwvc3ZnPgo=" width="14" height="14" alt="" />
-            </button>
-            <button class="icon-btn" type="button" aria-label="图层">
-              <img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjE0IiBoZWlnaHQ9IjE0IiB2aWV3Qm94PSIwIDAgMTQgMTQiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJGcmFtZSI+CjxwYXRoIGlkPSJVbmlvbiIgZD0iTTEwLjUgMS4xNjY5OUMxMC44MjE5IDEuMTY3MTcgMTEuMDgyOCAxLjQyODA5IDExLjA4MyAxLjc1VjUuODMzMDFIMTIuODMzQzEzLjE1NTEgNS44MzMwMSAxMy40MTU4IDYuMDk0IDEzLjQxNiA2LjQxNjAyVjExLjA4M0MxMy40MTYgMTEuNDA1MiAxMy4xNTUyIDExLjY2NiAxMi44MzMgMTEuNjY2SDExLjYxNjJMMTAuOTEyMSAxMi4zNzAxQzEwLjY4NDMgMTIuNTk3OSAxMC4zMTQ3IDEyLjU5NzkgMTAuMDg2OSAxMi4zNzAxTDkuMzgyODEgMTEuNjY2SDYuNDE2MDJDNi4wOTQgMTEuNjY1OCA1LjgzMzAxIDExLjQwNTEgNS44MzMwMSAxMS4wODNWOS4zMzM5OEg1LjE5OTIyTDQuMjA0MSAxMC4zMjkxQzMuOTc2MyAxMC41NTY5IDMuNjA2NzEgMTAuNTU2OSAzLjM3ODkxIDEwLjMyOTFMMi4zODI4MSA5LjMzMzk4SDEuMTY2MDJDMC44NDM5OTkgOS4zMzM4MSAwLjU4MzAwOCA5LjA3MjA2IDAuNTgzMDA4IDguNzVWMS43NUMwLjU4MzE4NCAxLjQyODA5IDAuODQ0MTA4IDEuMTY3MTcgMS4xNjYwMiAxLjE2Njk5SDEwLjVaTTExLjA4MyA4Ljc1QzExLjA4MyA4Ljc5MDM2IDExLjA3OTEgOC44MzAxMiAxMS4wNzEzIDguODY4MTZDMTEuMDYzNSA4LjkwNjA4IDExLjA1MTkgOC45NDI3IDExLjAzNzEgOC45Nzc1NEMxMC45NDg2IDkuMTg2NzMgMTAuNzQxNCA5LjMzMzg1IDEwLjUgOS4zMzM5OEg3VjEwLjVIOS42MjVDOS43Nzk1OSAxMC41MDAxIDkuOTI3NzkgMTAuNTYxNiAxMC4wMzcxIDEwLjY3MDlMMTAuNSAxMS4xMzI4TDEwLjk2MTkgMTAuNjcwOUwxMS4wMDQ5IDEwLjYzMThDMTEuMTA4NyAxMC41NDY4IDExLjIzOTYgMTAuNSAxMS4zNzUgMTAuNUgxMi4yNVY3SDExLjA4M1Y4Ljc1Wk0xLjc1IDguMTY2OTlIMi42MjVDMi43Nzk1OSA4LjE2NzA4IDIuOTI3NzkgOC4yMjg1NyAzLjAzNzExIDguMzM3ODlMMy43OTEwMiA5LjA5MThMNC41NDU5IDguMzM3ODlMNC41ODc4OSA4LjI5ODgzQzQuNjkxNyA4LjIxMzc2IDQuODIyNjIgOC4xNjY5OSA0Ljk1ODAxIDguMTY2OTlINi40MDYyNUM2LjQwOTUgOC4xNjY5NCA2LjQxMjc1IDguMTY2MDIgNi40MTYwMiA4LjE2NjAySDkuOTE2MDJWMi4zMzM5OEgxLjc1VjguMTY2OTlaTTMuNzkxOTkgNC42NjY5OUM0LjExNDA1IDQuNjY2OTkgNC4zNzQ4MiA0LjkyNzk4IDQuMzc1IDUuMjVDNC4zNzUgNS41NzIxNyA0LjExNDE2IDUuODMzOTggMy43OTE5OSA1LjgzMzk4SDMuNUMzLjE3Nzk4IDUuODMzODEgMi45MTY5OSA1LjU3MjA2IDIuOTE2OTkgNS4yNUMyLjkxNzE3IDQuOTI4MDkgMy4xNzgwOSA0LjY2NzE3IDMuNSA0LjY2Njk5SDMuNzkxOTlaTTUuODMzMDEgNC42NjY5OUM2LjE1NTA3IDQuNjY2OTkgNi40MTU4NCA0LjkyNzk4IDYuNDE2MDIgNS4yNUM2LjQxNjAyIDUuNTcyMTcgNi4xNTUxNyA1LjgzMzk4IDUuODMzMDEgNS44MzM5OEg1LjU0MTAyQzUuMjE5IDUuODMzODEgNC45NTgwMSA1LjU3MjA2IDQuOTU4MDEgNS4yNUM0Ljk1ODE4IDQuOTI4MDkgNS4yMTkxMSA0LjY2NzE3IDUuNTQxMDIgNC42NjY5OUg1LjgzMzAxWk03Ljg3NSA0LjY2Njk5QzguMTk3MTcgNC42NjY5OSA4LjQ1ODAxIDQuOTI3ODMgOC40NTgwMSA1LjI1QzguNDU4MDEgNS41NzIxNyA4LjE5NzE3IDUuODMzMDEgNy44NzUgNS44MzMwMUg3LjU4MzAxQzcuMjYwOTkgNS44MzI4MyA3IDUuNTcyMDYgNyA1LjI1QzcgNC45Mjc5NCA3LjI2MDk5IDQuNjY3MTcgNy41ODMwMSA0LjY2Njk5SDcuODc1WiIgZmlsbD0iIzZENkY3MiIvPgo8L2c+Cjwvc3ZnPgo=" width="14" height="14" alt="" />
-            </button>
-            <button class="icon-btn" type="button" aria-label="人群">
-              <img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjE0IiBoZWlnaHQ9IjE0IiB2aWV3Qm94PSIwIDAgMTQgMTQiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSImIzIyODsmIzE4NjsmIzE4NjsmIzIzMTsmIzE5MDsmIzE2NDtfcGVvcGxlcyI+CjxwYXRoIGlkPSJWZWN0b3IiIGQ9Ik01LjU0MTY3IDUuODMzMzNDNi42NjkyNSA1LjgzMzMzIDcuNTgzMzMgNC45MTkyNSA3LjU4MzMzIDMuNzkxNjdDNy41ODMzMyAyLjY2NDA5IDYuNjY5MjUgMS43NSA1LjU0MTY3IDEuNzVDNC40MTQwOCAxLjc1IDMuNSAyLjY2NDA5IDMuNSAzLjc5MTY3QzMuNSA0LjkxOTI1IDQuNDE0MDggNS44MzMzMyA1LjU0MTY3IDUuODMzMzNaIiBzdHJva2Utd2lkdGg9IjEuMTY2NjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlPSIjNjQ2QTczIi8+CjxwYXRoIGlkPSJWZWN0b3JfMiIgZD0iTTkuNTEwNzQgMi4wNDE1QzEwLjEwMzYgMi4zOTg3NyAxMC41MDAyIDMuMDQ4ODMgMTAuNTAwMiAzLjc5MTVDMTAuNTAwMiA0LjUzNDE3IDEwLjEwMzYgNS4xODQyNCA5LjUxMDc0IDUuNTQxNSIgc3Ryb2tlLXdpZHRoPSIxLjE2NjY3IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZT0iIzY0NkE3MyIvPgo8cGF0aCBpZD0iVmVjdG9yXzMiIGQ9Ik0xLjE2Njk5IDExLjg5OThWMTIuMjQ5OEg5LjkxNjk5VjExLjg5OThDOS45MTY5OSAxMC41OTMxIDkuOTE2OTkgOS45Mzk2NiA5LjY2MjY5IDkuNDQwNTNDOS40Mzg5OCA5LjAwMTQ5IDkuMDgyMDEgOC42NDQ1MiA4LjY0Mjk2IDguNDIwODFDOC4xNDM4MyA4LjE2NjUgNy40OTA0NCA4LjE2NjUgNi4xODM2NiA4LjE2NjVINC45MDAzM0MzLjU5MzU0IDguMTY2NSAyLjk0MDE1IDguMTY2NSAyLjQ0MTAyIDguNDIwODFDMi4wMDE5NyA4LjY0NDUyIDEuNjQ1MDEgOS4wMDE0OSAxLjQyMTMxIDkuNDQwNTNDMS4xNjY5OSA5LjkzOTY2IDEuMTY2OTkgMTAuNTkzMSAxLjE2Njk5IDExLjg5OThaIiBzdHJva2Utd2lkdGg9IjEuMTY2NjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlPSIjNjQ2QTczIi8+CjxwYXRoIGlkPSJWZWN0b3JfNCIgZD0iTTEyLjgzMjYgMTIuMjQ5OVYxMS44OTk5QzEyLjgzMjYgMTAuNTkzMSAxMi44MzI2IDkuOTM5NzIgMTIuNTc4MyA5LjQ0MDU5QzEyLjM1NDYgOS4wMDE1NSAxMS45OTc2IDguNjQ0NjEgMTEuNTU4NiA4LjQyMDkiIHN0cm9rZS13aWR0aD0iMS4xNjY2NyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2U9IiM2NDZBNzMiLz4KPC9nPgo8L3N2Zz4K" width="14" height="14" alt="" />
-            </button>
-          </div>
-        </div>
-        <div class="stack tight">
-          <button class="icon-btn on-blue" type="button" aria-label="文件">
-            <img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjE0IiBoZWlnaHQ9IjE0IiB2aWV3Qm94PSIwIDAgMTQgMTQiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSImIzIzMDsmIzE1MDsmIzEzNTsmIzIyODsmIzE4NzsmIzE4MjtfZmlsZSI+CjxwYXRoIGlkPSJWZWN0b3IiIGQ9Ik0yLjMzMzAxIDEuNzQ5ODRDMi4zMzMwMSAxLjQyNzY3IDIuNTk0MTcgMS4xNjY1IDIuOTE2MzQgMS4xNjY1SDguNzQ5NjdMMTEuNjY2MyA0LjA4MzE3VjEyLjI0OThDMTEuNjY2MyAxMi41NzIgMTEuNDA1MiAxMi44MzMyIDExLjA4MyAxMi44MzMySDIuOTE2MzRDMi41OTQxNyAxMi44MzMyIDIuMzMzMDEgMTIuNTcyIDIuMzMzMDEgMTIuMjQ5OFYxLjc0OTg0WiIgc3Ryb2tlLXdpZHRoPSIxLjE2NjY3IiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2U9IiMwQTU5RjciLz4KPHBhdGggaWQ9IlZlY3Rvcl8yIiBkPSJNNC42NjY5OSA1LjgzMzVIOS4zMzM2NiIgc3Ryb2tlLXdpZHRoPSIxLjE2NjY3IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZT0iIzBBNTlGNyIvPgo8cGF0aCBpZD0iVmVjdG9yXzMiIGQ9Ik00LjY2Njk5IDguMTY2NUg5LjMzMzY2IiBzdHJva2Utd2lkdGg9IjEuMTY2NjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlPSIjMEE1OUY3Ii8+CjwvZz4KPC9zdmc+Cg==" width="14" height="14" alt="" />
-          </button>
-          <button class="icon-btn" type="button" aria-label="文件夹">
-            <img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjE0IiBoZWlnaHQ9IjE0IiB2aWV3Qm94PSIwIDAgMTQgMTQiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSImIzIzMDsmIzE1MDsmIzEzNTsmIzIyODsmIzE4NzsmIzE4MjsmIzIyOTsmIzE2NDsmIzE4NTtfc2VvLWZvbGRlciAoMSkgMSI+CjxwYXRoIGlkPSJWZWN0b3IiIGQ9Ik0xLjQ1ODAxIDIuMzMzMzNDMS40NTgwMSAyLjAxMTE3IDEuNzE5MTcgMS43NSAyLjA0MTM0IDEuNzVINS41NDEzNEw2Ljk5OTY3IDMuNUgxMS45NThDMTIuMjgwMiAzLjUgMTIuNTQxMyAzLjc2MTE2IDEyLjU0MTMgNC4wODMzM1YxMS42NjY3QzEyLjU0MTMgMTEuOTg4OCAxMi4yODAyIDEyLjI1IDExLjk1OCAxMi4yNUgyLjA0MTM0QzEuNzE5MTcgMTIuMjUgMS40NTgwMSAxMS45ODg4IDEuNDU4MDEgMTEuNjY2N1YyLjMzMzMzWiIgc3Ryb2tlLXdpZHRoPSIxLjE2NjY3IiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2U9IiM1RTYwNjMiLz4KPHBhdGggaWQ9IlZlY3Rvcl8yIiBkPSJNNC4wODMwMSA2LjQxNjVMNS41NDEzNCA3Ljg3NDg0TDQuMDgzMDEgOS4zMzMxNyIgc3Ryb2tlLXdpZHRoPSIxLjE2NjY3IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZT0iIzVFNjA2MyIvPgo8cGF0aCBpZD0iVmVjdG9yXzMiIGQ9Ik03LjU4MzAxIDkuMzMzNUg5LjkxNjM0IiBzdHJva2Utd2lkdGg9IjEuMTY2NjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlPSIjNUU2MDYzIi8+CjwvZz4KPC9zdmc+Cg==" width="14" height="14" alt="" />
-          </button>
-          <button class="icon-btn" type="button" aria-label="AI助手">
-            <img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjE0IiBoZWlnaHQ9IjE0IiB2aWV3Qm94PSIwIDAgMTQgMTQiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJBSSYjMjI5OyYjMTM4OyYjMTY5OyYjMjMwOyYjMTM3OyYjMTM5OyI+CjxwYXRoIGlkPSJVbmlvbiIgZD0iTTcgMi4wNDE2OEM3LjMyMjE3IDIuMDQxNjggNy41ODMzMyAyLjMwMjg1IDcuNTgzMzMgMi42MjUwMUM3LjU4MzMyIDIuOTQ3MTYgNy4zMjIxNiAzLjIwODM0IDcgMy4yMDgzNEgxLjc1VjExLjY2NjdIMTIuMjVWNi44MzU5NEMxMi4yNSA2LjUxMzc4IDEyLjUxMTIgNi4yNTI2MSAxMi44MzMzIDYuMjUyNjFDMTMuMTU1NSA2LjI1MjYxIDEzLjQxNjcgNi41MTM3OCAxMy40MTY3IDYuODM1OTRWMTEuNjY2N0MxMy40MTY3IDEyLjMxMSAxMi44OTQzIDEyLjgzMzMgMTIuMjUgMTIuODMzM0gxLjc1QzEuMTA1NjggMTIuODMzMyAwLjU4MzM0OCAxMi4zMTEgMC41ODMzMzMgMTEuNjY2N1YzLjIwODM0QzAuNTgzMzMzIDIuNTY0MDEgMS4xMDU2NyAyLjA0MTY4IDEuNzUgMi4wNDE2OEg3Wk04Ljk5MTU0IDYuMDA0MjRDOS4yMTkzMyA1Ljc3NjQ3IDkuNTg4NjEgNS43NzY0NyA5LjgxNjQxIDYuMDA0MjRDMTAuMDQ0MiA2LjIzMjA0IDEwLjA0NDIgNi42MDEzIDkuODE2NDEgNi44MjkxMUw4Ljk5MTU0IDcuNjUzOThMOS44MTY0MSA4LjQ3ODg1QzEwLjA0NDIgOC43MDY2NSAxMC4wNDQyIDkuMDc2NDggOS44MTY0MSA5LjMwNDI4QzkuNTg4NjMgOS41MzE5MyA5LjIxOTMxIDkuNTMxOTMgOC45OTE1NCA5LjMwNDI4TDcuNzU0MjMgOC4wNjY0MUM3LjUyNjQ2IDcuODM4NiA3LjUyNjQ0IDcuNDY5MzQgNy43NTQyMyA3LjI0MTU0TDguOTkxNTQgNi4wMDQyNFpNNC42NjY2NyA1LjgzMzM0QzQuOTg4ODMgNS44MzMzNCA1LjI1IDYuMDk0NTEgNS4yNSA2LjQxNjY3VjguNzVDNS4yNDk5OSA5LjA3MjE2IDQuOTg4ODIgOS4zMzMzNCA0LjY2NjY3IDkuMzMzMzRDNC4zNDQ1MSA5LjMzMzM0IDQuMDgzMzUgOS4wNzIxNiA0LjA4MzMzIDguNzVWNi40MTY2N0M0LjA4MzMzIDYuMDk0NTEgNC4zNDQ1IDUuODMzMzQgNC42NjY2NyA1LjgzMzM0Wk0xMC45ODg4IDAuNzkwNzAzQzExLjA2MTMgMC41MTQyNTYgMTEuNDU1OCAwLjUxNDIzOCAxMS41MjgyIDAuNzkwNzAzVjAuNzkxODQyQzExLjY2OTggMS4zMzQ2NyAxMS45MDgyIDEuNzcwNTQgMTIuMjQzNyAyLjEwNzE5QzEyLjU3ODEgMi40NDE2IDEzLjAxNTEgMi42ODA1MyAxMy41NTkxIDIuODIyMTFDMTMuODM1NiAyLjg5NDU4IDEzLjgzNTYgMy4yODkxMiAxMy41NTkxIDMuMzYxNThDMTMuMDE1MiAzLjUwMzE3IDEyLjU3ODEgMy43NDE1NyAxMi4yNDM3IDQuMDc3MDhDMTEuOTA5MyA0LjQxMTQ3IDExLjY2OTggNC44NDg1IDExLjUyODIgNS4zOTI0MkMxMS40NTU4IDUuNjY4OSAxMS4wNjEyIDUuNjY4OSAxMC45ODg4IDUuMzkyNDJDMTAuODQ3MiA0Ljg0ODQ2IDEwLjYwODIgNC40MTE0OSAxMC4yNzI3IDQuMDc3MDhDOS45MzgyOCAzLjc0MjY5IDkuNTAxMzIgMy41MDMxNSA4Ljk1NzM2IDMuMzYxNThDOC42ODA5IDMuMjg5MTIgOC42ODA5NCAyLjg5NDYyIDguOTU3MzYgMi44MjIxMUM5LjUwMTM4IDIuNjgwNTMgOS45MzgyNiAyLjQ0MTYgMTAuMjcyNyAyLjEwNjA1QzEwLjYwNzIgMS43NzE2MSAxMC44NDcyIDEuMzM0NzMgMTAuOTg4OCAwLjc5MDcwM1oiIGZpbGw9IiM1RTYwNjMiLz4KPC9nPgo8L3N2Zz4K" width="14" height="14" alt="" />
-          </button>
-        </div>
-        <button class="icon-btn" type="button" aria-label="时间">
-          <img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjE0IiBoZWlnaHQ9IjE0IiB2aWV3Qm94PSIwIDAgMTQgMTQiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSImIzIzMDsmIzE1MTsmIzE4MjsmIzIzMzsmIzE1MTsmIzE4MDtfdGltZSAoMSkgMiIgY2xpcC1wYXRoPSJ1cmwoI2NsaXAwXzBfMTYzKSI+CjxwYXRoIGlkPSJWZXJ0aWNhbCBjb250YWluZXIiIGQ9Ik03IDAuNTgzMDA4QzEwLjU0MzYgMC41ODMxODQgMTMuNDE1OSAzLjQ1NjM1IDEzLjQxNiA3QzEzLjQxNiAxMC41NDM3IDEwLjU0MzcgMTMuNDE2OCA3IDEzLjQxN0MzLjQ1NjE3IDEzLjQxNyAwLjU4MzAwOCAxMC41NDM4IDAuNTgzMDA4IDdDMC41ODMwOTYgMy40NTYyNSAzLjQ1NjIzIDAuNTgzMDA4IDcgMC41ODMwMDhaTTcgMS43NUM0LjEwMDU2IDEuNzUgMS43NTAwOSA0LjEwMDU4IDEuNzUgN0MxLjc1IDkuODk5NSA0LjEwMDUgMTIuMjUgNyAxMi4yNUM5Ljg5OTM1IDEyLjI0OTggMTIuMjUgOS44OTkzOSAxMi4yNSA3QzEyLjI0OTkgNC4xMDA2OSA5Ljg5OTI5IDEuNzUwMTggNyAxLjc1Wk03LjAwMjkzIDIuOTE2OTlDNy4zMjQ5NiAyLjkxNzE2IDcuNTg1OTQgMy4xNzc5NCA3LjU4NTk0IDMuNVY2LjQxODk1SDEwLjVDMTAuODIyMiA2LjQxODk1IDExLjA4MyA2LjY4MDc2IDExLjA4MyA3LjAwMjkzQzExLjA4MjcgNy4zMjQ4NSAxMC44MjIgNy41ODU5NCAxMC41IDcuNTg1OTRINy4wMDE5NUM2Ljg0NzQzIDcuNTg1ODUgNi42OTkxNSA3LjUyNDI3IDYuNTg5ODQgNy40MTUwNEM2LjQ4MDQ3IDcuMzA1NjMgNi40MTg5MyA3LjE1NjY1IDYuNDE4OTUgNy4wMDE5NUw2LjQxOTkyIDMuNUM2LjQxOTk1IDMuMTc3ODMgNi42ODA3NiAyLjkxNjk2IDcuMDAyOTMgMi45MTY5OVoiIGZpbGw9IiM1RTYwNjMiLz4KPC9nPgo8ZGVmcz4KPGNsaXBQYXRoIGlkPSJjbGlwMF8wXzE2MyI+CjxyZWN0IHdpZHRoPSIxNCIgaGVpZ2h0PSIxNCIgZmlsbD0id2hpdGUiLz4KPC9jbGlwUGF0aD4KPC9kZWZzPgo8L3N2Zz4K" width="14" height="14" alt="" />
+  <header class="demo-toolbar" aria-label="演示工具栏">
+    <div class="demo-toolbar-title">重新生成</div>
+    <div class="demo-toolbar-actions">
+      <span class="demo-version" id="demoVersion" title="以仓库 version.json 为准">版本读取中…</span>
+      <div class="theme-switch" id="themeSwitch" role="group" aria-label="浅色深色"><button type="button" data-theme-mode="light" aria-pressed="true">浅色</button><button type="button" data-theme-mode="dark" aria-pressed="false">深色</button></div>
+      <div class="dn-switch" id="dnSwitch" role="group" aria-label="预览或说明模式"><button type="button" data-dn-mode="preview" aria-pressed="true">预览</button><button type="button" data-dn-mode="notes" aria-pressed="false">说明</button></div>
+    </div>
+  </header>
+  <div class="app">
+    <aside class="sidebar" id="sidebar" aria-label="主导航">
+      <div class="org">
+        <span class="org-mark" aria-hidden="true">魔</span>
+        <span class="org-name">魔叮智能</span>
+        <button class="icon-btn" id="collapse" type="button" data-tip="收起导航" aria-label="收起导航">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h16"/></svg>
         </button>
-      </nav>
-      <img class="rail-tick" src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjIiIGhlaWdodD0iMjAiIHZpZXdCb3g9IjAgMCAyIDIwIiBmaWxsPSJub25lIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPgo8cGF0aCBpZD0iVmVjdG9yIDE2IiBkPSJNMSAxVjE5IiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlPSIjMTY1REZGIi8+Cjwvc3ZnPgo=" width="2" height="20" alt="" />
-      <div class="avatar">
-        <img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjIwIiBoZWlnaHQ9IjIwIiB2aWV3Qm94PSIwIDAgMjAgMjAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJWZXJ0aWNhbCBjb250YWluZXIiPgo8cGF0aCBpZD0iVmVydGljYWwgY29udGFpbmVyXzIiIGQ9Ik0xMCAxMEMxNC42MDIzIDEwIDE4LjMzMzggMTMuNzMwOCAxOC4zMzQgMTguMzMzQzE4LjMzNCAxOC43OTMyIDE3Ljk2MDIgMTkuMTY3IDE3LjUgMTkuMTY3QzE3LjAzOTkgMTkuMTY2OCAxNi42NjcgMTguNzkzMSAxNi42NjcgMTguMzMzQzE2LjY2NjggMTQuNjUxMyAxMy42ODE4IDExLjY2NyAxMCAxMS42NjdDNi4zMTgzNyAxMS42NjcyIDMuMzM0MTYgMTQuNjUxNCAzLjMzMzk4IDE4LjMzM0MzLjMzMzk4IDE4Ljc5MzIgMi45NjAyNCAxOS4xNjcgMi41IDE5LjE2N0MyLjAzOTkxIDE5LjE2NjggMS42NjY5OSAxOC43OTMxIDEuNjY2OTkgMTguMzMzQzEuNjY3MTcgMTMuNzMwOSA1LjM5NzkgMTAuMDAwMiAxMCAxMFpNMTAgMC44MzMwMDhDMTIuMzAxIDAuODMzMTg0IDE0LjE2NiAyLjY5ODkyIDE0LjE2NiA1QzE0LjE2NTggNy4zMDA5MyAxMi4zMDA5IDkuMTY1ODQgMTAgOS4xNjYwMkM3LjY5ODkyIDkuMTY2MDIgNS44MzMxOCA3LjMwMTA0IDUuODMzMDEgNUM1LjgzMzAxIDIuNjk4ODEgNy42OTg4MSAwLjgzMzAwOCAxMCAwLjgzMzAwOFpNMTAgMi41QzguNjE5MjkgMi41IDcuNSAzLjYxOTI5IDcuNSA1QzcuNTAwMTggNi4zODA1NiA4LjYxOTQgNy41IDEwIDcuNUMxMS4zODA1IDcuNDk5ODIgMTIuNDk5OCA2LjM4MDQ1IDEyLjUgNUMxMi41IDMuNjE5NCAxMS4zODA2IDIuNTAwMTggMTAgMi41WiIgZmlsbD0iIzBBNTlGNyIvPgo8L2c+Cjwvc3ZnPgo=" width="20" height="20" alt="" />
+      </div>
+      <div class="sidebar-scroll">
+        <nav class="nav" aria-label="主导航">
+          <ul id="primaryNav">
+            <li><button class="nav-item active" type="button" data-tip="Chat" aria-label="Chat" aria-current="page"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/></svg><span>Chat</span></button></li>
+            <li><button class="nav-item" type="button" data-tip="仪表盘" aria-label="仪表盘"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg><span>仪表盘</span></button></li>
+            <li><button class="nav-item" type="button" data-tip="我的任务" aria-label="我的任务"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l2 2 4-4"/><path d="M9 12l2 2 4-4"/><path d="M9 18l2 2 4-4"/><path d="M4 6h1M4 12h1M4 18h1"/></svg><span>我的任务</span></button></li>
+            <li><button class="nav-item" type="button" data-tip="消息通知" aria-label="消息通知"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 7 3 7H3s3 0 3-7"/><path d="M10 19a2 2 0 0 0 4 0"/></svg><span>消息通知</span><svg class="nav-caret" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></li>
+            <li><button class="nav-item" type="button" data-tip="定时任务" aria-label="定时任务"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>定时任务</span></button></li>
+            <li><button class="nav-item" type="button" data-tip="会议" aria-label="会议"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 10l5-3v10l-5-3"/><rect x="3" y="7" width="12" height="10" rx="2"/></svg><span>会议</span></button></li>
+            <li><button class="nav-item" type="button" data-tip="日历" aria-label="日历"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 11h18"/></svg><span>日历</span></button></li>
+            <li><button class="nav-item" type="button" data-tip="云文档" aria-label="云文档"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg><span>云文档</span></button></li>
+            <li><button class="nav-item" type="button" data-tip="数据库" aria-label="数据库"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg><span>数据库</span></button></li>
+            <li><button class="nav-item" type="button" data-tip="应用 &amp; 资源" aria-label="应用与资源"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>应用 &amp; 资源</span><svg class="nav-caret" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></li>
+          </ul>
+        </nav>
+        <div class="sidebar-group" data-group="history">
+          <button class="section-label" id="historyToggle" type="button" aria-expanded="true">
+            <span>对话历史 (<span id="historyCount">0</span>)</span>
+            <svg class="section-caret" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          <button class="new-chat" id="newChat" type="button" hidden>+ 新建对话</button>
+          <ul id="sessionList"></ul>
+          <button class="row more-history" id="historyMore" type="button" hidden>查看更多</button>
+        </div>
+        <div class="sidebar-group" data-group="projects">
+          <button class="section-label" id="projectToggle" type="button" aria-expanded="true">
+            <span>项目列表 (<span id="projectCount">0</span>)</span>
+            <svg class="section-caret" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          <ul id="projectList" class="project-list">
+            <li class="empty-hint">暂无项目</li>
+          </ul>
+        </div>
+      </div>
+      <div class="sidebar-foot">
+        <div class="promo" aria-label="每日签到">
+          <div class="promo-copy">
+            <strong>每日签到</strong>
+            <span>10 积分</span>
+          </div>
+          <button class="promo-btn" type="button">签到</button>
+        </div>
+        <button class="user" type="button" aria-label="张宏尧">
+          <span class="avatar" aria-hidden="true">张</span>
+          <span class="user-meta"><strong>张宏尧</strong></span>
+        </button>
       </div>
     </aside>
-
-    <section class="history" aria-label="AI对话">
-      <div class="history-collapsed-tools">
-        <button class="strip-btn strip-collapse" id="histOpen" type="button" aria-label="展开历史对话">
-          <img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjE0IiBoZWlnaHQ9IjE0IiB2aWV3Qm94PSIwIDAgMTQgMTQiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSImIzIzMDsmIzE0ODsmIzE4MjsmIzIzMjsmIzE4MTsmIzE4MzsiPgo8cGF0aCBpZD0iVW5pb24iIGQ9Ik0xMS4zNzUgMS4xNjY2N0MxMi4xODA0IDEuMTY2NjcgMTIuODMzMyAxLjgxOTU5IDEyLjgzMzMgMi42MjVWMTEuMzc1QzEyLjgzMzMgMTIuMTgwNCAxMi4xODA0IDEyLjgzMzMgMTEuMzc1IDEyLjgzMzNIMi42MjVDMS44MTk1OSAxMi44MzMzIDEuMTY2NjcgMTIuMTgwNCAxLjE2NjY3IDExLjM3NVYyLjYyNUMxLjE2NjY3IDEuODE5NTkgMS44MTk1OSAxLjE2NjY3IDIuNjI1IDEuMTY2NjdIMTEuMzc1Wk0yLjYyNSAyLjMzMzMzQzIuNDYzOTIgMi4zMzMzMyAyLjMzMzMzIDIuNDYzOTIgMi4zMzMzMyAyLjYyNVYxMS4zNzVDMi4zMzMzMyAxMS41MzYxIDIuNDYzOTEgMTEuNjY2NyAyLjYyNSAxMS42NjY3SDExLjM3NUMxMS41MzYxIDExLjY2NjcgMTEuNjY2NyAxMS41MzYxIDExLjY2NjcgMTEuMzc1VjIuNjI1QzExLjY2NjcgMi40NjM5MSAxMS41MzYxIDIuMzMzMzMgMTEuMzc1IDIuMzMzMzNIMi42MjVaTTYuNDE2NjcgMy41QzYuNzM4ODMgMy41IDcgMy43NjExNyA3IDQuMDgzMzNWOS45MTY2N0M3IDEwLjIzODggNi43Mzg4MyAxMC41IDYuNDE2NjcgMTAuNUg0LjA4MzMzQzMuNzYxMTcgMTAuNSAzLjUgMTAuMjM4OCAzLjUgOS45MTY2N1Y0LjA4MzMzQzMuNSAzLjc2MTE3IDMuNzYxMTcgMy41IDQuMDgzMzMgMy41SDYuNDE2NjdaIiBmaWxsPSJibGFjayIgZmlsbC1vcGFjaXR5PSIwLjYiLz4KPC9nPgo8L3N2Zz4K" width="14" height="14" alt="" />
-        </button>
-        <button class="strip-btn strip-plus" id="histNew" type="button" aria-label="新建对话">
-          <img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjE0IiBoZWlnaHQ9IjE0IiB2aWV3Qm94PSIwIDAgMTQgMTQiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSImIzIyOTsmIzEzODsmIzE2MDtfcGx1cyI+CjxwYXRoIGlkPSJVbmlvbiIgZD0iTTcuMDE4NTUgMi4zMzMwMUM3LjM0MDQ5IDIuMzMzNTMgNy42MDE3NSAyLjU5NTA5IDcuNjAxNTYgMi45MTY5OUw3LjU5NjY4IDYuNDE2OTlIMTEuMDgzQzExLjQwNTIgNi40MTY5OSAxMS42NjcgNi42Nzc4MyAxMS42NjcgN0MxMS42NjcgNy4zMjIxNyAxMS40MDUyIDcuNTgzMDEgMTEuMDgzIDcuNTgzMDFINy41OTQ3M0w3LjU4OTg0IDExLjA4NEM3LjU4OTM4IDExLjQwNTkgNy4zMjg2OSAxMS42NjcxIDcuMDA2ODQgMTEuNjY3QzYuNjg0ODIgMTEuNjY2NiA2LjQyMzY0IDExLjQwNSA2LjQyMzgzIDExLjA4M0w2LjQyODcxIDcuNTgzMDFIMi45MTY5OUMyLjU5NDgzIDcuNTgzMDEgMi4zMzMwMSA3LjMyMjE3IDIuMzMzMDEgN0MyLjMzMzAxIDYuNjc3ODMgMi41OTQ4MyA2LjQxNjk5IDIuOTE2OTkgNi40MTY5OUg2LjQyOTY5TDYuNDM0NTcgMi45MTYwMUM2LjQzNTA0IDIuNTkzOSA2LjY5NjQ0IDIuMzMyNjEgNy4wMTg1NSAyLjMzMzAxWiIgZmlsbD0iIzVFNjA2MyIvPgo8L2c+Cjwvc3ZnPgo=" width="14" height="14" alt="" />
-        </button>
-        <div class="strip-clock-wrap">
-          <button class="strip-btn strip-clock" id="histClock" type="button" aria-label="历史对话">
-            <img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjE0IiBoZWlnaHQ9IjE0IiB2aWV3Qm94PSIwIDAgMTQgMTQiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSImIzIzMDsmIzE1MTsmIzE4MjsmIzIzMzsmIzE1MTsmIzE4MDtfdGltZSAoMSkgMiIgY2xpcC1wYXRoPSJ1cmwoI2NsaXAwXzBfMTYzKSI+CjxwYXRoIGlkPSJWZXJ0aWNhbCBjb250YWluZXIiIGQ9Ik03IDAuNTgzMDA4QzEwLjU0MzYgMC41ODMxODQgMTMuNDE1OSAzLjQ1NjM1IDEzLjQxNiA3QzEzLjQxNiAxMC41NDM3IDEwLjU0MzcgMTMuNDE2OCA3IDEzLjQxN0MzLjQ1NjE3IDEzLjQxNyAwLjU4MzAwOCAxMC41NDM4IDAuNTgzMDA4IDdDMC41ODMwOTYgMy40NTYyNSAzLjQ1NjIzIDAuNTgzMDA4IDcgMC41ODMwMDhaTTcgMS43NUM0LjEwMDU2IDEuNzUgMS43NTAwOSA0LjEwMDU4IDEuNzUgN0MxLjc1IDkuODk5NSA0LjEwMDUgMTIuMjUgNyAxMi4yNUM5Ljg5OTM1IDEyLjI0OTggMTIuMjUgOS44OTkzOSAxMi4yNSA3QzEyLjI0OTkgNC4xMDA2OSA5Ljg5OTI5IDEuNzUwMTggNyAxLjc1Wk03LjAwMjkzIDIuOTE2OTlDNy4zMjQ5NiAyLjkxNzE2IDcuNTg1OTQgMy4xNzc5NCA3LjU4NTk0IDMuNVY2LjQxODk1SDEwLjVDMTAuODIyMiA2LjQxODk1IDExLjA4MyA2LjY4MDc2IDExLjA4MyA3LjAwMjkzQzExLjA4MjcgNy4zMjQ4NSAxMC44MjIgNy41ODU5NCAxMC41IDcuNTg1OTRINy4wMDE5NUM2Ljg0NzQzIDcuNTg1ODUgNi42OTkxNSA3LjUyNDI3IDYuNTg5ODQgNy40MTUwNEM2LjQ4MDQ3IDcuMzA1NjMgNi40MTg5MyA3LjE1NjY1IDYuNDE4OTUgNy4wMDE5NUw2LjQxOTkyIDMuNUM2LjQxOTk1IDMuMTc3ODMgNi42ODA3NiAyLjkxNjk2IDcuMDAyOTMgMi45MTY5OVoiIGZpbGw9IiM1RTYwNjMiLz4KPC9nPgo8ZGVmcz4KPGNsaXBQYXRoIGlkPSJjbGlwMF8wXzE2MyI+CjxyZWN0IHdpZHRoPSIxNCIgaGVpZ2h0PSIxNCIgZmlsbD0id2hpdGUiLz4KPC9jbGlwUGF0aD4KPC9kZWZzPgo8L3N2Zz4K" width="14" height="14" alt="" />
-          </button>
-          <div class="hist-pop" id="histPop">
-            <div class="history-list">
-              <p class="section-label">历史对话</p>
-              <button class="conv current" data-conv="regen">山野旅行官网设计</button>
-            </div>
-          </div>
-        </div>
-      </div>
-      <h1 class="panel-title">AI对话</h1>
-      <button class="hist-fold" id="histClose" type="button" aria-label="收起历史对话">
-        <img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjE0IiBoZWlnaHQ9IjE0IiB2aWV3Qm94PSIwIDAgMTQgMTQiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSImIzIzMDsmIzE0ODsmIzE4MjsmIzIzMjsmIzE4MTsmIzE4MzsiPgo8cGF0aCBpZD0iVW5pb24iIGQ9Ik0xMS4zNzUgMS4xNjY2N0MxMi4xODA0IDEuMTY2NjcgMTIuODMzMyAxLjgxOTU5IDEyLjgzMzMgMi42MjVWMTEuMzc1QzEyLjgzMzMgMTIuMTgwNCAxMi4xODA0IDEyLjgzMzMgMTEuMzc1IDEyLjgzMzNIMi42MjVDMS44MTk1OSAxMi44MzMzIDEuMTY2NjcgMTIuMTgwNCAxLjE2NjY3IDExLjM3NVYyLjYyNUMxLjE2NjY3IDEuODE5NTkgMS44MTk1OSAxLjE2NjY3IDIuNjI1IDEuMTY2NjdIMTEuMzc1Wk0yLjYyNSAyLjMzMzMzQzIuNDYzOTIgMi4zMzMzMyAyLjMzMzMzIDIuNDYzOTIgMi4zMzMzMyAyLjYyNVYxMS4zNzVDMi4zMzMzMyAxMS41MzYxIDIuNDYzOTEgMTEuNjY2NyAyLjYyNSAxMS42NjY3SDExLjM3NUMxMS41MzYxIDExLjY2NjcgMTEuNjY2NyAxMS41MzYxIDExLjY2NjcgMTEuMzc1VjIuNjI1QzExLjY2NjcgMi40NjM5MSAxMS41MzYxIDIuMzMzMzMgMTEuMzc1IDIuMzMzMzNIMi42MjVaTTYuNDE2NjcgMy41QzYuNzM4ODMgMy41IDcgMy43NjExNyA3IDQuMDgzMzNWOS45MTY2N0M3IDEwLjIzODggNi43Mzg4MyAxMC41IDYuNDE2NjcgMTAuNUg0LjA4MzMzQzMuNzYxMTcgMTAuNSAzLjUgMTAuMjM4OCAzLjUgOS45MTY2N1Y0LjA4MzMzQzMuNSAzLjc2MTE3IDMuNzYxMTcgMy41IDQuMDgzMzMgMy41SDYuNDE2NjdaIiBmaWxsPSJibGFjayIgZmlsbC1vcGFjaXR5PSIwLjYiLz4KPC9nPgo8L3N2Zz4K" width="14" height="14" alt="" />
-      </button>
-      <div class="history-body">
-        <button class="new-chat" type="button">
-          <img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjE0IiBoZWlnaHQ9IjE0IiB2aWV3Qm94PSIwIDAgMTQgMTQiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSImIzIyOTsmIzEzODsmIzE2MDtfcGx1cyI+CjxwYXRoIGlkPSJVbmlvbiIgZD0iTTcuMDE4NTUgMi4zMzMwMUM3LjM0MDQ5IDIuMzMzNTMgNy42MDE3NSAyLjU5NTA5IDcuNjAxNTYgMi45MTY5OUw3LjU5NjY4IDYuNDE2OTlIMTEuMDgzQzExLjQwNTIgNi40MTY5OSAxMS42NjcgNi42Nzc4MyAxMS42NjcgN0MxMS42NjcgNy4zMjIxNyAxMS40MDUyIDcuNTgzMDEgMTEuMDgzIDcuNTgzMDFINy41OTQ3M0w3LjU4OTg0IDExLjA4NEM3LjU4OTM4IDExLjQwNTkgNy4zMjg2OSAxMS42NjcxIDcuMDA2ODQgMTEuNjY3QzYuNjg0ODIgMTEuNjY2NiA2LjQyMzY0IDExLjQwNSA2LjQyMzgzIDExLjA4M0w2LjQyODcxIDcuNTgzMDFIMi45MTY5OUMyLjU5NDgzIDcuNTgzMDEgMi4zMzMwMSA3LjMyMjE3IDIuMzMzMDEgN0MyLjMzMzAxIDYuNjc3ODMgMi41OTQ4MyA2LjQxNjk5IDIuOTE2OTkgNi40MTY5OUg2LjQyOTY5TDYuNDM0NTcgMi45MTYwMUM2LjQzNTA0IDIuNTkzOSA2LjY5NjQ0IDIuMzMyNjEgNy4wMTg1NSAyLjMzMzAxWiIgZmlsbD0iIzVFNjA2MyIvPgo8L2c+Cjwvc3ZnPgo=" width="14" height="14" alt="" />
-          新建对话
-        </button>
-        <div class="history-list">
-          <p class="section-label">历史对话</p>
-          <button class="conv current" data-conv="regen">山野旅行官网设计</button>
-        </div>
-      </div>
-    </section>
-
-    <main class="chat" id="chat">
-      <div class="chat-split">
-        <section class="chat-pane">
-          <header class="chat-head">
-            <h2 id="convTitle">重新生成</h2>
-            <div class="chat-head-tools">
-              <span class="demo-version" id="demoVersion" title="以仓库 version.json 为准">版本读取中…</span>
-              <div class="dn-switch theme-switch" id="themeSwitch" role="group" aria-label="浅色或深色"><button type="button" data-theme-mode="light" aria-pressed="true">浅色</button><button type="button" data-theme-mode="dark" aria-pressed="false">深色</button></div>
-              <div class="dn-switch" id="dnSwitch" role="group" aria-label="预览或说明模式"><button type="button" data-dn-mode="preview" aria-pressed="true">预览</button><button type="button" data-dn-mode="notes" aria-pressed="false">说明</button></div>
-            </div>
+    <div class="stage" id="stage">
+    <section class="chat panel main" id="main">
+      <div class="main-head">
+        <span id="convTitle">新对话</span>
             <button type="button" id="reset" data-tip="恢复初始对话">重置</button>
-          </header>
+      </div>
           <div class="thread-host"><div class="thread" id="thread"></div></div>
           <form class="composer" id="composer"><div id="chips" hidden></div>
             <input id="prompt" type="text" placeholder="输入新的设计需求" aria-label="输入新的设计需求" />
@@ -753,11 +590,14 @@
               </button>
             </div>
           </form>
-        </section>
-      </div>
-    </main>
+    </section>
     <div class="toast" id="toast" role="status"></div>
   <script type="application/json" id="dnData">{"exportId":"regenerate-v1","edits":{}}</script>
+  </div>
+  </div>
+  <div id="sessionActions" popover>
+    <button type="button" id="replay">重新演示</button>
+    <button type="button" id="startBlank">新建对话</button>
   </div>
   <input type="file" multiple hidden id="pick">
   <dialog id="preview"><button id="dismiss" aria-label="关闭">×</button><div></div></dialog>
@@ -1381,8 +1221,8 @@
     function selectSession(key){
       if(busy){notify('请先停止当前生成');return}
       activeId=key;turns=sessions[key];draft=null;input.value='';files=[];
-      document.querySelectorAll('[data-conv]').forEach(b=>b.classList.toggle('current',key==='regen'));
-      el('convTitle').textContent=key==='regen'?'重新生成':'新建对话';
+      document.querySelectorAll('[data-conv]').forEach(b=>b.classList.toggle('active',b.dataset.conv===key));
+      el('convTitle').textContent=key==='regen'?'山野旅行官网设计':'新建对话';
       render(true);
     }
     function resetDemo(){
@@ -1394,10 +1234,45 @@
       selectSession('regen');
     }
     el('reset').onclick=resetDemo;
-    el('histClose').onclick=()=>el('stage').classList.add('history-collapsed');
-    el('histClock').onclick=el('histOpen').onclick=()=>el('stage').classList.remove('history-collapsed');
-    document.querySelectorAll('[data-conv]').forEach(b=>b.onclick=()=>selectSession('regen'));
-    el('histNew').onclick=document.querySelector('.new-chat').onclick=()=>selectSession('blank');
+    el("collapse").onclick=()=>{
+      const collapsed=el("sidebar").classList.toggle("collapsed");
+      const label=collapsed?"展开导航":"收起导航";
+      el("collapse").dataset.tip=label;
+      el("collapse").setAttribute("aria-label",label);
+    };
+    document.getElementById("historyToggle")?.addEventListener("click", () => {
+      const group = document.querySelector('.sidebar-group[data-group="history"]');
+      if (!group) return;
+      const open = group.classList.toggle("is-collapsed");
+      document.getElementById("historyToggle")?.setAttribute("aria-expanded", String(!open));
+    });
+    document.getElementById("projectToggle")?.addEventListener("click", () => {
+      const group = document.querySelector('.sidebar-group[data-group="projects"]');
+      if (!group) return;
+      const open = group.classList.toggle("is-collapsed");
+      document.getElementById("projectToggle")?.setAttribute("aria-expanded", String(!open));
+    });
+    document.querySelectorAll(".nav-item").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".nav-item").forEach(el => el.classList.remove("active"));
+        btn.classList.add("active");
+      });
+    });
+    el("historyCount").textContent="1";
+    el("sessionList").innerHTML=`<li class="session active" data-conv="regen">
+      <button class="session-title" type="button">山野旅行官网设计</button>
+      <button class="more" type="button" data-tip="更多" aria-label="更多操作">···</button>
+    </li>`;
+    document.querySelector(".session-title").onclick=()=>selectSession("regen");
+    const actions=el("sessionActions");
+    document.querySelector(".more").onclick=e=>{
+      const rect=e.currentTarget.getBoundingClientRect();
+      actions.style.left=rect.left+"px";
+      actions.style.top=Math.min(innerHeight-100,rect.bottom)+"px";
+      actions.showPopover();
+    };
+    el("replay").onclick=()=>{actions.hidePopover();resetDemo()};
+    el("startBlank").onclick=el("newChat").onclick=()=>{actions.hidePopover();selectSession("blank")};
     // 说明模式：条目在 DN_DEFAULTS 里维护。
     function dnPad(n) { return String(n).padStart(2, "0"); }
     const DN_DEFAULTS = [
